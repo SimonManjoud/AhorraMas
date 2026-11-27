@@ -15,14 +15,20 @@ Base URL: `http://<host>:8080/api/v1` (en el emulador Android: `http://10.0.2.2:
     activar saldo rápido.
   * nivel `pin_otp` → pagos de TDC.
 * Pagos: header **`Idempotency-Key`** obligatorio (UUID generado por la app **una vez por intento
-  de pago**; si la app reintenta por red, reusa la misma clave).
+  de pago**; si la app reintenta por red, reusa la misma clave). Debe ser un **UUID canónico**: `8-4-4-4-12` dígitos
+  hexadecimales **en minúsculas** (36 caracteres, cualquier versión; p. ej. `3f2a9c1e-7b4d-4e8a-9c6f-0d1e2f3a4b5c`). Ausente ⇒
+  `400 IDEMPOTENCY_KEY_REQUERIDA`; presente y en blanco ⇒ el mismo `400`, pero **después** del step-up (sin step-up `pin_otp`
+  responde antes `401 STEP_UP_REQUERIDO`; el `FakeApi` devuelve el `400` antes del step-up: diferencia conocida AC-04, sin
+  impacto porque la app siempre envía un UUID); presente con otra forma (mayúsculas, llaves, `urn:uuid:`, sin guiones, texto opaco,
+  forma de número de tarjeta…) ⇒ `400 IDEMPOTENCY_KEY_INVALIDA`, sin crear el pago ni dejar rastro, y sin devolver el valor (U-31).
+  Solo minúsculas porque la clave es única sensible a mayúsculas: un mismo UUID no puede ser dos claves.
 * Errores (`4xx/5xx`):
   ```json
   {"codigo": "LIMITE_EXCEDIDO", "mensaje": "Texto para mostrar al usuario", "detalles": {}}
   ```
   Códigos usados: `NO_AUTENTICADO`(401), `STEP_UP_REQUERIDO`(401), `PROHIBIDO`(403),
   `NO_ENCONTRADO`(404), `VALIDACION`(400), `CONFLICTO`(409), `REGLA_NEGOCIO`(422),
-  `KYC_PENDIENTE`(403), `LIMITE_EXCEDIDO`(422), `IDEMPOTENCY_KEY_REQUERIDA`(400),
+  `KYC_PENDIENTE`(403), `LIMITE_EXCEDIDO`(422), `IDEMPOTENCY_KEY_REQUERIDA`(400), `IDEMPOTENCY_KEY_INVALIDA`(400),
   `SERVICIO_EXTERNO`(502), `PIN_INVALIDO`(401, `detalles.intentosRestantes`),
   `DISPOSITIVO_REVOCADO`(401/403), `ANTIFRAUDE`(422), y `R-xx`(422) cuando se viola una regla de negocio del E-R
   (p. ej. `R-12` sello, `R-16` pago). La app no debe cerrar sesión ante `PIN_INVALIDO` en `/auth/step-up`.
@@ -52,7 +58,9 @@ Base URL: `http://<host>:8080/api/v1` (en el emulador Android: `http://10.0.2.2:
              "kycAprobado": false, "estatus": "activo"},
  "idDispositivo": 3}
 ```
-* 3 PIN fallidos seguidos ⇒ dispositivo revocado (`motivo 3_fallas`), saldo rápido anulado y `401`.
+* 3 PIN fallidos seguidos ⇒ dispositivo revocado (`motivo 3_fallas`), saldo rápido anulado y `401`. **Límite conocido:** el
+  bloqueo es eludible (el contador vuelve a 0, el PIN correcto reactiva el dispositivo revocado y una huella nueva no revoca
+  nada): no es un bloqueo de la cuenta (riesgo R-A, ALTO, declarado en `docs/auditorías/2026-11-26-s3-stride-owasp.md`).
 * Un dispositivo nuevo se registra solo y se envía una notificación de seguridad.
 
 ### 1.3 Perfil — `GET /me` → `{"idUsuario","nacionalidadDoc","cedula","primerNombre","primerApellido","correo","telefonoMovil","kycAprobado","estatus","fechaRegistro"}`
@@ -212,6 +220,10 @@ pagos responden `403 KYC_PENDIENTE`.
   "titularConfirmado": "MARIA PEREZ", "esPropia": true,
   "estadoCuenta": {"fechaCorte","fechaLimitePago","saldoTotalCts","pagoMinimoCts"}}]`
 * `POST /tarjetas/{id}/beneficiario` → `{"titular": "MARIA PEREZ", "ultimos4": "7781"}` (consulta al suiche; paso 2 de F2)
+  La respuesta del suiche no es confiable (R-02): si `ultimos4` no son exactamente 4 dígitos o no coinciden con la tarjeta, o el
+  titular falta, pasa de 120 caracteres o tiene forma de número de tarjeta (regla de `contrato-simuladores.md` §2), o la respuesta
+  no se puede leer, la respuesta es `502 SERVICIO_EXTERNO` con un mensaje
+  genérico; el titular guardado no cambia y la auditoría `BENEFICIARIO_RESPUESTA_INVALIDA` lleva solo el motivo, nunca el valor.
 * `GET /pagos-tdc/cuentas-origen` → cuentas en VES con consentimiento de débito activo:
   `[{"idCuenta","banco","ultimos4","alias","saldoCts"}]`
 * `GET /pagos-tdc/cotizacion?montoCts=1500000` → `{"montoCts":1500000,"comisionCts":3000,"totalCts":1503000}`
@@ -219,7 +231,9 @@ pagos responden `403 KYC_PENDIENTE`.
   ```json
   {"idTarjeta": 4, "idCuentaOrigen": 7, "montoCts": 1500000, "beneficiarioConfirmado": true}
   ```
-  → `201` (nuevo) o `200` (misma `Idempotency-Key`: devuelve el pago existente, **nunca duplica**)
+  → `201` (nuevo) o `200` (misma `Idempotency-Key`: devuelve el pago existente, **nunca duplica**).
+  La clave se valida (UUID canónico, ver Convenciones) después del step-up y antes de buscar o crear el pago:
+  `400 IDEMPOTENCY_KEY_INVALIDA` no crea nada, no audita y no llega al suiche.
   ```json
   {"idPago": 21, "estado": "CAPTURADO", "montoCts": 1500000, "comisionCts": 3000,
    "referenciaSuiche": "S7B-...", "codigoAutorizacion": "AUT...", "esPuntual": true,
@@ -257,12 +271,24 @@ pagos responden `403 KYC_PENDIENTE`.
       "explicacion": "Texto redactado por el LLM con datos seudonimizados...",
       "distribucion": [{"instrumento": "USD", "porcentajePb": 6000, "nivelRiesgo": "bajo"}],
       "reglaSugerida": {"tipo": "pct_ingreso", "porcentajePb": 1000},
-      "versionModelo": "reglas-1.2 / modelo-0.3",
-      "disclaimer": "Recomendación orientativa..."}}
+      "versionModelo": "reglas-1.2 / sim-llm-1.0",
+      "disclaimer": "Recomendación orientativa calculada con reglas versionadas; ... no constituye asesoría financiera. ..."}}
   ```
+  `versionModelo` = `<reglas> / <redactor>`: el perfil lo calculan las reglas versionadas (`reglas-1.2`) y el LLM
+  (simulado, `sim-llm-1.0`) solo redacta; no hay modelo entrenado (migración `V11`; las evaluaciones anteriores
+  conservan su etiqueta histórica).
+  **Guardrail de salida:** si la redacción del LLM no es fiel a la clasificación (perfil distinto; un porcentaje que no
+  es el de **su** instrumento o, si habla de "cada ingreso", el de la regla; un número que no es el horizonte ("N meses")
+  ni las metas activas ("N metas"); sin un aviso que niegue directamente la asesoría; o posible PII), el núcleo usa la
+  explicación de respaldo determinista y registra `IA_EXPLICACION_DESCARTADA` en auditoría con los códigos del hallazgo
+  (nunca el texto del LLM). Si el proveedor **no responde**, también se usa el respaldo, pero **sin** evento de descarte:
+  el evento `IA_RECOMENDACION` registra `fuenteExplicacion: "llm" | "respaldo"` en ambos casos.
+  `versionModelo` es la versión vigente de reglas y redactor, no indica la fuente del texto mostrado.
 * `POST /recomendaciones/{id}/decision` (`X-Step-Up` pin)
   `{"aceptar": true, "entendioExplicacion": true, "idMeta": 1}` → `{"estatus": "aceptada", "reglaCreada": Regla|null}`
   La IA **nunca** ejecuta nada sola: solo al aceptar con PIN se crea la regla sugerida en la meta.
+* `POST /recomendaciones/{id}/decision` responde `409 CONFLICTO` si la recomendación ya fue decidida (también ante dos
+  decisiones simultáneas: la transición desde `propuesta` es atómica y solo una tiene efecto).
 * `GET /recomendaciones` → historial: lista de objetos `recomendacion` (mismo formato que arriba) con además
   `perfilResultante` y `fechaHora`; `estatus` puede ser `expirada` (vigencia 7 días).
 
@@ -288,6 +314,36 @@ Roles: `soporte`, `conciliacion`, `oficial_cumpl`, `admin`. UI web mínima en `h
 
 * `GET /backoffice/pagos?estado=EN_VERIFICACION`
 * `POST /backoffice/conciliaciones` `{"fecha": "2026-11-04"}` → ejecuta conciliación; `GET /backoffice/conciliaciones?fecha=` → archivo + resultados
+  Respuesta `ResumenConciliacion`: `fecha`, `nombreArchivo`, `hashArchivo`, `hashValido`, `estatus`
+  (`sin_archivo|recibido|procesado|con_diferencias|hash_invalido`), `totalRegistros`, `montoTotalCts`, `conciliados`, `diferencias`,
+  `resultados`. **Integridad (R-19):** si el SHA-256 del archivo del suiche no coincide con su contenido, el archivo queda en
+  **cuarentena** (`estatus: "hash_invalido"`, `hashValido: false`): no se concilia, no cambia ningún pago, no se pide ningún reverso,
+  se registra `CONCILIACION_ARCHIVO_EN_CUARENTENA` en auditoría y se abre un caso de prioridad alta. Una conciliación o consulta
+  posterior del mismo día devuelve la misma cuarentena (no vuelve a descargar el archivo); `hashValido` se deriva del estatus guardado.
+  Con hash inválido el contenido **no se interpreta**: un archivo alterado **o malformado** queda igualmente en cuarentena, y la
+  cabecera declarada (nombre ≤ 120 y hash ≤ 64 caracteres, sin caracteres de control) solo se guarda como evidencia. Con hash
+  válido y registros con formato inválido, o con un cuerpo que no se puede leer, la respuesta es `502 SERVICIO_EXTERNO` y el archivo
+  **no** se registra (se puede reintentar). Formato válido de cada registro (nada se trunca ni se coacciona, R-01): `linea` entero
+  JSON de **32 bits** ≥ 1 y sin repetir, `montoCts` entero JSON positivo de 64 bits (sin decimales), `estado` ∈ `capturado|reversado`,
+  `referenciaSuiche` presente y ≤ 40 caracteres, `referencia` ausente (`null`) o un **UUID canónico** (es la `Idempotency-Key`
+  del pago, U-31) y `fechaHoraOperacion` ISO-8601 con offset. Una `referencia` con otra forma (texto opaco, mayúsculas, forma de
+  número de tarjeta…) hace inválido el registro ⇒ 502; a la `referencia` **no** se le aplica la heurística de PAN (un UUID
+  legítimo que la heurística marcara bloqueaba la conciliación del día). Una `referenciaSuiche` con forma de número de tarjeta
+  (regla de `contrato-simuladores.md` §2) hace inválido el registro ⇒ 502 (R-02).
+  También es `502 SERVICIO_EXTERNO` sin registrar el archivo (se puede reintentar): **(a)** el campo `registros` ausente o
+  `null`, **siempre** (con hash válido o no: solo un arreglo explícito, aunque sea `[]`, describe un día; la ausencia no es "día
+  sin operaciones"). Y con hash válido: **(b)** una cabecera inválida: `fechaLiquidacion` **texto** exactamente `yyyy-MM-dd`, sin signo ni año expandido (`+02025-06-10` no vale; un arreglo como
+  `[2025,6,10]` o un número no valen), `nombreArchivo` **texto** no vacío de ≤ 120 caracteres, `totalRegistros` y `montoTotalCts`
+  enteros JSON exactos (sin decimales ni texto) e iguales a la cantidad de registros y a la suma exacta de sus `montoCts`;
+  **(c)** un archivo íntegro cuya `fechaLiquidacion` no es la solicitada (auditoría `CONCILIACION_ARCHIVO_FECHA_DISTINTA`, con las
+  dos fechas y el hash, sin el nombre); **(d)** un reintento sobre un archivo ya `recibido` cuya nueva descarga trae otro hash
+  (auditoría `CONCILIACION_ARCHIVO_DISTINTO_DEL_RECIBIDO`; con el mismo hash se reanuda). Ninguno de estos 502 cambia pagos ni pide
+  reversos. Con hash inválido no se exige la cabecera: la cuarentena se registra con la fecha **solicitada** aunque la declarada sea
+  otra, ilegible o no textual, y aunque el nombre falte o no sea texto, o los totales vengan con decimales o ausentes (cambiar eso
+  no evita la alerta). Las excepciones, que dan 502 sin rastro persistido (R2-02): `registros` ausente o `null`, totales no
+  convertibles a número o fuera de rango, un `hashArchivo` objeto o arreglo, o un cuerpo que no es JSON. **R-02:** un nombre o hash declarado
+  con forma de número de tarjeta se reemplaza por `[omitido: forma de PAN]` en toda la evidencia (fila, auditoría, evento, caso,
+  log y respuesta).
 * `GET /backoffice/casos`, `PATCH /backoffice/casos/{id}` `{"estatus","resolucion"}`
 * `GET /backoffice/alertas-aml`, `PATCH /backoffice/alertas-aml/{id}` `{"estatus":"en_revision|descartada|escalada","justificacion"}`
 * `POST /backoffice/reportes-regulatorios` `{"idAlerta": 3}` → ROS en borrador (solo desde alerta escalada);
@@ -298,7 +354,8 @@ Roles: `soporte`, `conciliacion`, `oficial_cumpl`, `admin`. UI web mínima en `h
   `rango` = `hoy|1h|24h|7d|30d` relativo al reloj del negocio, o `desde`/`hasta` ISO-8601 (máx. 92 días);
   `bucket` = `auto|minuto|hora|dia` (máx. 2 000 intervalos). Respuesta `TableroKpis`: `ventana`, `resumen` y `resumenPrevio`
   (`pagos`, `aprobados`, `rechazados`, `enCurso`, `reversados`, `timeouts`, `tasaAprobacionPb`, `tasaReversosPb`,
-  `tasaTimeoutsPb` en puntos básicos, `latenciaSuiche` y `latenciaExtremoAExtremo` con `p50Ms/p95Ms/p99Ms/maxMs`,
+  `tasaTimeoutsPb` en puntos básicos (enteros de 64 bits o `null`; pueden superar 10 000 porque `tasaReversosPb` cuenta también
+  reversos sin captura), `latenciaSuiche` y `latenciaExtremoAExtremo` con `p50Ms/p95Ms/p99Ms/maxMs`,
   `pagosSegundoPico`, `pagosMinutoPico`, `mensajesSegundoPico`, `montoTotalCts`, `comisionTotalCts`), `latenciasPorTipo`,
   `series` (un `Bucket` por intervalo), `estados`, `motivosRechazo`, `origenReversos`, `pagosRecientes`.
   Definiciones en `pagos/dominio/CalculadoraKpis.java`; interfaz web en `tablero-kpis/`.

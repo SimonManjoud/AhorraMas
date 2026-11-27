@@ -1,0 +1,82 @@
+# E-9 (ronda 2) · Upgrade V10 → V11 sobre PostgreSQL embebido desechable (nunca backend/data/)
+# Ejecutado: 2026-11-26T23:00:15-04:00 · comando: cd backend && ./mvnw -B -q test -Dtest=UpgradeV10aV11TemporalTest
+# Resultado: Tests run: 1, Failures: 0, Errors: 0
+
+## Salida
+E9 migrate(target=10): ejecutadas=10 exito=true version=10
+E9 datos antes de V11: evaluacion con id_version=1
+E9 migrate(): ejecutadas=1 exito=true version=11
+E9 validate(): OK (checksums V1..V11 válidos)
+E9 versiones: [{version_reglas=reglas-1.2, version_modelo=modelo-0.3, estatus=retirada}, {version_reglas=reglas-1.2, version_modelo=sim-llm-1.0, estatus=activa}]
+E9 etiqueta de la evaluación histórica tras V11: reglas-1.2 / modelo-0.3
+E9 migrate() repetido: ejecutadas=0
+E9 segunda versión activa: rechazada por version_activa_uk
+
+## Procedimiento (prueba temporal; para re-ejecutarla, copiar a backend/src/test/java/ve/impulsatech/ahorramas/ y correr el comando)
+```java
+package ve.impulsatech.ahorramas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import java.util.List;
+import java.util.Map;
+import javax.sql.DataSource;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+/**
+ * E-9 (ronda 2, recomendado por el cierre C-08) · Procedimiento TEMPORAL de evidencia: upgrade V10 → V11 sobre un
+ * PostgreSQL embebido desechable (nunca backend/data/). Se ejecuta una vez, su salida se archiva y el archivo se elimina
+ * (el cierre no exige una prueba permanente: una migración aplicada es inmutable). Su código queda copiado en la evidencia.
+ */
+class UpgradeV10aV11TemporalTest {
+
+    @Test
+    void v10ConDatosSubeAV11SinPerderLaVersionHistorica() throws Exception {
+        try (EmbeddedPostgres pg = EmbeddedPostgres.builder().setServerConfig("timezone", "America/Caracas").start()) {
+            DataSource ds = pg.getPostgresDatabase();
+            var hasta10 = Flyway.configure().dataSource(ds).defaultSchema("public").locations("classpath:db/migration").target("10").load().migrate();
+            System.out.println("E9 migrate(target=10): ejecutadas=" + hasta10.migrationsExecuted + " exito=" + hasta10.success + " version=" + hasta10.targetSchemaVersion);
+            JdbcClient jdbc = JdbcClient.create(ds);
+            long u = jdbc.sql("""
+                    INSERT INTO identidad.usuario (nacionalidad_doc, cedula, primer_nombre, primer_apellido, fecha_nacimiento, correo_cifrado,
+                        correo_indice, telefono_cifrado, telefono_indice, id_seudonimo, fecha_registro, estatus)
+                    VALUES ('V', 12345678, 'x', 'y', DATE '1995-04-12', 'c', repeat('a', 64), 't', repeat('b', 64), 834201517, now(), 'activo')
+                    RETURNING id_usuario""").query(Long.class).single();
+            long v = jdbc.sql("SELECT id_version FROM perfilia.version_modelo_ia WHERE estatus = 'activa'").query(Long.class).single();
+            jdbc.sql("""
+                    INSERT INTO perfilia.evaluacion_perfil (id_usuario, id_version, fecha_inicio, objetivo_principal, horizonte_meses, tolerancia_riesgo,
+                        rango_ingreso, volatilidad_saldo_pb, perfil_resultante)
+                    VALUES (:u, :v, now(), 'proteger', 6, 'baja', 'R2', 0, 'conservador')""").param("u", u).param("v", v).update();
+            System.out.println("E9 datos antes de V11: evaluacion con id_version=" + v);
+
+            var resto = Flyway.configure().dataSource(ds).defaultSchema("public").locations("classpath:db/migration").load().migrate();
+            System.out.println("E9 migrate(): ejecutadas=" + resto.migrationsExecuted + " exito=" + resto.success + " version=" + resto.targetSchemaVersion);
+            Flyway.configure().dataSource(ds).defaultSchema("public").locations("classpath:db/migration").load().validate();
+            System.out.println("E9 validate(): OK (checksums V1..V11 válidos)");
+
+            List<Map<String, Object>> versiones = jdbc.sql("SELECT version_reglas, version_modelo, estatus FROM perfilia.version_modelo_ia ORDER BY id_version")
+                    .query().listOfRows();
+            System.out.println("E9 versiones: " + versiones);
+            String historica = jdbc.sql("""
+                    SELECT v.version_reglas || ' / ' || v.version_modelo FROM perfilia.evaluacion_perfil e
+                      JOIN perfilia.version_modelo_ia v ON v.id_version = e.id_version WHERE e.id_usuario = :u""").param("u", u).query(String.class).single();
+            System.out.println("E9 etiqueta de la evaluación histórica tras V11: " + historica);
+            assertThat(historica).isEqualTo("reglas-1.2 / modelo-0.3");
+            assertThat(versiones).filteredOn(r -> "activa".equals(r.get("estatus"))).hasSize(1);
+
+            var repetida = Flyway.configure().dataSource(ds).defaultSchema("public").locations("classpath:db/migration").load().migrate();
+            System.out.println("E9 migrate() repetido: ejecutadas=" + repetida.migrationsExecuted);
+            assertThat(repetida.migrationsExecuted).isZero();
+            try {
+                jdbc.sql("UPDATE perfilia.version_modelo_ia SET estatus = 'activa' WHERE version_modelo = 'modelo-0.3'").update();
+                System.out.println("E9 segunda versión activa: ACEPTADA (inesperado)");
+            } catch (Exception e) {
+                System.out.println("E9 segunda versión activa: rechazada por version_activa_uk");
+            }
+        }
+    }
+}
+```

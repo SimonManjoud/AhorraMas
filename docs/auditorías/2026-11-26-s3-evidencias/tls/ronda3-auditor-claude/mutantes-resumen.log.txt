@@ -1,0 +1,42 @@
+== M-C12 (SinPanIntegracionTest) exit=1
+[ERROR]   SinPanIntegracionTest.unaRespuestaDeBeneficiarioInvalidaEs502SinGuardarAuditarNiDevolverElValor:426 [Beneficiario[titular=MARIA PEREZ, ultimos4=4111111111111111, refTarjeta=TDC-0902-1a07ff] ? {"titular":"MARIA PEREZ","ul
+[ERROR] Tests run: 12, Failures: 1, Errors: 0, Skipped: 0
+== M-C13a (DetectorPanTest,SinPanIntegracionTest) exit=1
+[ERROR]   SinPanIntegracionTest.cadaFormatoNuevoQueMandeElEmisorSeDescartaSinGuardarNiDevolverElValor:379 
+[ERROR]   SinPanIntegracionTest.unaRespuestaDeBeneficiarioInvalidaEs502SinGuardarAuditarNiDevolverElValor:426 [Beneficiario[titular=MARIA 3782 822463 10005, ultimos4=7781, refTarjeta=TDC-0902-697bbc] ? {"titular":"MARIA 3782 82246
+[ERROR]   DetectorPanTest.noConfundeHashesNiUuidNiValoresLegitimosDeLosCampos:157 
+[ERROR]   DetectorPanTest.reconoceCadaAgrupacionConvencionalConCadaSeparador:111 
+[ERROR]   DetectorPanTest.reconoceUnPanContiguoAunquePegadoALetras:119 [TDC4307418529637] 
+[ERROR] Tests run: 18, Failures: 5, Errors: 0, Skipped: 0
+== M-C13b (SinPanIntegracionTest) exit=1
+[ERROR]   SinPanIntegracionTest.elBarridoDetectaLosFormatosNuevosEnUnaColumnaInocua:352 [3782 822463 10005] 
+[ERROR]   SinPanIntegracionTest.elBarridoDetectaUnPanAmexEnElJsonDelOutbox:337 
+[ERROR]   SinPanIntegracionTest.elDetectorDeLaPruebaReconoceAmexYLosSeparadoresPuntoYBarra:316 [3782 822463 10005] 
+[ERROR] Tests run: 12, Failures: 3, Errors: 0, Skipped: 0
+== M-C14a (ServicioTarjetasSinDatosRemotosEnLogTest) exit=1
+[ERROR]   ServicioTarjetasSinDatosRemotosEnLogTest.elMensajeLibreDeUnaExcepcionDelEmisorNoLlegaAlLog:46 
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+== M-C15 (ConfiguracionSeguraTest) exit=1
+[ERROR]   ConfiguracionSeguraTest.dosPropositosHmacConLaMismaLlaveEfectivaSeConsideranRepetidos:461 
+[ERROR]   ConfiguracionSeguraTest.unaLlaveHmacPublicadaConCerosFinalesSeRechazaFueraDeDesarrollo:445 [application.yml (document #1)] 
+[ERROR] Tests run: 23, Failures: 2, Errors: 0, Skipped: 0
+== M-C16a (CorsOrigenesTest) exit=1
+[ERROR]   CorsOrigenesTest.unaEntradaCompuestaONoCanonicaDetieneElArranque:71 
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0
+== M-C16b (CorsOrigenesTest) exit=1
+[ERROR]   CorsOrigenesTest.unaEntradaCompuestaONoCanonicaDetieneElArranque:71 
+[ERROR] Tests run: 7, Failures: 1, Errors: 0, Skipped: 0
+ServicioTarjetas.java 0f6afd530680 ORIGINAL
+DetectorPan.java 4ed261b1308c ORIGINAL
+ValidadorSecretos.java bd0382149b7a ORIGINAL
+SeguridadConfig.java 042094347d46 ORIGINAL
+SinPanIntegracionTest.java b1d2556576fd ORIGINAL
+== RESTAURADO exit=0
+[INFO] Tests run: 50, Failures: 0, Errors: 0, Skipped: 0
+Dockerfile
+mvnw
+mvnw.cmd
+pom.xml
+src
+target
+FIN

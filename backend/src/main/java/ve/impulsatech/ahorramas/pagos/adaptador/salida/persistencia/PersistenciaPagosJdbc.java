@@ -212,6 +212,19 @@ class PersistenciaPagosJdbc implements Repositorio {
     }
 
     @Override
+    public long insertarArchivoEnCuarentena(LocalDate fecha, ArchivoLiquidacion a, OffsetDateTime recepcion) {
+        // Contenido no confiable: se normaliza lo que el esquema exige para que la cuarentena nunca falle al registrarse.
+        String hash = a.hashArchivo() != null && a.hashArchivo().matches("[0-9a-fA-F]{64}") ? a.hashArchivo() : "0".repeat(64);
+        String nombre = a.nombreArchivo() == null ? "(sin nombre)" : a.nombreArchivo().substring(0, Math.min(120, a.nombreArchivo().length()));
+        return jdbc.sql("""
+                INSERT INTO pagos.archivo_liquidacion (fecha_liquidacion, fecha_hora_recepcion, nombre_archivo, hash_archivo, total_registros,
+                    monto_total_cts, estatus)
+                VALUES (:f, :r, :n, :h, :t, :m, 'hash_invalido') RETURNING id_archivo
+                """).param("f", fecha).param("r", recepcion).param("n", nombre).param("h", hash)
+                .param("t", Math.max(0, a.totalRegistros())).param("m", a.montoTotalCts()).query(Long.class).single();
+    }
+
+    @Override
     public void actualizarEstatusArchivo(long idArchivo, String estatus) {
         jdbc.sql("UPDATE pagos.archivo_liquidacion SET estatus = :e WHERE id_archivo = :id").param("e", estatus).param("id", idArchivo).update();
     }

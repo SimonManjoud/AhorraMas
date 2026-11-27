@@ -1,0 +1,627 @@
+### corrida EG mutantes: E G
+213c213
+<              WHERE r.estatus = 'activa' AND m.estatus = 'activa' AND r.tipo = :v ORDER BY r.id_regla
+---
+>              WHERE m.estatus = 'activa' AND r.tipo = :v ORDER BY r.id_regla
+39c39
+<             "SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE id_usuario = :d");
+---
+>             "SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE id_comercio = :d");
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< ve.impulsatech.ahorramas:nucleo >-------------------
+[INFO] Building Ahorra+ · Núcleo (monolito modular) 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ nucleo ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 13 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ nucleo ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 149 source files with javac [debug parameters release 21] to target\classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] Extracting Javadoc into C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\snap-sql-r2-auditor-claude\backend\.\target\generated-spring-modulith\javadoc.json.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ nucleo ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ nucleo ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 38 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/snap-sql-r2-auditor-claude/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/snap-sql-r2-auditor-claude/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ nucleo ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest
+10:36:03.102 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest]: PersistenciaSqlLiteralIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:36:03.280 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest
+10:36:03.355 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest]: PersistenciaSqlLiteralIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:36:03.356 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:36:03.358 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-27T10:36:05.641-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-27T10:36:05.657-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-27T10:36:05.658-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-27T10:36:05.736-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1975 ms
+2026-11-27T10:36:06.038-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Detected a Windows x86_64 system
+2026-11-27T10:36:06.040-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : Detected distribution: 'Unknown'
+2026-11-27T10:36:06.041-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : System specific postgres binaries found: 'postgres-windows-x86_64.txz'
+2026-11-27T10:36:06.093-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Postgres binaries at C:\Users\sebas\AppData\Local\Temp\embedded-pg\PG-7b46dbb0e32fefa900a5cf6b05d7f9ad
+2026-11-27T10:36:06.183-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : Los archivos de este cluster ser?n de propiedad del usuario ?sebas?.
+2026-11-27T10:36:06.184-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : Este usuario tambi?n debe ser quien ejecute el proceso servidor.
+2026-11-27T10:36:06.184-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:36:06.184-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : El cluster ser? inicializado con configuraci?n regional ?Spanish_Venezuela.1252?.
+2026-11-27T10:36:06.185-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : La configuraci?n de b?squeda en texto ha sido definida a ?spanish?.
+2026-11-27T10:36:06.185-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:36:06.185-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : Las sumas de verificaci?n en p?ginas de datos han sido desactivadas.
+2026-11-27T10:36:06.185-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:36:06.185-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : corrigiendo permisos en el directorio existente C:/Users/sebas/AppData/Local/Temp/epg375619470668908921 ... hecho
+2026-11-27T10:36:06.189-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando subdirectorios ... hecho
+2026-11-27T10:36:06.189-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando implementaci?n de memoria compartida din?mica ... windows
+2026-11-27T10:36:06.233-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?max_connections? ... 100
+2026-11-27T10:36:06.280-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?shared_buffers? ... 128MB
+2026-11-27T10:36:06.283-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el huso horario por omisi?n ... America/Caracas
+2026-11-27T10:36:06.287-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando archivos de configuraci?n ... hecho
+2026-11-27T10:36:06.758-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : ejecutando script de inicio (bootstrap) ... hecho
+2026-11-27T10:36:07.613-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : realizando inicializaci?n post-bootstrap ... hecho
+2026-11-27T10:36:08.530-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : sincronizando los datos a disco ... hecho
+2026-11-27T10:36:08.530-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:36:08.530-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : Completado. Ahora puede iniciar el servidor de bases de datos usando:
+2026-11-27T10:36:08.530-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:36:08.530-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      :     ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\embedded^-pg^\PG^-7b46dbb0e32fefa900a5cf6b05d7f9ad^\bin^\pg^_ctl^" -D ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\epg375619470668908921^" -l archivo_de_registro start
+2026-11-27T10:36:08.530-04:00  INFO 47192 --- [ahorra-mas-nucleo] [itdb:pid(34232)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:36:08.535-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 14623a5c-15a5-4730-9ec2-f49882c74d9c initdb completed in 00:00:02.439
+2026-11-27T10:36:08.543-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 14623a5c-15a5-4730-9ec2-f49882c74d9c postmaster started as Process[pid=6992, exitValue="not exited"] on port 61187.  Waiting up to PT10S for server startup to finish.
+2026-11-27T10:36:08.677-04:00  INFO 47192 --- [ahorra-mas-nucleo] [tgres:pid(6992)] i.z.t.d.p.embedded.EmbeddedPostgres      : esperando que el servidor se inicie....2026-11-27 10:36:08.678 -04 [21840] LOG:  iniciando PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2026-11-27T10:36:08.684-04:00  INFO 47192 --- [ahorra-mas-nucleo] [tgres:pid(6992)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:36:08.684 -04 [21840] LOG:  escuchando en la direcci?n IPv6 ?::1?, port 61187
+2026-11-27T10:36:08.684-04:00  INFO 47192 --- [ahorra-mas-nucleo] [tgres:pid(6992)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:36:08.684 -04 [21840] LOG:  escuchando en la direcci?n IPv4 ?127.0.0.1?, port 61187
+2026-11-27T10:36:08.725-04:00  INFO 47192 --- [ahorra-mas-nucleo] [tgres:pid(6992)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:36:08.725 -04 [7616] LOG:  el sistema de bases de datos fue apagado en 2026-11-27 10:36:07 -04
+2026-11-27T10:36:08.747-04:00  INFO 47192 --- [ahorra-mas-nucleo] [tgres:pid(6992)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:36:08.747 -04 [21840] LOG:  el sistema de bases de datos est? listo para aceptar conexiones
+2026-11-27T10:36:08.815-04:00  INFO 47192 --- [ahorra-mas-nucleo] [tgres:pid(6992)] i.z.t.d.p.embedded.EmbeddedPostgres      :  listo
+2026-11-27T10:36:08.816-04:00  INFO 47192 --- [ahorra-mas-nucleo] [tgres:pid(6992)] i.z.t.d.p.embedded.EmbeddedPostgres      : servidor iniciado
+2026-11-27T10:36:08.880-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 14623a5c-15a5-4730-9ec2-f49882c74d9c postmaster startup finished in 00:00:00.342
+2026-11-27T10:36:08.885-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Starting...
+2026-11-27T10:36:08.927-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.pool.HikariPool        : ahorra-embebido - Added connection org.postgresql.jdbc.PgConnection@5e7e7a7e
+2026-11-27T10:36:08.929-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Start completed.
+2026-11-27T10:36:09.066-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:61187/postgres?user=postgres (PostgreSQL 17.6)
+2026-11-27T10:36:09.131-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-11-27T10:36:09.134-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.029s)
+2026-11-27T10:36:09.143-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-11-27T10:36:09.177-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-11-27T10:36:09.188-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - esquemas y auditoria"
+2026-11-27T10:36:09.223-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - identidad"
+2026-11-27T10:36:09.265-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - consolidacion"
+2026-11-27T10:36:09.324-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - pagos"
+2026-11-27T10:36:09.373-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - perfil ia"
+2026-11-27T10:36:09.402-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - cofre protector"
+2026-11-27T10:36:09.448-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - puntos"
+2026-11-27T10:36:09.489-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - backoffice y notificaciones"
+2026-11-27T10:36:09.522-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - datos semilla"
+2026-11-27T10:36:09.542-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - marca tarjeta"
+2026-11-27T10:36:09.546-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - version modelo honesta"
+2026-11-27T10:36:09.551-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"
+2026-11-27T10:36:09.556-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "public", now at version v12 (execution time 00:00.302s)
+2026-11-27T10:36:10.779-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-27T10:36:10.830-04:00  INFO 47192 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 61216 (http) with context path '/'
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\sebas\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-11-27T10:36:11.621-04:00  INFO 47192 --- [ahorra-mas-nucleo] [omcat-handler-0] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-27T10:36:11.621-04:00  INFO 47192 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-27T10:36:11.622-04:00  INFO 47192 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-11-27T10:36:11.867-04:00 ERROR 47192 --- [ahorra-mas-nucleo] [         task-1] .a.i.SimpleAsyncUncaughtExceptionHandler : Unexpected exception occurred invoking async method: void ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alRegistrarUsuario(ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$UsuarioRegistrado)
+
+org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 1, actual 0
+	at org.springframework.dao.support.DataAccessUtils.requiredSingleResult(DataAccessUtils.java:168) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.jdbc.core.simple.JdbcClient$MappedQuerySpec.single(JdbcClient.java:452) ~[spring-jdbc-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuenta(PersistenciaPuntosJdbc.java:64) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuentaUsuario(PersistenciaPuntosJdbc.java:49) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc$$SpringCGLIB$$0.cuentaUsuario(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.abrirCuenta(ServicioPuntos.java:45) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos$$SpringCGLIB$$0.abrirCuenta(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alRegistrarUsuario(OyentesPuntos.java:27) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.modulith.events.support.CompletionRegisteringAdvisor$CompletionRegisteringMethodInterceptor.invoke(CompletionRegisteringAdvisor.java:192) ~[spring-modulith-events-core-2.1.2.jar:2.1.2]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.interceptor.AsyncExecutionInterceptor.lambda$invoke$0(AsyncExecutionInterceptor.java:112) ~[spring-aop-7.0.10.jar:7.0.10]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329) ~[na:na]
+
+2026-11-27T10:36:32.049-04:00 ERROR 47192 --- [ahorra-mas-nucleo] [         task-3] .a.i.SimpleAsyncUncaughtExceptionHandler : Unexpected exception occurred invoking async method: void ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alRegistrarUsuario(ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$UsuarioRegistrado)
+
+org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 1, actual 0
+	at org.springframework.dao.support.DataAccessUtils.requiredSingleResult(DataAccessUtils.java:168) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.jdbc.core.simple.JdbcClient$MappedQuerySpec.single(JdbcClient.java:452) ~[spring-jdbc-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuenta(PersistenciaPuntosJdbc.java:64) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuentaUsuario(PersistenciaPuntosJdbc.java:49) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc$$SpringCGLIB$$0.cuentaUsuario(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.abrirCuenta(ServicioPuntos.java:45) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos$$SpringCGLIB$$0.abrirCuenta(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alRegistrarUsuario(OyentesPuntos.java:27) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.modulith.events.support.CompletionRegisteringAdvisor$CompletionRegisteringMethodInterceptor.invoke(CompletionRegisteringAdvisor.java:192) ~[spring-modulith-events-core-2.1.2.jar:2.1.2]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.interceptor.AsyncExecutionInterceptor.lambda$invoke$0(AsyncExecutionInterceptor.java:112) ~[spring-aop-7.0.10.jar:7.0.10]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329) ~[na:na]
+
+2026-11-27T10:36:32.227-04:00 ERROR 47192 --- [ahorra-mas-nucleo] [        task-10] .a.i.SimpleAsyncUncaughtExceptionHandler : Unexpected exception occurred invoking async method: void ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alRegistrarUsuario(ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$UsuarioRegistrado)
+
+org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 1, actual 0
+	at org.springframework.dao.support.DataAccessUtils.requiredSingleResult(DataAccessUtils.java:168) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.jdbc.core.simple.JdbcClient$MappedQuerySpec.single(JdbcClient.java:452) ~[spring-jdbc-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuenta(PersistenciaPuntosJdbc.java:64) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuentaUsuario(PersistenciaPuntosJdbc.java:49) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc$$SpringCGLIB$$0.cuentaUsuario(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.abrirCuenta(ServicioPuntos.java:45) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos$$SpringCGLIB$$0.abrirCuenta(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alRegistrarUsuario(OyentesPuntos.java:27) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.modulith.events.support.CompletionRegisteringAdvisor$CompletionRegisteringMethodInterceptor.invoke(CompletionRegisteringAdvisor.java:192) ~[spring-modulith-events-core-2.1.2.jar:2.1.2]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.interceptor.AsyncExecutionInterceptor.lambda$invoke$0(AsyncExecutionInterceptor.java:112) ~[spring-aop-7.0.10.jar:7.0.10]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329) ~[na:na]
+
+2026-11-27T10:36:32.580-04:00 ERROR 47192 --- [ahorra-mas-nucleo] [        task-17] .a.i.SimpleAsyncUncaughtExceptionHandler : Unexpected exception occurred invoking async method: void ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alRegistrarUsuario(ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$UsuarioRegistrado)
+
+org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 1, actual 0
+	at org.springframework.dao.support.DataAccessUtils.requiredSingleResult(DataAccessUtils.java:168) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.jdbc.core.simple.JdbcClient$MappedQuerySpec.single(JdbcClient.java:452) ~[spring-jdbc-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuenta(PersistenciaPuntosJdbc.java:64) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuentaUsuario(PersistenciaPuntosJdbc.java:49) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc$$SpringCGLIB$$0.cuentaUsuario(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.abrirCuenta(ServicioPuntos.java:45) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos$$SpringCGLIB$$0.abrirCuenta(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alRegistrarUsuario(OyentesPuntos.java:27) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.modulith.events.support.CompletionRegisteringAdvisor$CompletionRegisteringMethodInterceptor.invoke(CompletionRegisteringAdvisor.java:192) ~[spring-modulith-events-core-2.1.2.jar:2.1.2]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.interceptor.AsyncExecutionInterceptor.lambda$invoke$0(AsyncExecutionInterceptor.java:112) ~[spring-aop-7.0.10.jar:7.0.10]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329) ~[na:na]
+
+2026-11-27T10:36:32.733-04:00 ERROR 47192 --- [ahorra-mas-nucleo] [        task-24] .a.i.SimpleAsyncUncaughtExceptionHandler : Unexpected exception occurred invoking async method: void ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alAportar(ve.impulsatech.ahorramas.cofre.api.EventosCofre$AporteRegistrado)
+
+org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 1, actual 0
+	at org.springframework.dao.support.DataAccessUtils.requiredSingleResult(DataAccessUtils.java:168) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.jdbc.core.simple.JdbcClient$MappedQuerySpec.single(JdbcClient.java:452) ~[spring-jdbc-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuenta(PersistenciaPuntosJdbc.java:64) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuentaUsuario(PersistenciaPuntosJdbc.java:49) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc$$SpringCGLIB$$0.cuentaUsuario(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.abrirCuenta(ServicioPuntos.java:45) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.acreditar(ServicioPuntos.java:69) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.acreditarDesdeSistema(ServicioPuntos.java:54) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos$$SpringCGLIB$$0.acreditarDesdeSistema(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alAportar(OyentesPuntos.java:32) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.modulith.events.support.CompletionRegisteringAdvisor$CompletionRegisteringMethodInterceptor.invoke(CompletionRegisteringAdvisor.java:192) ~[spring-modulith-events-core-2.1.2.jar:2.1.2]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.interceptor.AsyncExecutionInterceptor.lambda$invoke$0(AsyncExecutionInterceptor.java:112) ~[spring-aop-7.0.10.jar:7.0.10]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329) ~[na:na]
+
+2026-11-27T10:36:32.737-04:00 ERROR 47192 --- [ahorra-mas-nucleo] [        task-25] .a.i.SimpleAsyncUncaughtExceptionHandler : Unexpected exception occurred invoking async method: void ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alAportar(ve.impulsatech.ahorramas.cofre.api.EventosCofre$AporteRegistrado)
+
+org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 1, actual 0
+	at org.springframework.dao.support.DataAccessUtils.requiredSingleResult(DataAccessUtils.java:168) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.jdbc.core.simple.JdbcClient$MappedQuerySpec.single(JdbcClient.java:452) ~[spring-jdbc-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuenta(PersistenciaPuntosJdbc.java:64) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuentaUsuario(PersistenciaPuntosJdbc.java:49) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc$$SpringCGLIB$$0.cuentaUsuario(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.abrirCuenta(ServicioPuntos.java:45) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.acreditar(ServicioPuntos.java:69) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.acreditarDesdeSistema(ServicioPuntos.java:54) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos$$SpringCGLIB$$0.acreditarDesdeSistema(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alAportar(OyentesPuntos.java:32) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.modulith.events.support.CompletionRegisteringAdvisor$CompletionRegisteringMethodInterceptor.invoke(CompletionRegisteringAdvisor.java:192) ~[spring-modulith-events-core-2.1.2.jar:2.1.2]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.interceptor.AsyncExecutionInterceptor.lambda$invoke$0(AsyncExecutionInterceptor.java:112) ~[spring-aop-7.0.10.jar:7.0.10]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329) ~[na:na]
+
+2026-11-27T10:36:32.749-04:00 ERROR 47192 --- [ahorra-mas-nucleo] [        task-26] .a.i.SimpleAsyncUncaughtExceptionHandler : Unexpected exception occurred invoking async method: void ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alAportar(ve.impulsatech.ahorramas.cofre.api.EventosCofre$AporteRegistrado)
+
+org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 1, actual 0
+	at org.springframework.dao.support.DataAccessUtils.requiredSingleResult(DataAccessUtils.java:168) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.jdbc.core.simple.JdbcClient$MappedQuerySpec.single(JdbcClient.java:452) ~[spring-jdbc-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuenta(PersistenciaPuntosJdbc.java:64) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuentaUsuario(PersistenciaPuntosJdbc.java:49) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc$$SpringCGLIB$$0.cuentaUsuario(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.abrirCuenta(ServicioPuntos.java:45) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.acreditar(ServicioPuntos.java:69) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.acreditarDesdeSistema(ServicioPuntos.java:54) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos$$SpringCGLIB$$0.acreditarDesdeSistema(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alAportar(OyentesPuntos.java:32) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.modulith.events.support.CompletionRegisteringAdvisor$CompletionRegisteringMethodInterceptor.invoke(CompletionRegisteringAdvisor.java:192) ~[spring-modulith-events-core-2.1.2.jar:2.1.2]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.interceptor.AsyncExecutionInterceptor.lambda$invoke$0(AsyncExecutionInterceptor.java:112) ~[spring-aop-7.0.10.jar:7.0.10]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329) ~[na:na]
+
+2026-11-27T10:36:32.755-04:00 ERROR 47192 --- [ahorra-mas-nucleo] [        task-27] .a.i.SimpleAsyncUncaughtExceptionHandler : Unexpected exception occurred invoking async method: void ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alAportar(ve.impulsatech.ahorramas.cofre.api.EventosCofre$AporteRegistrado)
+
+org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 1, actual 0
+	at org.springframework.dao.support.DataAccessUtils.requiredSingleResult(DataAccessUtils.java:168) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.jdbc.core.simple.JdbcClient$MappedQuerySpec.single(JdbcClient.java:452) ~[spring-jdbc-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuenta(PersistenciaPuntosJdbc.java:64) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuentaUsuario(PersistenciaPuntosJdbc.java:49) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc$$SpringCGLIB$$0.cuentaUsuario(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.abrirCuenta(ServicioPuntos.java:45) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.acreditar(ServicioPuntos.java:69) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.acreditarDesdeSistema(ServicioPuntos.java:54) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos$$SpringCGLIB$$0.acreditarDesdeSistema(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alAportar(OyentesPuntos.java:32) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.modulith.events.support.CompletionRegisteringAdvisor$CompletionRegisteringMethodInterceptor.invoke(CompletionRegisteringAdvisor.java:192) ~[spring-modulith-events-core-2.1.2.jar:2.1.2]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.interceptor.AsyncExecutionInterceptor.lambda$invoke$0(AsyncExecutionInterceptor.java:112) ~[spring-aop-7.0.10.jar:7.0.10]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329) ~[na:na]
+
+2026-11-27T10:36:32.761-04:00 ERROR 47192 --- [ahorra-mas-nucleo] [        task-28] .a.i.SimpleAsyncUncaughtExceptionHandler : Unexpected exception occurred invoking async method: void ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alAportar(ve.impulsatech.ahorramas.cofre.api.EventosCofre$AporteRegistrado)
+
+org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 1, actual 0
+	at org.springframework.dao.support.DataAccessUtils.requiredSingleResult(DataAccessUtils.java:168) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.jdbc.core.simple.JdbcClient$MappedQuerySpec.single(JdbcClient.java:452) ~[spring-jdbc-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuenta(PersistenciaPuntosJdbc.java:64) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc.cuentaUsuario(PersistenciaPuntosJdbc.java:49) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.dao.support.PersistenceExceptionTranslationInterceptor.invoke(PersistenceExceptionTranslationInterceptor.java:135) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.adaptador.salida.persistencia.PersistenciaPuntosJdbc$$SpringCGLIB$$0.cuentaUsuario(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.abrirCuenta(ServicioPuntos.java:45) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.acreditar(ServicioPuntos.java:69) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos.acreditarDesdeSistema(ServicioPuntos.java:54) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntos$$SpringCGLIB$$0.acreditarDesdeSistema(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alAportar(OyentesPuntos.java:32) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.modulith.events.support.CompletionRegisteringAdvisor$CompletionRegisteringMethodInterceptor.invoke(CompletionRegisteringAdvisor.java:192) ~[spring-modulith-events-core-2.1.2.jar:2.1.2]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.interceptor.AsyncExecutionInterceptor.lambda$invoke$0(AsyncExecutionInterceptor.java:112) ~[spring-aop-7.0.10.jar:7.0.10]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329) ~[na:na]
+
+[ERROR] Tests run: 3, Failures: 2, Errors: 1, Skipped: 0, Time elapsed: 29.75 s <<< FAILURE! -- in ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest.lasCuentasDePuntosSeAbrenUnaVezPorDuenoComoAntes -- Time elapsed: 20.91 s <<< ERROR!
+org.awaitility.core.ConditionTimeoutException: 
+Assertion condition defined as a Lambda expression in ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest 
+expected: 1L
+ but was: 0L within 20 seconds.
+	at org.awaitility.core.ConditionAwaiter.await(ConditionAwaiter.java:167)
+	at org.awaitility.core.AssertionCondition.await(AssertionCondition.java:119)
+	at org.awaitility.core.AssertionCondition.await(AssertionCondition.java:31)
+	at org.awaitility.core.ConditionFactory.until(ConditionFactory.java:1160)
+	at org.awaitility.core.ConditionFactory.untilAsserted(ConditionFactory.java:790)
+	at ve.impulsatech.ahorramas.soporte.PruebaIntegracion.esperar(PruebaIntegracion.java:106)
+	at ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest.lasCuentasDePuntosSeAbrenUnaVezPorDuenoComoAntes(PersistenciaSqlLiteralIntegracionTest.java:117)
+Caused by: org.opentest4j.AssertionFailedError: 
+expected: 1L
+ but was: 0L
+	at ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest.lambda$lasCuentasDePuntosSeAbrenUnaVezPorDuenoComoAntes$6(PersistenciaSqlLiteralIntegracionTest.java:118)
+
+[ERROR] ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest.lasReglasActivasSeFiltranPorUsuarioYPorTipoComoAntes -- Time elapsed: 0.532 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting
+  [1L, 3L, 6L]
+not to contain
+  [2L, 4L, 5L, 6L]
+but found
+  [6L]
+
+	at ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest.lasReglasActivasSeFiltranPorUsuarioYPorTipoComoAntes(PersistenciaSqlLiteralIntegracionTest.java:73)
+
+[ERROR] ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest.unaReglaQuincenalPausadaNoEscribeEnElLedgerDelCofre -- Time elapsed: 0.243 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[la regla pausada no escribe en el ledger] 
+expected: 0L
+ but was: 1L
+	at ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest.unaReglaQuincenalPausadaNoEscribeEnElLedgerDelCofre(PersistenciaSqlLiteralIntegracionTest.java:102)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasReglasActivasSeFiltranPorUsuarioYPorTipoComoAntes:73 
+Expecting
+  [1L, 3L, 6L]
+not to contain
+  [2L, 4L, 5L, 6L]
+but found
+  [6L]
+
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.unaReglaQuincenalPausadaNoEscribeEnElLedgerDelCofre:102 [la regla pausada no escribe en el ledger] 
+expected: 0L
+ but was: 1L
+[ERROR] Errors: 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasCuentasDePuntosSeAbrenUnaVezPorDuenoComoAntes:117->PruebaIntegracion.esperar:106 » ConditionTimeout Assertion condition defined as a Lambda expression in ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest 
+expected: 1L
+ but was: 0L within 20 seconds.
+[INFO] 
+[ERROR] Tests run: 3, Failures: 2, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  40.326 s
+[INFO] Finished at: 2026-11-27T10:36:34-04:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project nucleo: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\snap-sql-r2-auditor-claude\backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+exit=1
+restaurado: 7b84f89fd92e6648 4c30e401625b71ee

@@ -25,7 +25,7 @@ import '../features/puntos/domain/puntos.dart';
 /// * Pagos TDC: si los céntimos del monto son `77` (p. ej. `Bs 1.000,77`) el pago queda
 ///   `EN_VERIFICACION` y pasa a `CAPTURADO` tras consultarlo un par de veces; si supera el
 ///   saldo de la cuenta origen queda `RECHAZADO`. La misma `Idempotency-Key` devuelve el
-///   mismo pago.
+///   mismo pago; una clave que no es un UUID canónico da `400 IDEMPOTENCY_KEY_INVALIDA` sin crear nada.
 /// * Vincular bancos: abrir la `urlAutorizacion` (falsa) activa el consentimiento.
 class FakeApi
     implements
@@ -1164,13 +1164,41 @@ class FakeApi
     );
   }
 
+  /// U-31 (paridad con `ClaveIdempotencia` del núcleo): UUID canónico, `8-4-4-4-12` hexadecimal en minúsculas.
+  static final RegExp _uuidCanonico = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+
+  /// Como `String.trim()` de Java en el núcleo: quita solo los caracteres de control y el espacio (≤ U+0020) de los extremos.
+  static String _recortarComoNucleo(String s) {
+    var i = 0;
+    var j = s.length;
+    while (i < j && s.codeUnitAt(i) <= 0x20) {
+      i++;
+    }
+    while (j > i && s.codeUnitAt(j - 1) <= 0x20) {
+      j--;
+    }
+    return s.substring(i, j);
+  }
+
   @override
   Future<Pago> pagar(SolicitudPagoTdc s, {required String idempotencyKey, required String stepUp}) async {
     await _esperar();
-    final existente = _pagosPorClave[idempotencyKey];
+    // Orden: cabecera presente → step-up (adaptador web) → gramática de la clave → reintento → controles. Igual que el núcleo
+    // salvo una diferencia conocida (AC-04, documentada en R8): aquí una cabecera presente pero VACÍA se trata como ausente
+    // (400 IDEMPOTENCY_KEY_REQUERIDA antes del step-up); el núcleo solo resuelve antes la cabecera ausente, y con una vacía
+    // pide primero el step-up (401). Sin impacto real: la app siempre envía un UUID.
+    final clave = _recortarComoNucleo(idempotencyKey);
+    if (clave.isEmpty) {
+      throw _err(400, 'IDEMPOTENCY_KEY_REQUERIDA', 'Todo pago requiere la cabecera Idempotency-Key');
+    }
+    _requiereStepUp(stepUp, NivelStepUp.pinOtp);
+    if (!_uuidCanonico.hasMatch(clave)) {
+      throw _err(400, 'IDEMPOTENCY_KEY_INVALIDA',
+          'La Idempotency-Key debe ser un UUID en forma canónica (8-4-4-4-12, hexadecimal en minúsculas)');
+    }
+    final existente = _pagosPorClave[clave];
     if (existente != null) return existente.dominio(conHistorial: true);
     _requiereKyc();
-    _requiereStepUp(stepUp, NivelStepUp.pinOtp);
     if (!s.beneficiarioConfirmado) {
       throw _err(422, 'REGLA_NEGOCIO', 'Debes confirmar el beneficiario.');
     }
@@ -1216,7 +1244,7 @@ class FakeApi
       if (p.esPuntual!) _sumarPuntos(50, 'pago_puntual', 'Pago puntual TDC •••• ${tarjeta.ultimos4}');
     }
     _pagos.add(p);
-    _pagosPorClave[idempotencyKey] = p;
+    _pagosPorClave[clave] = p;
     return p.dominio(conHistorial: true);
   }
 
@@ -1324,36 +1352,90 @@ class FakeApi
   // ---------------------------------------------------------------------------
   // Asistente IA
   // ---------------------------------------------------------------------------
+  /// Rasgos financieros FIJOS del modo demo (no hay movimientos reales que analizar): rango de ingreso `R3` (neutro: ni la
+  /// penalización de R1/R2 ni el +1 de R4/R5) y volatilidad del saldo 1 000 pb (< 3 000: sin penalización). Las metas
+  /// activas salen del estado del fake (no cambian el perfil en `reglas-1.2`).
+  static const rangoIngresoDemo = 'R3';
+  static const volatilidadSaldoPbDemo = 1000;
+
+  /// Réplica de `ClasificadorPerfil.clasificar` (`reglas-1.2`) del núcleo: mismo puntaje, umbrales, distribución y regla.
+  /// Ronda 2 · C-04 (U-06): antes el fake clasificaba solo por tolerancia con otros instrumentos y porcentajes.
+  static (String perfil, int puntaje, List<(String, int)> distribucionPb, int reglaPb) clasificarReglas12({
+    required String objetivoPrincipal,
+    required int horizonteMeses,
+    required String toleranciaRiesgo,
+    String rangoIngreso = rangoIngresoDemo,
+    int volatilidadSaldoPb = volatilidadSaldoPbDemo,
+  }) {
+    var puntaje = switch (objetivoPrincipal) { 'proteger' => 0, 'meta_corta' => 1, _ => 2 };
+    puntaje += horizonteMeses <= 6 ? 0 : (horizonteMeses <= 24 ? 1 : 2);
+    puntaje += switch (toleranciaRiesgo) { 'baja' => 0, 'media' => 1, _ => 2 };
+    puntaje += switch (rangoIngreso) { 'R1' || 'R2' => -1, 'R4' || 'R5' => 1, _ => 0 };
+    if (volatilidadSaldoPb >= 3000) puntaje -= 1;
+    final perfil = puntaje <= 2 ? 'conservador' : (puntaje <= 4 ? 'moderado' : 'dinamico');
+    final dist = switch (perfil) {
+      'conservador' => const [('Bs', 1000), ('USD', 6000), ('stablecoin', 1000), ('plazo fijo', 2000)],
+      'moderado' => const [('Bs', 1000), ('USD', 4500), ('stablecoin', 2500), ('plazo fijo', 2000)],
+      _ => const [('Bs', 500), ('USD', 3500), ('stablecoin', 4500), ('plazo fijo', 1500)],
+    };
+    final regla = switch (perfil) { 'conservador' => 800, 'moderado' => 1200, _ => 1500 };
+    return (perfil, puntaje, dist, regla);
+  }
+
+  /// Nivel de riesgo de cada instrumento, como en `V9__datos_semilla.sql:57-58`.
+  static const nivelRiesgoInstrumento = {'Bs': 'medio', 'USD': 'bajo', 'stablecoin': 'medio', 'plazo fijo': 'bajo'};
+
+  /// Porcentaje es-VE desde puntos básicos con aritmética entera (igual que `ClasificadorPerfil.porcentaje`): 800 → "8 %".
+  static String porcentajeEsVe(int pb) {
+    final enteros = pb ~/ 100;
+    final centesimas = pb % 100;
+    return centesimas == 0 ? '$enteros %' : '$enteros,${centesimas.toString().padLeft(2, '0')} %';
+  }
+
+  /// Misma explicación de respaldo determinista que el núcleo (`ClasificadorPerfil.explicacionRespaldo`): en modo demo no hay LLM.
+  static String explicacionRespaldoReglas12(String perfil, List<(String, int)> dist, int reglaPb, Cuestionario c) {
+    final nombre = perfil == 'dinamico' ? 'dinámico' : perfil;
+    final partes = [for (final d in dist) '${porcentajeEsVe(d.$2)} en ${d.$1}'];
+    final distribucion = partes.length == 1
+        ? partes.first
+        : '${partes.sublist(0, partes.length - 1).join(', ')} y ${partes.last}';
+    final divisas = dist.where((d) => d.$1 == 'USD' || d.$1 == 'stablecoin').fold<int>(0, (s, d) => s + d.$2);
+    return 'Tu perfil es $nombre porque tu objetivo es «${c.objetivoPrincipal.replaceAll('_', ' ')}» a ${c.horizonteMeses} '
+        '${c.horizonteMeses == 1 ? 'mes' : 'meses'} con tolerancia ${c.toleranciaRiesgo}. '
+        'La distribución sugerida es $distribucion. '
+        '${divisas > 5000 ? 'La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. ' : ''}'
+        'También sugerimos apartar ${porcentajeEsVe(reglaPb)} de cada ingreso. '
+        'Es una simulación informativa, no asesoría financiera.';
+  }
+
   @override
   Future<Evaluacion> evaluar(Cuestionario c) async {
     await _esperar();
     _requiereSesion();
-    final (perfil, dist, pct) = switch (c.toleranciaRiesgo) {
-      'alta' => ('dinamico', const [('USD', 4000, 'bajo'), ('USDT', 4500, 'medio'), ('Bs (liquidez)', 1500, 'alto')], 2000),
-      'media' => ('moderado', const [('USD', 5500, 'bajo'), ('USDT', 3000, 'medio'), ('Bs (liquidez)', 1500, 'alto')], 1500),
-      _ => ('conservador', const [('USD', 7000, 'bajo'), ('USDT', 2000, 'medio'), ('Bs (liquidez)', 1000, 'alto')], 1000),
-    };
-    final objetivo = switch (c.objetivoPrincipal) {
-      'meta_corta' => 'alcanzar una meta cercana',
-      'crecer' => 'hacer crecer tu ahorro',
-      _ => 'proteger tu dinero de la devaluación',
-    };
+    final (perfil, _, dist, pct) = clasificarReglas12(
+        objetivoPrincipal: c.objetivoPrincipal, horizonteMeses: c.horizonteMeses, toleranciaRiesgo: c.toleranciaRiesgo);
+    // El núcleo devuelve la distribución ordenada por porcentaje descendente (PersistenciaPerfilJdbc: ORDER BY porcentaje_pb DESC)
+    // (desempate por posición original: List.sort de Dart no es estable)
+    final indexada = [for (var i = 0; i < dist.length; i++) (i, dist[i])]
+      ..sort((a, b) {
+        final porPb = b.$2.$2.compareTo(a.$2.$2);
+        return porPb != 0 ? porPb : a.$1.compareTo(b.$1);
+      });
+    final ordenada = [for (final e in indexada) e.$2];
     final rec = Recomendacion(
       idRecomendacion: _id(),
       estatus: 'propuesta',
-      explicacion:
-          'Como tu prioridad es $objetivo en ${c.horizonteMeses} meses y tu tolerancia al riesgo es '
-          '${c.toleranciaRiesgo}, te sugerimos mantener la mayor parte de tu cofre en dólares a tasa '
-          'BCV y apartar automáticamente el ${Dinero.porcentajePb(pct)} de cada ingreso. Así conviertes '
-          'tu meta en pasos pequeños y te anticipas a la devaluación.',
+      explicacion: explicacionRespaldoReglas12(perfil, dist, pct, c),
       distribucion: [
-        for (final d in dist)
-          ParticipacionInstrumento(instrumento: d.$1, porcentajePb: d.$2, nivelRiesgo: d.$3),
+        for (final d in ordenada)
+          ParticipacionInstrumento(instrumento: d.$1, porcentajePb: d.$2, nivelRiesgo: nivelRiesgoInstrumento[d.$1]!),
       ],
       reglaSugerida: SolicitudRegla.pctIngreso(pct),
-      versionModelo: 'reglas-1.2 / modelo-0.3 (demo)',
-      disclaimer: 'Recomendación orientativa generada con reglas e IA sobre datos seudonimizados. '
-          'Simulación informativa, no asesoría financiera.',
+      versionModelo: 'reglas-1.2 / sim-llm-1.0 (demo)',
+      // Mismo aviso que el núcleo (AsistentePerfil.DISCLAIMER): reglas versionadas + LLM simulado que solo redacta.
+      disclaimer: 'Recomendación orientativa calculada con reglas versionadas; un asistente de lenguaje (simulado) solo '
+          'redacta la explicación con datos seudonimizados. Simulación informativa: no constituye asesoría financiera. '
+          'Ahorra+ nunca mueve tu dinero sin tu aprobación.',
       perfilResultante: perfil,
       fecha: _ahora,
     );
@@ -1377,6 +1459,10 @@ class FakeApi
       throw _err(400, 'VALIDACION', 'Confirma que entendiste la explicación.');
     }
     final r = _recomendaciones[i];
+    // Paridad con el núcleo (ronda 2 · C-02): la transición desde "propuesta" es única; una segunda decisión es 409.
+    if (r.estatus != 'propuesta') {
+      throw _err(409, 'CONFLICTO', 'La recomendación ya fue decidida');
+    }
     final estatus = aceptar ? 'aceptada' : 'rechazada';
     _recomendaciones[i] = Recomendacion(
       idRecomendacion: r.idRecomendacion,

@@ -1,0 +1,253 @@
+# =====================================================================================
+# Ahorra+ · DevSecOps: SAST · SCA + SBOM · secretos · DAST básico — R5 del ciclo 2026-11-26-s3 (ronda 2)
+# Herramientas libres ejecutadas como contenedores con versión Y digest fijos (las mismas que usa
+# scripts/devsecops_local.sh). Acciones fijadas por SHA (comentario = etiqueta, `git ls-remote` 2026-11-26).
+# Los reportes se publican como artefactos (no se suben a code scanning: el repo puede ser privado).
+#
+# Política de corte (plan D-09):
+#   sast     → falla con hallazgos de las reglas propias (.semgrep/ahorra.yml) de severidad ERROR.
+#   secretos → falla con cualquier secreto (historial y árbol del commit) que no esté exceptuado por ruta Y valor
+#              en .gitleaks.toml.
+#   sca      → falla con CVE CRITICAL que tenga versión corregida (SBOM de Maven, pubspec.lock y las imágenes que
+#              construye el job dast); el resto se reporta y se triagea.
+#   dast     → falla con alertas FAIL de .zap/reglas.tsv en la API autenticada (sesión de demo, .zap/dast_api.py) o
+#              en el baseline de /backoffice/, y si el DAST no demuestra cobertura de la API autenticada.
+# =====================================================================================
+name: devsecops
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  schedule:
+    - cron: "0 10 * * 1" # lunes 06:00 America/Caracas (10:00 UTC): CVE nuevos sobre el mismo código
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devsecops-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TZ: America/Caracas
+  IMG_SEMGREP: semgrep/semgrep:1.184.0@sha256:cc1b68266f267878b39739373ea9985b9a78e5d64497dd875c8de100b22695ed
+  IMG_GITLEAKS: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  IMG_TRIVY: aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+  IMG_ZAP: ghcr.io/zaproxy/zaproxy:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
+  CYCLONEDX: org.cyclonedx:cyclonedx-maven-plugin:2.9.3
+  SALIDA: target/devsecops
+
+jobs:
+  sast:
+    name: SAST (Semgrep CE + reglas propias)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pruebas de las reglas propias (semgrep --test)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$IMG_SEMGREP" \
+            semgrep --test --metrics=off --config .semgrep/ahorra.yml .semgrep/tests/ahorra.java
+      - name: Escaneo completo (registro + reglas propias) → SARIF y JSON, sin cortar
+        run: |
+          mkdir -p "$SALIDA" && chmod a+rwx "$SALIDA"
+          docker run --rm -v "$PWD:/src" -w /src "$IMG_SEMGREP" \
+            semgrep scan --metrics=off --disable-version-check \
+              --config p/java --config p/owasp-top-ten --config p/github-actions --config p/dockerfile \
+              --config p/javascript --config p/python --config .semgrep/ahorra.yml \
+              --sarif-output="$SALIDA/semgrep.sarif" --json-output="$SALIDA/semgrep.json" \
+              backend/src/main mocks/simuladores/src/main .github backend/Dockerfile mocks/simuladores/Dockerfile \
+              tablero-kpis scripts .zap
+      - name: Corte — reglas propias de severidad ERROR
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$IMG_SEMGREP" \
+            semgrep scan --metrics=off --disable-version-check --error --severity ERROR \
+              --config .semgrep/ahorra.yml backend/src/main mocks/simuladores/src/main
+      - name: Reportes SAST
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sast-semgrep
+          path: target/devsecops/
+          if-no-files-found: warn
+          retention-days: 90
+
+  secretos:
+    name: Secretos (Gitleaks, historial completo)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # historial completo: un secreto borrado sigue en Git
+          persist-credentials: false
+      - name: Gitleaks sobre todo el historial (valores redactados en el reporte)
+        run: |
+          mkdir -p "$SALIDA" && chmod a+rwx "$SALIDA"
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            "$IMG_GITLEAKS" git /repo --config /repo/.gitleaks.toml --redact --no-banner \
+              --report-format sarif --report-path "/repo/$SALIDA/gitleaks.sarif"
+      # Ronda 3 (E-12): la copia del árbol vive FUERA de la carpeta que se sube ($RUNNER_TEMP) y se borra con trap
+      # aunque Gitleaks falle (bash -e); el artefacto lleva solo los SARIF redactados.
+      - name: Gitleaks sobre el árbol del commit (contenido completo de los archivos versionados, sin .git)
+        if: success() || failure()
+        run: |
+          ARBOL="$RUNNER_TEMP/arbol-gitleaks"
+          trap 'rm -rf "$ARBOL"' EXIT
+          mkdir -p "$ARBOL" "$SALIDA" && chmod a+rwx "$SALIDA"
+          git ls-files -z | tar --null -cf - -T - | tar -xf - -C "$ARBOL"
+          docker run --rm -v "$ARBOL:/arbol:ro" -v "$PWD/$SALIDA:/salida" -w /arbol \
+            "$IMG_GITLEAKS" dir . --config /arbol/.gitleaks.toml --redact --no-banner \
+              --report-format sarif --report-path /salida/gitleaks-arbol.sarif
+      - name: Reporte de secretos (solo los SARIF redactados)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: secretos-gitleaks
+          path: target/devsecops/*.sarif
+          if-no-files-found: warn
+          retention-days: 90
+
+  sca:
+    name: SCA + SBOM (CycloneDX + Trivy)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: "SBOM CycloneDX (plugin invocado por coordenadas: no se modifica ningún pom.xml)"
+        run: |
+          chmod +x backend/mvnw mocks/simuladores/mvnw
+          mkdir -p "$SALIDA" && chmod a+rwx "$SALIDA"
+          (cd backend && ./mvnw -B -q "$CYCLONEDX:makeBom" -DoutputFormat=json -DoutputName=bom)
+          (cd mocks/simuladores && ./mvnw -B -q "$CYCLONEDX:makeBom" -DoutputFormat=json -DoutputName=bom)
+          cp backend/target/bom.json "$SALIDA/sbom-nucleo.cdx.json"
+          cp mocks/simuladores/target/bom.json "$SALIDA/sbom-simuladores.cdx.json"
+      - name: Trivy — reportes completos (todas las severidades, sin cortar)
+        run: |
+          T="docker run --rm -v $PWD:/src -v trivy-cache:/root/.cache -w /src $IMG_TRIVY"
+          $T sbom --no-progress --format json --output "$SALIDA/trivy-sbom-nucleo.json" "$SALIDA/sbom-nucleo.cdx.json"
+          $T sbom --no-progress --format json --output "$SALIDA/trivy-sbom-simuladores.json" "$SALIDA/sbom-simuladores.cdx.json"
+          $T fs --no-progress --scanners vuln --format json --output "$SALIDA/trivy-fs-app.json" mobile/ahorra_mas_app
+          $T config --format json --output "$SALIDA/trivy-config.json" .
+      - name: Corte — CVE CRITICAL con versión corregida disponible
+        run: |
+          T="docker run --rm -v $PWD:/src -v trivy-cache:/root/.cache -w /src $IMG_TRIVY"
+          $T sbom --no-progress --severity CRITICAL --ignore-unfixed --exit-code 1 "$SALIDA/sbom-nucleo.cdx.json"
+          $T sbom --no-progress --severity CRITICAL --ignore-unfixed --exit-code 1 "$SALIDA/sbom-simuladores.cdx.json"
+          $T fs --no-progress --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 mobile/ahorra_mas_app
+      - name: Reportes SCA
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sca-sbom-trivy
+          path: target/devsecops/
+          if-no-files-found: warn
+          retention-days: 90
+
+  dast:
+    name: DAST básico (OWASP ZAP · API autenticada con sesión de demo + baseline del backoffice)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PROYECTO: ahorra-dast
+      ZAP_PUERTO: "8091"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Levantar PostgreSQL + simuladores + núcleo (perfil docker)
+        run: |
+          mkdir -p "$SALIDA/zap" && chmod -R a+rwx "$SALIDA"
+          docker compose -p "$PROYECTO" up --build -d
+          for _ in $(seq 1 90); do
+            if curl -fsS http://localhost:8080/actuator/health | grep -q '"UP"'; then echo "núcleo arriba"; exit 0; fi
+            sleep 5
+          done
+          docker compose -p "$PROYECTO" logs --no-color nucleo | tail -200; exit 1
+      - name: Trivy — imágenes construidas (reporte completo, sin cortar)
+        run: |
+          for img in nucleo simuladores; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache \
+              -v "$PWD/$SALIDA:/salida" "$IMG_TRIVY" image --no-progress --format json \
+              --output "/salida/trivy-imagen-$img.json" "$PROYECTO-$img"
+          done
+      - name: Corte — CVE CRITICAL con versión corregida en las imágenes
+        run: |
+          for img in nucleo simuladores; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache "$IMG_TRIVY" \
+              image --no-progress --severity CRITICAL --ignore-unfixed --exit-code 1 "$PROYECTO-$img"
+          done
+      - name: ZAP en modo demonio (proxy local; clave de API efímera en un archivo del runner, nunca en la bitácora)
+        run: |
+          (umask 077 && openssl rand -hex 16 > "$RUNNER_TEMP/zap-api-key")
+          ZAP_API_KEY="$(cat "$RUNNER_TEMP/zap-api-key")"
+          docker run -d --name ahorra-zap --network host "$IMG_ZAP" zap.sh -daemon -host 127.0.0.1 -port "$ZAP_PUERTO" \
+            -config api.key="$ZAP_API_KEY" -config 'api.addrs.addr.name=.*' -config api.addrs.addr.regex=true
+          for _ in $(seq 1 60); do
+            if curl -fsS -x "http://127.0.0.1:$ZAP_PUERTO" "http://zap/JSON/core/view/version/?apikey=$ZAP_API_KEY" > /dev/null; then
+              echo "ZAP listo"; exit 0
+            fi
+            sleep 3
+          done
+          docker logs ahorra-zap 2>&1 | sed "s/$ZAP_API_KEY/<redactado>/g" | tail -100; exit 1   # E-18: sin la clave
+      - name: Poblar con la prueba de punta a punta A TRAVÉS de ZAP (datos sintéticos; urllib respeta http_proxy)
+        run: |
+          env -u no_proxy -u NO_PROXY http_proxy="http://127.0.0.1:$ZAP_PUERTO" HTTP_PROXY="http://127.0.0.1:$ZAP_PUERTO" \
+            python scripts/prueba_e2e.py --nucleo http://localhost:8080 --simuladores http://localhost:8090
+      - name: ZAP — API autenticada con sesión de demo (replacer) + umbrales de .zap/reglas.tsv + cobertura
+        run: |
+          ZAP_API_KEY="$(cat "$RUNNER_TEMP/zap-api-key")" python -I .zap/dast_api.py --zap "http://127.0.0.1:$ZAP_PUERTO" \
+            --nucleo http://localhost:8080 --reglas .zap/reglas.tsv --salida "$SALIDA/zap"
+      - name: ZAP baseline del backoffice (spider + reglas pasivas)
+        if: always()
+        run: |
+          mkdir -p "$SALIDA/zap" && cp .zap/reglas.tsv "$SALIDA/zap/" && chmod -R a+rwx "$SALIDA"
+          docker run --rm --network host -v "$PWD/$SALIDA/zap:/zap/wrk:rw" "$IMG_ZAP" \
+            zap-baseline.py -t http://localhost:8080/backoffice/ -c reglas.tsv -I \
+              -r zap-baseline.html -J zap-baseline.json -w zap-baseline.md
+      - name: Bitácoras de ZAP y de los contenedores
+        if: always()
+        run: |
+          # E-18: ZAP escribe su clave de API en su log ("Setting config api.key = …"): se redacta antes de guardarlo
+          CLAVE="$(cat "$RUNNER_TEMP/zap-api-key" 2>/dev/null || true)"
+          if [ -n "$CLAVE" ]; then
+            docker logs ahorra-zap 2>&1 | sed "s/$CLAVE/<redactado>/g" > "$SALIDA/zap-demonio.log.txt" || true
+          else
+            docker logs ahorra-zap > "$SALIDA/zap-demonio.log.txt" 2>&1 || true
+          fi
+          docker rm -f ahorra-zap > /dev/null 2>&1 || true
+          docker compose -p "$PROYECTO" logs --no-color > "$SALIDA/compose.log.txt" 2>&1 || true
+      - name: Ningún reporte contiene la clave de la API de ZAP (si la contiene, se borra y el job falla)
+        if: always()
+        run: |
+          CLAVE="$(cat "$RUNNER_TEMP/zap-api-key" 2>/dev/null || true)"
+          [ -n "$CLAVE" ] || exit 0
+          CON="$(grep -rlF -- "$CLAVE" target/devsecops || true)"
+          if [ -n "$CON" ]; then echo "$CON" | xargs rm -f; echo "Había archivos con la clave de ZAP (borrados)"; exit 1; fi
+          echo "0 archivos con la clave de ZAP"
+      - name: Reportes DAST
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dast-zap
+          path: target/devsecops/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Apagar el entorno (volúmenes propios del proyecto ahorra-dast)
+        if: always()
+        run: docker compose -p "$PROYECTO" down -v

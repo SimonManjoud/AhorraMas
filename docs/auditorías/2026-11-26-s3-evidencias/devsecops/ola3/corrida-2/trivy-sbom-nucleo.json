@@ -1,0 +1,1985 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "ReportID": "01a21e65-3a1d-79cc-a8b5-8b3765dd370e",
+  "CreatedAt": "2026-11-27T19:04:40.221643895Z",
+  "ArtifactName": "target/devsecops/sbom-nucleo.cdx.json",
+  "ArtifactType": "cyclonedx",
+  "Results": [
+    {
+      "Target": "Java",
+      "Class": "lang-pkgs",
+      "Type": "jar",
+      "Packages": [
+        {
+          "ID": "ch.qos.logback:logback-classic:1.5.38",
+          "Name": "ch.qos.logback:logback-classic",
+          "Identifier": {
+            "PURL": "pkg:maven/ch.qos.logback/logback-classic@1.5.38?type=jar",
+            "UID": "437107106cd0f55a",
+            "BOMRef": "pkg:maven/ch.qos.logback/logback-classic@1.5.38?type=jar"
+          },
+          "Version": "1.5.38",
+          "Licenses": [
+            "EPL-2.0",
+            "LGPL-2.1-only"
+          ],
+          "DependsOn": [
+            "ch.qos.logback:logback-core:1.5.38",
+            "org.slf4j:slf4j-api:2.0.20"
+          ],
+          "Digest": "md5:558314a8784c6dd39cc18670303457cf"
+        },
+        {
+          "ID": "ch.qos.logback:logback-core:1.5.38",
+          "Name": "ch.qos.logback:logback-core",
+          "Identifier": {
+            "PURL": "pkg:maven/ch.qos.logback/logback-core@1.5.38?type=jar",
+            "UID": "ca3dc2693d3e8349",
+            "BOMRef": "pkg:maven/ch.qos.logback/logback-core@1.5.38?type=jar"
+          },
+          "Version": "1.5.38",
+          "Licenses": [
+            "EPL-2.0",
+            "LGPL-2.1-only"
+          ],
+          "Digest": "md5:a065b3893602a19f6f393a42c499c198"
+        },
+        {
+          "ID": "com.fasterxml.jackson.core:jackson-annotations:2.21",
+          "Name": "com.fasterxml.jackson.core:jackson-annotations",
+          "Identifier": {
+            "PURL": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.21?type=jar",
+            "UID": "dd45c30c04e8c75c",
+            "BOMRef": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.21?type=jar"
+          },
+          "Version": "2.21",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:e0d0c3e7300954f73e43c67d933aaea4"
+        },
+        {
+          "ID": "com.fasterxml:classmate:1.7.3",
+          "Name": "com.fasterxml:classmate",
+          "Identifier": {
+            "PURL": "pkg:maven/com.fasterxml/classmate@1.7.3?type=jar",
+            "UID": "19744e0772ec53df",
+            "BOMRef": "pkg:maven/com.fasterxml/classmate@1.7.3?type=jar"
+          },
+          "Version": "1.7.3",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:d1a4a85ab782827adfa82772e3b5f483"
+        },
+        {
+          "ID": "com.nimbusds:nimbus-jose-jwt:10.9.1",
+          "Name": "com.nimbusds:nimbus-jose-jwt",
+          "Identifier": {
+            "PURL": "pkg:maven/com.nimbusds/nimbus-jose-jwt@10.9.1?type=jar",
+            "UID": "7ea787c27cd55da2",
+            "BOMRef": "pkg:maven/com.nimbusds/nimbus-jose-jwt@10.9.1?type=jar"
+          },
+          "Version": "10.9.1",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:2dcec009745fe5ba876b5c5d8ac71caf"
+        },
+        {
+          "ID": "com.tngtech.archunit:archunit:1.4.2",
+          "Name": "com.tngtech.archunit:archunit",
+          "Identifier": {
+            "PURL": "pkg:maven/com.tngtech.archunit/archunit@1.4.2?type=jar",
+            "UID": "54f83296064c96f",
+            "BOMRef": "pkg:maven/com.tngtech.archunit/archunit@1.4.2?type=jar"
+          },
+          "Version": "1.4.2",
+          "Licenses": [
+            "Apache-2.0",
+            "BSD-4-Clause"
+          ],
+          "DependsOn": [
+            "org.slf4j:slf4j-api:2.0.20"
+          ],
+          "Digest": "md5:956396ed98260153ffee39be34cb37e1"
+        },
+        {
+          "ID": "com.zaxxer:HikariCP:7.0.2",
+          "Name": "com.zaxxer:HikariCP",
+          "Identifier": {
+            "PURL": "pkg:maven/com.zaxxer/HikariCP@7.0.2?type=jar",
+            "UID": "269a87f84dad743",
+            "BOMRef": "pkg:maven/com.zaxxer/HikariCP@7.0.2?type=jar"
+          },
+          "Version": "7.0.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.slf4j:slf4j-api:2.0.20"
+          ],
+          "Digest": "md5:c36937c742c20cbdc7bcb47019e33151"
+        },
+        {
+          "ID": "commons-codec:commons-codec:1.21.0",
+          "Name": "commons-codec:commons-codec",
+          "Identifier": {
+            "PURL": "pkg:maven/commons-codec/commons-codec@1.21.0?type=jar",
+            "UID": "2b4d19cc3225b102",
+            "BOMRef": "pkg:maven/commons-codec/commons-codec@1.21.0?type=jar"
+          },
+          "Version": "1.21.0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:c49977029838babaf8a71485aa9aaef8"
+        },
+        {
+          "ID": "commons-io:commons-io:2.21.0",
+          "Name": "commons-io:commons-io",
+          "Identifier": {
+            "PURL": "pkg:maven/commons-io/commons-io@2.21.0?type=jar",
+            "UID": "fc42484beed1f46b",
+            "BOMRef": "pkg:maven/commons-io/commons-io@2.21.0?type=jar"
+          },
+          "Version": "2.21.0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:bc7e020873f086ede85f97bd9f013215"
+        },
+        {
+          "ID": "commons-logging:commons-logging:1.3.6",
+          "Name": "commons-logging:commons-logging",
+          "Identifier": {
+            "PURL": "pkg:maven/commons-logging/commons-logging@1.3.6?type=jar",
+            "UID": "952107522310136c",
+            "BOMRef": "pkg:maven/commons-logging/commons-logging@1.3.6?type=jar"
+          },
+          "Version": "1.3.6",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:fe0ccbe8971fed954a0ad6528fe3ef24"
+        },
+        {
+          "ID": "io.micrometer:micrometer-commons:1.17.2",
+          "Name": "io.micrometer:micrometer-commons",
+          "Identifier": {
+            "PURL": "pkg:maven/io.micrometer/micrometer-commons@1.17.2?type=jar",
+            "UID": "fe316300ddf989ae",
+            "BOMRef": "pkg:maven/io.micrometer/micrometer-commons@1.17.2?type=jar"
+          },
+          "Version": "1.17.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jspecify:jspecify:1.0.1"
+          ],
+          "Digest": "md5:755b78d949ed4fbb396494d14658a7b9"
+        },
+        {
+          "ID": "io.micrometer:micrometer-core:1.17.2",
+          "Name": "io.micrometer:micrometer-core",
+          "Identifier": {
+            "PURL": "pkg:maven/io.micrometer/micrometer-core@1.17.2?type=jar",
+            "UID": "188073d245a5caea",
+            "BOMRef": "pkg:maven/io.micrometer/micrometer-core@1.17.2?type=jar"
+          },
+          "Version": "1.17.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jspecify:jspecify:1.0.1",
+            "io.micrometer:micrometer-commons:1.17.2",
+            "io.micrometer:micrometer-observation:1.17.2",
+            "org.hdrhistogram:HdrHistogram:2.2.2"
+          ],
+          "Digest": "md5:7ac535cc2a2a99905dcd10d791977d00"
+        },
+        {
+          "ID": "io.micrometer:micrometer-jakarta9:1.17.2",
+          "Name": "io.micrometer:micrometer-jakarta9",
+          "Identifier": {
+            "PURL": "pkg:maven/io.micrometer/micrometer-jakarta9@1.17.2?type=jar",
+            "UID": "80127e520053666a",
+            "BOMRef": "pkg:maven/io.micrometer/micrometer-jakarta9@1.17.2?type=jar"
+          },
+          "Version": "1.17.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jspecify:jspecify:1.0.1",
+            "io.micrometer:micrometer-core:1.17.2",
+            "io.micrometer:micrometer-commons:1.17.2",
+            "io.micrometer:micrometer-observation:1.17.2"
+          ],
+          "Digest": "md5:518f6eda205839a34ee661d77ae1d7c9"
+        },
+        {
+          "ID": "io.micrometer:micrometer-observation:1.17.2",
+          "Name": "io.micrometer:micrometer-observation",
+          "Identifier": {
+            "PURL": "pkg:maven/io.micrometer/micrometer-observation@1.17.2?type=jar",
+            "UID": "549ce05037ea55cd",
+            "BOMRef": "pkg:maven/io.micrometer/micrometer-observation@1.17.2?type=jar"
+          },
+          "Version": "1.17.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jspecify:jspecify:1.0.1",
+            "io.micrometer:micrometer-commons:1.17.2"
+          ],
+          "Digest": "md5:3ab8f7e74224319d4c01ef87bab8a0db"
+        },
+        {
+          "ID": "io.zonky.test.postgres:embedded-postgres-binaries-darwin-amd64:17.6.0",
+          "Name": "io.zonky.test.postgres:embedded-postgres-binaries-darwin-amd64",
+          "Identifier": {
+            "PURL": "pkg:maven/io.zonky.test.postgres/embedded-postgres-binaries-darwin-amd64@17.6.0?type=jar",
+            "UID": "99af56ea30718f0d",
+            "BOMRef": "pkg:maven/io.zonky.test.postgres/embedded-postgres-binaries-darwin-amd64@17.6.0?type=jar"
+          },
+          "Version": "17.6.0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:ece8b8ba90d8372491cff34dc472d58a"
+        },
+        {
+          "ID": "io.zonky.test.postgres:embedded-postgres-binaries-darwin-arm64v8:17.6.0",
+          "Name": "io.zonky.test.postgres:embedded-postgres-binaries-darwin-arm64v8",
+          "Identifier": {
+            "PURL": "pkg:maven/io.zonky.test.postgres/embedded-postgres-binaries-darwin-arm64v8@17.6.0?type=jar",
+            "UID": "3f147ad42d52e350",
+            "BOMRef": "pkg:maven/io.zonky.test.postgres/embedded-postgres-binaries-darwin-arm64v8@17.6.0?type=jar"
+          },
+          "Version": "17.6.0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:43d4fbd29aa20b3906bcd688b94ebbf0"
+        },
+        {
+          "ID": "io.zonky.test.postgres:embedded-postgres-binaries-linux-amd64:17.6.0",
+          "Name": "io.zonky.test.postgres:embedded-postgres-binaries-linux-amd64",
+          "Identifier": {
+            "PURL": "pkg:maven/io.zonky.test.postgres/embedded-postgres-binaries-linux-amd64@17.6.0?type=jar",
+            "UID": "5b554412a6392332",
+            "BOMRef": "pkg:maven/io.zonky.test.postgres/embedded-postgres-binaries-linux-amd64@17.6.0?type=jar"
+          },
+          "Version": "17.6.0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:b4e72ea988968b2d5a32dc600368a244"
+        },
+        {
+          "ID": "io.zonky.test.postgres:embedded-postgres-binaries-linux-amd64-alpine:17.6.0",
+          "Name": "io.zonky.test.postgres:embedded-postgres-binaries-linux-amd64-alpine",
+          "Identifier": {
+            "PURL": "pkg:maven/io.zonky.test.postgres/embedded-postgres-binaries-linux-amd64-alpine@17.6.0?type=jar",
+            "UID": "97a2af70de98ce8b",
+            "BOMRef": "pkg:maven/io.zonky.test.postgres/embedded-postgres-binaries-linux-amd64-alpine@17.6.0?type=jar"
+          },
+          "Version": "17.6.0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:42b0af7dfaeb303e2c42c4aeb080c10d"
+        },
+        {
+          "ID": "io.zonky.test.postgres:embedded-postgres-binaries-windows-amd64:17.6.0",
+          "Name": "io.zonky.test.postgres:embedded-postgres-binaries-windows-amd64",
+          "Identifier": {
+            "PURL": "pkg:maven/io.zonky.test.postgres/embedded-postgres-binaries-windows-amd64@17.6.0?type=jar",
+            "UID": "aba02792a580dc99",
+            "BOMRef": "pkg:maven/io.zonky.test.postgres/embedded-postgres-binaries-windows-amd64@17.6.0?type=jar"
+          },
+          "Version": "17.6.0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:7d6642bea48cca82f4ee697c7ade0e99"
+        },
+        {
+          "ID": "io.zonky.test:embedded-postgres:2.2.2",
+          "Name": "io.zonky.test:embedded-postgres",
+          "Identifier": {
+            "PURL": "pkg:maven/io.zonky.test/embedded-postgres@2.2.2?type=jar",
+            "UID": "f85b4a96252a71c0",
+            "BOMRef": "pkg:maven/io.zonky.test/embedded-postgres@2.2.2?type=jar"
+          },
+          "Version": "2.2.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "io.zonky.test.postgres:embedded-postgres-binaries-windows-amd64:17.6.0",
+            "io.zonky.test.postgres:embedded-postgres-binaries-darwin-amd64:17.6.0",
+            "io.zonky.test.postgres:embedded-postgres-binaries-linux-amd64:17.6.0",
+            "io.zonky.test.postgres:embedded-postgres-binaries-linux-amd64-alpine:17.6.0",
+            "org.slf4j:slf4j-api:2.0.20",
+            "org.apache.commons:commons-lang3:3.20.0",
+            "org.apache.commons:commons-compress:1.28.0",
+            "org.tukaani:xz:1.11",
+            "commons-io:commons-io:2.21.0",
+            "commons-codec:commons-codec:1.21.0",
+            "org.postgresql:postgresql:42.7.14"
+          ],
+          "Digest": "md5:6c16b4e1bbdee78dd17df2c5141236fa"
+        },
+        {
+          "ID": "jakarta.annotation:jakarta.annotation-api:3.0.0",
+          "Name": "jakarta.annotation:jakarta.annotation-api",
+          "Identifier": {
+            "PURL": "pkg:maven/jakarta.annotation/jakarta.annotation-api@3.0.0?type=jar",
+            "UID": "c21b4d8ce82abbe5",
+            "BOMRef": "pkg:maven/jakarta.annotation/jakarta.annotation-api@3.0.0?type=jar"
+          },
+          "Version": "3.0.0",
+          "Licenses": [
+            "EPL-2.0",
+            "GPL-2.0-with-classpath-exception"
+          ],
+          "Digest": "md5:7faffaab962918da4cf5ddfd76609dd2"
+        },
+        {
+          "ID": "jakarta.validation:jakarta.validation-api:3.1.1",
+          "Name": "jakarta.validation:jakarta.validation-api",
+          "Identifier": {
+            "PURL": "pkg:maven/jakarta.validation/jakarta.validation-api@3.1.1?type=jar",
+            "UID": "46475440c8f60370",
+            "BOMRef": "pkg:maven/jakarta.validation/jakarta.validation-api@3.1.1?type=jar"
+          },
+          "Version": "3.1.1",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:93ce96e77734f4280157edeffcae44e8"
+        },
+        {
+          "ID": "org.apache.commons:commons-compress:1.28.0",
+          "Name": "org.apache.commons:commons-compress",
+          "Identifier": {
+            "PURL": "pkg:maven/org.apache.commons/commons-compress@1.28.0?type=jar",
+            "UID": "d9447109a39bafbd",
+            "BOMRef": "pkg:maven/org.apache.commons/commons-compress@1.28.0?type=jar"
+          },
+          "Version": "1.28.0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "commons-codec:commons-codec:1.21.0",
+            "commons-io:commons-io:2.21.0",
+            "org.apache.commons:commons-lang3:3.20.0"
+          ],
+          "Digest": "md5:f33efe616d561f8281ef7bf9f2576ad0"
+        },
+        {
+          "ID": "org.apache.commons:commons-lang3:3.20.0",
+          "Name": "org.apache.commons:commons-lang3",
+          "Identifier": {
+            "PURL": "pkg:maven/org.apache.commons/commons-lang3@3.20.0?type=jar",
+            "UID": "8ebd4e9582e9326",
+            "BOMRef": "pkg:maven/org.apache.commons/commons-lang3@3.20.0?type=jar"
+          },
+          "Version": "3.20.0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:4b29562ded527aa074e1d44f8646dac5"
+        },
+        {
+          "ID": "org.apache.logging.log4j:log4j-api:2.25.5",
+          "Name": "org.apache.logging.log4j:log4j-api",
+          "Identifier": {
+            "PURL": "pkg:maven/org.apache.logging.log4j/log4j-api@2.25.5?type=jar",
+            "UID": "873ed59a78476799",
+            "BOMRef": "pkg:maven/org.apache.logging.log4j/log4j-api@2.25.5?type=jar"
+          },
+          "Version": "2.25.5",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:6da507c0ef11c49576534c1db69e1b99"
+        },
+        {
+          "ID": "org.apache.logging.log4j:log4j-to-slf4j:2.25.5",
+          "Name": "org.apache.logging.log4j:log4j-to-slf4j",
+          "Identifier": {
+            "PURL": "pkg:maven/org.apache.logging.log4j/log4j-to-slf4j@2.25.5?type=jar",
+            "UID": "88107e551d849ca9",
+            "BOMRef": "pkg:maven/org.apache.logging.log4j/log4j-to-slf4j@2.25.5?type=jar"
+          },
+          "Version": "2.25.5",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.apache.logging.log4j:log4j-api:2.25.5",
+            "org.slf4j:slf4j-api:2.0.20"
+          ],
+          "Digest": "md5:9927bacbf08e748e4c816338658aeb7a"
+        },
+        {
+          "ID": "org.apache.tomcat.embed:tomcat-embed-core:11.0.27",
+          "Name": "org.apache.tomcat.embed:tomcat-embed-core",
+          "Identifier": {
+            "PURL": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.27?type=jar",
+            "UID": "bfb325830f53b723",
+            "BOMRef": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.27?type=jar"
+          },
+          "Version": "11.0.27",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:b09b9d7fab37407966200c29e4c79468"
+        },
+        {
+          "ID": "org.apache.tomcat.embed:tomcat-embed-el:11.0.27",
+          "Name": "org.apache.tomcat.embed:tomcat-embed-el",
+          "Identifier": {
+            "PURL": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-el@11.0.27?type=jar",
+            "UID": "afe9b0a6922a83d3",
+            "BOMRef": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-el@11.0.27?type=jar"
+          },
+          "Version": "11.0.27",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:1a07f087e16d573763aeeb73789dd598"
+        },
+        {
+          "ID": "org.apache.tomcat.embed:tomcat-embed-websocket:11.0.27",
+          "Name": "org.apache.tomcat.embed:tomcat-embed-websocket",
+          "Identifier": {
+            "PURL": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-websocket@11.0.27?type=jar",
+            "UID": "2508424268589484",
+            "BOMRef": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-websocket@11.0.27?type=jar"
+          },
+          "Version": "11.0.27",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.apache.tomcat.embed:tomcat-embed-core:11.0.27"
+          ],
+          "Digest": "md5:c9044a8121b29fb8f57a95ce2111c006"
+        },
+        {
+          "ID": "org.checkerframework:checker-qual:3.55.1",
+          "Name": "org.checkerframework:checker-qual",
+          "Identifier": {
+            "PURL": "pkg:maven/org.checkerframework/checker-qual@3.55.1?type=jar",
+            "UID": "7bc28ebe9e3464bb",
+            "BOMRef": "pkg:maven/org.checkerframework/checker-qual@3.55.1?type=jar"
+          },
+          "Version": "3.55.1",
+          "Licenses": [
+            "MIT"
+          ],
+          "Digest": "md5:05361199dc29af8334d1405f28b83109"
+        },
+        {
+          "ID": "org.flywaydb:flyway-core:12.4.0",
+          "Name": "org.flywaydb:flyway-core",
+          "Identifier": {
+            "PURL": "pkg:maven/org.flywaydb/flyway-core@12.4.0?type=jar",
+            "UID": "d649f0d4ea48a325",
+            "BOMRef": "pkg:maven/org.flywaydb/flyway-core@12.4.0?type=jar"
+          },
+          "Version": "12.4.0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "tools.jackson.core:jackson-databind:3.1.7"
+          ],
+          "Digest": "md5:6d78880e8442f7eccad34e652add7630"
+        },
+        {
+          "ID": "org.flywaydb:flyway-database-postgresql:12.4.0",
+          "Name": "org.flywaydb:flyway-database-postgresql",
+          "Identifier": {
+            "PURL": "pkg:maven/org.flywaydb/flyway-database-postgresql@12.4.0?type=jar",
+            "UID": "da14b363d7385c0b",
+            "BOMRef": "pkg:maven/org.flywaydb/flyway-database-postgresql@12.4.0?type=jar"
+          },
+          "Version": "12.4.0",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.flywaydb:flyway-core:12.4.0"
+          ],
+          "Digest": "md5:e1423cf973056383b5375796dc2f83d7"
+        },
+        {
+          "ID": "org.hdrhistogram:HdrHistogram:2.2.2",
+          "Name": "org.hdrhistogram:HdrHistogram",
+          "Identifier": {
+            "PURL": "pkg:maven/org.hdrhistogram/HdrHistogram@2.2.2?type=jar",
+            "UID": "477a4fb499123430",
+            "BOMRef": "pkg:maven/org.hdrhistogram/HdrHistogram@2.2.2?type=jar"
+          },
+          "Version": "2.2.2",
+          "Licenses": [
+            "CC0-1.0",
+            "BSD-2-Clause"
+          ],
+          "Digest": "md5:41f807bf0c681d6f692c408a6e217eaf"
+        },
+        {
+          "ID": "org.hibernate.validator:hibernate-validator:9.1.5.Final",
+          "Name": "org.hibernate.validator:hibernate-validator",
+          "Identifier": {
+            "PURL": "pkg:maven/org.hibernate.validator/hibernate-validator@9.1.5.Final?type=jar",
+            "UID": "c8df608f5f7b3345",
+            "BOMRef": "pkg:maven/org.hibernate.validator/hibernate-validator@9.1.5.Final?type=jar"
+          },
+          "Version": "9.1.5.Final",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "jakarta.validation:jakarta.validation-api:3.1.1",
+            "org.jboss.logging:jboss-logging:3.6.3.Final",
+            "com.fasterxml:classmate:1.7.3"
+          ],
+          "Digest": "md5:a05b1e56d8e20424d318ed88e19a925d"
+        },
+        {
+          "ID": "org.jboss.logging:jboss-logging:3.6.3.Final",
+          "Name": "org.jboss.logging:jboss-logging",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jboss.logging/jboss-logging@3.6.3.Final?type=jar",
+            "UID": "8ff2ebbc1d3a0f53",
+            "BOMRef": "pkg:maven/org.jboss.logging/jboss-logging@3.6.3.Final?type=jar"
+          },
+          "Version": "3.6.3.Final",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:b4cf5872f18b3e80e18769d51c7ae9b2"
+        },
+        {
+          "ID": "org.jmolecules:jmolecules-events:2.0.1",
+          "Name": "org.jmolecules:jmolecules-events",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jmolecules/jmolecules-events@2.0.1?type=jar",
+            "UID": "d9fa40ee6855c85f",
+            "BOMRef": "pkg:maven/org.jmolecules/jmolecules-events@2.0.1?type=jar"
+          },
+          "Version": "2.0.1",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jmolecules:jstereotype:2.0.1"
+          ],
+          "Digest": "md5:291a59d800ccf30de2922272f4208c17"
+        },
+        {
+          "ID": "org.jmolecules:jstereotype:2.0.1",
+          "Name": "org.jmolecules:jstereotype",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jmolecules/jstereotype@2.0.1?type=jar",
+            "UID": "6a69d541db6a6270",
+            "BOMRef": "pkg:maven/org.jmolecules/jstereotype@2.0.1?type=jar"
+          },
+          "Version": "2.0.1",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:b812faa26119e3783006cdf3b6e7dca6"
+        },
+        {
+          "ID": "org.jspecify:jspecify:1.0.1",
+          "Name": "org.jspecify:jspecify",
+          "Identifier": {
+            "PURL": "pkg:maven/org.jspecify/jspecify@1.0.1?type=jar",
+            "UID": "a6b6650aecbf40cc",
+            "BOMRef": "pkg:maven/org.jspecify/jspecify@1.0.1?type=jar"
+          },
+          "Version": "1.0.1",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:d4fe1ea4d953b66fcb1d6043c22bffcf"
+        },
+        {
+          "ID": "org.postgresql:postgresql:42.7.14",
+          "Name": "org.postgresql:postgresql",
+          "Identifier": {
+            "PURL": "pkg:maven/org.postgresql/postgresql@42.7.14?type=jar",
+            "UID": "da803ab8c3458f5e",
+            "BOMRef": "pkg:maven/org.postgresql/postgresql@42.7.14?type=jar"
+          },
+          "Version": "42.7.14",
+          "Licenses": [
+            "BSD-2-Clause"
+          ],
+          "DependsOn": [
+            "org.checkerframework:checker-qual:3.55.1"
+          ],
+          "Digest": "md5:16f26b00415e27db94b3da7ff77c045d"
+        },
+        {
+          "ID": "org.slf4j:jcl-over-slf4j:2.0.20",
+          "Name": "org.slf4j:jcl-over-slf4j",
+          "Identifier": {
+            "PURL": "pkg:maven/org.slf4j/jcl-over-slf4j@2.0.20?type=jar",
+            "UID": "5a5bedd4c161ea0",
+            "BOMRef": "pkg:maven/org.slf4j/jcl-over-slf4j@2.0.20?type=jar"
+          },
+          "Version": "2.0.20",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.slf4j:slf4j-api:2.0.20"
+          ],
+          "Digest": "md5:4a2f67a3feba29618916f8ccbd3dab18"
+        },
+        {
+          "ID": "org.slf4j:jul-to-slf4j:2.0.20",
+          "Name": "org.slf4j:jul-to-slf4j",
+          "Identifier": {
+            "PURL": "pkg:maven/org.slf4j/jul-to-slf4j@2.0.20?type=jar",
+            "UID": "45dc2eae4565151e",
+            "BOMRef": "pkg:maven/org.slf4j/jul-to-slf4j@2.0.20?type=jar"
+          },
+          "Version": "2.0.20",
+          "Licenses": [
+            "MIT"
+          ],
+          "DependsOn": [
+            "org.slf4j:slf4j-api:2.0.20"
+          ],
+          "Digest": "md5:f853422b1400b2631e79edcee8067833"
+        },
+        {
+          "ID": "org.slf4j:slf4j-api:2.0.20",
+          "Name": "org.slf4j:slf4j-api",
+          "Identifier": {
+            "PURL": "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar",
+            "UID": "e1dbaf084df55927",
+            "BOMRef": "pkg:maven/org.slf4j/slf4j-api@2.0.20?type=jar"
+          },
+          "Version": "2.0.20",
+          "Licenses": [
+            "MIT"
+          ],
+          "Digest": "md5:a7a6798aa78b29152479f89565f57446"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot:4.1.2",
+          "Name": "org.springframework.boot:spring-boot",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot@4.1.2?type=jar",
+            "UID": "b93bb953ee3159e4",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework:spring-core:7.0.10",
+            "org.springframework:spring-context:7.0.10"
+          ],
+          "Digest": "md5:a325f7da9a3c0e95cad4c215478b3856"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-actuator:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-actuator",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-actuator@4.1.2?type=jar",
+            "UID": "96f4d31994470c5b",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-actuator@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2"
+          ],
+          "Digest": "md5:3fa576e1fa9060c747ba024da8e45a55"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-actuator-autoconfigure:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-actuator-autoconfigure",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-actuator-autoconfigure@4.1.2?type=jar",
+            "UID": "eeddab69a015b4ed",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-actuator-autoconfigure@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-autoconfigure:4.1.2",
+            "org.springframework.boot:spring-boot-actuator:4.1.2"
+          ],
+          "Digest": "md5:c056759fc795c74fb0e75c52ef9fc549"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-autoconfigure:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-autoconfigure",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-autoconfigure@4.1.2?type=jar",
+            "UID": "52bec1b2143ef82b",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-autoconfigure@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2"
+          ],
+          "Digest": "md5:07c70596b0eb5c9c69435f86fc3386ff"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-flyway:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-flyway",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-flyway@4.1.2?type=jar",
+            "UID": "64f0563eda092d10",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-flyway@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.springframework.boot:spring-boot-jdbc:4.1.2",
+            "org.flywaydb:flyway-core:12.4.0"
+          ],
+          "Digest": "md5:76164537f41af4c0e1a784e15ce8be14"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-health:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-health",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-health@4.1.2?type=jar",
+            "UID": "77358e553b864a0a",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-health@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2"
+          ],
+          "Digest": "md5:f024f00fbcd39072e6fc4b3f571abba5"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-http-client:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-http-client",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-http-client@4.1.2?type=jar",
+            "UID": "b05fc842c0e110f8",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-http-client@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.springframework:spring-web:7.0.10",
+            "org.springframework.boot:spring-boot-http-converter:4.1.2"
+          ],
+          "Digest": "md5:b58207bfa9d7b547983b09540b835ac6"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-http-converter:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-http-converter",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-http-converter@4.1.2?type=jar",
+            "UID": "bbcf52a5d7a8c945",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-http-converter@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.springframework:spring-web:7.0.10"
+          ],
+          "Digest": "md5:2884f8f020662a2b9dc2993f764932b3"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-jackson:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-jackson",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-jackson@4.1.2?type=jar",
+            "UID": "3752081afbec9263",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-jackson@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "tools.jackson.core:jackson-databind:3.1.7"
+          ],
+          "Digest": "md5:a12ac540f2027bfedffb59e67a0f6134"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-jdbc:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-jdbc",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-jdbc@4.1.2?type=jar",
+            "UID": "3a83e1b73b2e8763",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-jdbc@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.springframework.boot:spring-boot-sql:4.1.2",
+            "org.springframework.boot:spring-boot-transaction:4.1.2",
+            "org.springframework:spring-jdbc:7.0.10"
+          ],
+          "Digest": "md5:47ac482d5905c0a97cace788e672e957"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-micrometer-metrics:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-micrometer-metrics",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-micrometer-metrics@4.1.2?type=jar",
+            "UID": "d4ffbc00ed0b5221",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-micrometer-metrics@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.springframework.boot:spring-boot-micrometer-observation:4.1.2",
+            "io.micrometer:micrometer-core:1.17.2"
+          ],
+          "Digest": "md5:2c6de2444ada8630328578b300b23b97"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-micrometer-observation:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-micrometer-observation",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-micrometer-observation@4.1.2?type=jar",
+            "UID": "b5f4f2e1c2bc166e",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-micrometer-observation@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "io.micrometer:micrometer-observation:1.17.2"
+          ],
+          "Digest": "md5:cedd115f934d389eccb9640105b362f4"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-persistence:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-persistence",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-persistence@4.1.2?type=jar",
+            "UID": "18f2f2c861354476",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-persistence@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.springframework:spring-tx:7.0.10"
+          ],
+          "Digest": "md5:8ebbbec205c52e0739efd571967ab0ad"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-restclient:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-restclient",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-restclient@4.1.2?type=jar",
+            "UID": "c7ce01efbf6f7b7a",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-restclient@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.springframework.boot:spring-boot-http-client:4.1.2",
+            "org.springframework.boot:spring-boot-http-converter:4.1.2"
+          ],
+          "Digest": "md5:c59dedba8884f3d639a85a93cf29c809"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-security:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-security",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-security@4.1.2?type=jar",
+            "UID": "42a4a7dd1cac54f3",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-security@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.springframework.security:spring-security-config:7.1.2",
+            "org.springframework.security:spring-security-web:7.1.2"
+          ],
+          "Digest": "md5:11cc581c60b51ae4215b6dca98b44074"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-security-oauth2-resource-server:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-security-oauth2-resource-server",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-security-oauth2-resource-server@4.1.2?type=jar",
+            "UID": "779a6fe7626f560d",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-security-oauth2-resource-server@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.springframework.security:spring-security-oauth2-jose:7.1.2",
+            "org.springframework.security:spring-security-oauth2-resource-server:7.1.2",
+            "org.springframework.boot:spring-boot-security:4.1.2"
+          ],
+          "Digest": "md5:3f02473f62214684798f79fc0f89dd04"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-servlet:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-servlet",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-servlet@4.1.2?type=jar",
+            "UID": "7e0885cd7dede198",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-servlet@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.springframework:spring-web:7.0.10"
+          ],
+          "Digest": "md5:8abfa8fb0fe860df4ed1561760decb76"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-sql:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-sql",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-sql@4.1.2?type=jar",
+            "UID": "93b7641213ca4caa",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-sql@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2"
+          ],
+          "Digest": "md5:502829538bf86b81431edbf739cbe62d"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter@4.1.2?type=jar",
+            "UID": "2cb7defc312f754e",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter-logging:4.1.2",
+            "org.springframework.boot:spring-boot-autoconfigure:4.1.2",
+            "jakarta.annotation:jakarta.annotation-api:3.0.0",
+            "org.yaml:snakeyaml:2.6"
+          ],
+          "Digest": "md5:2e11b803f2fd0de201eeac6bbee32e92"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-actuator:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-actuator",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-actuator@4.1.2?type=jar",
+            "UID": "bbfed843f41de7f4",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-actuator@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter:4.1.2",
+            "org.springframework.boot:spring-boot-starter-micrometer-metrics:4.1.2",
+            "org.springframework.boot:spring-boot-actuator-autoconfigure:4.1.2",
+            "org.springframework.boot:spring-boot-health:4.1.2",
+            "io.micrometer:micrometer-observation:1.17.2",
+            "io.micrometer:micrometer-jakarta9:1.17.2"
+          ],
+          "Digest": "md5:482cff0bb4c5625f2d8dac6b287f90e7"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-flyway:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-flyway",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-flyway@4.1.2?type=jar",
+            "UID": "1c45c65e3249d0fb",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-flyway@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter:4.1.2",
+            "org.springframework.boot:spring-boot-starter-jdbc:4.1.2",
+            "org.springframework.boot:spring-boot-flyway:4.1.2",
+            "org.springframework.boot:spring-boot-jdbc:4.1.2"
+          ],
+          "Digest": "md5:8bcac46eb3b916d2198bf35ac06f25b8"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-jackson:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-jackson",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-jackson@4.1.2?type=jar",
+            "UID": "fc1d56620976cd6b",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-jackson@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter:4.1.2",
+            "org.springframework.boot:spring-boot-jackson:4.1.2"
+          ],
+          "Digest": "md5:9cfec8a9d7a9438768d192610df59dba"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-jdbc:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-jdbc",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-jdbc@4.1.2?type=jar",
+            "UID": "8f056f584535dc16",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-jdbc@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter:4.1.2",
+            "org.springframework.boot:spring-boot-jdbc:4.1.2",
+            "com.zaxxer:HikariCP:7.0.2"
+          ],
+          "Digest": "md5:9f317e578e7c76537b43dd9fa3b25b5a"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-logging:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-logging",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-logging@4.1.2?type=jar",
+            "UID": "ad5b165f5d39e21a",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-logging@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "ch.qos.logback:logback-classic:1.5.38",
+            "org.apache.logging.log4j:log4j-to-slf4j:2.25.5",
+            "org.slf4j:jul-to-slf4j:2.0.20"
+          ],
+          "Digest": "md5:cdbe0077c77fc370ca4f804ab3bc72df"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-micrometer-metrics:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-micrometer-metrics",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-micrometer-metrics@4.1.2?type=jar",
+            "UID": "bac52eeb5705f092",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-micrometer-metrics@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter:4.1.2",
+            "org.springframework.boot:spring-boot-micrometer-metrics:4.1.2"
+          ],
+          "Digest": "md5:1f0797c8e4f4542e37537741a1934209"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-oauth2-resource-server:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-oauth2-resource-server",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-oauth2-resource-server@4.1.2?type=jar",
+            "UID": "274b7288df39aaf0",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-oauth2-resource-server@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter:4.1.2",
+            "org.springframework.boot:spring-boot-starter-security:4.1.2",
+            "org.springframework.boot:spring-boot-security-oauth2-resource-server:4.1.2"
+          ],
+          "Digest": "md5:2f038e9a6016b97a2fedabd2a2425974"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-restclient:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-restclient",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-restclient@4.1.2?type=jar",
+            "UID": "c15146f992365a17",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-restclient@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter:4.1.2",
+            "org.springframework.boot:spring-boot-starter-jackson:4.1.2",
+            "org.springframework.boot:spring-boot-restclient:4.1.2"
+          ],
+          "Digest": "md5:6be22ab0f012670b0f51af4eb3eec20b"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-security:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-security",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-security@4.1.2?type=jar",
+            "UID": "73956409cf418b1",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-security@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter:4.1.2",
+            "org.springframework.boot:spring-boot-security:4.1.2",
+            "org.springframework:spring-aop:7.0.10"
+          ],
+          "Digest": "md5:3494c7414c9676478a5e68f35831777d"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-tomcat:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-tomcat",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-tomcat@4.1.2?type=jar",
+            "UID": "2a30ab8fb091f9bb",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-tomcat@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter:4.1.2",
+            "org.springframework.boot:spring-boot-starter-tomcat-runtime:4.1.2",
+            "org.springframework.boot:spring-boot-tomcat:4.1.2"
+          ],
+          "Digest": "md5:4b18019a930ac339701001e0a6c92126"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-tomcat-runtime:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-tomcat-runtime",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-tomcat-runtime@4.1.2?type=jar",
+            "UID": "735aec50ccff2a2d",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-tomcat-runtime@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-tomcat:4.1.2",
+            "org.springframework.boot:spring-boot-web-server:4.1.2",
+            "jakarta.annotation:jakarta.annotation-api:3.0.0",
+            "org.apache.tomcat.embed:tomcat-embed-core:11.0.27",
+            "org.apache.tomcat.embed:tomcat-embed-el:11.0.27",
+            "org.apache.tomcat.embed:tomcat-embed-websocket:11.0.27"
+          ],
+          "Digest": "md5:281ada2d4259ba83ab99ea9b038a0ba7"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-validation:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-validation",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-validation@4.1.2?type=jar",
+            "UID": "29d9b46a847fea6a",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-validation@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter:4.1.2",
+            "org.springframework.boot:spring-boot-validation:4.1.2"
+          ],
+          "Digest": "md5:f65349355b15cbc55173895460d80074"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-starter-webmvc:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-starter-webmvc",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-starter-webmvc@4.1.2?type=jar",
+            "UID": "441a30b745960f06",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-starter-webmvc@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter:4.1.2",
+            "org.springframework.boot:spring-boot-starter-jackson:4.1.2",
+            "org.springframework.boot:spring-boot-starter-tomcat:4.1.2",
+            "org.springframework.boot:spring-boot-http-converter:4.1.2",
+            "org.springframework.boot:spring-boot-webmvc:4.1.2"
+          ],
+          "Digest": "md5:20094b0f84f6c24e58d8b45f34bc2fb3"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-tomcat:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-tomcat",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-tomcat@4.1.2?type=jar",
+            "UID": "b8d43fadb71eeb91",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-tomcat@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-web-server:4.1.2",
+            "org.apache.tomcat.embed:tomcat-embed-core:11.0.27",
+            "jakarta.annotation:jakarta.annotation-api:3.0.0"
+          ],
+          "Digest": "md5:4e40c8d21d39b850197bbfd613e73605"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-transaction:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-transaction",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-transaction@4.1.2?type=jar",
+            "UID": "4ed84a0f80fca0f4",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-transaction@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.springframework.boot:spring-boot-persistence:4.1.2",
+            "org.springframework:spring-tx:7.0.10"
+          ],
+          "Digest": "md5:9a40a0fd5cf462679864469b980602ec"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-validation:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-validation",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-validation@4.1.2?type=jar",
+            "UID": "bcddf431e3de9c0d",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-validation@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.apache.tomcat.embed:tomcat-embed-el:11.0.27",
+            "org.hibernate.validator:hibernate-validator:9.1.5.Final"
+          ],
+          "Digest": "md5:1bb805ce3e6bbdcc49a81ff291d2a01e"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-web-server:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-web-server",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-web-server@4.1.2?type=jar",
+            "UID": "24eae928c7bf2461",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-web-server@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot:4.1.2",
+            "org.springframework:spring-web:7.0.10"
+          ],
+          "Digest": "md5:fed87b861e05598de55c811cf1fc277a"
+        },
+        {
+          "ID": "org.springframework.boot:spring-boot-webmvc:4.1.2",
+          "Name": "org.springframework.boot:spring-boot-webmvc",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.boot/spring-boot-webmvc@4.1.2?type=jar",
+            "UID": "9aff9dd29cb654a7",
+            "BOMRef": "pkg:maven/org.springframework.boot/spring-boot-webmvc@4.1.2?type=jar"
+          },
+          "Version": "4.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-servlet:4.1.2",
+            "org.springframework:spring-web:7.0.10",
+            "org.springframework:spring-webmvc:7.0.10",
+            "org.springframework.boot:spring-boot-http-converter:4.1.2"
+          ],
+          "Digest": "md5:a1ebda6c36f5cadf017503eaa9b603a0"
+        },
+        {
+          "ID": "org.springframework.modulith:spring-modulith-api:2.1.2",
+          "Name": "org.springframework.modulith:spring-modulith-api",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.modulith/spring-modulith-api@2.1.2?type=jar",
+            "UID": "57428f467df9dc27",
+            "BOMRef": "pkg:maven/org.springframework.modulith/spring-modulith-api@2.1.2?type=jar"
+          },
+          "Version": "2.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jspecify:jspecify:1.0.1"
+          ],
+          "Digest": "md5:b1822bf7521b9e0350550c8f9454c478"
+        },
+        {
+          "ID": "org.springframework.modulith:spring-modulith-apt:2.1.2",
+          "Name": "org.springframework.modulith:spring-modulith-apt",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.modulith/spring-modulith-apt@2.1.2?type=jar",
+            "UID": "2688df84f93a6153",
+            "BOMRef": "pkg:maven/org.springframework.modulith/spring-modulith-apt@2.1.2?type=jar"
+          },
+          "Version": "2.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jspecify:jspecify:1.0.1",
+            "org.springframework.boot:spring-boot:4.1.2"
+          ],
+          "Digest": "md5:059fe3edca9339897247c35fbdbca0d8"
+        },
+        {
+          "ID": "org.springframework.modulith:spring-modulith-core:2.1.2",
+          "Name": "org.springframework.modulith:spring-modulith-core",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.modulith/spring-modulith-core@2.1.2?type=jar",
+            "UID": "5c21c0600cf9cdaa",
+            "BOMRef": "pkg:maven/org.springframework.modulith/spring-modulith-core@2.1.2?type=jar"
+          },
+          "Version": "2.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jspecify:jspecify:1.0.1",
+            "org.springframework.modulith:spring-modulith-api:2.1.2",
+            "com.tngtech.archunit:archunit:1.4.2",
+            "org.springframework:spring-core:7.0.10",
+            "org.springframework:spring-context:7.0.10"
+          ],
+          "Digest": "md5:b6382bdc21951337ae132cacc5966679"
+        },
+        {
+          "ID": "org.springframework.modulith:spring-modulith-events-api:2.1.2",
+          "Name": "org.springframework.modulith:spring-modulith-events-api",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.modulith/spring-modulith-events-api@2.1.2?type=jar",
+            "UID": "e169b319704cfd24",
+            "BOMRef": "pkg:maven/org.springframework.modulith/spring-modulith-events-api@2.1.2?type=jar"
+          },
+          "Version": "2.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jspecify:jspecify:1.0.1",
+            "org.springframework:spring-context:7.0.10",
+            "org.springframework:spring-tx:7.0.10"
+          ],
+          "Digest": "md5:cf04d4974a951c5dbae6b7c189f9693a"
+        },
+        {
+          "ID": "org.springframework.modulith:spring-modulith-events-core:2.1.2",
+          "Name": "org.springframework.modulith:spring-modulith-events-core",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.modulith/spring-modulith-events-core@2.1.2?type=jar",
+            "UID": "1b9c2f7ae2573256",
+            "BOMRef": "pkg:maven/org.springframework.modulith/spring-modulith-events-core@2.1.2?type=jar"
+          },
+          "Version": "2.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jspecify:jspecify:1.0.1",
+            "org.springframework.modulith:spring-modulith-events-api:2.1.2",
+            "org.springframework:spring-context:7.0.10",
+            "org.springframework:spring-tx:7.0.10",
+            "org.springframework:spring-aop:7.0.10",
+            "org.springframework.boot:spring-boot-autoconfigure:4.1.2",
+            "org.slf4j:slf4j-api:2.0.20",
+            "org.slf4j:jcl-over-slf4j:2.0.20"
+          ],
+          "Digest": "md5:7ec0d12b8c6c245d1bd01f0a04103d8b"
+        },
+        {
+          "ID": "org.springframework.modulith:spring-modulith-events-jackson:2.1.2",
+          "Name": "org.springframework.modulith:spring-modulith-events-jackson",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.modulith/spring-modulith-events-jackson@2.1.2?type=jar",
+            "UID": "10c2b22eb7660be7",
+            "BOMRef": "pkg:maven/org.springframework.modulith/spring-modulith-events-jackson@2.1.2?type=jar"
+          },
+          "Version": "2.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jspecify:jspecify:1.0.1",
+            "org.springframework.modulith:spring-modulith-events-core:2.1.2",
+            "tools.jackson.core:jackson-databind:3.1.7"
+          ],
+          "Digest": "md5:c0f66a4c61b6b9b61b6585a96cf5f560"
+        },
+        {
+          "ID": "org.springframework.modulith:spring-modulith-events-jdbc:2.1.2",
+          "Name": "org.springframework.modulith:spring-modulith-events-jdbc",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.modulith/spring-modulith-events-jdbc@2.1.2?type=jar",
+            "UID": "12efbf3a6dd5b4c4",
+            "BOMRef": "pkg:maven/org.springframework.modulith/spring-modulith-events-jdbc@2.1.2?type=jar"
+          },
+          "Version": "2.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jspecify:jspecify:1.0.1",
+            "org.springframework.modulith:spring-modulith-events-core:2.1.2",
+            "org.springframework:spring-jdbc:7.0.10",
+            "org.springframework.boot:spring-boot-sql:4.1.2",
+            "org.springframework.boot:spring-boot-jdbc:4.1.2"
+          ],
+          "Digest": "md5:c55e287616fa7a9f79b3afe555621224"
+        },
+        {
+          "ID": "org.springframework.modulith:spring-modulith-moments:2.1.2",
+          "Name": "org.springframework.modulith:spring-modulith-moments",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.modulith/spring-modulith-moments@2.1.2?type=jar",
+            "UID": "53e4eae43d8b0b4b",
+            "BOMRef": "pkg:maven/org.springframework.modulith/spring-modulith-moments@2.1.2?type=jar"
+          },
+          "Version": "2.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.jspecify:jspecify:1.0.1",
+            "org.jmolecules:jmolecules-events:2.0.1"
+          ],
+          "Digest": "md5:c5923bd50bdf669fac48c75170aa5bd4"
+        },
+        {
+          "ID": "org.springframework.modulith:spring-modulith-starter-core:2.1.2",
+          "Name": "org.springframework.modulith:spring-modulith-starter-core",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.modulith/spring-modulith-starter-core@2.1.2?type=jar",
+            "UID": "6c8150036c6b2249",
+            "BOMRef": "pkg:maven/org.springframework.modulith/spring-modulith-starter-core@2.1.2?type=jar"
+          },
+          "Version": "2.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.modulith:spring-modulith-api:2.1.2",
+            "org.springframework.modulith:spring-modulith-apt:2.1.2",
+            "org.springframework.modulith:spring-modulith-core:2.1.2",
+            "org.springframework.modulith:spring-modulith-moments:2.1.2",
+            "org.springframework.boot:spring-boot-starter:4.1.2"
+          ],
+          "Digest": "md5:e82c06f827dd2fd506b9aa0435c27f43"
+        },
+        {
+          "ID": "org.springframework.modulith:spring-modulith-starter-jdbc:2.1.2",
+          "Name": "org.springframework.modulith:spring-modulith-starter-jdbc",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.modulith/spring-modulith-starter-jdbc@2.1.2?type=jar",
+            "UID": "a4be9acc121d676b",
+            "BOMRef": "pkg:maven/org.springframework.modulith/spring-modulith-starter-jdbc@2.1.2?type=jar"
+          },
+          "Version": "2.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.modulith:spring-modulith-starter-core:2.1.2",
+            "org.springframework.modulith:spring-modulith-events-api:2.1.2",
+            "org.springframework.modulith:spring-modulith-events-core:2.1.2",
+            "org.springframework.modulith:spring-modulith-events-jackson:2.1.2",
+            "org.springframework.modulith:spring-modulith-events-jdbc:2.1.2"
+          ],
+          "Digest": "md5:96d836564a7ba568f57b10fb03fcaf14"
+        },
+        {
+          "ID": "org.springframework.security:spring-security-config:7.1.2",
+          "Name": "org.springframework.security:spring-security-config",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.security/spring-security-config@7.1.2?type=jar",
+            "UID": "14efe6c7c3f4db99",
+            "BOMRef": "pkg:maven/org.springframework.security/spring-security-config@7.1.2?type=jar"
+          },
+          "Version": "7.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.security:spring-security-core:7.1.2",
+            "org.springframework:spring-aop:7.0.10",
+            "org.springframework:spring-beans:7.0.10",
+            "org.springframework:spring-context:7.0.10",
+            "org.springframework:spring-core:7.0.10"
+          ],
+          "Digest": "md5:8840402fed20a1a9f3852f3ad17b496d"
+        },
+        {
+          "ID": "org.springframework.security:spring-security-core:7.1.2",
+          "Name": "org.springframework.security:spring-security-core",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.security/spring-security-core@7.1.2?type=jar",
+            "UID": "2d8cebb4ff29b13",
+            "BOMRef": "pkg:maven/org.springframework.security/spring-security-core@7.1.2?type=jar"
+          },
+          "Version": "7.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.security:spring-security-crypto:7.1.2",
+            "org.springframework:spring-aop:7.0.10",
+            "org.springframework:spring-beans:7.0.10",
+            "org.springframework:spring-context:7.0.10",
+            "org.springframework:spring-core:7.0.10",
+            "org.springframework:spring-expression:7.0.10",
+            "io.micrometer:micrometer-observation:1.17.2"
+          ],
+          "Digest": "md5:be8c7708d1771ff982279b90e537feaf"
+        },
+        {
+          "ID": "org.springframework.security:spring-security-crypto:7.1.2",
+          "Name": "org.springframework.security:spring-security-crypto",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.security/spring-security-crypto@7.1.2?type=jar",
+            "UID": "7ca94da217db29be",
+            "BOMRef": "pkg:maven/org.springframework.security/spring-security-crypto@7.1.2?type=jar"
+          },
+          "Version": "7.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:1e8d1e2c82d4cf4833f4b73fd442a8c6"
+        },
+        {
+          "ID": "org.springframework.security:spring-security-oauth2-core:7.1.2",
+          "Name": "org.springframework.security:spring-security-oauth2-core",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.security/spring-security-oauth2-core@7.1.2?type=jar",
+            "UID": "23a2d5b3ad99d9e8",
+            "BOMRef": "pkg:maven/org.springframework.security/spring-security-oauth2-core@7.1.2?type=jar"
+          },
+          "Version": "7.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.security:spring-security-core:7.1.2",
+            "org.springframework:spring-core:7.0.10",
+            "org.springframework:spring-web:7.0.10"
+          ],
+          "Digest": "md5:756b2317d5dafe27315b06a971930908"
+        },
+        {
+          "ID": "org.springframework.security:spring-security-oauth2-jose:7.1.2",
+          "Name": "org.springframework.security:spring-security-oauth2-jose",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.security/spring-security-oauth2-jose@7.1.2?type=jar",
+            "UID": "98b14a42a64003c6",
+            "BOMRef": "pkg:maven/org.springframework.security/spring-security-oauth2-jose@7.1.2?type=jar"
+          },
+          "Version": "7.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.security:spring-security-core:7.1.2",
+            "org.springframework.security:spring-security-oauth2-core:7.1.2",
+            "org.springframework:spring-core:7.0.10",
+            "com.nimbusds:nimbus-jose-jwt:10.9.1"
+          ],
+          "Digest": "md5:79b82bd8490c9fee0cd888713bd57819"
+        },
+        {
+          "ID": "org.springframework.security:spring-security-oauth2-resource-server:7.1.2",
+          "Name": "org.springframework.security:spring-security-oauth2-resource-server",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.security/spring-security-oauth2-resource-server@7.1.2?type=jar",
+            "UID": "cef8295dfa7a9bd2",
+            "BOMRef": "pkg:maven/org.springframework.security/spring-security-oauth2-resource-server@7.1.2?type=jar"
+          },
+          "Version": "7.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.security:spring-security-core:7.1.2",
+            "org.springframework.security:spring-security-oauth2-core:7.1.2",
+            "org.springframework.security:spring-security-web:7.1.2",
+            "org.springframework:spring-core:7.0.10"
+          ],
+          "Digest": "md5:e2d018fc7d7aea544e3652452a3a4379"
+        },
+        {
+          "ID": "org.springframework.security:spring-security-web:7.1.2",
+          "Name": "org.springframework.security:spring-security-web",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework.security/spring-security-web@7.1.2?type=jar",
+            "UID": "df0afc8089a8cb30",
+            "BOMRef": "pkg:maven/org.springframework.security/spring-security-web@7.1.2?type=jar"
+          },
+          "Version": "7.1.2",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.security:spring-security-core:7.1.2",
+            "org.springframework:spring-core:7.0.10",
+            "org.springframework:spring-aop:7.0.10",
+            "org.springframework:spring-beans:7.0.10",
+            "org.springframework:spring-context:7.0.10",
+            "org.springframework:spring-expression:7.0.10",
+            "org.springframework:spring-web:7.0.10"
+          ],
+          "Digest": "md5:04bf5ceee4d4c36e5c25f381177ec3f3"
+        },
+        {
+          "ID": "org.springframework:spring-aop:7.0.10",
+          "Name": "org.springframework:spring-aop",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework/spring-aop@7.0.10?type=jar",
+            "UID": "246d70dc7d7040b4",
+            "BOMRef": "pkg:maven/org.springframework/spring-aop@7.0.10?type=jar"
+          },
+          "Version": "7.0.10",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework:spring-beans:7.0.10",
+            "org.springframework:spring-core:7.0.10"
+          ],
+          "Digest": "md5:3543c36c67fdc19a613df5ccb16e2b42"
+        },
+        {
+          "ID": "org.springframework:spring-beans:7.0.10",
+          "Name": "org.springframework:spring-beans",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework/spring-beans@7.0.10?type=jar",
+            "UID": "fe652afc76c06987",
+            "BOMRef": "pkg:maven/org.springframework/spring-beans@7.0.10?type=jar"
+          },
+          "Version": "7.0.10",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework:spring-core:7.0.10"
+          ],
+          "Digest": "md5:3ad5531cabea3d24ecd883aab0c9e122"
+        },
+        {
+          "ID": "org.springframework:spring-context:7.0.10",
+          "Name": "org.springframework:spring-context",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework/spring-context@7.0.10?type=jar",
+            "UID": "7fe14685d7bc98f7",
+            "BOMRef": "pkg:maven/org.springframework/spring-context@7.0.10?type=jar"
+          },
+          "Version": "7.0.10",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework:spring-aop:7.0.10",
+            "org.springframework:spring-beans:7.0.10",
+            "org.springframework:spring-core:7.0.10",
+            "org.springframework:spring-expression:7.0.10",
+            "io.micrometer:micrometer-observation:1.17.2"
+          ],
+          "Digest": "md5:2d5a1cd0ef2f6cb79f92487f0ba697fe"
+        },
+        {
+          "ID": "org.springframework:spring-core:7.0.10",
+          "Name": "org.springframework:spring-core",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework/spring-core@7.0.10?type=jar",
+            "UID": "904dd9c5ec88ae",
+            "BOMRef": "pkg:maven/org.springframework/spring-core@7.0.10?type=jar"
+          },
+          "Version": "7.0.10",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "commons-logging:commons-logging:1.3.6",
+            "org.jspecify:jspecify:1.0.1"
+          ],
+          "Digest": "md5:d0f471a1d80bd6dfffefe621b2e56755"
+        },
+        {
+          "ID": "org.springframework:spring-expression:7.0.10",
+          "Name": "org.springframework:spring-expression",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework/spring-expression@7.0.10?type=jar",
+            "UID": "2d85607b4d9b719a",
+            "BOMRef": "pkg:maven/org.springframework/spring-expression@7.0.10?type=jar"
+          },
+          "Version": "7.0.10",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework:spring-core:7.0.10"
+          ],
+          "Digest": "md5:0ea71236844f7d2548889556d1b162e6"
+        },
+        {
+          "ID": "org.springframework:spring-jdbc:7.0.10",
+          "Name": "org.springframework:spring-jdbc",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework/spring-jdbc@7.0.10?type=jar",
+            "UID": "b67b8745fdc0bd3c",
+            "BOMRef": "pkg:maven/org.springframework/spring-jdbc@7.0.10?type=jar"
+          },
+          "Version": "7.0.10",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework:spring-beans:7.0.10",
+            "org.springframework:spring-core:7.0.10",
+            "org.springframework:spring-tx:7.0.10"
+          ],
+          "Digest": "md5:1f74ec8c1e83a4e754706422194e1f95"
+        },
+        {
+          "ID": "org.springframework:spring-tx:7.0.10",
+          "Name": "org.springframework:spring-tx",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework/spring-tx@7.0.10?type=jar",
+            "UID": "8aca025b93a4b40e",
+            "BOMRef": "pkg:maven/org.springframework/spring-tx@7.0.10?type=jar"
+          },
+          "Version": "7.0.10",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework:spring-beans:7.0.10",
+            "org.springframework:spring-core:7.0.10"
+          ],
+          "Digest": "md5:d88b9552163a118a45b343fd5b7f6078"
+        },
+        {
+          "ID": "org.springframework:spring-web:7.0.10",
+          "Name": "org.springframework:spring-web",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework/spring-web@7.0.10?type=jar",
+            "UID": "e0b15879c503c3d5",
+            "BOMRef": "pkg:maven/org.springframework/spring-web@7.0.10?type=jar"
+          },
+          "Version": "7.0.10",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework:spring-beans:7.0.10",
+            "org.springframework:spring-core:7.0.10",
+            "io.micrometer:micrometer-observation:1.17.2"
+          ],
+          "Digest": "md5:b378481a10aad2fed0b11802c87a962c"
+        },
+        {
+          "ID": "org.springframework:spring-webmvc:7.0.10",
+          "Name": "org.springframework:spring-webmvc",
+          "Identifier": {
+            "PURL": "pkg:maven/org.springframework/spring-webmvc@7.0.10?type=jar",
+            "UID": "ef257a37e1721f1d",
+            "BOMRef": "pkg:maven/org.springframework/spring-webmvc@7.0.10?type=jar"
+          },
+          "Version": "7.0.10",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework:spring-aop:7.0.10",
+            "org.springframework:spring-beans:7.0.10",
+            "org.springframework:spring-context:7.0.10",
+            "org.springframework:spring-core:7.0.10",
+            "org.springframework:spring-expression:7.0.10",
+            "org.springframework:spring-web:7.0.10"
+          ],
+          "Digest": "md5:cd7affe0b899991d0b78f971e71d8eaa"
+        },
+        {
+          "ID": "org.tukaani:xz:1.11",
+          "Name": "org.tukaani:xz",
+          "Identifier": {
+            "PURL": "pkg:maven/org.tukaani/xz@1.11?type=jar",
+            "UID": "71b23c2663e0c9a1",
+            "BOMRef": "pkg:maven/org.tukaani/xz@1.11?type=jar"
+          },
+          "Version": "1.11",
+          "Licenses": [
+            "0BSD"
+          ],
+          "Digest": "md5:e4144a47f3ece77768478543d76be20b"
+        },
+        {
+          "ID": "org.yaml:snakeyaml:2.6",
+          "Name": "org.yaml:snakeyaml",
+          "Identifier": {
+            "PURL": "pkg:maven/org.yaml/snakeyaml@2.6?type=jar",
+            "UID": "54121f9fdd89f6df",
+            "BOMRef": "pkg:maven/org.yaml/snakeyaml@2.6?type=jar"
+          },
+          "Version": "2.6",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:d8bd94536cee962cfff39730bffdb8da"
+        },
+        {
+          "ID": "tools.jackson.core:jackson-core:3.1.7",
+          "Name": "tools.jackson.core:jackson-core",
+          "Identifier": {
+            "PURL": "pkg:maven/tools.jackson.core/jackson-core@3.1.7?type=jar",
+            "UID": "abe68179bcb8be56",
+            "BOMRef": "pkg:maven/tools.jackson.core/jackson-core@3.1.7?type=jar"
+          },
+          "Version": "3.1.7",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Digest": "md5:4dcb2a5b488b0e020f6546a2973c0a28"
+        },
+        {
+          "ID": "tools.jackson.core:jackson-databind:3.1.7",
+          "Name": "tools.jackson.core:jackson-databind",
+          "Identifier": {
+            "PURL": "pkg:maven/tools.jackson.core/jackson-databind@3.1.7?type=jar",
+            "UID": "84a5e83115e6a290",
+            "BOMRef": "pkg:maven/tools.jackson.core/jackson-databind@3.1.7?type=jar"
+          },
+          "Version": "3.1.7",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "com.fasterxml.jackson.core:jackson-annotations:2.21",
+            "tools.jackson.core:jackson-core:3.1.7"
+          ],
+          "Digest": "md5:bd36876c84ba73520f0633336ca2f93a"
+        },
+        {
+          "ID": "ve.impulsatech.ahorramas:nucleo:0.1.0-SNAPSHOT",
+          "Name": "ve.impulsatech.ahorramas:nucleo",
+          "Identifier": {
+            "PURL": "pkg:maven/ve.impulsatech.ahorramas/nucleo@0.1.0-SNAPSHOT?type=jar",
+            "UID": "867fde037cf5591d",
+            "BOMRef": "pkg:maven/ve.impulsatech.ahorramas/nucleo@0.1.0-SNAPSHOT?type=jar"
+          },
+          "Version": "0.1.0-SNAPSHOT",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "DependsOn": [
+            "org.springframework.boot:spring-boot-starter-webmvc:4.1.2",
+            "org.springframework.boot:spring-boot-starter-validation:4.1.2",
+            "org.springframework.boot:spring-boot-starter-restclient:4.1.2",
+            "org.springframework.boot:spring-boot-starter-actuator:4.1.2",
+            "org.springframework.boot:spring-boot-starter-security:4.1.2",
+            "org.springframework.boot:spring-boot-starter-oauth2-resource-server:4.1.2",
+            "org.springframework.boot:spring-boot-starter-jdbc:4.1.2",
+            "org.springframework.boot:spring-boot-starter-flyway:4.1.2",
+            "org.flywaydb:flyway-database-postgresql:12.4.0",
+            "org.postgresql:postgresql:42.7.14",
+            "org.springframework.modulith:spring-modulith-starter-core:2.1.2",
+            "org.springframework.modulith:spring-modulith-starter-jdbc:2.1.2",
+            "io.zonky.test:embedded-postgres:2.2.2",
+            "io.zonky.test.postgres:embedded-postgres-binaries-windows-amd64:17.6.0",
+            "io.zonky.test.postgres:embedded-postgres-binaries-linux-amd64:17.6.0",
+            "io.zonky.test.postgres:embedded-postgres-binaries-darwin-arm64v8:17.6.0"
+          ]
+        }
+      ]
+    }
+  ]
+}

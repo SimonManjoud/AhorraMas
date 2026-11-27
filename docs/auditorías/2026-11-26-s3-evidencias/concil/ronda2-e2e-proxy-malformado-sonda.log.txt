@@ -1,0 +1,14 @@
+== 1.er POST (modo malformado)
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'hash_invalido', 'hashValido': False, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+GET 200 {'estatus': 'hash_invalido', 'hashValido': False, 'nombreArchivo': 'LIQ_S7B_20261125.json', 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+CASOS cuarentena 2026-11-25 1 ['Archivo de liquidación LIQ_S7B_20261125.json del 2026-11-25 en cuarentena: El SHA-256 declarado no coincide con el contenido del archivo. No se concilió, no hub']
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-25 1 ['{"fecha": "2026-11-25", "motivo": "El SHA-256 declarado no coincide con el contenido del archivo", "hashDeclarado": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "intentoPrevio": false, "nombreArchivo": "LIQ_S7B_20261125.json", "registrosDeclarados": 0}']
+== 2.o POST (reintento, modo pasar: archivo integro)
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'hash_invalido', 'hashValido': False, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+GET 200 {'estatus': 'hash_invalido', 'hashValido': False, 'nombreArchivo': 'LIQ_S7B_20261125.json', 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+CASOS cuarentena 2026-11-25 1 ['Archivo de liquidación LIQ_S7B_20261125.json del 2026-11-25 en cuarentena: El SHA-256 declarado no coincide con el contenido del archivo. No se concilió, no hub']
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-25 1 ['{"fecha": "2026-11-25", "motivo": "El SHA-256 declarado no coincide con el contenido del archivo", "hashDeclarado": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "intentoPrevio": false, "nombreArchivo": "LIQ_S7B_20261125.json", "registrosDeclarados": 0}']
+== proxy.log
+descarga /suiche/liquidaciones/2026-11-27 modo=pasar
+descarga /suiche/liquidaciones/2026-11-25 modo=malformado
+  inyectado registro sin 'linea' en archivo vacÃ­o

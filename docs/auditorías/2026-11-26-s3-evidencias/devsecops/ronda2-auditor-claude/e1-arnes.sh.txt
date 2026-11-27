@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# Pruebas de la política de corte de scripts/devsecops_local.sh (E-1) con dobles: `docker` y `sh ./mvnw` falsos.
+# Corre sobre una COPIA mínima del repositorio; no ejecuta ninguna herramienta real ni toca el repo.
+set -u
+REPO="$(cygpath -u "$1")"; BASE="$(cygpath -u "$2")"
+COPIA="$BASE/copia"; FALSOS="$BASE/falsos"
+rm -rf "$COPIA" "$FALSOS"; mkdir -p "$COPIA/scripts" "$COPIA/backend" "$COPIA/mocks/simuladores" "$FALSOS"
+cp "$REPO/scripts/devsecops_local.sh" "$REPO/scripts/prueba_e2e.py" "$COPIA/scripts/"
+cp -r "$REPO/.zap" "$COPIA/"; cp "$REPO/.gitleaks.toml" "$REPO/docker-compose.yml" "$COPIA/"
+echo "mvnw" > "$COPIA/backend/mvnw"; echo "mvnw" > "$COPIA/mocks/simuladores/mvnw"
+printf 'target/\n' > "$COPIA/.gitignore"
+(cd "$COPIA" && git init -q && git add -A && git -c user.email=t@l -c user.name=t commit -qm copia)
+
+cat > "$FALSOS/docker" <<'EOF'
+#!/usr/bin/bash
+# docker FALSO: no ejecuta nada. FALSO_FALLAR="patrón=código;patrón=código" inyecta un código de salida.
+echo "docker-falso $*" >> "$FALSO_BITACORA"
+if [ "$1" = "version" ]; then
+  [ "${FALSO_SIN_DOCKER:-0}" = 1 ] && exit 1
+  echo "falso-29.9.2"; exit 0
+fi
+IFS=';' read -r -a reglas <<< "${FALSO_FALLAR:-}"
+for r in "${reglas[@]}"; do
+  [ -z "$r" ] && continue
+  pat="${r%=*}"; cod="${r##*=}"
+  case "$*" in *"$pat"*) echo "fallo inyectado: '$pat' → exit $cod"; exit "$cod" ;; esac
+done
+echo "ok (falso)"; exit 0
+EOF
+cat > "$FALSOS/sh" <<'EOF'
+#!/usr/bin/bash
+# sh FALSO solo para `sh ./mvnw` (SBOM): escribe un bom.json mínimo o falla si FALSO_MVNW_FALLA=1.
+if [ "${1:-}" = "./mvnw" ]; then
+  echo "mvnw-falso $*" >> "$FALSO_BITACORA"
+  [ "${FALSO_MVNW_FALLA:-0}" = 1 ] && { echo "mvnw falso: fallo inyectado"; exit 1; }
+  mkdir -p target && echo '{"bomFormat":"CycloneDX","specVersion":"1.5"}' > target/bom.json; exit 0
+fi
+exec /usr/bin/sh "$@"
+EOF
+chmod +x "$FALSOS/docker" "$FALSOS/sh"
+
+caso() {   # caso <id> <descripción> <exit esperado> <args del script...>   (variables FALSO_* por entorno)
+  local id="$1" desc="$2" esperado="$3"; shift 3
+  rm -rf "$COPIA/target"
+  export FALSO_BITACORA="$BASE/bitacora-$id.txt"; : > "$FALSO_BITACORA"
+  local salida rc
+  salida="$(cd "$COPIA" && PATH="$FALSOS:$PATH" bash scripts/devsecops_local.sh "$@" 2>&1)"; rc=$?
+  echo "=================================================================================="
+  echo "[$id] $desc"
+  echo "  args: $*   FALSO_FALLAR='${FALSO_FALLAR:-}' FALSO_MVNW_FALLA=${FALSO_MVNW_FALLA:-0} FALSO_SIN_DOCKER=${FALSO_SIN_DOCKER:-0}"
+  echo "  exit real=$rc · esperado=$esperado · $([ "$rc" = "$esperado" ] && echo PASA || echo 'NO PASA')"
+  echo "  $(printf '%s\n' "$salida" | grep '^Política de corte')"
+  echo "  --- resumen.txt ---"
+  sed -n '4,$p' "$COPIA/target/devsecops/resumen.txt" 2>/dev/null | sed 's/^/  /'
+  [ "$rc" = "$esperado" ] || FALLAS=$((FALLAS + 1))
+}
+FALLAS=0
+echo "Pruebas de la política de corte de devsecops_local.sh · $(date '+%Y-%m-%dT%H:%M:%S%z')"
+echo "PATH de dobles: $FALSOS (docker y sh falsos; se verifica abajo)"; PATH="$FALSOS:$PATH" command -v docker sh
+echo "script sha256: $(sha256sum "$REPO/scripts/devsecops_local.sh" | cut -d' ' -f1)"
+
+unset FALSO_FALLAR FALSO_MVNW_FALLA FALSO_SIN_DOCKER
+caso T1 "(iii) --sin-dast --sin-maven con todo verde → 0 y OMITIDO" 0 --sin-dast --sin-maven
+FALSO_FALLAR="sbom --no-progress --format=1" caso T2 "(i) trivy sbom (reporte) falla por la herramienta → INCOMPLETA (2)" 2 --sin-dast
+FALSO_FALLAR="sbom --no-progress --severity CRITICAL=9" caso T3 "(i) CVE CRITICAL en el SBOM (corte, paridad con CI) → FALLÓ (1)" 1 --sin-dast
+FALSO_MVNW_FALLA=1 caso T4 "(i) falla la generación del SBOM (Maven) → INCOMPLETA (2), trivy sbom NO EJECUTADO" 2 --sin-dast
+FALSO_FALLAR="--error --severity ERROR=1" caso T5 "corte SAST con hallazgos y todo lo demás verde → FALLÓ (1)" 1 --sin-dast --sin-maven
+FALSO_FALLAR="--error --severity ERROR=2" caso T6 "Semgrep del corte termina con error de herramienta (exit 2) → INCOMPLETA (2)" 2 --sin-dast --sin-maven
+FALSO_FALLAR="trivy-fs-nucleo.json=1" caso T7 "un paso de REPORTE falla (Trivy fs) → INCOMPLETA (2)" 2 --sin-dast --sin-maven
+FALSO_FALLAR="dir . --config /arbol/.gitleaks.toml=9" caso T8 "secreto en el árbol del próximo push (gitleaks dir) → FALLÓ (1)" 1 --sin-dast --sin-maven
+FALSO_FALLAR="--error --severity ERROR=1;sbom --no-progress --format=1" caso T9 "hallazgo + fallo operativo a la vez → INCOMPLETA (2) con los dos contadores" 2 --sin-dast
+FALSO_SIN_DOCKER=1 caso T10 "Docker no disponible → ABORTADO e INCOMPLETA (2)" 2 --sin-dast --sin-maven
+unset FALSO_FALLAR FALSO_MVNW_FALLA FALSO_SIN_DOCKER
+# (ii) DAST pedido con el puerto 8080 ocupado por un servidor cualquiera (no por el núcleo)
+python -m http.server 8091 --bind 127.0.0.1 > "$BASE/http-server.txt" 2>&1 &
+SRV=$!; sleep 2
+caso T11 "(ii-aud) DAST pedido con 8091 ocupado (python -m http.server; el auditor no usa 8080) → ABORTADO e INCOMPLETA (2)" 2 --sin-maven
+kill "$SRV" 2>/dev/null; wait "$SRV" 2>/dev/null
+
+# ---- Casos nuevos de Auditor-Claude (ronda 2) ----
+unset FALSO_FALLAR FALSO_MVNW_FALLA FALSO_SIN_DOCKER
+FALSO_FALLAR="actionlint=3" caso A12 "actionlint con error de herramienta (3) → INCOMPLETA (2)" 2 --sin-dast --sin-maven
+FALSO_FALLAR="git /repo --config=1" caso A13 "gitleaks historial con error de ejecución (1) → INCOMPLETA (2), no HALLAZGO" 2 --sin-dast --sin-maven
+FALSO_FALLAR="git /repo --config=9" caso A14 "gitleaks historial con secreto (9) → FALLÓ (1)" 1 --sin-dast --sin-maven
+FALSO_FALLAR="--test --metrics=off=1" caso A15 "semgrep --test falla (reglas rotas) → FALLÓ (1)" 1 --sin-dast --sin-maven
+FALSO_FALLAR="semgrep scan --metrics=off --disable-version-check --no-git-ignore --config=7" caso A16 "escaneo Semgrep de reporte con error (7) → INCOMPLETA (2)" 2 --sin-dast --sin-maven
+caso A17 "opción desconocida → 2" 2 --sin-dst
+# A18: contaminación por artefactos viejos: una corrida con SBOM (dobles) y luego --sin-maven --archivar-en SIN limpiar target/
+rm -rf "$COPIA/target" "$BASE/arch-a18"
+export FALSO_BITACORA="$BASE/bitacora-A18.txt"; : > "$FALSO_BITACORA"
+(cd "$COPIA" && PATH="$FALSOS:$PATH" bash scripts/devsecops_local.sh --sin-dast > /dev/null 2>&1)
+(cd "$COPIA" && PATH="$FALSOS:$PATH" bash scripts/devsecops_local.sh --sin-dast --sin-maven --archivar-en "$BASE/arch-a18" > /dev/null 2>&1); rc=$?
+echo "=================================================================================="
+echo "[A18] corrida 1 con SBOM; corrida 2 --sin-maven --archivar-en (sin limpiar target/) · exit=$rc"
+echo "  resumen archivado dice: $(grep '^sbom' "$BASE/arch-a18/resumen.txt")"
+echo "  archivos sbom-* archivados aunque la corrida los OMITIÓ: $(ls "$BASE/arch-a18" | grep -c '^sbom-')  ($(ls "$BASE/arch-a18" | grep '^sbom-' | tr '\n' ' '))"
+echo "=================================================================================="
+echo "Casos que no pasan: $FALLAS"
+exit "$FALLAS"

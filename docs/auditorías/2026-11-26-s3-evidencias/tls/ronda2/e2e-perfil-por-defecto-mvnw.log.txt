@@ -1,0 +1,53 @@
+
+== 0. Servicios
+  [OK ] núcleo arriba
+  [OK ] simuladores arriba
+
+== 1. Registro, KYC y login (M1)
+  [OK ] registro  → usuario 1
+  [OK ] KYC aprobado (proveedor simulado)  → {'idVerificacion': 1, 'resultado': 'aprobado', 'pruebaVidaSuperada': True, 'coincideListaSanciones': False, 'motivoRechazo': None}
+  [OK ] PIN incorrecto rechazado con código propio  → PIN_INVALIDO
+
+== 2. Vinculación multibanco por consentimiento (F1, sin claves bancarias)
+  [OK ] consentimientos creados (selección múltiple)
+  [OK ] página del banco Banco Ávila (Ahorra+ no ve la clave)
+  [OK ] callback Banco Ávila
+  [OK ] página del banco Banco Orinoco (Ahorra+ no ve la clave)
+  [OK ] callback Banco Orinoco
+  [OK ] página del banco CriptoAndes Exchange (Ahorra+ no ve la clave)
+  [OK ] callback CriptoAndes Exchange
+  [OK ] 3 consentimientos activos
+
+== 3. Posición global (M2)
+  [OK ] consolidado en Bs y USD a la tasa BCV  → Bs 442.719,09 / $809,46 @ 546.9311 Bs/USD
+
+== 4. Cofre Protector (M5)
+  [OK ] meta creada  → Hoy toca apartar $2,78 (Bs 1.520,47) para «Viaje en marzo»
+  [OK ] aporte de la cuota del día  → racha 1 día(s), +12 pts
+  [OK ] regla 10 % de ingreso aprobada con PIN
+  [OK ] la nómina disparó el aporte automático (evento → regla)
+  [OK ] sello de compromiso  → hasta 2027-03-15
+  [OK ] racha activa  → x1.0 · 2 colchones
+  [OK ] Espejo de Impacto  → Tu cofre de $39,35 mantuvo su valor este mes.
+
+== 5. Pago de TDC interbancario (M3 · F2)
+  [OK ] TDC descubierta por consentimiento (sin PAN)  → ***1766 · Banco Orinoco
+  [OK ] beneficiario confirmado por el suiche  → MARÍA PÉREZ
+  [OK ] pago feliz → CAPTURADO (banco a banco)  → S7B-20261127-000001 · comisión Bs 50,00
+  [OK ] reintento con la misma Idempotency-Key no duplica
+  [OK ] rechazo (fondos) → RECHAZADO sin comisión  → Fondos insuficientes
+  [OK ] timeout → EN_VERIFICACION → consulta → CAPTURADO  → PENDIENTE → EN_VERIFICACION → AUTORIZADO → CAPTURADO
+  [OK ] captura rechazada → reverso → RECHAZADO  → Captura rechazada por el emisor: Operación no permitida por el emisor
+
+== 6. Asistente IA (M4 · F4)
+  [OK ] recomendación explicada por el LLM con datos seudonimizados  → perfil conservador
+        «Tu perfil es conservador: priorizas cuidar lo que ya tienes antes que buscar más rendimiento. Por eso la distribución sugerida es 10 % en Bs…»
+
+== 7. Cierre de día demo + conciliación + backoffice (M7)
+  [OK ] avance de día (racha/colchón + conciliación)  → [{"dia": "2026-11-27", "conciliados": 3, "diferencias": 0}]
+  [OK ] login de operador (SSO simulado)
+  [OK ] archivo del suiche con hash SHA-256 verificado  → 3 conciliados · 0 diferencias · procesado
+  [OK ] cadena de auditoría íntegra
+  [OK ] puntos acumulados  → 48 pts · nivel Base
+
+TODO OK ✅

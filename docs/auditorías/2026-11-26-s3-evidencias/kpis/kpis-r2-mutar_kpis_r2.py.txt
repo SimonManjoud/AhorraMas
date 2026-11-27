@@ -1,0 +1,33 @@
+"""Mutantes de control de KPIs ronda 2 final (E-1), sobre una COPIA de backend/.
+Uso: python -I mutar_kpis_r2.py <copia/backend> <repo/backend> <M-K5|M-K6|M-K7|restaurar>"""
+import hashlib
+import shutil
+import sys
+
+copia, repo, accion = sys.argv[1:4]
+F = "src/main/java/ve/impulsatech/ahorramas/pagos/dominio/CalculadoraKpis.java"
+shutil.copyfile(f"{repo}/{F}", f"{copia}/{F}")
+raw = open(f"{copia}/{F}", "rb").read().decode("utf-8")
+crlf = "\r\n" in raw
+s = raw.replace("\r\n", "\n")
+RET = "        return Math.floorDiv(20_000L * numerador + denominador, 2L * denominador);\n"
+RANGO = "        if (numerador < 0 || numerador > Integer.MAX_VALUE || denominador < 0 || denominador > Integer.MAX_VALUE) {\n"
+
+
+def cambiar(viejo, nuevo):
+    global s
+    assert s.count(viejo) == 1, f"{accion}: fragmento no encontrado una sola vez"
+    s = s.replace(viejo, nuevo)
+
+
+if accion == "M-K5":    # (int): trunca a negativo en silencio (el mutante vivo de Auditor-Claude)
+    cambiar(RET, "        return (long) (int) Math.floorDiv(20_000L * numerador + denominador, 2L * denominador);   // MUTANTE M-K5\n")
+elif accion == "M-K6":  # vuelve a toIntExact (lanza: 500 en todo el tablero)
+    cambiar(RET, "        return (long) Math.toIntExact(Math.floorDiv(20_000L * numerador + denominador, 2L * denominador));   // MUTANTE M-K6\n")
+elif accion == "M-K7":  # sin validar el rango de entrada
+    cambiar(RANGO, "        if (false) {   // MUTANTE M-K7\n")
+elif accion != "restaurar":
+    raise SystemExit("mutante desconocido")
+open(f"{copia}/{F}", "wb").write((s.replace("\n", "\r\n") if crlf else s).encode("utf-8"))
+a, b = open(f"{copia}/{F}", "rb").read(), open(f"{repo}/{F}", "rb").read()
+print(accion, "CalculadoraKpis.java", hashlib.sha256(a).hexdigest()[:16], "ORIGINAL" if a == b else "MUTADO")

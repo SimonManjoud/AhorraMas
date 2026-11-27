@@ -1,0 +1,4 @@
+Auditor-Claude, ronda 3 seg, 2026-11-27. Firma = SHA-256 del listado (ruta|tamaño|mtime) de C:\dev\Fintech\backend\data\pgdata
+ANTES   12:04:58: 1232 archivos · mtime máx 2026-11-27T10:46:07.4794703-04:00 · firma EBA5B8B704801A858545DBD5CC17831D861E01A8440E222D5694D72B1726BCE5
+DESPUÉS 12:16:24: 1232 archivos · mtime máx 2026-11-27T10:46:07.4794703-04:00 · firma EBA5B8B704801A858545DBD5CC17831D861E01A8440E222D5694D72B1726BCE5
+Resultado: IDÉNTICO. La copia del auditor no creó backend/data.

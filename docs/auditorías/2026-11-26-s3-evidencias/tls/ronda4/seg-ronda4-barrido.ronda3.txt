@@ -1,0 +1,51 @@
+    static boolean tieneFormaDePan(String texto) {   // MUTANTE M-C17b: barrido de la ronda 3 (fronteras por tramo entero, sin ventanas)
+        if (texto == null) {
+            return false;
+        }
+        String seps = " -./";
+        int i = 0;
+        while (i < texto.length()) {
+            if (!Character.isDigit(texto.charAt(i))) {
+                i++;
+                continue;
+            }
+            int inicio = i;
+            int fin = i;
+            while (i < texto.length()) {
+                char ch = texto.charAt(i);
+                if (Character.isDigit(ch)) {
+                    i++;
+                    fin = i;
+                } else if (seps.indexOf(ch) >= 0 && i + 1 < texto.length() && Character.isDigit(texto.charAt(i + 1))) {
+                    i++;
+                } else {
+                    break;
+                }
+            }
+            boolean aislado = (inicio == 0 || !Character.isLetterOrDigit(texto.charAt(inicio - 1)))
+                    && (fin == texto.length() || !Character.isLetterOrDigit(texto.charAt(fin)));
+            if (aislado) {
+                String tramo = texto.substring(inicio, fin);
+                StringBuilder todos = new StringBuilder();
+                List<String> candidatos = new ArrayList<>();
+                StringBuilder grupo = new StringBuilder();
+                for (char ch : tramo.toCharArray()) {
+                    if (Character.isDigit(ch)) {
+                        todos.append(ch);
+                        grupo.append(ch);
+                    } else {
+                        candidatos.add(grupo.toString());
+                        grupo.setLength(0);
+                    }
+                }
+                candidatos.add(grupo.toString());
+                candidatos.add(todos.toString());
+                if (candidatos.stream().anyMatch(d -> d.length() >= 13 && d.length() <= 19 && pasaLuhn(d))) {
+                    return true;
+                }
+            }
+            i = Math.max(i, fin);
+        }
+        return false;
+    }
+

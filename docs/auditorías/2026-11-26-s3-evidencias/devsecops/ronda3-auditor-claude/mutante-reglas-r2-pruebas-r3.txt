@@ -1,0 +1,27 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 1 file with 4 Code rules:
+  Scanning 1 file with 4 java rules.
+0/4: 4 unit tests did not pass:
+--------------------------------------------------------------------------------
+	✖ ahorra-cors-comodin
+	missed lines: [384, 394, 387], incorrect lines: []
+	test file path: /s/ahorra.java
+
+	✖ ahorra-pii-en-log
+	missed lines: [321, 324, 327, 330, 315, 318], incorrect lines: []
+	test file path: /s/ahorra.java
+
+	✖ ahorra-r01-dinero-en-punto-flotante
+	missed lines: [96, 67, 99, 74, 84, 93, 87, 90, 61], incorrect lines: []
+	test file path: /s/ahorra.java
+
+	✖ ahorra-sql-concatenado
+	missed lines: [234, 237, 240, 245, 250], incorrect lines: []
+	test file path: /s/ahorra.java
+
+
+No tests for fixes found.

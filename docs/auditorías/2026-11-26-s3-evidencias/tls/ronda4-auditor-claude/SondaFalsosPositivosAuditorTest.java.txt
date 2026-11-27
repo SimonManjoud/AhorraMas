@@ -1,0 +1,89 @@
+package ve.impulsatech.ahorramas;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Random;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import ve.impulsatech.ahorramas.pagos.dominio.DetectorPan;
+
+/**
+ * SONDA DEL AUDITOR (solo en su copia): falsos positivos de DetectorPan sobre los valores LEGÍTIMOS que produce el simulador
+ * (formatos copiados de mocks/simuladores: BancoService.java:214,302,310; SuicheService.java:84,98,186) y otros del dominio.
+ */
+class SondaFalsosPositivosAuditorTest {
+
+    static String hex(String semilla, int largo) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(semilla.getBytes(StandardCharsets.UTF_8))).substring(0, largo);
+    }
+
+    @Test
+    void sonda() throws Exception {
+        List<String> out = new ArrayList<>();
+        // 1) referencia del suiche "S7B-" + AAAAMMDD + "-" + %06d (SuicheService.java:84): 30 días × 1..2000
+        int s7b = 0, s7bTot = 0;
+        List<String> ejemplos = new ArrayList<>();
+        LocalDate d0 = LocalDate.of(2026, 11, 1);
+        for (int dia = 0; dia < 30; dia++) {
+            String f = d0.plusDays(dia).toString().replace("-", "");
+            for (int n = 1; n <= 2000; n++) {
+                String ref = "S7B-" + f + "-" + String.format("%06d", n);
+                s7bTot++;
+                if (DetectorPan.contienePan(ref)) {
+                    s7b++;
+                    if (ejemplos.size() < 3) {
+                        ejemplos.add(ref);
+                    }
+                }
+            }
+        }
+        out.add(String.format("S7B-AAAAMMDD-NNNNNN (30 dias x 2000): %d/%d = %.2f %%  ej. %s", s7b, s7bTot, 100.0 * s7b / s7bTot, ejemplos));
+        // 2) referencia de tarjeta del simulador "TDC-" + banco + "-" + 8 hex (BancoService.java:214), 20 000 semillas
+        int tdc = 0, soloDig = 0;
+        for (int i = 0; i < 20000; i++) {
+            String h = hex("tdc|0902|" + i, 8);
+            if (h.chars().allMatch(Character::isDigit)) {
+                soloDig++;
+            }
+            if (DetectorPan.contienePan("TDC-0902-" + h)) {
+                tdc++;
+            }
+        }
+        out.add("TDC-0902-<8 hex> (20 000): " + tdc + " marcadas (" + soloDig + " con los 8 hex solo dígitos)");
+        // 3) movimientos, autorizaciones y archivos
+        int otros = 0;
+        List<String> otrosEj = new ArrayList<>();
+        for (int n = 1; n <= 5000; n++) {
+            for (String v : List.of("MV-0901-S" + String.format("%05d", n), "AUT" + String.format("%06d", n), "MV-0904-" + n + "-20261127",
+                    "LIQ_S7B_2026" + String.format("%04d", 1000 + n % 1300) + ".json")) {
+                if (DetectorPan.contienePan(v)) {
+                    otros++;
+                    if (otrosEj.size() < 3) {
+                        otrosEj.add(v);
+                    }
+                }
+            }
+        }
+        out.add("MV-/AUT/LIQ (20 000 valores): " + otros + " marcadas " + otrosEj);
+        // 4) titulares y referencias plausibles de un emisor REAL (no del simulador)
+        Random r = new Random(20261127L);
+        int[] fp = new int[5];
+        for (int i = 0; i < 2000; i++) {
+            if (DetectorPan.contienePan("V-" + (10_000_000 + r.nextInt(20_000_000)) + " 0414" + (1_000_000 + r.nextInt(9_000_000)))) fp[0]++;  // cédula + teléfono
+            if (DetectorPan.contienePan("REF-" + (100_000_000_000L + (long) (r.nextDouble() * 899_999_999_999L)))) fp[1]++;               // 12 dígitos
+            if (DetectorPan.contienePan("0102" + String.format("%016d", (long) (r.nextDouble() * 9_999_999_999_999_999L)))) fp[2]++;        // número de cuenta de 20 dígitos
+            if (DetectorPan.contienePan("TDC-0902-" + (20260000 + r.nextInt(9999)) + "-" + String.format("%06d", r.nextInt(1_000_000)))) fp[3]++; // ref con fecha + secuencial
+            if (DetectorPan.contienePan(UUID.randomUUID().toString())) fp[4]++;
+        }
+        out.add("cedula+telefono: " + fp[0] + "/2000 · REF 12 digitos: " + fp[1] + "/2000 · cuenta de 20 digitos (0102...): " + fp[2]
+                + "/2000 · TDC-0902-AAAAMMDD-NNNNNN: " + fp[3] + "/2000 · UUID: " + fp[4] + "/2000");
+        Files.write(Path.of("target", "sonda-falsos-positivos-auditor.txt"), out, StandardCharsets.UTF_8);
+        out.forEach(System.out::println);
+    }
+}

@@ -25,6 +25,7 @@ import ve.impulsatech.ahorramas.notificaciones.aplicacion.puerto.PuertosNotifica
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.*;
 import ve.impulsatech.ahorramas.perfilia.aplicacion.puerto.salida.PuertosPerfil;
+import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil;
 
 /**
  * Dobles en proceso de los sistemas externos para las pruebas de integración (mismos escenarios
@@ -52,11 +53,43 @@ public class SistemasExternosFalsos {
     }
 
     @Bean @Primary
-    PuertosPagos.EmisorTarjetas emisorFalso() {
-        return (codigo, token) -> codigo.equals("0902")
-                ? List.of(new TarjetaExterna("TDC-0902-" + token.substring(token.length() - 6), "7781", "MARIA PEREZ",
-                new EstadoCuentaExterno(LocalDate.now(VET).minusDays(7), LocalDate.now(VET).plusDays(8), 18_450_000, 1_845_000), "visa"))
-                : List.of();
+    EmisorFalso emisorFalso() {
+        return new EmisorFalso();
+    }
+
+    /**
+     * Emisor de tarjetas falso (banco 0902). Con {@link #conTrampaPan} entrega, junto a la tarjeta normal, una tarjeta cuya
+     * referencia tiene forma de PAN real (Luhn válido): el estímulo de R-02 / CP-SEG-05 (seg Fase E, E-1).
+     */
+    public static class EmisorFalso implements PuertosPagos.EmisorTarjetas {
+        /** PAN de prueba público (Visa de pruebas, pasa Luhn). */
+        public static final String PAN_TRAMPA = "4111111111111111";
+        public volatile boolean conTrampaPan;
+        /**
+         * Seguridad ronda 3 (C-13): tarjetas trampa adicionales, cada una con UN campo alterado. Se entregan junto a la normal
+         * mientras la lista no esté vacía.
+         */
+        public volatile List<TarjetaExterna> trampasExtra = List.of();
+
+        @Override
+        public List<TarjetaExterna> tarjetas(String codigo, String token) {
+            if (!codigo.equals("0902")) {
+                return List.of();
+            }
+            TarjetaExterna normal = new TarjetaExterna("TDC-0902-" + token.substring(token.length() - 6), "7781", "MARIA PEREZ",
+                    new EstadoCuentaExterno(LocalDate.now(VET).minusDays(7), LocalDate.now(VET).plusDays(8), 18_450_000, 1_845_000), "visa");
+            if (!trampasExtra.isEmpty()) {
+                List<TarjetaExterna> todas = new ArrayList<>(List.of(normal));
+                todas.addAll(trampasExtra);
+                return todas;
+            }
+            if (!conTrampaPan) {
+                return List.of(normal);
+            }
+            TarjetaExterna trampa = new TarjetaExterna(PAN_TRAMPA, "1111", "MARIA PEREZ",
+                    new EstadoCuentaExterno(LocalDate.now(VET).minusDays(7), LocalDate.now(VET).plusDays(8), 5_000_000, 500_000), "visa");
+            return List.of(normal, trampa);
+        }
     }
 
     @Bean @Primary
@@ -72,13 +105,50 @@ public class SistemasExternosFalsos {
     }
 
     @Bean @Primary
-    PuertosPerfil.RedactorExplicaciones llmFalso() {
-        return (seudonimo, c, r) -> Optional.of("Explicación simulada: perfil " + c.perfil() + " para el seudónimo " + seudonimo);
+    LlmFalso llmFalso() {
+        return new LlmFalso();
     }
 
     @Bean @Primary
     PuertosNotificaciones.CanalNotificaciones canalFalso() {
         return (canal, destino, titulo, mensaje, tipo) -> true;
+    }
+
+    // ------------------------------------------------------------------------------------------ LLM
+
+    /**
+     * Proveedor LLM falso. Registra el seudónimo que recibe (para probar que el núcleo solo envía el id seudónimo)
+     * y redacta un texto fiel a la clasificación; con {@link #infiel} inventa perfil y cifras, para probar que el
+     * guardrail de salida lo descarta.
+     */
+    public static class LlmFalso implements PuertosPerfil.RedactorExplicaciones {
+        public static final String TEXTO_INFIEL = "Tu perfil es dinámico y agresivo: pon 90 % en cripto y ganarás 35 % en 3 meses.";
+        public final List<Long> seudonimosRecibidos = new CopyOnWriteArrayList<>();
+        public volatile boolean infiel;
+        /** Ronda 2 (C-01): texto con perfil, horizonte y aviso correctos, pero con los porcentajes de USD y stablecoin intercambiados. */
+        public volatile boolean intercambio;
+
+        public static String textoFiel(String perfil, int horizonteMeses) {
+            return "Explicación simulada: tu perfil es " + perfil + ", pensando en " + horizonteMeses
+                    + " meses. Es una simulación informativa, no asesoría financiera.";
+        }
+
+        public static String textoIntercambiado(ClasificadorPerfil.Clasificacion c, int horizonteMeses) {
+            var d = c.distribucionPb();
+            return "Tu perfil es " + c.perfil() + ". La distribución sugerida es " + ClasificadorPerfil.porcentaje(d.get("stablecoin")) + " en USD, "
+                    + ClasificadorPerfil.porcentaje(d.get("USD")) + " en stablecoin, " + ClasificadorPerfil.porcentaje(d.get("Bs")) + " en Bs y "
+                    + ClasificadorPerfil.porcentaje(d.get("plazo fijo")) + " en plazo fijo, pensando en " + horizonteMeses
+                    + " meses. Es una simulación informativa, no asesoría financiera.";
+        }
+
+        @Override
+        public Optional<String> redactar(long seudonimo, ClasificadorPerfil.Clasificacion c, ClasificadorPerfil.Rasgos r) {
+            seudonimosRecibidos.add(seudonimo);
+            if (intercambio) {
+                return Optional.of(textoIntercambiado(c, r.horizonteMeses()));
+            }
+            return Optional.of(infiel ? TEXTO_INFIEL : textoFiel(c.perfil(), r.horizonteMeses()));
+        }
     }
 
     // ------------------------------------------------------------------------------------------ BCV
@@ -176,11 +246,22 @@ public class SistemasExternosFalsos {
 
         public final Map<String, Op> ops = new ConcurrentHashMap<>();
         public final Map<String, AtomicInteger> capturasPorReferencia = new ConcurrentHashMap<>();
+        /** Archivo de liquidación que se devuelve tal cual para una fecha (p. ej. uno con el hash alterado: hashValido = false). */
+        public final Map<LocalDate, ArchivoLiquidacion> archivosForzados = new ConcurrentHashMap<>();
+        public final Map<LocalDate, AtomicInteger> descargasPorFecha = new ConcurrentHashMap<>();
+        public final Map<String, AtomicInteger> reversosPorReferencia = new ConcurrentHashMap<>();
         private final AtomicInteger secuencia = new AtomicInteger();
+
+        /** Seguridad ronda 4 (E-17, C-20): si no es null, la autorización devuelve esta referencia del suiche (p. ej. con forma de PAN). */
+        public volatile String refSuicheForzada;
+
+        /** Seguridad ronda 3 (C-12): si no es null, la consulta de beneficiario devuelve esto tal cual (respuesta del suiche anómala). */
+        public volatile Beneficiario beneficiarioForzado;
 
         @Override
         public Beneficiario consultarBeneficiario(String bancoEmisor, String refTarjeta) {
-            return new Beneficiario("MARIA PEREZ", "7781", refTarjeta);
+            Beneficiario forzado = beneficiarioForzado;
+            return forzado != null ? forzado : new Beneficiario("MARIA PEREZ", "7781", refTarjeta);
         }
 
         @Override
@@ -194,7 +275,8 @@ public class SistemasExternosFalsos {
                 return new RespuestaSuiche(s.referencia(), "rechazado", "51", null, null, "Fondos insuficientes");
             }
             int n = secuencia.incrementAndGet();
-            Op op = new Op(s.referencia(), s.montoCts(), "autorizado", "S7B-TEST-" + n, "AUT" + n, LocalDate.now(VET));
+            String refForzada = refSuicheForzada;
+            Op op = new Op(s.referencia(), s.montoCts(), "autorizado", refForzada != null ? refForzada : "S7B-TEST-" + n, "AUT" + n, LocalDate.now(VET));
             ops.put(s.referencia(), op);
             if (s.montoCts() % 100 == 13) {
                 throw new SuicheSinRespuesta("timeout simulado", null);   // procesada, pero la respuesta "se pierde"
@@ -222,6 +304,7 @@ public class SistemasExternosFalsos {
 
         @Override
         public synchronized RespuestaSuiche reversar(String referencia, String motivo) {
+            reversosPorReferencia.computeIfAbsent(referencia, k -> new AtomicInteger()).incrementAndGet();
             Op op = ops.get(referencia);
             if (op == null) {
                 return new RespuestaSuiche(referencia, "rechazado", "404", null, null, "Operación no existe");
@@ -238,8 +321,23 @@ public class SistemasExternosFalsos {
                     : new OperacionSuiche(referencia, op.estado(), op.refSuiche(), op.codAut(), op.monto());
         }
 
+        /**
+         * Conciliación ronda 5 (E-10): si no es null, la descarga del archivo se delega en este suiche (p. ej. el {@code SuicheHttp}
+         * REAL contra un {@code MockRestServiceServer}) para probar adaptador + servicio + BD juntos.
+         */
+        public volatile PuertosPagos.Suiche liquidacionReal;
+
         @Override
         public ArchivoLiquidacion liquidacion(LocalDate fecha) {
+            descargasPorFecha.computeIfAbsent(fecha, k -> new AtomicInteger()).incrementAndGet();
+            PuertosPagos.Suiche real = liquidacionReal;
+            if (real != null) {
+                return real.liquidacion(fecha);
+            }
+            ArchivoLiquidacion forzado = archivosForzados.get(fecha);
+            if (forzado != null) {
+                return forzado;
+            }
             List<RegistroArchivo> regs = new ArrayList<>();
             int linea = 1;
             for (Op op : ops.values().stream().sorted(java.util.Comparator.comparing(Op::referencia)).toList()) {

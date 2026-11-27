@@ -1,0 +1,4 @@
+Auditor-Claude, ronda 2 seg, 2026-11-27. Firma = SHA-256 del listado (ruta|tamaño|mtime UTC ticks) de todos los archivos de C:\dev\Fintech\backend\data\pgdata
+ANTES  (10:58 aprox., antes de cualquier ejecución): dir mtime 2026-11-27T10:46:07.4869800-04:00 · 1232 archivos · max mtime 2026-11-27T10:46:07.4794703-04:00 · firma EBA5B8B704801A858545DBD5CC17831D861E01A8440E222D5694D72B1726BCE5
+DESPUÉS (11:15 aprox., tras suite, 11 mutantes, 13 arranques fallidos, E2E, local,tls y docker): dir mtime 2026-11-27T10:46:07.4869800-04:00 · 1232 archivos · max mtime 2026-11-27T10:46:07.4794703-04:00 · firma EBA5B8B704801A858545DBD5CC17831D861E01A8440E222D5694D72B1726BCE5
+Resultado: IDÉNTICO. La copia del auditor (snapshot y mut-backend) tampoco creó ningún directorio data/.

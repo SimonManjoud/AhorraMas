@@ -1,0 +1,25 @@
+"""Mutantes de control de Conciliación E-5. Uso: python -I mutar_e5.py <respaldo.java> <SuicheHttp.java> aplicar A|B | restaurar"""
+import hashlib
+import shutil
+import sys
+
+respaldo, destino, accion = sys.argv[1], sys.argv[2], sys.argv[3]
+shutil.copyfile(respaldo, destino)
+if accion == "aplicar":
+    s = open(destino, 'rb').read().decode('utf-8').replace('\r\n', '\n')
+    if sys.argv[4] == "A":   # conversión laxa de la ronda 2 (casts que truncan / desbordan, sin validar dominio ni largos)
+        ini = s.index("    private static RegistroArchivo registro(Map<String, Object> r) {")
+        fin = s.index("    /** Entero exacto:")
+        s = s[:ini] + '''    private static RegistroArchivo registro(Map<String, Object> r) {   // MUTANTE M-E5a
+        return new RegistroArchivo(((Number) r.get("linea")).intValue(), (String) r.get("referencia"), (String) r.get("referenciaSuiche"),
+                ((Number) r.get("montoCts")).longValue(), (String) r.get("estado"), OffsetDateTime.parse((String) r.get("fechaHoraOperacion")));
+    }
+
+''' + s[fin:]
+    else:                    # sin la comprobación de líneas repetidas
+        viejo = "        if (registros.stream().map(RegistroArchivo::linea).distinct().count() != registros.size()) {"
+        assert s.count(viejo) == 1
+        s = s.replace(viejo, "        if (false) {   // MUTANTE M-E5b")
+    open(destino, 'wb').write(s.replace('\n', '\r\n').encode('utf-8'))
+a, b = open(destino, 'rb').read(), open(respaldo, 'rb').read()
+print("SuicheHttp.java", hashlib.sha256(a).hexdigest()[:16], "ORIGINAL" if a == b else "MUTADO")

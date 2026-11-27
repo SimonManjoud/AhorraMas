@@ -30,13 +30,14 @@ public interface KpisApi {
      *   <li>rechazados: RECHAZADO, o REVERSADO sin captura (el suiche nunca llegó a capturar).</li>
      *   <li>enCurso: PENDIENTE, AUTORIZADO, EN_VERIFICACION (no cuentan para la tasa de aprobación).</li>
      *   <li>tasaAprobacionPb = aprobados / (aprobados + rechazados) · 10 000; null si no hay pagos terminales.</li>
-     *   <li>tasaReversosPb = reversados / aprobados · 10 000; null si no hay aprobados.</li>
+     *   <li>tasaReversosPb = reversados / aprobados · 10 000; null si no hay aprobados. Cuenta también los REVERSADO sin captura,
+     *       así que puede pasar de 10 000 (y de 2^31: por eso las tasas son {@code Long}, enteros de 64 bits en el JSON).</li>
      *   <li>latenciaSuiche: ida y vuelta de cada mensaje al suiche con respuesta (los timeouts se cuentan aparte).</li>
      *   <li>latenciaExtremoAExtremo: desde la creación del pago hasta su primer estado de resultado (CAPTURADO, RECHAZADO o REVERSADO).</li>
      * </ul>
      */
     record Resumen(int pagos, int aprobados, int rechazados, int enCurso, int reversados, int conDiferencia, int conciliados, int timeouts,
-                   int mensajesSuiche, Integer tasaAprobacionPb, Integer tasaReversosPb, Integer tasaTimeoutsPb,
+                   int mensajesSuiche, Long tasaAprobacionPb, Long tasaReversosPb, Long tasaTimeoutsPb,
                    Latencias latenciaSuiche, Latencias latenciaExtremoAExtremo,
                    int pagosSegundoPico, int pagosMinutoPico, int mensajesSegundoPico, long montoTotalCts, long comisionTotalCts) {
     }
@@ -50,7 +51,7 @@ public interface KpisApi {
 
     /** Un intervalo de la serie temporal; los pagos se atribuyen al intervalo de su creación. */
     record Bucket(OffsetDateTime inicio, int pagos, int aprobados, int rechazados, int enCurso, int reversados, int timeouts,
-                  Integer tasaAprobacionPb, Integer tasaReversosPb, Long p50Ms, Long p95Ms, int pagosSegundoPico) {
+                  Long tasaAprobacionPb, Long tasaReversosPb, Long p50Ms, Long p95Ms, int pagosSegundoPico) {
     }
 
     record Conteo(String clave, int cantidad) {

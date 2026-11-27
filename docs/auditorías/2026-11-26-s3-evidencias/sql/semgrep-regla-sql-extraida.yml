@@ -1,0 +1,38 @@
+rules:
+- id: ahorra-sql-concatenado
+  languages:
+  - java
+  severity: ERROR
+  mode: taint
+  message: 'CP-ISO-08: la sentencia SQL se arma concatenando o formateando texto (directamente,
+    en una variable, con += o con StringBuilder). Usa parámetros con nombre (:param)
+    de JdbcClient; si el fragmento es un identificador fijo, escribe sentencias literales
+    separadas.'
+  metadata:
+    caso-prueba: CP-ISO-08
+    cwe: 'CWE-89: Improper Neutralization of Special Elements used in an SQL Command'
+    owasp-2025: A05:2025 Injection
+  pattern-sources:
+  - patterns:
+    - pattern-either:
+      - pattern: $X + $Y
+      - pattern: String.format(...)
+      - pattern: $S.formatted(...)
+      - pattern: (StringBuilder $SB).append(...)
+      - pattern: new StringBuilder(...).append(...)
+      - pattern: String.join(...)
+    - pattern-not: '"..."
+
+        '
+  - by-side-effect: true
+    patterns:
+    - pattern: $Q += $Y
+    - pattern-not: $Q += "..."
+    - focus-metavariable: $Q
+  pattern-sinks:
+  - patterns:
+    - pattern: $J.$METODO($ARG, ...)
+    - metavariable-regex:
+        metavariable: $METODO
+        regex: ^(sql|query|queryForList|queryForObject|queryForMap|queryForRowSet|queryForStream|update|batchUpdate|execute|prepareStatement|executeQuery|executeUpdate)$
+    - focus-metavariable: $ARG

@@ -1,0 +1,11 @@
+Generating 256 bit EC (secp256r1) key pair and self-signed certificate (SHA256withECDSA) with a validity of 90 days
+	for: CN=localhost, OU=Desarrollo, O=Impulsa Tech C.A. (simulacion academica), C=VE
+Certificado de desarrollo creado en: <scratchpad>/tls/nucleo-dev.p12
+Owner: CN=localhost, OU=Desarrollo, O=Impulsa Tech C.A. (simulacion academica), C=VE
+Valid from: Thu Nov 26 22:38:51 VET 2026 until: Wed Feb 24 22:38:51 VET 2027
+Signature algorithm name: SHA256withECDSA
+SubjectAlternativeName [
+  DNSName: localhost
+  IPAddress: 127.0.0.1
+  IPAddress: 10.0.2.2
+Arranque: cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local,tls   (https://localhost:8443)

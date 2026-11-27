@@ -1,4 +1,13 @@
 ahorra:
+  # Llaves SOLO de prueba (aleatorias, distintas de las de desarrollo): el perfil base ya no trae valores por defecto
+  seguridad:
+    cors-origenes:
+      - http://localhost:8070
+    jwt-secreto: oTCmkqN91GyAPqmMDoyM3DIXqdI4SyEOoveX2/ALbS7GTxs1KGu3FrMYgNJOdV8n
+  cifrado:
+    clave-pii: VVfbleQTiFo1rExBfV78/K2f4qOlh/IHM+s7SXavo6Q=
+    clave-indice: /auF0cPOU0NYiIAAlY0vst66x0t8Jl1drenH7g2U/kE=
+    clave-boveda: LOJB5QXIuDTUnPxg0k/el8WJnU2PZu5dWKqs1PanDdU=
   base-datos-embebida:
     habilitada: true
     puerto: 0
@@ -12,6 +21,9 @@ ahorra:
     max-intentos-ventana: 100000
   almacen-objetos:
     directorio: target/objetos-kyc-test
+  integraciones:
+    # Huella mTLS SOLO de prueba (U-20): el perfil base ya no trae valor por defecto. Publicada: se rechaza fuera de test.
+    huella-certificado-mtls: "SHA256:AHORRA-MAS-TEST-CLIENT-CERT"
 spring:
   modulith:
     events:

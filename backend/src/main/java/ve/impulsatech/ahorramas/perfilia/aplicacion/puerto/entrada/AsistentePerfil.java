@@ -7,8 +7,13 @@ import ve.impulsatech.ahorramas.cofre.api.CofreApi.ReglaCreada;
 /** Caso de uso F4: recomendación explicable que no ejecuta nada sin aprobación. */
 public interface AsistentePerfil {
 
-    String DISCLAIMER = "Recomendación orientativa generada con reglas y un modelo entrenado con datos sintéticos; "
-            + "no constituye asesoría financiera. Ahorra+ nunca mueve tu dinero sin tu aprobación.";
+    /**
+     * Aviso honesto (decisión U-01): el perfil lo calculan reglas versionadas; el LLM (simulado) solo redacta la
+     * explicación con datos seudonimizados. No hay ningún modelo entrenado.
+     */
+    String DISCLAIMER = "Recomendación orientativa calculada con reglas versionadas; un asistente de lenguaje (simulado) solo "
+            + "redacta la explicación con datos seudonimizados. Simulación informativa: no constituye asesoría financiera. "
+            + "Ahorra+ nunca mueve tu dinero sin tu aprobación.";
 
     ResultadoEvaluacion evaluar(long idUsuario, String objetivoPrincipal, int horizonteMeses, String toleranciaRiesgo);
 

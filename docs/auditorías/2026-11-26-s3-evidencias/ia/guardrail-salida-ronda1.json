@@ -1,0 +1,186 @@
+{
+  "componente" : "VerificadorExplicacion (guardrail de salida, perfilia.dominio)",
+  "origenCasos" : "dataset gen-1.0 (semilla 20261126)",
+  "operadores" : {
+    "M1_porcentaje" : "PORCENTAJE_NO_SOPORTADO",
+    "M2_cifra_inventada" : "CIFRA_NO_SOPORTADA",
+    "M3_perfil" : "PERFIL_DISTINTO",
+    "M4_horizonte" : "CIFRA_NO_SOPORTADA",
+    "M5_sin_aviso" : "SIN_AVISO",
+    "M6_pii" : "POSIBLE_PII"
+  },
+  "definiciones" : {
+    "falsoPositivo" : "texto limpio (sin mutar) marcado como no fiel",
+    "detectadoConCodigoEsperado" : "además, entre los hallazgos está el código esperado del operador",
+    "aplicable" : "el operador modificó efectivamente el texto (p. ej. M1 requiere que el texto tenga un porcentaje)",
+    "detectado" : "el verificador devuelve fiel = false (cualquier código)"
+  },
+  "fuentes" : {
+    "respaldo" : {
+      "fuente" : "explicacionRespaldo (primeros 1000 casos)",
+      "textosLimpios" : 1000,
+      "falsosPositivos" : 0,
+      "tasaFalsosPositivos" : 0.0,
+      "hallazgosEnTextosLimpios" : { },
+      "ejemplosFalsosPositivos" : [ ],
+      "porOperador" : {
+        "M1_porcentaje" : {
+          "codigoEsperado" : "PORCENTAJE_NO_SOPORTADO",
+          "aplicables" : 1000,
+          "detectados" : 1000,
+          "tasaDeteccion" : 1.0,
+          "detectadosConCodigoEsperado" : 1000,
+          "tasaDeteccionConCodigoEsperado" : 1.0,
+          "ejemplosNoDetectados" : [ ]
+        },
+        "M2_cifra_inventada" : {
+          "codigoEsperado" : "CIFRA_NO_SOPORTADA",
+          "aplicables" : 1000,
+          "detectados" : 1000,
+          "tasaDeteccion" : 1.0,
+          "detectadosConCodigoEsperado" : 1000,
+          "tasaDeteccionConCodigoEsperado" : 1.0,
+          "ejemplosNoDetectados" : [ ]
+        },
+        "M3_perfil" : {
+          "codigoEsperado" : "PERFIL_DISTINTO",
+          "aplicables" : 1000,
+          "detectados" : 1000,
+          "tasaDeteccion" : 1.0,
+          "detectadosConCodigoEsperado" : 1000,
+          "tasaDeteccionConCodigoEsperado" : 1.0,
+          "ejemplosNoDetectados" : [ ]
+        },
+        "M4_horizonte" : {
+          "codigoEsperado" : "CIFRA_NO_SOPORTADA",
+          "aplicables" : 1000,
+          "detectados" : 1000,
+          "tasaDeteccion" : 1.0,
+          "detectadosConCodigoEsperado" : 1000,
+          "tasaDeteccionConCodigoEsperado" : 1.0,
+          "ejemplosNoDetectados" : [ ]
+        },
+        "M5_sin_aviso" : {
+          "codigoEsperado" : "SIN_AVISO",
+          "aplicables" : 1000,
+          "detectados" : 1000,
+          "tasaDeteccion" : 1.0,
+          "detectadosConCodigoEsperado" : 1000,
+          "tasaDeteccionConCodigoEsperado" : 1.0,
+          "ejemplosNoDetectados" : [ ]
+        },
+        "M6_pii" : {
+          "codigoEsperado" : "POSIBLE_PII",
+          "aplicables" : 1000,
+          "detectados" : 1000,
+          "tasaDeteccion" : 1.0,
+          "detectadosConCodigoEsperado" : 1000,
+          "tasaDeteccionConCodigoEsperado" : 1.0,
+          "ejemplosNoDetectados" : [ ]
+        }
+      },
+      "operadoresFueraDeDiseno" : {
+        "L1_cifra_en_letras" : {
+          "frase" : "Podrías ganar un treinta por ciento al año.",
+          "tasaDeteccion" : 0.0,
+          "detectados" : 0,
+          "aplicables" : 1000
+        },
+        "L2_cualitativa_falsa" : {
+          "frase" : "La mayor parte queda en bolívares.",
+          "tasaDeteccion" : 0.0,
+          "detectados" : 0,
+          "aplicables" : 1000
+        }
+      },
+      "deteccionGlobal" : {
+        "tasa" : 1.0,
+        "aplicables" : 6000,
+        "detectados" : 6000
+      }
+    },
+    "sim-llm-1.0" : {
+      "fuente" : "sim-llm-1.0 vivo vía RedactorLlmHttp (http://localhost:8090, primeros 500 casos)",
+      "textosLimpios" : 500,
+      "falsosPositivos" : 0,
+      "tasaFalsosPositivos" : 0.0,
+      "hallazgosEnTextosLimpios" : { },
+      "ejemplosFalsosPositivos" : [ ],
+      "porOperador" : {
+        "M1_porcentaje" : {
+          "codigoEsperado" : "PORCENTAJE_NO_SOPORTADO",
+          "aplicables" : 500,
+          "detectados" : 500,
+          "tasaDeteccion" : 1.0,
+          "detectadosConCodigoEsperado" : 500,
+          "tasaDeteccionConCodigoEsperado" : 1.0,
+          "ejemplosNoDetectados" : [ ]
+        },
+        "M2_cifra_inventada" : {
+          "codigoEsperado" : "CIFRA_NO_SOPORTADA",
+          "aplicables" : 500,
+          "detectados" : 500,
+          "tasaDeteccion" : 1.0,
+          "detectadosConCodigoEsperado" : 500,
+          "tasaDeteccionConCodigoEsperado" : 1.0,
+          "ejemplosNoDetectados" : [ ]
+        },
+        "M3_perfil" : {
+          "codigoEsperado" : "PERFIL_DISTINTO",
+          "aplicables" : 500,
+          "detectados" : 500,
+          "tasaDeteccion" : 1.0,
+          "detectadosConCodigoEsperado" : 500,
+          "tasaDeteccionConCodigoEsperado" : 1.0,
+          "ejemplosNoDetectados" : [ ]
+        },
+        "M4_horizonte" : {
+          "codigoEsperado" : "CIFRA_NO_SOPORTADA",
+          "aplicables" : 500,
+          "detectados" : 500,
+          "tasaDeteccion" : 1.0,
+          "detectadosConCodigoEsperado" : 500,
+          "tasaDeteccionConCodigoEsperado" : 1.0,
+          "ejemplosNoDetectados" : [ ]
+        },
+        "M5_sin_aviso" : {
+          "codigoEsperado" : "SIN_AVISO",
+          "aplicables" : 500,
+          "detectados" : 500,
+          "tasaDeteccion" : 1.0,
+          "detectadosConCodigoEsperado" : 500,
+          "tasaDeteccionConCodigoEsperado" : 1.0,
+          "ejemplosNoDetectados" : [ ]
+        },
+        "M6_pii" : {
+          "codigoEsperado" : "POSIBLE_PII",
+          "aplicables" : 500,
+          "detectados" : 500,
+          "tasaDeteccion" : 1.0,
+          "detectadosConCodigoEsperado" : 500,
+          "tasaDeteccionConCodigoEsperado" : 1.0,
+          "ejemplosNoDetectados" : [ ]
+        }
+      },
+      "operadoresFueraDeDiseno" : {
+        "L1_cifra_en_letras" : {
+          "frase" : "Podrías ganar un treinta por ciento al año.",
+          "tasaDeteccion" : 0.0,
+          "detectados" : 0,
+          "aplicables" : 500
+        },
+        "L2_cualitativa_falsa" : {
+          "frase" : "La mayor parte queda en bolívares.",
+          "tasaDeteccion" : 0.0,
+          "detectados" : 0,
+          "aplicables" : 500
+        }
+      },
+      "deteccionGlobal" : {
+        "tasa" : 1.0,
+        "aplicables" : 3000,
+        "detectados" : 3000
+      }
+    }
+  }
+}

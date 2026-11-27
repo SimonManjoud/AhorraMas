@@ -30,7 +30,11 @@ public final class PuertosPerfil {
 
         List<Recomendacion> recomendaciones(long idUsuario);
 
-        void decidir(long idRecomendacion, String estatus, Boolean entendio, OffsetDateTime ahora);
+        /**
+         * Transición atómica (compare-and-set) desde {@code propuesta}: devuelve {@code false} si la recomendación ya no
+         * estaba en {@code propuesta} (otra decisión concurrente ganó). Serializa aceptar/rechazar/expirar (R-13).
+         */
+        boolean decidir(long idRecomendacion, String estatus, Boolean entendio, OffsetDateTime ahora);
     }
 
     public record VersionModelo(long idVersion, String versionReglas, String versionModelo) {

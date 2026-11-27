@@ -1,0 +1,2 @@
+JAR núcleo: 810fa01c998eb6e1ce0e1c8b81a9930e6fe2ed06f56ef19edf0fad84c233d2a4 (mvnw.cmd -B -q -o clean package -DskipTests en backend/)
+JAR simuladores: 4d4e184ad33705c8820ca4d4ecbee04fe7dd0c7d3501c1c7c1ac84a72d92b3f1 (package en una copia limpia de mocks/simuladores en el scratchpad: el clean en el repo falló por un bloqueo de Windows sobre target/classes/.../bcv)

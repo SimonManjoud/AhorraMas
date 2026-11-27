@@ -12,6 +12,10 @@ Convenciones (iguales que el núcleo):
 * Errores: `{"codigo": "TEXTO_MAYUS", "mensaje": "..."}` con el status HTTP adecuado.
 * Datos **deterministas**: misma cédula ⇒ mismas cuentas/tarjetas (semilla = hash de la cédula).
   El estado mutable (saldos tras débitos, operaciones del suiche, notificaciones) vive en memoria.
+* **Reloj real:** los simuladores fechan todo con el reloj del sistema (`America/Caracas`, `comun/Tiempo.java`) y **no siguen el
+  reloj demo del núcleo** ("Avanzar 1 día"). Por eso, en la demo, un pago hecho después de avanzar el día no aparece en el
+  archivo de liquidación de ese día y se reversa, y un movimiento inyectado con el control demo queda fechado antes de la
+  vigencia de una regla creada después del avance (AC-08, H17-C1; demo reordenada por U-33).
 
 ---
 
@@ -98,6 +102,17 @@ Catálogo fijo (códigos ficticios, **no** son bancos reales):
 * Cada banco genera 1–2 cuentas por cédula (al menos una en VES; ~50 % también `divisas` en USD).
   Cada plataforma cripto genera 1 cuenta `billetera` en `USDT`.
 * Bancos `0902` y `0904` emiten una TDC al usuario.
+* **Frontera de confianza (R-02):** el núcleo **descarta** (no guarda ni devuelve) toda tarjeta cuya `refTarjeta`, `titular`,
+  `marca` o `ultimos4` contenga algo con forma de número de tarjeta, registra `TARJETA_EMISOR_DESCARTADA` en auditoría sin el
+  valor y sigue con las demás. "Forma de número de tarjeta" (`DetectorPan`, ventanas deslizantes): en cada tramo de grupos de
+  dígitos unidos por separadores cortos (1 a 3 caracteres entre espacio, punto, guion, barra, guion bajo y coma; las letras cortan
+  el tramo pero no lo anulan), una ventana de 13 a 19 dígitos que pase Luhn y no sea solo ceros: cualquiera dentro de un grupo
+  contiguo de 13 o más dígitos, y las que cruzan separadores solo si empiezan en un grupo de exactamente 4 dígitos (así empieza
+  toda agrupación impresa: 4-4-4-4, 4-6-5…; por eso la referencia del suiche `S7B-AAAAMMDD-NNNNNN` no se marca). Solo se excluyen
+  por forma exacta los UUID `8-4-4-4-12` y los tokens hexadecimales de 32, 40 o 64 caracteres (con alguna letra a-f). Es del
+  lado seguro: una referencia numérica larga legítima puede descartarse (≈ 65 % de las `REF-` con 16 dígitos al azar; 0 % de
+  UUID y SHA-256). Usa referencias como `TDC-0902-<hex>` con a lo sumo 12 dígitos seguidos. Los campos que no están en el contrato
+  (p. ej. `numero`, `cvv`) se ignoran al deserializar.
 * Movimientos: últimos 60 días; nómina (`ingreso`) los días 15 y último de cada mes y 6–12 gastos/mes.
 * Control demo: `POST /simulador/ob/{codigo}/movimientos`
   `{"cedula":"V12345678","refCuenta":"..","naturaleza":"credito","montoCts":500000,"descripcion":"PAGO NOMINA","clasificacion":"ingreso"}`
@@ -106,12 +121,12 @@ Catálogo fijo (códigos ficticios, **no** son bancos reales):
 ## 3. Suiche interbancario simulado
 
 Todas las operaciones se identifican con `referencia` = clave de idempotencia del pago en
-Ahorra+. Repetir una petición con la misma `referencia` **devuelve el mismo resultado** y nunca
+Ahorra+ (un UUID canónico: `8-4-4-4-12` hexadecimal en minúsculas, ver `contrato-api.md` Convenciones; U-31). Repetir una petición con la misma `referencia` **devuelve el mismo resultado** y nunca
 duplica (idempotencia del lado del suiche).
 
 | Método | Ruta | Cuerpo → Respuesta |
 |---|---|---|
-| POST | `/suiche/beneficiarios/consulta` | `{"bancoEmisor":"0902","refTarjeta":".."}` → `{"titular":"MARIA PEREZ","ultimos4":"7781","refTarjeta":".."}` (404 `TARJETA_NO_EXISTE`) |
+| POST | `/suiche/beneficiarios/consulta` | `{"bancoEmisor":"0902","refTarjeta":".."}` → `{"titular":"MARIA PEREZ","ultimos4":"7781","refTarjeta":".."}` (404 `TARJETA_NO_EXISTE`). El núcleo exige `ultimos4` = los de la tarjeta (4 dígitos) y un titular ≤ 120 sin forma de PAN; si no, 502 |
 | POST | `/suiche/autorizaciones` | `Autorizacion` → `RespuestaSuiche` |
 | POST | `/suiche/capturas` | `{"referencia":"..","codigoAutorizacion":".."}` → `RespuestaSuiche` |
 | POST | `/suiche/reversos` | `{"referencia":"..","motivo":".."}` → `RespuestaSuiche` |
@@ -152,6 +167,17 @@ duplica (idempotencia del lado del suiche).
 * Un reverso sobre una operación `capturado` o `autorizado` la deja `reversado`.
 * El archivo de liquidación de una fecha incluye todas las operaciones capturadas/reversadas de
   ese día (zona Caracas), salvo las alteradas por los escenarios 98/99.
+* `hashArchivo` = SHA-256 del arreglo `registros` en JSON compacto con llaves en orden alfabético. Si el núcleo
+  calcula otro valor, pone el archivo en **cuarentena** (`hash_invalido`) y no concilia ese día (ver `contrato-api.md` §9).
+  El núcleo calcula el hash **sin interpretar** los registros: con hash inválido no los lee (alterado o malformado da igual);
+  con hash válido y un registro sin la forma esperada, o un cuerpo ilegible, responde `502 SERVICIO_EXTERNO` sin registrar el archivo.
+  "Forma esperada": `linea` entero de 32 bits ≥ 1 y `montoCts` entero positivo de 64 bits, sin decimales; líneas sin repetir; `estado` ∈
+  `capturado|reversado`; `referenciaSuiche` ≤ 40 caracteres sin forma de número de tarjeta (§2); `referencia` ausente o un UUID
+  canónico (la clave que envió el núcleo; se valida por su forma, sin la heurística de PAN, U-31) (ver `contrato-api.md` §9). `registros` debe estar presente siempre
+  (un arreglo, aunque sea `[]`; ausente o `null` ⇒ `502`, también con hash discrepante). Con hash válido también se exige la
+  cabecera: `fechaLiquidacion` texto exactamente `yyyy-MM-dd` (sin signo ni año expandido) igual a la fecha pedida, `nombreArchivo` texto presente y ≤ 120,
+  `totalRegistros` = cantidad de registros y `montoTotalCts` = suma exacta de `montoCts`, ambos enteros sin decimales; si no,
+  `502` sin registrar. Un nombre o hash con forma de PAN no se guarda (marcador). El simulador siempre cumple esta forma.
 
 ## 4. KYC
 

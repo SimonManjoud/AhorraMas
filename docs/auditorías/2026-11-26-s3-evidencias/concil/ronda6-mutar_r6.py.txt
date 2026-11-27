@@ -1,0 +1,27 @@
+"""Mutantes de control de Conciliación ronda 6 final (E-14, E-15), sobre una COPIA de backend/.
+Uso: python -I mutar_r6.py <copia/backend> <repo/backend> <M-E14|M-E15|restaurar>"""
+import hashlib
+import shutil
+import sys
+
+copia, repo, accion = sys.argv[1:4]
+F = "src/main/java/ve/impulsatech/ahorramas/pagos/adaptador/salida/externos/SuicheHttp.java"
+shutil.copyfile(f"{repo}/{F}", f"{copia}/{F}")
+s = open(f"{copia}/{F}", "rb").read().decode("utf-8").replace("\r\n", "\n")
+
+
+def cambiar(viejo, nuevo):
+    global s
+    assert s.count(viejo) == 1, f"{accion}: fragmento no encontrado una sola vez"
+    s = s.replace(viejo, nuevo)
+
+
+if accion == "M-E14":    # sin la forma exacta antes de LocalDate.parse
+    cambiar("        if (!FECHA_EXACTA.matcher(s).matches()) {\n", "        if (false) {   // MUTANTE M-E14\n")
+elif accion == "M-E15":  # sin la guarda de PAN en las referencias del archivo íntegro
+    cambiar("        if (DetectorPan.contienePan(referencia) || DetectorPan.contienePan(referenciaSuiche)) {\n", "        if (false) {   // MUTANTE M-E15\n")
+elif accion != "restaurar":
+    raise SystemExit("mutante desconocido")
+open(f"{copia}/{F}", "wb").write(s.replace("\n", "\r\n").encode("utf-8"))
+a, b = open(f"{copia}/{F}", "rb").read(), open(f"{repo}/{F}", "rb").read()
+print(accion, "SuicheHttp.java", hashlib.sha256(a).hexdigest()[:16], "ORIGINAL" if a == b else "MUTADO")

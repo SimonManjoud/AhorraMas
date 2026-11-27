@@ -1,0 +1,22 @@
+
+== BASE exit=0
+ServicioAsistente.java 1c39eaadb21e4998 ORIGINAL
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+== A exit=1
+ServicioAsistente.java e3a15587dca49a91 MUTADO
+[rollback del compare-and-set] 
+expected: "propuesta"
+ but was: "aceptada"
+[ERROR]   DecisionRecomendacionConcurrenteIntegracionTest.siLaReglaNoSePuedeCrearLaRecomendacionVuelveAPropuesta:130 [rollback del compare-and-set] 
+expected: "propuesta"
+ but was: "aceptada"
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+== B exit=1
+ServicioAsistente.java f33fb86863343c4a MUTADO
+expected: 409
+ but was: 500
+[ERROR]   DecisionRecomendacionConcurrenteIntegracionTest.siLaReglaNoSePuedeCrearLaRecomendacionVuelveAPropuesta:129 [decisi�n: {codigo=ERROR_INTERNO, mensaje=Ocurri� un error inesperado. Intenta de nuevo., detalles={}}]
+expected: 409
+ but was: 500
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+ServicioAsistente.java 1c39eaadb21e4998 ORIGINAL

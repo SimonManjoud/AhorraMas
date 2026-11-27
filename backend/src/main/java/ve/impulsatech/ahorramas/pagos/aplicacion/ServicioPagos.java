@@ -21,6 +21,7 @@ import ve.impulsatech.ahorramas.pagos.api.EventosPagos.PagoSolicitado;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.entrada.CasosDeUsoPagos.*;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.Repositorio;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.TarjetaGuardada;
+import ve.impulsatech.ahorramas.pagos.dominio.ClaveIdempotencia;
 import ve.impulsatech.ahorramas.pagos.dominio.ControlesPago;
 import ve.impulsatech.ahorramas.pagos.dominio.EstadoPago;
 import ve.impulsatech.ahorramas.pagos.dominio.PagoTdc;
@@ -75,10 +76,8 @@ class ServicioPagos implements PagarTarjeta {
 
     @Override
     public ResultadoPago pagar(long idUsuario, String idempotencyKey, ComandoPago c) {
-        String clave = idempotencyKey == null ? null : idempotencyKey.trim();
-        if (clave == null || clave.isEmpty()) {
-            throw new ErrorNegocio(ErrorNegocio.Tipo.IDEMPOTENCY_KEY_REQUERIDA, "Todo pago requiere la cabecera Idempotency-Key");
-        }
+        // U-31: la gramática va ANTES de buscar y de cualquier control; una clave inválida no crea, no audita y no llega al suiche
+        String clave = ClaveIdempotencia.exigir(idempotencyKey);
         var existente = repo.pagoPorClave(clave);
         if (existente.isPresent()) {
             return repetido(idUsuario, existente.get());

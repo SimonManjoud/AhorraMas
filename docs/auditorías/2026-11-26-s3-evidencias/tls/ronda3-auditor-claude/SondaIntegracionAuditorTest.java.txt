@@ -1,0 +1,93 @@
+package ve.impulsatech.ahorramas;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.Beneficiario;
+import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.EstadoCuentaExterno;
+import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.TarjetaExterna;
+import ve.impulsatech.ahorramas.soporte.SistemasExternosFalsos.EmisorFalso;
+import ve.impulsatech.ahorramas.soporte.PruebaIntegracion;
+
+/** SONDA DEL AUDITOR (solo en su copia): estímulos de emisor y suiche con formatos elegidos por el auditor. Imprime. */
+@ExtendWith(OutputCaptureExtension.class)
+class SondaIntegracionAuditorTest extends PruebaIntegracion {
+
+    @Autowired
+    EmisorFalso emisor;
+
+    static String digitos(String s) {
+        return s == null ? "" : s.replaceAll("[^0-9]", "");
+    }
+
+    @Test
+    void sonda(CapturedOutput salida) throws Exception {
+        List<String> out = new ArrayList<>();
+        UsuarioPrueba u = usuarioConBancos();
+        EstadoCuentaExterno ec = new EstadoCuentaExterno(LocalDate.now().minusDays(7), LocalDate.now().plusDays(8), 100_000, 10_000);
+        List<String[]> refs = List.of(
+                new String[] {"cubierto: amex con punto", "REFA-3782.822463.10005", "378282246310005"},
+                new String[] {"cubierto: visa con barra", "REFB-4111/1111/1111/1111", "4111111111111111"},
+                new String[] {"VENTANA: TDC-0902-PAN agrupado", "TDC-0902-4111-1111-1111-1111", "4111111111111111"},
+                new String[] {"VENTANA: PAN agrupado + ' 12/29'", "5555 5555 5555 4444 12/29", "5555555555554444"},
+                new String[] {"VENTANA: amex agrupado + ' 1234'", "3782 822463 10005 1234", "378282246310005"});
+        List<TarjetaExterna> trampas = new ArrayList<>();
+        for (int i = 0; i < refs.size(); i++) {
+            trampas.add(new TarjetaExterna(refs.get(i)[1], String.format("%04d", 100 + i), "MARIA PEREZ", ec, "visa"));
+        }
+        long idNormal;
+        try {
+            emisor.trampasExtra = trampas;
+            var r = u.api().get("/api/v1/tarjetas");
+            out.add("GET /tarjetas con 5 trampas -> " + r.status());
+            String cuerpo = json.writeValueAsString(r.cuerpo());
+            for (String[] c : refs) {
+                long n = jdbc.sql("SELECT COUNT(*) FROM pagos.tarjeta_credito WHERE id_usuario = :u AND ref_tarjeta_emisor = :r")
+                        .param("u", u.idUsuario()).param("r", c[1]).query(Long.class).single();
+                out.add(String.format("%-36s guardada=%s  en_respuesta=%s  barrido_lo_ve=%s", c[0], n > 0, digitos(cuerpo).contains(c[2]),
+                        SinPanIntegracionTest.tieneFormaDePan(c[1])));
+            }
+            out.add("auditoria TARJETA_EMISOR_DESCARTADA del usuario: " + jdbc.sql(
+                    "SELECT COUNT(*) FROM auditoria.evento WHERE accion = 'TARJETA_EMISOR_DESCARTADA' AND detalle ->> 'idUsuario' = :u")
+                    .param("u", String.valueOf(u.idUsuario())).query(Long.class).single());
+            idNormal = jdbc.sql("SELECT id_tarjeta FROM pagos.tarjeta_credito WHERE id_usuario = :u AND ultimos_4 = '7781'").param("u", u.idUsuario())
+                    .query(Long.class).single();
+        } finally {
+            emisor.trampasExtra = List.of();
+        }
+        String ref = jdbc.sql("SELECT ref_tarjeta_emisor FROM pagos.tarjeta_credito WHERE id_tarjeta = :t").param("t", idNormal).query(String.class).single();
+        List<String[]> titulares = List.of(
+                new String[] {"cubierto: amex con guion", "MARIA 3782-822463-10005", "378282246310005"},
+                new String[] {"cubierto: visa con barra", "MARIA 4111/1111/1111/1111", "4111111111111111"},
+                new String[] {"VENTANA: '0902 ' + PAN agrupado", "MARIA 0902 4111 1111 1111 1111", "4111111111111111"},
+                new String[] {"VENTANA: PAN agrupado + ' 12/29'", "MARIA 5555 5555 5555 4444 12/29", "5555555555554444"});
+        try {
+            for (String[] c : titulares) {
+                suiche.beneficiarioForzado = new Beneficiario(c[1], "7781", ref);
+                var b = u.api().post("/api/v1/tarjetas/" + idNormal + "/beneficiario", null);
+                String titularBd = jdbc.sql("SELECT COALESCE(titular_confirmado,'') FROM pagos.tarjeta_credito WHERE id_tarjeta = :t").param("t", idNormal)
+                        .query(String.class).single();
+                String audit = String.join(" ", jdbc.sql("SELECT detalle::text FROM auditoria.evento WHERE id_entidad = :t AND accion LIKE 'BENEFICIARIO%'")
+                        .param("t", String.valueOf(idNormal)).query(String.class).list());
+                out.add(String.format("%-36s HTTP=%d  titular_guardado_con_PAN=%s  respuesta_con_PAN=%s  auditoria_con_PAN=%s", c[0], b.status(),
+                        digitos(titularBd).contains(c[2]), digitos(json.writeValueAsString(b.cuerpo())).contains(c[2]), digitos(audit).contains(c[2])));
+            }
+        } finally {
+            suiche.beneficiarioForzado = null;
+        }
+        out.add("log capturado contiene 378282246310005: " + digitos(salida.getAll()).contains("378282246310005")
+                + " · 4111111111111111: " + digitos(salida.getAll()).contains("4111111111111111")
+                + " · 5555555555554444: " + digitos(salida.getAll()).contains("5555555555554444"));
+        Files.write(Path.of("target", "sonda-integracion-auditor.txt"), out, StandardCharsets.UTF_8);
+        out.forEach(System.out::println);
+    }
+}

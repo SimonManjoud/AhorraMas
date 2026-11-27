@@ -1,0 +1,61 @@
+"""Aplica mutantes de la Fase E del paquete SQL sobre copias de respaldo. Uso:
+  python -I mutar.py <dir_respaldo> <raiz_repo> aplicar A,B,...
+  python -I mutar.py <dir_respaldo> <raiz_repo> restaurar
+Cada mutante es un reemplazo exacto que debe aparecer una sola vez (si no, aborta sin escribir)."""
+import hashlib
+import shutil
+import sys
+from pathlib import Path
+
+COFRE = "backend/src/main/java/ve/impulsatech/ahorramas/cofre/adaptador/salida/persistencia/PersistenciaCofreJdbc.java"
+PUNTOS = "backend/src/main/java/ve/impulsatech/ahorramas/puntos/adaptador/salida/persistencia/PersistenciaPuntosJdbc.java"
+SHA = {COFRE: "7b84f89fd92e66484333a1daa1c0b45606c8a0f22caa974ee33f7204c0867fba",
+       PUNTOS: "4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46"}
+
+MUTANTES = {
+    # ronda 1 (Carpintero)
+    "A": [(COFRE, "WHERE r.estatus = 'activa' AND m.estatus = 'activa' AND m.id_usuario = :v",
+           "WHERE r.estatus = 'activa' AND m.id_usuario = :v")],
+    "B": [(PUNTOS, "(tipo, fecha_apertura, id_comercio) VALUES (:t, :f, :d) ON CONFLICT DO NOTHING",
+           "(tipo, fecha_apertura, id_comercio) VALUES (:t, :f, :d)")],
+    "C": [(COFRE, "WHERE r.estatus = 'activa' AND m.estatus = 'activa' AND r.tipo = :v",
+           "WHERE r.estatus = 'activa' AND r.tipo = :v")],
+    "D": [(PUNTOS, "\"SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE id_institucion = :d\"",
+           "\"SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE id_usuario = :d\"")],
+    # ronda 1 (Auditor-Claude)
+    "E": [(COFRE, "WHERE r.estatus = 'activa' AND m.estatus = 'activa' AND r.tipo = :v",
+           "WHERE m.estatus = 'activa' AND r.tipo = :v")],
+    "F": [(COFRE, "m.id_usuario = :v ORDER BY r.id_regla", "m.id_usuario = :v"),
+          (COFRE, "r.tipo = :v ORDER BY r.id_regla", "r.tipo = :v")],
+    "G": [(PUNTOS, "\"SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE id_usuario = :d\"",
+           "\"SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE id_comercio = :d\"")],
+    "H": [(PUNTOS, "new SentenciasCuenta(\"comercio\",", "new SentenciasCuenta(\"fondeo_banco\",")],
+}
+
+
+def sha(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def main():
+    respaldo, raiz, accion = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+    for rel in (COFRE, PUNTOS):
+        shutil.copyfile(respaldo / Path(rel).name, raiz / rel)
+    if accion == "aplicar":
+        textos = {rel: (raiz / rel).read_bytes().decode("utf-8") for rel in (COFRE, PUNTOS)}
+        for nombre in sys.argv[4].split(","):
+            for rel, viejo, nuevo in MUTANTES[nombre]:
+                n = textos[rel].count(viejo)
+                if n != 1:
+                    raise SystemExit(f"mutante {nombre}: el texto aparece {n} veces en {rel}")
+                textos[rel] = textos[rel].replace(viejo, nuevo)
+        for rel, t in textos.items():
+            (raiz / rel).write_bytes(t.encode("utf-8"))
+        print("aplicados:", sys.argv[4])
+    for rel in (COFRE, PUNTOS):
+        actual = sha(raiz / rel)
+        print(Path(rel).name, actual, "ORIGINAL" if actual == SHA[rel] else "MUTADO")
+
+
+if __name__ == "__main__":
+    main()

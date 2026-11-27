@@ -1,0 +1,20 @@
+2026-11-27T16:27:33Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T16:32:21Z	INFO	Number of language-specific files	num=3
+2026-11-27T16:32:21Z	INFO	[pom] Detecting vulnerabilities...
+2026-11-27T16:32:21Z	INFO	[pub] Detecting vulnerabilities...
+
+Report Summary
+
+┌────────────────────────────────────┬──────┬─────────────────┐
+│               Target               │ Type │ Vulnerabilities │
+├────────────────────────────────────┼──────┼─────────────────┤
+│ backend/pom.xml                    │ pom  │        0        │
+├────────────────────────────────────┼──────┼─────────────────┤
+│ mobile/ahorra_mas_app/pubspec.lock │ pub  │        0        │
+├────────────────────────────────────┼──────┼─────────────────┤
+│ mocks/simuladores/pom.xml          │ pom  │        0        │
+└────────────────────────────────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+

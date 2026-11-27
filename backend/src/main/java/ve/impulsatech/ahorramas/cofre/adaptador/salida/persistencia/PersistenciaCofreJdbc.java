@@ -199,28 +199,35 @@ class PersistenciaCofreJdbc implements RepositorioCofre {
         return jdbc.sql("SELECT * FROM cofre.regla_ahorro WHERE id_meta = :m ORDER BY id_regla").param("m", idMeta).query(this::mapRegla).list();
     }
 
+    // U-10 / CP-ISO-08: dos sentencias literales completas (sin concatenar el filtro); el valor siempre va como parámetro.
+    private static final String SQL_REGLAS_ACTIVAS_DE_USUARIO = """
+            SELECT r.*, m.id_usuario, m.nombre, m.categoria, m.monto_objetivo_usd_cts, m.fecha_objetivo, m.frecuencia_cuota,
+                   m.fecha_creacion, m.estatus AS estatus_meta, m.fecha_cierre
+              FROM cofre.regla_ahorro r JOIN cofre.meta_ahorro m ON m.id_meta = r.id_meta
+             WHERE r.estatus = 'activa' AND m.estatus = 'activa' AND m.id_usuario = :v ORDER BY r.id_regla
+            """;
+    private static final String SQL_REGLAS_ACTIVAS_POR_TIPO = """
+            SELECT r.*, m.id_usuario, m.nombre, m.categoria, m.monto_objetivo_usd_cts, m.fecha_objetivo, m.frecuencia_cuota,
+                   m.fecha_creacion, m.estatus AS estatus_meta, m.fecha_cierre
+              FROM cofre.regla_ahorro r JOIN cofre.meta_ahorro m ON m.id_meta = r.id_meta
+             WHERE r.estatus = 'activa' AND m.estatus = 'activa' AND r.tipo = :v ORDER BY r.id_regla
+            """;
+
     @Override
     public List<ReglaActivaDeUsuario> reglasActivasDeUsuario(long idUsuario) {
-        return reglasActivas("m.id_usuario = :v", idUsuario);
+        return jdbc.sql(SQL_REGLAS_ACTIVAS_DE_USUARIO).param("v", idUsuario).query(this::mapReglaActiva).list();
     }
 
     @Override
     public List<ReglaActivaDeUsuario> reglasActivasPorTipo(String tipo) {
-        return reglasActivas("r.tipo = :v", tipo);
+        return jdbc.sql(SQL_REGLAS_ACTIVAS_POR_TIPO).param("v", tipo).query(this::mapReglaActiva).list();
     }
 
-    private List<ReglaActivaDeUsuario> reglasActivas(String filtro, Object valor) {
-        return jdbc.sql("""
-                SELECT r.*, m.id_usuario, m.nombre, m.categoria, m.monto_objetivo_usd_cts, m.fecha_objetivo, m.frecuencia_cuota,
-                       m.fecha_creacion, m.estatus AS estatus_meta, m.fecha_cierre
-                  FROM cofre.regla_ahorro r JOIN cofre.meta_ahorro m ON m.id_meta = r.id_meta
-                 WHERE r.estatus = 'activa' AND m.estatus = 'activa' AND\s""" + filtro + " ORDER BY r.id_regla")
-                .param("v", valor)
-                .query((rs, i) -> new ReglaActivaDeUsuario(mapRegla(rs, i), new MetaAhorro(rs.getLong("id_meta"), rs.getLong("id_usuario"),
-                        rs.getString("nombre"), rs.getString("categoria"), rs.getLong("monto_objetivo_usd_cts"), Jdbc.fecha(rs, "fecha_objetivo"),
-                        rs.getString("frecuencia_cuota"), Jdbc.fechaHora(rs, "fecha_creacion", reloj.zona()), rs.getString("estatus_meta"),
-                        Jdbc.fechaHora(rs, "fecha_cierre", reloj.zona()))))
-                .list();
+    private ReglaActivaDeUsuario mapReglaActiva(ResultSet rs, int i) throws SQLException {
+        return new ReglaActivaDeUsuario(mapRegla(rs, i), new MetaAhorro(rs.getLong("id_meta"), rs.getLong("id_usuario"),
+                rs.getString("nombre"), rs.getString("categoria"), rs.getLong("monto_objetivo_usd_cts"), Jdbc.fecha(rs, "fecha_objetivo"),
+                rs.getString("frecuencia_cuota"), Jdbc.fechaHora(rs, "fecha_creacion", reloj.zona()), rs.getString("estatus_meta"),
+                Jdbc.fechaHora(rs, "fecha_cierre", reloj.zona())));
     }
 
     // ---------------------------------------------------------------- racha

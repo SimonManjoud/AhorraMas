@@ -1,0 +1,5 @@
+# Mutantes de .semgrep/tests/ahorra.java (Auditor-Claude)
+## a: línea 58 ok→ruleid (Math.round(1.5 * 100) asignado a long)
+	missed lines: [59], incorrect lines: []
+## b: línea 10 ruleid→ok (record PagoR)
+	missed lines: [], incorrect lines: [11]

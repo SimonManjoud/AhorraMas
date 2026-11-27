@@ -1,0 +1,19 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 192 files with 3 Code rules:
+  Scanning 175 files with 3 java rules.
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 0 (0 blocking)
+ • Rules run: 3
+ • Targets scanned: 175
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 3 rules on 175 files: 0 findings.

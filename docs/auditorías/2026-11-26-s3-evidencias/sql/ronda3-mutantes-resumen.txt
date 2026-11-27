@@ -1,0 +1,73 @@
+
+== BASE (corrida 1) exit=0
+PersistenciaCofreJdbc.java 7b84f89fd92e66484333a1daa1c0b45606c8a0f22caa974ee33f7204c0867fba ORIGINAL
+PersistenciaPuntosJdbc.java 4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46 ORIGINAL
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+== BASE (corrida 2) exit=0
+PersistenciaCofreJdbc.java 7b84f89fd92e66484333a1daa1c0b45606c8a0f22caa974ee33f7204c0867fba ORIGINAL
+PersistenciaPuntosJdbc.java 4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46 ORIGINAL
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+== BASE (corrida 3) exit=0
+PersistenciaCofreJdbc.java 7b84f89fd92e66484333a1daa1c0b45606c8a0f22caa974ee33f7204c0867fba ORIGINAL
+PersistenciaPuntosJdbc.java 4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46 ORIGINAL
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+== F1 (corrida 1) exit=1
+aplicados: F1
+PersistenciaCofreJdbc.java b740611dac61c06fcc92d03cd0acb0425bc5239bd8b4bc04cf806ca3b3456d89 MUTADO
+PersistenciaPuntosJdbc.java 4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46 ORIGINAL
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasDosConsultasDeReglasTerminanEnOrderByIdRegla:188 [SQL_REGLAS_ACTIVAS_DE_USUARIO] 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasDosConsultasDevuelvenLasReglasEnOrdenDeIdAunqueElOrdenFisicoSeaInverso:125 
+[ERROR] Tests run: 6, Failures: 2, Errors: 0, Skipped: 0
+== F2 (corrida 1) exit=1
+aplicados: F2
+PersistenciaCofreJdbc.java 610f1917cb47ed12eb0ac6ff3e713ddd676f35eeb13b893d76cdb33a6b5675ec MUTADO
+PersistenciaPuntosJdbc.java 4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46 ORIGINAL
+Assertion condition defined as a Lambda expression in ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest [total de puntos] 
+expected: 16L
+ but was: 15L within 20 seconds.
+Caused by: org.opentest4j.AssertionFailedError: [total de puntos] 
+expected: 16L
+ but was: 15L
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasDosConsultasDeReglasTerminanEnOrderByIdRegla:188 [SQL_REGLAS_ACTIVAS_POR_TIPO] 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasDosConsultasDevuelvenLasReglasEnOrdenDeIdAunqueElOrdenFisicoSeaInverso:127 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasReglasActivasSeFiltranPorUsuarioYPorTipoComoAntes:76 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.elOrdenPorIdReglaDecideLosPuntosDelPrimerAporteDelDia:153->PruebaIntegracion.esperar:106 � ConditionTimeout Assertion condition defined as a Lambda expression in ve.impulsa
+expected: 16L
+ but was: 15L within 20 seconds.
+[ERROR] Tests run: 6, Failures: 3, Errors: 1, Skipped: 0
+== F2 (corrida 2) exit=1
+aplicados: F2
+PersistenciaCofreJdbc.java 610f1917cb47ed12eb0ac6ff3e713ddd676f35eeb13b893d76cdb33a6b5675ec MUTADO
+PersistenciaPuntosJdbc.java 4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46 ORIGINAL
+Assertion condition defined as a Lambda expression in ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest [total de puntos] 
+expected: 16L
+ but was: 15L within 20 seconds.
+Caused by: org.opentest4j.AssertionFailedError: [total de puntos] 
+expected: 16L
+ but was: 15L
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasDosConsultasDeReglasTerminanEnOrderByIdRegla:188 [SQL_REGLAS_ACTIVAS_POR_TIPO] 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasDosConsultasDevuelvenLasReglasEnOrdenDeIdAunqueElOrdenFisicoSeaInverso:127 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasReglasActivasSeFiltranPorUsuarioYPorTipoComoAntes:76 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.elOrdenPorIdReglaDecideLosPuntosDelPrimerAporteDelDia:153->PruebaIntegracion.esperar:106 � ConditionTimeout Assertion condition defined as a Lambda expression in ve.impulsa
+expected: 16L
+ but was: 15L within 20 seconds.
+[ERROR] Tests run: 6, Failures: 3, Errors: 1, Skipped: 0
+== F (corrida 1) exit=1
+aplicados: F
+PersistenciaCofreJdbc.java 5ba4eef1868a3ba70cf2de594219f1b553b9f7f8b884bb55c6506a42bee38476 MUTADO
+PersistenciaPuntosJdbc.java 4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46 ORIGINAL
+Assertion condition defined as a Lambda expression in ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest [total de puntos] 
+expected: 16L
+ but was: 15L within 20 seconds.
+Caused by: org.opentest4j.AssertionFailedError: [total de puntos] 
+expected: 16L
+ but was: 15L
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasDosConsultasDeReglasTerminanEnOrderByIdRegla:188 [SQL_REGLAS_ACTIVAS_DE_USUARIO] 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasDosConsultasDevuelvenLasReglasEnOrdenDeIdAunqueElOrdenFisicoSeaInverso:125 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasReglasActivasSeFiltranPorUsuarioYPorTipoComoAntes:76 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.elOrdenPorIdReglaDecideLosPuntosDelPrimerAporteDelDia:153->PruebaIntegracion.esperar:106 � ConditionTimeout Assertion condition defined as a Lambda expression in ve.impulsa
+expected: 16L
+ but was: 15L within 20 seconds.
+[ERROR] Tests run: 6, Failures: 3, Errors: 1, Skipped: 0
+PersistenciaCofreJdbc.java 7b84f89fd92e66484333a1daa1c0b45606c8a0f22caa974ee33f7204c0867fba ORIGINAL
+PersistenciaPuntosJdbc.java 4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46 ORIGINAL

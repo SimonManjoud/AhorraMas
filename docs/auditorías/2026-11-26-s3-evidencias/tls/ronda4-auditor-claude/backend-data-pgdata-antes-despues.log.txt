@@ -1,0 +1,5 @@
+Auditor-Claude, ronda 4 (final) seg, 2026-11-27. Firma = SHA-256 de (ruta|tamaño|mtime) de C:\dev\Fintech\backend\data\pgdata
+ANTES   12:49:58: 1232 archivos · mtime máx 2026-11-27T10:46:07.4794703-04:00 · firma EBA5B8B704801A858545DBD5CC17831D861E01A8440E222D5694D72B1726BCE5
+DESPUÉS 12:57:13: 1232 archivos · mtime máx 2026-11-27T10:46:07.4794703-04:00 · firma EBA5B8B704801A858545DBD5CC17831D861E01A8440E222D5694D72B1726BCE5
+Resultado: IDÉNTICO.
+DESPUÉS de la adenda (13:03:49): 1232 archivos · mtime máx 2026-11-27T10:46:07.4794703-04:00 · firma igual (ver arriba si coincide)

@@ -1,0 +1,12 @@
+GET /tarjetas con 5 trampas -> 200
+cubierto: amex con punto             guardada=false  en_respuesta=false  barrido_lo_ve=true
+cubierto: visa con barra             guardada=false  en_respuesta=false  barrido_lo_ve=true
+VENTANA: TDC-0902-PAN agrupado       guardada=false  en_respuesta=false  barrido_lo_ve=true
+VENTANA: PAN agrupado + ' 12/29'     guardada=false  en_respuesta=false  barrido_lo_ve=true
+VENTANA: amex agrupado + ' 1234'     guardada=false  en_respuesta=false  barrido_lo_ve=true
+auditoria TARJETA_EMISOR_DESCARTADA del usuario: 5
+cubierto: amex con guion             HTTP=502  titular_guardado_con_PAN=false  respuesta_con_PAN=false  auditoria_con_PAN=false
+cubierto: visa con barra             HTTP=502  titular_guardado_con_PAN=false  respuesta_con_PAN=false  auditoria_con_PAN=false
+VENTANA: '0902 ' + PAN agrupado      HTTP=502  titular_guardado_con_PAN=false  respuesta_con_PAN=false  auditoria_con_PAN=false
+VENTANA: PAN agrupado + ' 12/29'     HTTP=502  titular_guardado_con_PAN=false  respuesta_con_PAN=false  auditoria_con_PAN=false
+log capturado contiene 378282246310005: false · 4111111111111111: false · 5555555555554444: false

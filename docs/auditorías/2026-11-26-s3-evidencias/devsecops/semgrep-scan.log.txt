@@ -1,0 +1,73 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 196 files with 569 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>       5     196          Community     565                                                                
+  java             64     175          Custom          4                                                                
+  yaml             28       5                                                                                           
+  dockerfile        7       2                                                                                           
+  html              1       1                                                                                           
+                                                                                                                        
+                   
+                   
+┌─────────────────┐
+│ 4 Code Findings │
+└─────────────────┘
+                                                                                                                 
+    backend/src/main/java/ve/impulsatech/ahorramas/cofre/adaptador/salida/persistencia/PersistenciaCofreJdbc.java
+   ❯❯❱ semgrep.ahorra-sql-concatenado
+          ❰❰ Blocking ❱❱
+          CP-ISO-08: la sentencia SQL se arma concatenando o formateando texto. Usa parámetros con nombre
+          (:param) de JdbcClient; si el fragmento es un identificador fijo, elígelo de una lista blanca  
+          cerrada y deja la justificación junto a un 'nosemgrep' revisado.                               
+                                                                                                         
+          213┆ return jdbc.sql("""
+          214┆         SELECT r.*, m.id_usuario, m.nombre, m.categoria, m.monto_objetivo_usd_cts,
+               m.fecha_objetivo, m.frecuencia_cuota,                                             
+          215┆                m.fecha_creacion, m.estatus AS estatus_meta, m.fecha_cierre
+          216┆           FROM cofre.regla_ahorro r JOIN cofre.meta_ahorro m ON m.id_meta = r.id_meta
+          217┆          WHERE r.estatus = 'activa' AND m.estatus = 'activa' AND\s""" + filtro + " ORDER BY
+               r.id_regla")                                                                               
+                                                                                                                   
+    backend/src/main/java/ve/impulsatech/ahorramas/puntos/adaptador/salida/persistencia/PersistenciaPuntosJdbc.java
+   ❯❯❱ semgrep.ahorra-sql-concatenado
+          ❰❰ Blocking ❱❱
+          CP-ISO-08: la sentencia SQL se arma concatenando o formateando texto. Usa parámetros con nombre
+          (:param) de JdbcClient; si el fragmento es un identificador fijo, elígelo de una lista blanca  
+          cerrada y deja la justificación junto a un 'nosemgrep' revisado.                               
+                                                                                                         
+           45┆ jdbc.sql("INSERT INTO puntos.cuenta_puntos (tipo, fecha_apertura, " + columna + ") VALUES
+               (:t, :f, :d) ON CONFLICT DO NOTHING")                                                    
+            ⋮┆----------------------------------------
+           47┆ return jdbc.sql("SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE " + columna + " =
+               :d").param("d", dueno).query(Long.class).single();                                        
+                                
+    mocks/simuladores/Dockerfile
+   ❯❯❱ dockerfile.security.missing-user-entrypoint.missing-user-entrypoint
+          ❰❰ Blocking ❱❱
+          By not specifying a USER, a program in the container may run as 'root'. This is a security hazard.
+          If an attacker can control a process running as root, they may have control over the container.   
+          Ensure that the last USER in a Dockerfile is a USER other than 'root'.                            
+          Details: https://sg.run/k281                                                                      
+                                                                                                            
+           ▶▶┆ Autofix ▶ USER non-root ENTRYPOINT ["java", "-Duser.timezone=America/Caracas", "-jar",
+              "/app/simuladores.jar"]                                                                
+           13┆ ENTRYPOINT ["java", "-Duser.timezone=America/Caracas", "-jar", "/app/simuladores.jar"]
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 4 (4 blocking)
+ • Rules run: 104
+ • Targets scanned: 196
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 104 rules on 196 files: 4 findings.

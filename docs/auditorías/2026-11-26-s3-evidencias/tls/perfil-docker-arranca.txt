@@ -1,0 +1,2 @@
+[ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : The following 1 profile is active: "docker"
+[ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'

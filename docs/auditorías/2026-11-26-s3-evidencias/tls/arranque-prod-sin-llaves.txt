@@ -1,0 +1,7 @@
+2026-11-26T22:40:40.685-04:00  WARN 6348 --- [ahorra-mas-nucleo] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Arranque detenido por la configuración de secretos:
+  - falta AHORRA_JWT_SECRETO (ahorra.seguridad.jwt-secreto)
+  - falta AHORRA_CLAVE_PII (ahorra.cifrado.clave-pii)
+  - falta AHORRA_CLAVE_INDICE (ahorra.cifrado.clave-indice)
+  - falta AHORRA_CLAVE_BOVEDA (ahorra.cifrado.clave-boveda)
+En producción las llaves vienen de la bóveda de secretos (Vault/KMS) como variables de entorno; los valores de desarrollo solo existen en los perfiles [local, docker, test].
+HikariPool/Flyway/Tomcat en el log: 0 líneas (el arranque se detiene antes de abrir la BD)

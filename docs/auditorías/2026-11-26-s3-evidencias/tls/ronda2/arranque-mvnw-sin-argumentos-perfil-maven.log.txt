@@ -1,0 +1,2 @@
+2026-11-27T10:56:31.020-04:00  INFO 39888 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : The following 1 profile is active: "local"
+2026-11-27T10:56:37.271-04:00  INFO 39888 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : Started AhorraMasApplication in 6.576 seconds (process running for 6.86)

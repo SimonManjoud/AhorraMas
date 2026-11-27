@@ -1,0 +1,48 @@
+== modo=bueno exit=0 · archivos de salida con la clave de ZAP: 0 · líneas del log de ZAP con la clave: 1 · archivos con JWT: 0
+   ZAP 2.17.0 en http://127.0.0.1:18191; núcleo (visto por ZAP) http://host.docker.internal:18291
+   Sesión de demo: login 200 (KYC aprobado); token solo en memoria y en la regla del replacer
+   Mensajes del núcleo vistos: 22 · pedidos por ZAP con la sesión de demo: 19
+     cobertura GET /api/v1/consolidado con 200 de la sesión de ZAP: sí (e2e, solo informativo: no)
+     cobertura GET /api/v1/tarjetas con 200 de la sesión de ZAP: sí (e2e, solo informativo: no)
+     IGNORE  10112 Session Management Response Identified (Informational) ×4
+   GET recibidos por la API falsa: 19 · con Bearer válido: 19
+== modo=pan exit=1 · archivos de salida con la clave de ZAP: 0 · líneas del log de ZAP con la clave: 1 · archivos con JWT: 0
+   ZAP 2.17.0 en http://127.0.0.1:18191; núcleo (visto por ZAP) http://host.docker.internal:18291
+   Sesión de demo: login 200 (KYC aprobado); token solo en memoria y en la regla del replacer
+   Mensajes del núcleo vistos: 22 · pedidos por ZAP con la sesión de demo: 19
+     cobertura GET /api/v1/consolidado con 200 de la sesión de ZAP: sí (e2e, solo informativo: no)
+     cobertura GET /api/v1/tarjetas con 200 de la sesión de ZAP: sí (e2e, solo informativo: no)
+     FAIL    10062 PII Disclosure (High) ×1
+     IGNORE  10112 Session Management Response Identified (Informational) ×4
+   GET recibidos por la API falsa: 19 · con Bearer válido: 19
+== modo=sinauth exit=3 · archivos de salida con la clave de ZAP: 0 · líneas del log de ZAP con la clave: 1 · archivos con JWT: 0
+   Cobertura insuficiente: la sesión de ZAP no obtuvo 200 en todas las rutas exigidas
+   ZAP 2.17.0 en http://127.0.0.1:18191; núcleo (visto por ZAP) http://host.docker.internal:18291
+   Sesión de demo: login 200 (KYC aprobado); token solo en memoria y en la regla del replacer
+   Mensajes del núcleo vistos: 22 · pedidos por ZAP con la sesión de demo: 19
+     cobertura GET /api/v1/consolidado con 200 de la sesión de ZAP: NO (e2e, solo informativo: no)
+     cobertura GET /api/v1/tarjetas con 200 de la sesión de ZAP: NO (e2e, solo informativo: no)
+     IGNORE  10112 Session Management Response Identified (Informational) ×4
+   GET recibidos por la API falsa: 19 · con Bearer válido: 19
+== modo=muere exit=3 · archivos de salida con la clave de ZAP: 0 · líneas del log de ZAP con la clave: 1 · archivos con JWT: 0
+   Fallo operativo del DAST (HTTPError): HTTP Error 500: Internal Server Error
+   ZAP 2.17.0 en http://127.0.0.1:18191; núcleo (visto por ZAP) http://host.docker.internal:18291
+   Sesión de demo: login 200 (KYC aprobado); token solo en memoria y en la regla del replacer
+   GET recibidos por la API falsa:  · con Bearer válido: 
+== modo=mixto exit=3 · archivos de salida con la clave de ZAP: 0 · líneas del log de ZAP con la clave: 1 · archivos con JWT: 0
+   Cobertura insuficiente: la sesión de ZAP no obtuvo 200 en todas las rutas exigidas
+   ZAP 2.17.0 en http://127.0.0.1:18191; núcleo (visto por ZAP) http://host.docker.internal:18291
+   Sesión de demo: login 200 (KYC aprobado); token solo en memoria y en la regla del replacer
+   Mensajes del núcleo vistos: 25 · pedidos por ZAP con la sesión de demo: 19
+     cobertura GET /api/v1/consolidado con 200 de la sesión de ZAP: NO (e2e, solo informativo: sí)
+     cobertura GET /api/v1/tarjetas con 200 de la sesión de ZAP: NO (e2e, solo informativo: sí)
+     IGNORE  10112 Session Management Response Identified (Informational) ×6
+   GET recibidos por la API falsa: 21 · con Bearer válido: 21
+[control ronda 2] == modo=mixto exit=0 · archivos de salida con la clave de ZAP: 0 · líneas del log de ZAP con la clave: 1 · archivos con JWT: 0
+[control ronda 2]    ZAP 2.17.0 en http://127.0.0.1:18191; núcleo (visto por ZAP) http://host.docker.internal:18291
+[control ronda 2]    Sesión de demo: login 200 (KYC aprobado); token solo en memoria y en la regla del replacer
+[control ronda 2]    Mensajes del núcleo vistos: 25 · pedidos por ZAP con la sesión de demo: 19, con 200: 17
+[control ronda 2]      cobertura GET /api/v1/consolidado con 200: sí
+[control ronda 2]      cobertura GET /api/v1/tarjetas con 200: sí
+[control ronda 2]      IGNORE  10112 Session Management Response Identified (Informational) ×5
+[control ronda 2]    GET recibidos por la API falsa: 21 · con Bearer válido: 21

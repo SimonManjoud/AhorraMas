@@ -29,16 +29,14 @@ public record PagoTdc(
     /** Crea el pago en PENDIENTE. La comisión se calcula una sola vez aquí (R-17). */
     public static PagoTdc nuevo(long idUsuario, long idTarjeta, long idCuentaOrigen, Long idEstadoCuenta, TarifaComision tarifa,
                                 String claveIdempotencia, long montoCts, boolean beneficiarioConfirmado, OffsetDateTime ahora) {
-        if (claveIdempotencia == null || claveIdempotencia.isBlank() || claveIdempotencia.length() > LARGO_MAXIMO_CLAVE) {
-            throw new ErrorNegocio(ErrorNegocio.Tipo.IDEMPOTENCY_KEY_REQUERIDA, "Idempotency-Key inválida (1–64 caracteres)");
-        }
+        String clave = ClaveIdempotencia.exigir(claveIdempotencia);   // U-31: UUID canónico (36 caracteres, cabe en VARCHAR(64))
         if (montoCts <= 0) {
             throw ErrorNegocio.validacion("El monto debe ser positivo");
         }
         if (!beneficiarioConfirmado) {
             throw ErrorNegocio.regla("R-16", "Debes confirmar el titular y los últimos 4 dígitos de la tarjeta");
         }
-        return new PagoTdc(null, idUsuario, idTarjeta, idCuentaOrigen, idEstadoCuenta, tarifa.idTarifa(), claveIdempotencia.trim(), montoCts,
+        return new PagoTdc(null, idUsuario, idTarjeta, idCuentaOrigen, idEstadoCuenta, tarifa.idTarifa(), clave, montoCts,
                 tarifa.calcular(montoCts), ahora, EstadoPago.PENDIENTE, true, null, null, null, null, null);
     }
 

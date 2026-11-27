@@ -1,0 +1,8 @@
+# Re-verificación tras quitar ::add-mask:: de devsecops.yml (hallazgo unsafe-add-mask-workflow-command de la corrida completa) — 2026-11-27T10:59:34-0400
+## actionlint 1.7.12
+exit=0
+## semgrep 1.184.0 · p/github-actions + p/owasp-top-ten sobre .github
+ • Findings: 0 (0 blocking)
+ • Targets scanned: 3
+Ran 32 rules on 3 files: 0 findings.
+exit=0

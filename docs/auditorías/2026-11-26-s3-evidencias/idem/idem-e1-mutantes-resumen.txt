@@ -1,0 +1,18 @@
+M-AC1: rc=1 MUERE | restaurado sha256 igual=True (7f65f38e3821)
+    [ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 12.84 s <<< FAILURE! -- in ve.impulsatech.ahorramas.PagosTdcIntegracionTest
+    [ERROR]   PagosTdcIntegracionTest.reusarLaClaveDeOtraPersonaEs409SinCrearPagoNiExponerElAjeno:145 [B con la clave de A: {idPago=9, estado=CAPTURADO, montoCts=1500000, comisionCts=5000, referenciaSuiche=S7B-TEST-9, codigoAutorizacion=AUT9, esPuntual=true, motivoRechazo=null, fechaHoraCreacion=2026-11-27T14:13:55.558666-04:00, mensaje=Pago de Bs 15.000,00 aplicado a tu TDC terminada en 7781. �Pagaste a tiempo!, ultimos4Tarjeta=7781, historial=[{secuencia=1, estadoAnterior=null, estadoNuevo=PENDIENTE, fechaHora=2026-11-27T14:13:55.558666-04:00, actor=usuario}, {secuencia=2, estadoAnterior=PENDIENTE, estadoNuevo=AUTORIZADO, fechaHora=2026-11-27T14:13:55.563166-04:00, actor=suiche}, {secuencia=3, estadoAnterior=AUTORIZADO, estadoNuevo=CAPTURADO, fechaHora=2026-11-27T14:13:55.566666-04:00, actor=suiche}]}]
+    [ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0
+    [INFO] BUILD FAILURE
+M-AC2: rc=1 MUERE | restaurado sha256 igual=True (c74a0d970d18)
+    [ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 12.81 s <<< FAILURE! -- in ve.impulsatech.ahorramas.PagosTdcIntegracionTest
+    [ERROR]   PagosTdcIntegracionTest.sinStepUpPinOtpNoHayNingunEfectoDelPago:188 [sin step-up pin_otp no hay efectos]
+    [ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0
+    [INFO] BUILD FAILURE
+M-AC6: rc=1 MUERE | restaurado sha256 igual=True (31e69e22caa5)
+    [ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 13.03 s <<< FAILURE! -- in ve.impulsatech.ahorramas.PagosTdcIntegracionTest
+    [ERROR]   PagosTdcIntegracionTest.elLargoMaximoDeLaClaveCoincideConElEsquema:233
+    [ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0
+    [INFO] BUILD FAILURE
+M-AC4: rc=1 MUERE | restaurado sha256 igual=True (2c43a046797c)
+    Expected: throws <Instance of 'ApiException'> with `statusCode`: <401> and `codigo`: 'STEP_UP_REQUERIDO'
+    00:00 +9 -1: Some tests failed.

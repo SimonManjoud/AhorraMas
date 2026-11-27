@@ -1,0 +1,249 @@
+﻿M-C13b ServicioTarjetas.java 0f6afd530680afbd ORIGINAL
+M-C13b DetectorPan.java 4ed261b1308c8cf9 ORIGINAL
+M-C13b EmisorTarjetasHttp.java f49eec8e1169574d ORIGINAL
+M-C13b ValidadorSecretos.java bd0382149b7ab0b2 ORIGINAL
+M-C13b SeguridadConfig.java 042094347d4665c2 ORIGINAL
+M-C13b SinPanIntegracionTest.java 5d9244d6c656f53a MUTADO
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< ve.impulsatech.ahorramas:nucleo >-------------------
+[INFO] Building Ahorra+ � N�cleo (monolito modular) 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ nucleo ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 13 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ nucleo ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 150 source files with javac [debug parameters release 21] to target\classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] Extracting Javadoc into C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\c\mut\backend\.\target\generated-spring-modulith\javadoc.json.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ nucleo ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ nucleo ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 43 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/c/mut/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/c/mut/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ nucleo ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ve.impulsatech.ahorramas.SinPanIntegracionTest
+11:56:16.511 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.SinPanIntegracionTest]: SinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:56:16.695 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.SinPanIntegracionTest
+11:56:16.771 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.SinPanIntegracionTest]: SinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:56:16.771 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:56:16.773 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.SinPanIntegracionTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-27T11:56:19.117-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-27T11:56:19.132-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-27T11:56:19.132-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-27T11:56:19.219-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2071 ms
+2026-11-27T11:56:19.571-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Detected a Windows x86_64 system
+2026-11-27T11:56:19.573-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : Detected distribution: 'Unknown'
+2026-11-27T11:56:19.574-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : System specific postgres binaries found: 'postgres-windows-x86_64.txz'
+2026-11-27T11:56:19.624-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Postgres binaries at C:\Users\sebas\AppData\Local\Temp\embedded-pg\PG-7b46dbb0e32fefa900a5cf6b05d7f9ad
+2026-11-27T11:56:19.775-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : Los archivos de este cluster ser?n de propiedad del usuario ?sebas?.
+2026-11-27T11:56:19.776-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : Este usuario tambi?n debe ser quien ejecute el proceso servidor.
+2026-11-27T11:56:19.776-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T11:56:19.776-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : El cluster ser? inicializado con configuraci?n regional ?Spanish_Venezuela.1252?.
+2026-11-27T11:56:19.777-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : La configuraci?n de b?squeda en texto ha sido definida a ?spanish?.
+2026-11-27T11:56:19.777-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T11:56:19.777-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : Las sumas de verificaci?n en p?ginas de datos han sido desactivadas.
+2026-11-27T11:56:19.777-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T11:56:19.777-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : corrigiendo permisos en el directorio existente C:/Users/sebas/AppData/Local/Temp/epg5383034966580561977 ... hecho
+2026-11-27T11:56:19.781-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando subdirectorios ... hecho
+2026-11-27T11:56:19.782-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando implementaci?n de memoria compartida din?mica ... windows
+2026-11-27T11:56:19.850-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?max_connections? ... 100
+2026-11-27T11:56:19.922-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?shared_buffers? ... 128MB
+2026-11-27T11:56:19.924-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el huso horario por omisi?n ... America/Caracas
+2026-11-27T11:56:19.929-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando archivos de configuraci?n ... hecho
+2026-11-27T11:56:20.451-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : ejecutando script de inicio (bootstrap) ... hecho
+2026-11-27T11:56:21.379-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : realizando inicializaci?n post-bootstrap ... hecho
+2026-11-27T11:56:22.312-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : sincronizando los datos a disco ... hecho
+2026-11-27T11:56:22.312-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T11:56:22.312-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : Completado. Ahora puede iniciar el servidor de bases de datos usando:
+2026-11-27T11:56:22.313-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T11:56:22.313-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      :     ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\embedded^-pg^\PG^-7b46dbb0e32fefa900a5cf6b05d7f9ad^\bin^\pg^_ctl^" -D ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\epg5383034966580561977^" -l archivo_de_registro start
+2026-11-27T11:56:22.313-04:00  INFO 27884 --- [ahorra-mas-nucleo] [itdb:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T11:56:22.317-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 076ad812-708d-4fc7-a7e0-4684f1b1ff92 initdb completed in 00:00:02.691
+2026-11-27T11:56:22.327-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 076ad812-708d-4fc7-a7e0-4684f1b1ff92 postmaster started as Process[pid=53692, exitValue="not exited"] on port 63264.  Waiting up to PT10S for server startup to finish.
+2026-11-27T11:56:22.558-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : esperando que el servidor se inicie....2026-11-27 11:56:22.558 -04 [71248] LOG:  iniciando PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2026-11-27T11:56:22.568-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:56:22.568 -04 [71248] LOG:  escuchando en la direcci?n IPv6 ?::1?, port 63264
+2026-11-27T11:56:22.568-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:56:22.568 -04 [71248] LOG:  escuchando en la direcci?n IPv4 ?127.0.0.1?, port 63264
+2026-11-27T11:56:22.634-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:56:22.634 -04 [14400] LOG:  el sistema de bases de datos fue apagado en 2026-11-27 11:56:21 -04
+2026-11-27T11:56:22.660-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:56:22.660 -04 [71248] LOG:  el sistema de bases de datos est? listo para aceptar conexiones
+2026-11-27T11:56:22.759-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      :  listo
+2026-11-27T11:56:22.759-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : servidor iniciado
+2026-11-27T11:56:22.796-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 076ad812-708d-4fc7-a7e0-4684f1b1ff92 postmaster startup finished in 00:00:00.475
+2026-11-27T11:56:22.801-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Starting...
+2026-11-27T11:56:22.859-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.pool.HikariPool        : ahorra-embebido - Added connection org.postgresql.jdbc.PgConnection@451af781
+2026-11-27T11:56:22.860-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Start completed.
+2026-11-27T11:56:22.993-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:63264/postgres?user=postgres (PostgreSQL 17.6)
+2026-11-27T11:56:23.055-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-11-27T11:56:23.058-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.025s)
+2026-11-27T11:56:23.067-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-11-27T11:56:23.101-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-11-27T11:56:23.110-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - esquemas y auditoria"
+2026-11-27T11:56:23.142-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - identidad"
+2026-11-27T11:56:23.184-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - consolidacion"
+2026-11-27T11:56:23.238-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - pagos"
+2026-11-27T11:56:23.286-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - perfil ia"
+2026-11-27T11:56:23.314-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - cofre protector"
+2026-11-27T11:56:23.360-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - puntos"
+2026-11-27T11:56:23.406-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - backoffice y notificaciones"
+2026-11-27T11:56:23.440-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - datos semilla"
+2026-11-27T11:56:23.461-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - marca tarjeta"
+2026-11-27T11:56:23.466-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - version modelo honesta"
+2026-11-27T11:56:23.472-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"
+2026-11-27T11:56:23.478-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "public", now at version v12 (execution time 00:00.296s)
+2026-11-27T11:56:24.686-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-27T11:56:24.734-04:00  INFO 27884 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 63292 (http) with context path '/'
+mvnw.cmd : Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future 
+releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: 
+https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+En línea: 6 Carácter: 21
++ ... ocation $C; & .\mvnw.cmd -o -B test "-Dtest=$($casos[$m])" *>> $log;  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Mockito is curr...ockito.html#0.3:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap 
+classpath has been appended
+WARNING: A Java agent has been loaded dynamically 
+(C:\Users\sebas\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-11-27T11:56:25.530-04:00  INFO 27884 --- [ahorra-mas-nucleo] [omcat-handler-0] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-27T11:56:25.530-04:00  INFO 27884 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-27T11:56:25.531-04:00  INFO 27884 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-11-27T11:56:26.204-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-14] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T11:56:26.696-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-37] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T11:56:26.696-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-37] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T11:56:26.696-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-37] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T11:56:26.697-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-37] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T11:56:26.697-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-37] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T11:56:26.698-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-37] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T11:56:26.860-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-62] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: ULTIMOS4_INVALIDO
+2026-11-27T11:56:26.874-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-63] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: ULTIMOS4_INVALIDO
+2026-11-27T11:56:26.879-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-64] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: ULTIMOS4_INVALIDO
+2026-11-27T11:56:26.885-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-65] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: ULTIMOS4_NO_COINCIDE
+2026-11-27T11:56:26.890-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-66] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_CON_FORMA_DE_PAN
+2026-11-27T11:56:26.895-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-67] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_CON_FORMA_DE_PAN
+2026-11-27T11:56:26.899-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-68] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_CON_FORMA_DE_PAN
+2026-11-27T11:56:26.903-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-69] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_INVALIDO
+2026-11-27T11:56:26.907-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-70] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_INVALIDO
+2026-11-27T11:56:26.912-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-71] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_INVALIDO
+2026-11-27T11:56:27.198-04:00  WARN 27884 --- [ahorra-mas-nucleo] [mcat-handler-88] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T11:56:27.330-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:56:27.330 -04 [9900] ERROR:  el nuevo registro para la relaci�n �tarjeta_credito� viola la restricci�n �check� �tarjeta_credito_ultimos_4_check�
+2026-11-27T11:56:27.330-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:56:27.330 -04 [9900] DETALLE:  La fila que falla contiene (7, 8, 2, banco, TDC-0902-c4cea9, 12a4, MARIA PEREZ, t, null, 2026-11-27 11:56:27.324475-04, activa, visa).
+2026-11-27T11:56:27.330-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:56:27.330 -04 [9900] SENTENCIA:  UPDATE pagos.tarjeta_credito SET ultimos_4 = '12a4' WHERE id_tarjeta = $1
+2026-11-27T11:56:27.339-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:56:27.340 -04 [9900] ERROR:  el nuevo registro para la relaci�n �cuenta_vinculada� viola la restricci�n �check� �cuenta_vinculada_ultimos_4_check�
+2026-11-27T11:56:27.339-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:56:27.340 -04 [9900] DETALLE:  La fila que falla contiene (29, 22, 8, 1, 1, 0901-CC-344677, 12a4, corriente, null, f, activa, 2026-11-27 11:56:27.303455-04).
+2026-11-27T11:56:27.339-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:56:27.340 -04 [9900] SENTENCIA:  UPDATE consolidacion.cuenta_vinculada SET ultimos_4 = '12a4' WHERE id_cuenta = $1
+2026-11-27T11:56:27.340-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:56:27.340 -04 [9900] ERROR:  el valor es demasiado largo para el tipo character(4)
+2026-11-27T11:56:27.340-04:00  INFO 27884 --- [ahorra-mas-nucleo] [gres:pid(53692)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:56:27.340 -04 [9900] SENTENCIA:  UPDATE pagos.tarjeta_credito SET ultimos_4 = '4111111111111111' WHERE id_tarjeta = $1
+[ERROR] Tests run: 12, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 11.05 s <<< FAILURE! -- in ve.impulsatech.ahorramas.SinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.SinPanIntegracionTest.elBarridoDetectaUnPanAmexEnElJsonDelOutbox -- Time elapsed: 1.086 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting ArrayList:
+  []
+to contain:
+  ["public.event_publication.serialized_event"]
+but could not find the following element(s):
+  ["public.event_publication.serialized_event"]
+
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elBarridoDetectaUnPanAmexEnElJsonDelOutbox(SinPanIntegracionTest.java:301)
+
+[ERROR] ve.impulsatech.ahorramas.SinPanIntegracionTest.elBarridoDetectaLosFormatosNuevosEnUnaColumnaInocua -- Time elapsed: 0.139 s <<< FAILURE!
+java.lang.AssertionError: 
+[3782 822463 10005] 
+Expecting ArrayList:
+  []
+to contain:
+  ["pagos.tarjeta_credito.alias_usuario"]
+but could not find the following element(s):
+  ["pagos.tarjeta_credito.alias_usuario"]
+
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elBarridoDetectaLosFormatosNuevosEnUnaColumnaInocua(SinPanIntegracionTest.java:316)
+
+[ERROR] ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceAmexYLosSeparadoresPuntoYBarra -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[3782 822463 10005] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceAmexYLosSeparadoresPuntoYBarra(SinPanIntegracionTest.java:280)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   SinPanIntegracionTest.elBarridoDetectaLosFormatosNuevosEnUnaColumnaInocua:316 [3782 822463 10005] 
+Expecting ArrayList:
+  []
+to contain:
+  ["pagos.tarjeta_credito.alias_usuario"]
+but could not find the following element(s):
+  ["pagos.tarjeta_credito.alias_usuario"]
+
+[ERROR]   SinPanIntegracionTest.elBarridoDetectaUnPanAmexEnElJsonDelOutbox:301 
+Expecting ArrayList:
+  []
+to contain:
+  ["public.event_publication.serialized_event"]
+but could not find the following element(s):
+  ["public.event_publication.serialized_event"]
+
+[ERROR]   SinPanIntegracionTest.elDetectorDeLaPruebaReconoceAmexYLosSeparadoresPuntoYBarra:280 [3782 822463 10005] 
+Expecting value to be true but was false
+[INFO] 
+[ERROR] Tests run: 12, Failures: 3, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  22.928 s
+[INFO] Finished at: 2026-11-27T11:56:29-04:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project nucleo: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\c\mut\backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

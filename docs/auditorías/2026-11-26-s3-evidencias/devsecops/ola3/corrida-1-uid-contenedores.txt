@@ -1,0 +1,28 @@
+2026-11-27T14:41:19-0400
+ahorra-devsecops-nucleo-1 | ahorra-devsecops-nucleo | Up 21 seconds
+ahorra-devsecops-postgres-1 | postgres:17 | Up 26 seconds (healthy)
+ahorra-devsecops-simuladores-1 | ahorra-devsecops-simuladores | Up 26 seconds
+== ahorra-devsecops-nucleo-1
+Config.User: ahorra
+uid=999(ahorra) gid=999(ahorra) groups=999(ahorra)
+ahorra         1 java -XX:MaxRAMPercentage=75 -Duser.timezone=America/Caracas -jar /app/nucleo.jar
+ahorra        94 sh -c ps -o user=,pid=,args= 2>/dev/null || cat /proc/1/status | grep -E "^(Uid|Gid)"
+ahorra       100 ps -o user=,pid=,args=
+USER                PID                 CMD
+999                 3227                java -XX:MaxRAMPercentage=75 -Duser.timezone=America/Caracas -jar /app/nucleo.jar
+== ahorra-devsecops-postgres-1
+Config.User: 
+uid=0(root) gid=0(root) groups=0(root)
+root         124 sh -c ps -o user=,pid=,args= 2>/dev/null || cat /proc/1/status | grep -E "^(Uid|Gid)"
+root         130 ps -o user=,pid=,args=
+USER                PID                 CMD
+999                 2948                postgres
+999                 3131                postgres: checkpointer
+== ahorra-devsecops-simuladores-1
+Config.User: simuladores
+uid=999(simuladores) gid=999(simuladores) groups=999(simuladores)
+simulad+       1 java -Duser.timezone=America/Caracas -jar /app/simuladores.jar
+simulad+      83 sh -c ps -o user=,pid=,args= 2>/dev/null || cat /proc/1/status | grep -E "^(Uid|Gid)"
+simulad+      89 ps -o user=,pid=,args=
+USER                PID                 CMD
+999                 3042                java -Duser.timezone=America/Caracas -jar /app/simuladores.jar

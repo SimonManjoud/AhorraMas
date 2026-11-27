@@ -17,3 +17,7 @@ mobile/**/*.iml
 .DS_Store
 Thumbs.db
 __pycache__/
+
+#Agentes de IA
+CLAUDE.md
+AGENTS.md

@@ -1,0 +1,88 @@
+"""Un caso del arnés E-13/E-14: importa .zap/dast_api.py (la versión indicada), reemplaza el cliente de ZAP y la
+sesión de demo por dobles en memoria y termina con sys.exit(main()). Una excepción no capturada sale con exit 1
+(comportamiento natural de Python), que es justo lo que E-14 debe impedir.
+Uso: python -I caso_dast.py <ruta dast_api.py> <reglas.tsv> <salida> <escenario>"""
+import importlib.util
+import io
+import os
+import sys
+import urllib.error
+
+ruta_mod, reglas, salida, escenario = sys.argv[1:5]
+spec = importlib.util.spec_from_file_location("dast_api", ruta_mod)
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+BASE = "http://nucleo.falso:8080"
+
+
+def msg(i, ruta, estado, tipo):
+    return {"id": str(i), "type": str(tipo), "requestHeader": f"GET {BASE}{ruta} HTTP/1.1\r\nHost: x\r\n",
+            "responseHeader": f"HTTP/1.1 {estado} \r\nContent-Type: application/json\r\n"}
+
+
+HISTORIAS = {
+    # Historial mixto de Codex (H-10): el e2e (proxy, tipo 1) ve 200 en las dos rutas; la sesión de ZAP (tipo 15) recibe
+    # 401 en las dos rutas exigidas y 200 solo en /me.
+    "mixto": [msg(1, "/api/v1/consolidado", 200, 1), msg(2, "/api/v1/tarjetas", 200, 1),
+              msg(3, "/api/v1/consolidado", 401, 15), msg(4, "/api/v1/tarjetas", 401, 15), msg(5, "/api/v1/me", 200, 15)],
+    # Control positivo: la sesión de ZAP obtiene 200 en las dos rutas exigidas.
+    "sesion_ok": [msg(1, "/api/v1/consolidado", 200, 1), msg(2, "/api/v1/tarjetas", 200, 1),
+                  msg(3, "/api/v1/consolidado", 200, 15), msg(4, "/api/v1/tarjetas", 200, 15)],
+}
+historia = HISTORIAS["mixto" if escenario == "mixto" else "sesion_ok"]
+alertas = [{"pluginId": "10062", "alert": "PII Disclosure", "risk": "High", "url": BASE + "/api/v1/tarjetas"}] \
+    if escenario == "fail_10062" else []
+LLAMADAS = []
+
+
+def http_error(codigo):
+    return urllib.error.HTTPError("http://zap/x", codigo, "inyectado", {}, io.BytesIO(b""))
+
+
+class ZapFalso:
+    def __init__(self, proxy, clave):
+        pass
+
+    def json(self, ruta, **p):
+        LLAMADAS.append(ruta)
+        if ruta.endswith("/core/view/version/"):
+            return {"version": "2.17.0-falso"}
+        if ruta.endswith("/replacer/action/addRule/"):
+            if escenario == "addrule_503":
+                raise http_error(503)
+            return {"Result": "OK"}
+        if ruta.endswith("/replacer/action/removeRule/"):
+            return {"Result": "OK"}
+        if ruta.endswith("/core/action/accessUrl/"):
+            if escenario == "timeout":
+                raise urllib.error.URLError(TimeoutError("timed out"))
+            if escenario == "muere":
+                raise http_error(500)
+            return {"accessUrl": []}
+        if ruta.endswith("/core/view/messages/"):
+            return {"messages": historia if p.get("start", 0) == 0 else []}
+        if ruta.endswith("/pscan/view/recordsToScan/"):
+            return {"recordsToScan": "0"}
+        if ruta.endswith("/alert/view/alerts/"):
+            return {"alerts": alertas}
+        raise AssertionError("ruta no esperada " + ruta)
+
+    def texto(self, ruta, **p):
+        if escenario == "export_falla":
+            raise http_error(500)
+        return "reporte falso"
+
+
+mod.Zap = ZapFalso
+mod.sesion_demo = lambda api, opener, redactar: ("tokenfalso", "aprobado")
+os.environ["ZAP_API_KEY"] = "zapfalsa-zapfalsa"
+sys.argv = ["dast_api.py", "--zap", "http://127.0.0.1:1", "--nucleo", BASE, "--reglas", reglas, "--salida", salida,
+            "--espera-zap", "1"]
+try:
+    rc = mod.main()
+finally:
+    quitada = any(r.endswith("/removeRule/") for r in LLAMADAS)
+    puesta = any(r.endswith("/addRule/") for r in LLAMADAS) and escenario != "addrule_503"
+    print(f"[arnés] removeRule llamado: {'sí' if quitada else 'no'} (regla puesta: {'sí' if puesta else 'no'})")
+sys.exit(rc)

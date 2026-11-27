@@ -1,0 +1,45 @@
+import os, re, secrets, shutil, subprocess, sys, base64
+snap, dest = sys.argv[1], sys.argv[2]
+toml = open(os.path.join(snap, ".gitleaks.toml"), encoding="utf-8").read()
+vals = re.findall(r"'''\^([^$']+)\$'''", toml)
+vals = [v for v in vals if not v.startswith(("backend",))]
+dev, test = vals[0:4], vals[4:8]
+def rnd(): return base64.b64encode(secrets.token_bytes(30)).decode()
+if os.path.exists(dest): shutil.rmtree(dest)
+def w(rel, txt):
+    p = os.path.join(dest, rel); os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w", encoding="utf-8", newline="\n").write(txt)
+real = lambda rel: open(os.path.join(snap, rel), encoding="utf-8").read()
+APP = "backend/src/main/resources/application.yml"
+TST = "backend/src/test/resources/application-test.yml"
+CST = "backend/src/test/java/ve/impulsatech/ahorramas/compartido/ConfiguracionSeguraTest.java"
+esperados = []
+# A: archivos reales sin cambios + una linea aleatoria al final (debe reportarse) + llave de PRUEBA en la ruta de DESARROLLO (cruce)
+w(APP, real(APP) + f"\nauditor:\n  api-secret: \"{rnd()}\"\n  jwt-secreto-cruce: \"{test[0]}\"\n")
+esperados += [f"{APP} api-secret (aleatorio en ruta permitida)", f"{APP} jwt-secreto-cruce (llave de prueba en ruta de desarrollo)"]
+w(TST, real(TST) + f"\nauditor:\n  api-secret: \"{rnd()}\"\n")
+esperados += [f"{TST} api-secret (aleatorio en ruta permitida)"]
+w(CST, real(CST))
+# B: mismas llaves fuera de ruta
+w("deploy/prod/application-prod.yml", f"ahorra:\n  seguridad:\n    jwt-secreto: \"{dev[0]}\"\n    jwt-secreto-test: \"{test[0]}\"\n")
+esperados += ["deploy/prod/application-prod.yml dev[0]", "deploy/prod/application-prod.yml test[0]"]
+w("copia/" + APP, f"ahorra:\n  seguridad:\n    jwt-secreto: \"{dev[0]}\"\n")
+esperados += ["copia/... dev[0] (prefijo de ruta, ancla ^)"]
+w("backend/src/main/resources/application-test.yml", f"ahorra:\n  seguridad:\n    jwt-secreto: \"{test[0]}\"\n")
+esperados += ["backend/src/main/resources/application-test.yml test[0] (nombre igual, carpeta main)"]
+w("backend/src/test/resources/application-test.yml.txt",f"ahorra:\n  seguridad:\n    jwt-secreto: \"{test[0]}\"\n")
+esperados += ["backend/src/test/resources/application-test.yml.txt test[0] (ancla $)"]
+# C: otra regla (PAT de GitHub con forma valida) dentro de la ruta permitida: debe reportarse
+import string
+pat = "ghp_" + "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(36))
+p = os.path.join(dest, TST); open(p, "a", encoding="utf-8", newline="\n").write(f"  token-github: {pat}\n")
+esperados += [f"{TST} ghp_ (otra regla en ruta permitida)"]
+shutil.copy(os.path.join(snap, ".gitleaks.toml"), os.path.join(dest, ".gitleaks.toml"))
+t2 = toml.replace('targetRules = ["generic-api-key"]\n', "")
+open(os.path.join(dest, "sin-targetrules.toml"), "w", encoding="utf-8", newline="\n").write(t2)
+open(os.path.join(dest, "default.toml"), "w", encoding="utf-8", newline="\n").write('[extend]\nuseDefault = true\n')
+subprocess.run(["git", "init", "-q", dest], check=True)
+for c in (["git","-C",dest,"add","-A"], ["git","-C",dest,"-c","user.email=a@a.test","-c","user.name=aud","commit","-qm","sintetico"]):
+    subprocess.run(c, check=True)
+print("valores dev/test extraidos:", len(dev), len(test))
+print("ESPERADOS (deben reportarse):"); [print("  ", e) for e in esperados]

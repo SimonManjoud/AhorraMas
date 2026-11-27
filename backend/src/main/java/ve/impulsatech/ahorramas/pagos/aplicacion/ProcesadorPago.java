@@ -19,6 +19,7 @@ import ve.impulsatech.ahorramas.pagos.api.EventosPagos.PagoEstadoCambiado;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.*;
 import ve.impulsatech.ahorramas.pagos.dominio.EstadoPago;
 import ve.impulsatech.ahorramas.pagos.dominio.PagoTdc;
+import ve.impulsatech.ahorramas.pagos.dominio.TextoNoConfiable;
 
 /**
  * Ejecuta la máquina de estados del pago contra el suiche (F2 · pasos 5–7 y excepciones).
@@ -182,9 +183,12 @@ class ProcesadorPago {
             }
             OffsetDateTime ahora = reloj.ahora();
             repo.actualizarPago(nuevo, ahora);
-            repo.insertarHistorial(idPago, actual.estado(), nuevo.estado(), actor, nuevo.referenciaSuiche(), ahora);
+            // E-17 (C-20, R-02): la referencia viene del suiche; a los dos ledgers inmutables nunca llega con forma de PAN. El pago
+            // (mutable) conserva la referencia real: la usan la consulta por timeout y el emparejamiento de la conciliación.
+            String referenciaParaLedger = TextoNoConfiable.sinPan(nuevo.referenciaSuiche());
+            repo.insertarHistorial(idPago, actual.estado(), nuevo.estado(), actor, referenciaParaLedger, ahora);
             auditoria.registrar(Actor.valueOf(actor), "suiche".equals(actor) ? null : actual.idUsuario(), "PAGO_" + nuevo.estado(),
-                    "PAGO_TDC", idPago, Map.of("anterior", actual.estado().name(), "referenciaSuiche", String.valueOf(nuevo.referenciaSuiche())));
+                    "PAGO_TDC", idPago, Map.of("anterior", actual.estado().name(), "referenciaSuiche", String.valueOf(referenciaParaLedger)));
             Contexto c = contexto(nuevo);
             eventos.publishEvent(new PagoEstadoCambiado(nuevo.idUsuario(), idPago, actual.estado().name(), nuevo.estado().name(),
                     nuevo.montoCts(), c.ultimos4(), nuevo.motivoRechazo()));

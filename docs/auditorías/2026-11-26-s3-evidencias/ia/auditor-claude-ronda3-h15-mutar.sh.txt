@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# uso: mutar.sh <corrida> <clase-de-prueba> <mutante>... ; copias limpias -> sed -> prueba -> restaurar -> sha
+SP="/c/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad"
+S="$SP/snap-sql-r3-auditor-claude"; B="$SP/aud-r3-backup"; L="$SP/aud-r3-logs"
+C="$S/backend/src/main/java/ve/impulsatech/ahorramas/cofre/adaptador/salida/persistencia/PersistenciaCofreJdbc.java"
+A="$S/backend/src/main/java/ve/impulsatech/ahorramas/perfilia/aplicacion/ServicioAsistente.java"
+mkdir -p "$B"; [ -f "$B/PersistenciaCofreJdbc.java" ] || cp "$C" "$A" "$B/"
+cp "$B/PersistenciaCofreJdbc.java" "$C"; cp "$B/ServicioAsistente.java" "$A"
+corrida="$1"; clase="$2"; shift 2
+for m in "$@"; do case "$m" in
+ F)    sed -i "s/ = :v ORDER BY r.id_regla/ = :v/" "$C";;
+ F1)   sed -i "s/AND m.id_usuario = :v ORDER BY r.id_regla/AND m.id_usuario = :v/" "$C";;
+ F2)   sed -i "s/AND r.tipo = :v ORDER BY r.id_regla/AND r.tipo = :v/" "$C";;
+ F2D)  sed -i "s/AND r.tipo = :v ORDER BY r.id_regla/AND r.tipo = :v ORDER BY r.id_regla DESC/" "$C";;
+ IAa)  sed -i '87{/^    @Transactional$/d}' "$A";;
+ IAb)  sed -i 's/^            regla = cofre.crearReglaAprobada(idUsuario, idMeta, r.reglaTipo(), r.reglaValor(), idRecomendacion);$/            try { regla = cofre.crearReglaAprobada(idUsuario, idMeta, r.reglaTipo(), r.reglaValor(), idRecomendacion); } catch (RuntimeException e) { regla = null; }/' "$A";;
+esac; done
+{ echo "### corrida $corrida clase $clase mutantes: $*"; diff "$B/PersistenciaCofreJdbc.java" "$C"; diff "$B/ServicioAsistente.java" "$A"; } > "$L/mutacion-$corrida.log"
+(cd "$S/backend" && ./mvnw.cmd -B test -Dtest="$clase" -Dsurefire.failIfNoSpecifiedTests=false >> "$L/mutacion-$corrida.log" 2>&1; echo "exit=$?" >> "$L/mutacion-$corrida.log")
+cp "$B/PersistenciaCofreJdbc.java" "$C"; cp "$B/ServicioAsistente.java" "$A"
+echo "restaurado: $(sha256sum "$C" | cut -c1-16) $(sha256sum "$A" | cut -c1-16)" >> "$L/mutacion-$corrida.log"
+grep -E '^[<>]|^\[[A-Z]+\] Tests run: [0-9]+, F[^-]*$|ERROR\]   |exit=|restaurado' "$L/mutacion-$corrida.log" | cut -c1-260

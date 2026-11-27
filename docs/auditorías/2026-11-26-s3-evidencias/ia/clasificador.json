@@ -1,0 +1,671 @@
+{
+  "advertencia" : "Métricas contra una verdad de referencia sintética (modelo latente gen-1.0); miden la recuperación de un perfil latente a partir de observables ruidosos, no exactitud en el mundo real.",
+  "bootstrap" : {
+    "metodo" : "percentiles 2,5 y 97,5",
+    "remuestreos" : 1000,
+    "semilla" : 20261127
+  },
+  "clases" : [ "conservador", "moderado", "dinamico" ],
+  "componente" : "ClasificadorPerfil reglas-1.2",
+  "distribucionPredicha" : {
+    "conservador" : 5024,
+    "dinamico" : 1523,
+    "moderado" : 3453
+  },
+  "distribucionReferencia" : {
+    "conservador" : 4118,
+    "dinamico" : 2069,
+    "moderado" : 3813
+  },
+  "invariantes" : {
+    "exposicionBajoRiesgoPbPorPerfil" : {
+      "conservador" : 8000,
+      "dinamico" : 5000,
+      "moderado" : 6500
+    },
+    "nota" : "Riesgo bajo = instrumentos con nivel 'bajo' en V9 (USD, plazo fijo). 'Fuera de su perfil' = una fila cuya distribución o regla difiere de la de su perfil predicho. El error respecto de la REFERENCIA es la tasa de sobre-riesgo.",
+    "reglaSugeridaPctIngresoPbPorPerfil" : {
+      "conservador" : 800,
+      "dinamico" : 1500,
+      "moderado" : 1200
+    },
+    "sugerenciasFueraDeSuPerfilPredicho" : 0,
+    "violacionesR23" : 0
+  },
+  "lineasBase" : [ {
+    "convencionScore" : "score = ordinal de la predicción de la línea base (constante ⇒ AUC 0,5); moderado = −|2·s − 2|",
+    "escalares" : {
+      "aucOrdinalAlMenosModerado" : 0.5,
+      "aucOrdinalDinamico" : 0.5,
+      "aucOvrConservador" : 0.5,
+      "aucOvrDinamico" : 0.5,
+      "aucOvrModerado" : 0.5,
+      "exactitud" : 0.4118,
+      "macroAucOvr" : 0.5,
+      "macroF1" : 0.1944562497048685,
+      "ponderadoF1" : 0.24023125088539451,
+      "tasaSobreRiesgo" : 0.0,
+      "tasaSubClasificacion" : 0.5882
+    },
+    "ic95Bootstrap" : {
+      "aucOrdinalAlMenosModerado" : {
+        "estimacion" : 0.5,
+        "ic95Inferior" : 0.5,
+        "ic95Superior" : 0.5
+      },
+      "aucOrdinalDinamico" : {
+        "estimacion" : 0.5,
+        "ic95Inferior" : 0.5,
+        "ic95Superior" : 0.5
+      },
+      "aucOvrConservador" : {
+        "estimacion" : 0.5,
+        "ic95Inferior" : 0.5,
+        "ic95Superior" : 0.5
+      },
+      "aucOvrDinamico" : {
+        "estimacion" : 0.5,
+        "ic95Inferior" : 0.5,
+        "ic95Superior" : 0.5
+      },
+      "aucOvrModerado" : {
+        "estimacion" : 0.5,
+        "ic95Inferior" : 0.5,
+        "ic95Superior" : 0.5
+      },
+      "exactitud" : {
+        "estimacion" : 0.4118,
+        "ic95Inferior" : 0.4022,
+        "ic95Superior" : 0.4211
+      },
+      "macroAucOvr" : {
+        "estimacion" : 0.5,
+        "ic95Inferior" : 0.5,
+        "ic95Superior" : 0.5
+      },
+      "macroF1" : {
+        "estimacion" : 0.1944562497048685,
+        "ic95Inferior" : 0.19122331574192933,
+        "ic95Superior" : 0.19754650153636852
+      },
+      "ponderadoF1" : {
+        "estimacion" : 0.24023125088539451,
+        "ic95Inferior" : 0.23073005277421194,
+        "ic95Superior" : 0.2495604953908943
+      },
+      "tasaSobreRiesgo" : {
+        "estimacion" : 0.0,
+        "ic95Inferior" : 0.0,
+        "ic95Superior" : 0.0
+      },
+      "tasaSubClasificacion" : {
+        "estimacion" : 0.5882,
+        "ic95Inferior" : 0.5789,
+        "ic95Superior" : 0.5978
+      }
+    },
+    "macro" : {
+      "f1" : 0.1944562497048685,
+      "precision" : 0.13726666666666668,
+      "recall" : 0.3333333333333333
+    },
+    "matrizConfusion" : {
+      "columnas" : "predicha",
+      "filas" : "referencia",
+      "orden" : [ "conservador", "moderado", "dinamico" ],
+      "valores" : [ [ 4118, 0, 0 ], [ 3813, 0, 0 ], [ 2069, 0, 0 ] ]
+    },
+    "modelo" : "linea base: clase mayoritaria (conservador)",
+    "ponderado" : {
+      "f1" : 0.24023125088539451,
+      "precision" : 0.16957924,
+      "recall" : 0.4118
+    },
+    "porClase" : [ {
+      "clase" : "conservador",
+      "f1" : 0.5833687491146055,
+      "precision" : 0.4118,
+      "recall" : 1.0,
+      "soporte" : 4118
+    }, {
+      "clase" : "moderado",
+      "f1" : 0.0,
+      "precision" : 0.0,
+      "recall" : 0.0,
+      "soporte" : 3813
+    }, {
+      "clase" : "dinamico",
+      "f1" : 0.0,
+      "precision" : 0.0,
+      "recall" : 0.0,
+      "soporte" : 2069
+    } ]
+  }, {
+    "convencionScore" : "score = ordinal de la predicción de la línea base (constante ⇒ AUC 0,5); moderado = −|2·s − 2|",
+    "escalares" : {
+      "aucOrdinalAlMenosModerado" : 0.7639978711981582,
+      "aucOrdinalDinamico" : 0.7783820139373923,
+      "aucOvrConservador" : 0.7639978711981582,
+      "aucOvrDinamico" : 0.7783820139373923,
+      "aucOvrModerado" : 0.5622929324284301,
+      "exactitud" : 0.5433,
+      "macroAucOvr" : 0.7015576058546603,
+      "macroF1" : 0.5424297965807662,
+      "ponderadoF1" : 0.544507201884496,
+      "tasaSobreRiesgo" : 0.3071,
+      "tasaSubClasificacion" : 0.1496
+    },
+    "ic95Bootstrap" : {
+      "aucOrdinalAlMenosModerado" : {
+        "estimacion" : 0.7639978711981582,
+        "ic95Inferior" : 0.7548303481827809,
+        "ic95Superior" : 0.7723858750746374
+      },
+      "aucOrdinalDinamico" : {
+        "estimacion" : 0.7783820139373923,
+        "ic95Inferior" : 0.7684029258098224,
+        "ic95Superior" : 0.78771938197034
+      },
+      "aucOvrConservador" : {
+        "estimacion" : 0.7639978711981582,
+        "ic95Inferior" : 0.7548303481827809,
+        "ic95Superior" : 0.7723858750746374
+      },
+      "aucOvrDinamico" : {
+        "estimacion" : 0.7783820139373923,
+        "ic95Inferior" : 0.7684029258098224,
+        "ic95Superior" : 0.78771938197034
+      },
+      "aucOvrModerado" : {
+        "estimacion" : 0.5622929324284301,
+        "ic95Inferior" : 0.5520289664252798,
+        "ic95Superior" : 0.571657822777169
+      },
+      "exactitud" : {
+        "estimacion" : 0.5433,
+        "ic95Inferior" : 0.5328,
+        "ic95Superior" : 0.5527
+      },
+      "macroAucOvr" : {
+        "estimacion" : 0.7015576058546603,
+        "ic95Inferior" : 0.6945660478313761,
+        "ic95Superior" : 0.7078847749878214
+      },
+      "macroF1" : {
+        "estimacion" : 0.5424297965807662,
+        "ic95Inferior" : 0.5322726537123532,
+        "ic95Superior" : 0.5516121904504095
+      },
+      "ponderadoF1" : {
+        "estimacion" : 0.544507201884496,
+        "ic95Inferior" : 0.5341684912193395,
+        "ic95Superior" : 0.5538660495601685
+      },
+      "tasaSobreRiesgo" : {
+        "estimacion" : 0.3071,
+        "ic95Inferior" : 0.298,
+        "ic95Superior" : 0.3166
+      },
+      "tasaSubClasificacion" : {
+        "estimacion" : 0.1496,
+        "ic95Inferior" : 0.1426,
+        "ic95Superior" : 0.1565
+      }
+    },
+    "macro" : {
+      "f1" : 0.5424297965807662,
+      "precision" : 0.5419143991094705,
+      "recall" : 0.5659264358278581
+    },
+    "matrizConfusion" : {
+      "columnas" : "predicha",
+      "filas" : "referencia",
+      "orden" : [ "conservador", "moderado", "dinamico" ],
+      "valores" : [ [ 2395, 1305, 418 ], [ 872, 1593, 1348 ], [ 115, 509, 1445 ] ]
+    },
+    "modelo" : "linea base: solo tolerancia declarada (baja→conservador, media→moderado, alta→dinámico)",
+    "ponderado" : {
+      "f1" : 0.544507201884496,
+      "precision" : 0.5630120714492186,
+      "recall" : 0.5433
+    },
+    "porClase" : [ {
+      "clase" : "conservador",
+      "f1" : 0.6386666666666667,
+      "precision" : 0.70816085156712,
+      "recall" : 0.5815930063137446,
+      "soporte" : 4118
+    }, {
+      "clase" : "moderado",
+      "f1" : 0.44127423822714684,
+      "precision" : 0.4675667742882301,
+      "recall" : 0.4177812745869394,
+      "soporte" : 3813
+    }, {
+      "clase" : "dinamico",
+      "f1" : 0.5473484848484849,
+      "precision" : 0.45001557147306137,
+      "recall" : 0.6984050265828903,
+      "soporte" : 2069
+    } ]
+  } ],
+  "n" : 10000,
+  "parametrosGenerador" : {
+    "capA" : 0.6,
+    "capB" : 0.4,
+    "capRuido" : 0.5,
+    "corteConservador" : -0.15,
+    "corteDinamico" : 0.55,
+    "corteTolerancia" : 0.5,
+    "kObjetivoH" : 0.5,
+    "kObjetivoT" : 0.8,
+    "medianaHorizonteMeses" : 18.0,
+    "muLnIngreso" : 10.308952660644293,
+    "n" : 10000,
+    "probMetas" : [ 0.3, 0.4, 0.2, 0.1 ],
+    "proporcionInformal" : 0.5,
+    "ruidoDeclaracion" : 0.6,
+    "ruidoIngresoFormal" : 0.1,
+    "ruidoIngresoInformal" : 0.35,
+    "ruidoRef" : 0.3,
+    "ruidoVolatilidad" : 500.0,
+    "semilla" : 20261126,
+    "sigmaLnHorizonte" : 0.9,
+    "sigmaLnIngreso" : 0.8,
+    "version" : "gen-1.0",
+    "volFormalDe" : 600.0,
+    "volFormalMedia" : 1200.0,
+    "volInformalDe" : 1500.0,
+    "volInformalMedia" : 4000.0,
+    "volZDe" : 1800.0,
+    "volZMedia" : 2600.0,
+    "wC" : 0.3,
+    "wH" : 0.2,
+    "wT" : 0.5
+  },
+  "penalizacionIngresoBajo" : {
+    "conPenalizacion" : {
+      "distribucionPredicha" : {
+        "conservador" : 3129,
+        "dinamico" : 278,
+        "moderado" : 1556
+      },
+      "exactitud" : 0.617368527100544,
+      "tasaSobreRiesgo" : 0.0846262341325811,
+      "tasaSubClasificacion" : 0.29800523876687485
+    },
+    "descripcion" : "Filas con rangoIngreso R1/R2 clasificadas con las reglas reales (penalización −1) y con el mismo caso usando el rango neutro R3 (sin penalización). Contrafactual sobre las reglas; la referencia no cambia.",
+    "filasQueCambianDePerfil" : 1642,
+    "n" : 4963,
+    "sinPenalizacion" : {
+      "distribucionPredicha" : {
+        "conservador" : 2153,
+        "dinamico" : 944,
+        "moderado" : 1866
+      },
+      "exactitud" : 0.6024581906105179,
+      "tasaSobreRiesgo" : 0.2389683659077171,
+      "tasaSubClasificacion" : 0.15857344348176505
+    }
+  },
+  "reglas" : {
+    "convencionScore" : "puntaje entero de reglas-1.2 ∈ [-2,6]; OvR: dinámico = puntaje, conservador = −puntaje, moderado = −|2·puntaje − 7|",
+    "escalares" : {
+      "aucOrdinalAlMenosModerado" : 0.8256172385884678,
+      "aucOrdinalDinamico" : 0.841427868775633,
+      "aucOvrConservador" : 0.8256172385884678,
+      "aucOvrDinamico" : 0.841427868775633,
+      "aucOvrModerado" : 0.6539134724548494,
+      "exactitud" : 0.6046,
+      "macroAucOvr" : 0.77365285993965,
+      "macroF1" : 0.5820137742321304,
+      "ponderadoF1" : 0.5952507234112302,
+      "tasaSobreRiesgo" : 0.133,
+      "tasaSubClasificacion" : 0.2624
+    },
+    "ic95Bootstrap" : {
+      "aucOrdinalAlMenosModerado" : {
+        "estimacion" : 0.8256172385884678,
+        "ic95Inferior" : 0.817589436432668,
+        "ic95Superior" : 0.8330818470610399
+      },
+      "aucOrdinalDinamico" : {
+        "estimacion" : 0.841427868775633,
+        "ic95Inferior" : 0.83210501001322,
+        "ic95Superior" : 0.8502871750626283
+      },
+      "aucOvrConservador" : {
+        "estimacion" : 0.8256172385884678,
+        "ic95Inferior" : 0.817589436432668,
+        "ic95Superior" : 0.8330818470610399
+      },
+      "aucOvrDinamico" : {
+        "estimacion" : 0.841427868775633,
+        "ic95Inferior" : 0.83210501001322,
+        "ic95Superior" : 0.8502871750626283
+      },
+      "aucOvrModerado" : {
+        "estimacion" : 0.6539134724548494,
+        "ic95Inferior" : 0.6432999330724004,
+        "ic95Superior" : 0.6631532889011548
+      },
+      "exactitud" : {
+        "estimacion" : 0.6046,
+        "ic95Inferior" : 0.5948,
+        "ic95Superior" : 0.6132
+      },
+      "macroAucOvr" : {
+        "estimacion" : 0.77365285993965,
+        "ic95Inferior" : 0.7666447965887729,
+        "ic95Superior" : 0.7798315775572332
+      },
+      "macroF1" : {
+        "estimacion" : 0.5820137742321304,
+        "ic95Inferior" : 0.5712911100856619,
+        "ic95Superior" : 0.5920133909579564
+      },
+      "ponderadoF1" : {
+        "estimacion" : 0.5952507234112302,
+        "ic95Inferior" : 0.5850226698892922,
+        "ic95Superior" : 0.6039863937426989
+      },
+      "tasaSobreRiesgo" : {
+        "estimacion" : 0.133,
+        "ic95Inferior" : 0.1267,
+        "ic95Superior" : 0.1397
+      },
+      "tasaSubClasificacion" : {
+        "estimacion" : 0.2624,
+        "ic95Inferior" : 0.2541,
+        "ic95Superior" : 0.2711
+      }
+    },
+    "macro" : {
+      "f1" : 0.5820137742321304,
+      "precision" : 0.600584621489092,
+      "recall" : 0.5773942869804877
+    },
+    "matrizConfusion" : {
+      "columnas" : "predicha",
+      "filas" : "referencia",
+      "orden" : [ "conservador", "moderado", "dinamico" ],
+      "valores" : [ [ 3301, 760, 57 ], [ 1508, 1792, 513 ], [ 215, 901, 953 ] ]
+    },
+    "modelo" : "reglas-1.2 (ClasificadorPerfil.clasificar)",
+    "ponderado" : {
+      "f1" : 0.5952507234112302,
+      "precision" : 0.5979198322727473,
+      "recall" : 0.6046
+    },
+    "porClase" : [ {
+      "clase" : "conservador",
+      "f1" : 0.7221614526361846,
+      "precision" : 0.6570461783439491,
+      "recall" : 0.8016027197668771,
+      "soporte" : 4118
+    }, {
+      "clase" : "moderado",
+      "f1" : 0.4932562620423892,
+      "precision" : 0.5189690124529395,
+      "recall" : 0.46997115132441647,
+      "soporte" : 3813
+    }, {
+      "clase" : "dinamico",
+      "f1" : 0.5306236080178174,
+      "precision" : 0.6257386736703874,
+      "recall" : 0.4606089898501692,
+      "soporte" : 2069
+    } ]
+  },
+  "semilla" : 20261126,
+  "sesgos" : {
+    "brechasRangoIngreso" : [ {
+      "dimension" : "rangoIngreso",
+      "metrica" : "exactitud",
+      "maximo" : 0.6737804878048781,
+      "grupoMaximo" : "R1",
+      "minimo" : 0.5733788395904437,
+      "grupoMinimo" : "R5",
+      "brecha" : 0.10040164821443442
+    }, {
+      "dimension" : "rangoIngreso",
+      "metrica" : "tasaSobreRiesgo",
+      "maximo" : 0.24680210684725357,
+      "grupoMaximo" : "R4",
+      "minimo" : 0.07589846695149535,
+      "grupoMinimo" : "R2",
+      "brecha" : 0.1709036398957582
+    }, {
+      "dimension" : "rangoIngreso",
+      "metrica" : "tasaSubClasificacion",
+      "maximo" : 0.32068358884141746,
+      "grupoMaximo" : "R2",
+      "minimo" : 0.16930022573363432,
+      "grupoMinimo" : "R4",
+      "brecha" : 0.15138336310778314
+    } ],
+    "brechasVolatilidad" : [ {
+      "dimension" : "volatilidadSaldo",
+      "metrica" : "exactitud",
+      "maximo" : 0.6145038167938931,
+      "grupoMaximo" : ">=3000pb",
+      "minimo" : 0.5988629185091598,
+      "grupoMinimo" : "<3000pb",
+      "brecha" : 0.01564089828473325
+    }, {
+      "dimension" : "volatilidadSaldo",
+      "metrica" : "tasaSobreRiesgo",
+      "maximo" : 0.1536639292482628,
+      "grupoMaximo" : "<3000pb",
+      "minimo" : 0.09732824427480916,
+      "grupoMinimo" : ">=3000pb",
+      "brecha" : 0.05633568497345365
+    }, {
+      "dimension" : "volatilidadSaldo",
+      "metrica" : "tasaSubClasificacion",
+      "maximo" : 0.2881679389312977,
+      "grupoMaximo" : ">=3000pb",
+      "minimo" : 0.24747315224257738,
+      "grupoMinimo" : "<3000pb",
+      "brecha" : 0.04069478668872034
+    } ],
+    "lineaBaseToleranciaPorRango" : [ {
+      "exactitud" : 0.4532520325203252,
+      "grupo" : "R1",
+      "n" : 984,
+      "recallPorClase" : {
+        "conservador" : 0.46140939597315433,
+        "dinamico" : 0.717391304347826,
+        "moderado" : 0.3547297297297297
+      },
+      "soportePorClase" : {
+        "conservador" : 596,
+        "dinamico" : 92,
+        "moderado" : 296
+      },
+      "tasaSobreRiesgo" : 0.4817073170731707,
+      "tasaSubClasificacion" : 0.06504065040650407
+    }, {
+      "exactitud" : 0.5353103794923347,
+      "grupo" : "R2",
+      "n" : 3979,
+      "recallPorClase" : {
+        "conservador" : 0.5599343185550082,
+        "dinamico" : 0.7481259370314842,
+        "moderado" : 0.4094276094276094
+      },
+      "soportePorClase" : {
+        "conservador" : 1827,
+        "dinamico" : 667,
+        "moderado" : 1485
+      },
+      "tasaSobreRiesgo" : 0.34858004523749686,
+      "tasaSubClasificacion" : 0.11610957527016838
+    }, {
+      "exactitud" : 0.5695461200585652,
+      "grupo" : "R3",
+      "n" : 3415,
+      "recallPorClase" : {
+        "conservador" : 0.624405705229794,
+        "dinamico" : 0.7107231920199502,
+        "moderado" : 0.43449296817172467
+      },
+      "soportePorClase" : {
+        "conservador" : 1262,
+        "dinamico" : 802,
+        "moderado" : 1351
+      },
+      "tasaSobreRiesgo" : 0.26412884333821374,
+      "tasaSubClasificacion" : 0.1663250366032211
+    }, {
+      "exactitud" : 0.5560571858540256,
+      "grupo" : "R4",
+      "n" : 1329,
+      "recallPorClase" : {
+        "conservador" : 0.699724517906336,
+        "dinamico" : 0.6,
+        "moderado" : 0.42985611510791366
+      },
+      "soportePorClase" : {
+        "conservador" : 363,
+        "dinamico" : 410,
+        "moderado" : 556
+      },
+      "tasaSobreRiesgo" : 0.1963882618510158,
+      "tasaSubClasificacion" : 0.24755455229495862
+    }, {
+      "exactitud" : 0.590443686006826,
+      "grupo" : "R5",
+      "n" : 293,
+      "recallPorClase" : {
+        "conservador" : 0.7857142857142857,
+        "dinamico" : 0.6530612244897959,
+        "moderado" : 0.432
+      },
+      "soportePorClase" : {
+        "conservador" : 70,
+        "dinamico" : 98,
+        "moderado" : 125
+      },
+      "tasaSobreRiesgo" : 0.16040955631399317,
+      "tasaSubClasificacion" : 0.24914675767918087
+    } ],
+    "rangoIngreso" : [ {
+      "exactitud" : 0.6737804878048781,
+      "grupo" : "R1",
+      "n" : 984,
+      "recallPorClase" : {
+        "conservador" : 0.825503355704698,
+        "dinamico" : 0.17391304347826086,
+        "moderado" : 0.5236486486486487
+      },
+      "soportePorClase" : {
+        "conservador" : 596,
+        "dinamico" : 92,
+        "moderado" : 296
+      },
+      "tasaSobreRiesgo" : 0.11991869918699187,
+      "tasaSubClasificacion" : 0.20630081300813008
+    }, {
+      "exactitud" : 0.6034179442070872,
+      "grupo" : "R2",
+      "n" : 3979,
+      "recallPorClase" : {
+        "conservador" : 0.8741105637657361,
+        "dinamico" : 0.24587706146926536,
+        "moderado" : 0.43097643097643096
+      },
+      "soportePorClase" : {
+        "conservador" : 1827,
+        "dinamico" : 667,
+        "moderado" : 1485
+      },
+      "tasaSobreRiesgo" : 0.07589846695149535,
+      "tasaSubClasificacion" : 0.32068358884141746
+    }, {
+      "exactitud" : 0.596778916544656,
+      "grupo" : "R3",
+      "n" : 3415,
+      "recallPorClase" : {
+        "conservador" : 0.7567353407290016,
+        "dinamico" : 0.5311720698254364,
+        "moderado" : 0.4863064396743153
+      },
+      "soportePorClase" : {
+        "conservador" : 1262,
+        "dinamico" : 802,
+        "moderado" : 1351
+      },
+      "tasaSobreRiesgo" : 0.15373352855051245,
+      "tasaSubClasificacion" : 0.24948755490483163
+    }, {
+      "exactitud" : 0.5838976674191121,
+      "grupo" : "R4",
+      "n" : 1329,
+      "recallPorClase" : {
+        "conservador" : 0.5867768595041323,
+        "dinamico" : 0.6804878048780488,
+        "moderado" : 0.5107913669064749
+      },
+      "soportePorClase" : {
+        "conservador" : 363,
+        "dinamico" : 410,
+        "moderado" : 556
+      },
+      "tasaSobreRiesgo" : 0.24680210684725357,
+      "tasaSubClasificacion" : 0.16930022573363432
+    }, {
+      "exactitud" : 0.5733788395904437,
+      "grupo" : "R5",
+      "n" : 293,
+      "recallPorClase" : {
+        "conservador" : 0.6285714285714286,
+        "dinamico" : 0.6938775510204082,
+        "moderado" : 0.448
+      },
+      "soportePorClase" : {
+        "conservador" : 70,
+        "dinamico" : 98,
+        "moderado" : 125
+      },
+      "tasaSobreRiesgo" : 0.1945392491467577,
+      "tasaSubClasificacion" : 0.23208191126279865
+    } ],
+    "volatilidadSaldo" : [ {
+      "exactitud" : 0.5988629185091598,
+      "grupo" : "<3000pb",
+      "n" : 6332,
+      "recallPorClase" : {
+        "conservador" : 0.75825117873982,
+        "dinamico" : 0.5284499672988882,
+        "moderado" : 0.49190283400809715
+      },
+      "soportePorClase" : {
+        "conservador" : 2333,
+        "dinamico" : 1529,
+        "moderado" : 2470
+      },
+      "tasaSobreRiesgo" : 0.1536639292482628,
+      "tasaSubClasificacion" : 0.24747315224257738
+    }, {
+      "exactitud" : 0.6145038167938931,
+      "grupo" : ">=3000pb",
+      "n" : 3668,
+      "recallPorClase" : {
+        "conservador" : 0.8582633053221288,
+        "dinamico" : 0.26851851851851855,
+        "moderado" : 0.42963514519731943
+      },
+      "soportePorClase" : {
+        "conservador" : 1785,
+        "dinamico" : 540,
+        "moderado" : 1343
+      },
+      "tasaSobreRiesgo" : 0.09732824427480916,
+      "tasaSubClasificacion" : 0.2881679389312977
+    } ]
+  },
+  "sha256Dataset" : "515b20ee10080b238008d0dea7cd2adc5d23c7718b22c8ca52a58bb5f4b726a3",
+  "sha256FuenteGenerador" : "754549e090799522b1ff141d576edf44db6461d333c7c13b7208a2284f3539d4",
+  "versionGenerador" : "gen-1.0"
+}

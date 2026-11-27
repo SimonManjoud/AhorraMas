@@ -1,0 +1,5 @@
+2026-11-26T22:41:41.470-04:00  WARN 9476 --- [ahorra-mas-nucleo] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Arranque detenido por la configuración de secretos:
+  - AHORRA_JWT_SECRETO es una llave de DESARROLLO (publicada en el repositorio) y no se acepta fuera de [test, docker, local]
+  - AHORRA_CLAVE_BOVEDA tiene 40 bits; se exigen al menos 256
+En producción las llaves vienen de la bóveda de secretos (Vault/KMS) como variables de entorno; los valores de desarrollo solo existen en los perfiles [test, docker, local].
+Valores de llaves presentes en el log: 0

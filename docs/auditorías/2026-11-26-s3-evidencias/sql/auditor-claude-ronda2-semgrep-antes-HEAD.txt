@@ -1,0 +1,54 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 2 files with 1 Code rule:
+  Scanning 2 files.
+                   
+                   
+┌─────────────────┐
+│ 3 Code Findings │
+└─────────────────┘
+                                       
+    head/src/PersistenciaCofreJdbc.java
+   ❯❯❱ ahorra-sql-concatenado
+          ❰❰ Blocking ❱❱
+          CP-ISO-08: la sentencia SQL se arma concatenando o formateando texto (directamente, en una variable,
+          con += o con StringBuilder). Usa parámetros con nombre (:param) de JdbcClient; si el fragmento es un
+          identificador fijo, escribe sentencias literales separadas.                                         
+                                                                                                              
+          213┆ return jdbc.sql("""
+          214┆         SELECT r.*, m.id_usuario, m.nombre, m.categoria, m.monto_objetivo_usd_cts,
+               m.fecha_objetivo, m.frecuencia_cuota,                                             
+          215┆                m.fecha_creacion, m.estatus AS estatus_meta, m.fecha_cierre
+          216┆           FROM cofre.regla_ahorro r JOIN cofre.meta_ahorro m ON m.id_meta = r.id_meta
+          217┆          WHERE r.estatus = 'activa' AND m.estatus = 'activa' AND\s""" + filtro + " ORDER BY
+               r.id_regla")                                                                               
+                                        
+    head/src/PersistenciaPuntosJdbc.java
+   ❯❯❱ ahorra-sql-concatenado
+          ❰❰ Blocking ❱❱
+          CP-ISO-08: la sentencia SQL se arma concatenando o formateando texto (directamente, en una variable,
+          con += o con StringBuilder). Usa parámetros con nombre (:param) de JdbcClient; si el fragmento es un
+          identificador fijo, escribe sentencias literales separadas.                                         
+                                                                                                              
+           45┆ jdbc.sql("INSERT INTO puntos.cuenta_puntos (tipo, fecha_apertura, " + columna + ") VALUES
+               (:t, :f, :d) ON CONFLICT DO NOTHING")                                                    
+            ⋮┆----------------------------------------
+           47┆ return jdbc.sql("SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE " + columna + " =
+               :d").param("d", dueno).query(Long.class).single();                                        
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 3 (3 blocking)
+ • Rules run: 1
+ • Targets scanned: 2
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 1 rule on 2 files: 3 findings.
+exit=1

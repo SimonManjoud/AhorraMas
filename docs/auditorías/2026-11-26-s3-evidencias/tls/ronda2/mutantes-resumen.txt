@@ -1,0 +1,37 @@
+
+== mutantes M1 exit=1
+aplicados: M1
+ServicioTarjetas.java be9870be09d54a07 MUTADO
+ValidadorSecretos.java a496fcc7503f9b6e ORIGINAL
+SeguridadConfig.java fb0c6394a86fc2fd ORIGINAL
+application.yml 6db4e8172457271e ORIGINAL
+[ERROR]   SinPanIntegracionTest.elNucleoNoPersisteNiDevuelveUnPanAunqueElEmisorLoEnvie:177 
+[ERROR]   SinPanIntegracionTest.ningunValorGuardadoTieneFormaDePan:223->PruebaIntegracion.esperar:106 � ConditionTimeout Assertion condition defined as a Lambda expression in ve.impulsatech.ahorramas.SinPanIntegracionTest 
+[ERROR] Tests run: 7, Failures: 1, Errors: 1, Skipped: 0
+== mutantes M2 exit=1
+aplicados: M2
+ServicioTarjetas.java e0d5447104932a85 MUTADO
+ValidadorSecretos.java a496fcc7503f9b6e ORIGINAL
+SeguridadConfig.java fb0c6394a86fc2fd ORIGINAL
+application.yml 6db4e8172457271e ORIGINAL
+[ERROR]   SinPanIntegracionTest.elNucleoNoPersisteNiDevuelveUnPanAunqueElEmisorLoEnvie:177 
+[ERROR]   SinPanIntegracionTest.ningunValorGuardadoTieneFormaDePan:223->PruebaIntegracion.esperar:106 � ConditionTimeout Assertion condition defined as a Lambda expression in ve.impulsatech.ahorramas.SinPanIntegracionTest 
+[ERROR] Tests run: 7, Failures: 1, Errors: 1, Skipped: 0
+== mutantes TEXTO,COMBINA,ESPACIOS,CLAVEBD,DEFECTO,CORS exit=1
+aplicados: TEXTO,COMBINA,ESPACIOS,CLAVEBD,DEFECTO,CORS
+ServicioTarjetas.java 9c91aef56407e30d ORIGINAL
+ValidadorSecretos.java 11a8c2cc2a4508db MUTADO
+SeguridadConfig.java 9323440a4b1b1604 MUTADO
+application.yml 4fa6249837c35363 MUTADO
+[ERROR]   ConfiguracionSeguraTest.elArranqueRealSinPerfilFallaRapidoYNoUsaLlavesDeDesarrollo:368 
+[ERROR]   ConfiguracionSeguraTest.lasVariantesDeTextoDeUnaLlavePublicadaTambienSeRechazan:264 
+[ERROR]   ConfiguracionSeguraTest.sinBdEmbebidaSeExigenLasCredencialesYLaContrasenaPublicadaSeRechazaFueraDeDesarrollo:317 
+[ERROR]   ConfiguracionSeguraTest.todosLosValoresPublicadosEnLosDosYamlSeRechazanEnProduccion:223 
+[ERROR]   ConfiguracionSeguraTest.unPerfilDeDesarrolloNoSeCombinaConOtroQueNoLoSea:300 [prod,docker] 
+[ERROR]   ConfiguracionSeguraTest.unaLlaveConEspaciosOSaltosDeLineaSeRechazaSinMostrarla:278 
+[ERROR]   CorsOrigenesTest.unComodinOElOrigenNullDetienenElArranque:37 
+[ERROR] Tests run: 24, Failures: 7, Errors: 0, Skipped: 0
+ServicioTarjetas.java 9c91aef56407e30d ORIGINAL
+ValidadorSecretos.java a496fcc7503f9b6e ORIGINAL
+SeguridadConfig.java fb0c6394a86fc2fd ORIGINAL
+application.yml 6db4e8172457271e ORIGINAL

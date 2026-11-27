@@ -1,0 +1,10 @@
+PAN agrupado + 12/29                     POST=201 estado=CAPTURADO | historial=[ | [omitido: forma de PAN] | [omitido: forma de PAN]] | PAN/ref en: auditoria=false mensaje_suiche=false event_publication=false POST=true GET(200)=true
+    GET marcador=false · auditoria marcador=true
+TDC-0902-<PAN agrupado>                  POST=201 estado=CAPTURADO | historial=[ | [omitido: forma de PAN] | [omitido: forma de PAN]] | PAN/ref en: auditoria=false mensaje_suiche=false event_publication=false POST=true GET(200)=true
+    GET marcador=false · auditoria marcador=true
+0902 <PAN>                               POST=201 estado=CAPTURADO | historial=[ | [omitido: forma de PAN] | [omitido: forma de PAN]] | PAN/ref en: auditoria=false mensaje_suiche=false event_publication=false POST=true GET(200)=true
+    GET marcador=false · auditoria marcador=true
+LEGITIMA S7B (marcada en la sonda de FP) POST=201 estado=CAPTURADO | historial=[ | S7B-20261101-000001 | S7B-20261101-000001] | PAN/ref en: auditoria=true mensaje_suiche=false event_publication=false POST=true GET(200)=true
+    GET marcador=false · auditoria marcador=false
+LEGITIMA S7B                             POST=201 estado=CAPTURADO | historial=[ | [omitido: forma de PAN] | [omitido: forma de PAN]] | PAN/ref en: auditoria=false mensaje_suiche=false event_publication=false POST=true GET(200)=true
+    GET marcador=false · auditoria marcador=true

@@ -26,6 +26,24 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <profiles>
+        <!-- `./mvnw spring-boot:run` arranca la demo en el perfil local (ya no hay spring.profiles.default, seg Fase E E-4).
+             Es una propiedad (no <configuration><profiles> del plugin) para que -Dspring-boot.run.profiles=local,tls siga
+             mandando, y solo se activa si NO hay SPRING_PROFILES_ACTIVE: así `SPRING_PROFILES_ACTIVE=prod ./mvnw spring-boot:run`
+             sigue arrancando en prod (y fallando rápido sin llaves) en vez de caer en local. -->
+        <profile>
+            <id>demo-local-por-defecto</id>
+            <activation>
+                <property>
+                    <name>!env.SPRING_PROFILES_ACTIVE</name>
+                </property>
+            </activation>
+            <properties>
+                <spring-boot.run.profiles>local</spring-boot.run.profiles>
+            </properties>
+        </profile>
+    </profiles>
+
     <dependencyManagement>
         <dependencies>
             <dependency>

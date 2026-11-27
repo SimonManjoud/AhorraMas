@@ -1,0 +1,192 @@
+﻿M-E11b SuicheHttp.java 730085dd598959fb ORIGINAL
+M-E11b ServicioConciliacion.java d57e74ba16a659da MUTADO
+M-E11b TextoNoConfiable.java 52a9f2c27c1ab193 ORIGINAL
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< ve.impulsatech.ahorramas:nucleo >-------------------
+[INFO] Building Ahorra+ � N�cleo (monolito modular) 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ nucleo ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 13 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ nucleo ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 150 source files with javac [debug parameters release 21] to target\classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] Extracting Javadoc into C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\c\mut\backend\.\target\generated-spring-modulith\javadoc.json.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ nucleo ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ nucleo ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 44 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/c/mut/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/c/mut/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ nucleo ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ve.impulsatech.ahorramas.ConciliacionArchivoAjenoIntegracionTest
+12:11:11.621 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.ConciliacionArchivoAjenoIntegracionTest]: ConciliacionArchivoAjenoIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:11:11.893 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.ConciliacionArchivoAjenoIntegracionTest
+12:11:12.004 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.ConciliacionArchivoAjenoIntegracionTest]: ConciliacionArchivoAjenoIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:11:12.005 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:11:12.009 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.ConciliacionArchivoAjenoIntegracionTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-27T12:11:15.820-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-27T12:11:15.843-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-27T12:11:15.843-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-27T12:11:15.993-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 3396 ms
+2026-11-27T12:11:16.659-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Detected a Windows x86_64 system
+2026-11-27T12:11:16.664-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : Detected distribution: 'Unknown'
+2026-11-27T12:11:16.666-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : System specific postgres binaries found: 'postgres-windows-x86_64.txz'
+2026-11-27T12:11:16.742-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Postgres binaries at C:\Users\sebas\AppData\Local\Temp\embedded-pg\PG-7b46dbb0e32fefa900a5cf6b05d7f9ad
+2026-11-27T12:11:17.000-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : Los archivos de este cluster ser?n de propiedad del usuario ?sebas?.
+2026-11-27T12:11:17.001-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : Este usuario tambi?n debe ser quien ejecute el proceso servidor.
+2026-11-27T12:11:17.001-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T12:11:17.002-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : El cluster ser? inicializado con configuraci?n regional ?Spanish_Venezuela.1252?.
+2026-11-27T12:11:17.003-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : La configuraci?n de b?squeda en texto ha sido definida a ?spanish?.
+2026-11-27T12:11:17.003-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T12:11:17.003-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : Las sumas de verificaci?n en p?ginas de datos han sido desactivadas.
+2026-11-27T12:11:17.003-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T12:11:17.003-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : corrigiendo permisos en el directorio existente C:/Users/sebas/AppData/Local/Temp/epg13639625406185985496 ... hecho
+2026-11-27T12:11:17.009-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando subdirectorios ... hecho
+2026-11-27T12:11:17.010-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando implementaci?n de memoria compartida din?mica ... windows
+2026-11-27T12:11:17.115-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?max_connections? ... 100
+2026-11-27T12:11:17.219-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?shared_buffers? ... 128MB
+2026-11-27T12:11:17.222-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el huso horario por omisi?n ... America/Caracas
+2026-11-27T12:11:17.230-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando archivos de configuraci?n ... hecho
+2026-11-27T12:11:18.043-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : ejecutando script de inicio (bootstrap) ... hecho
+2026-11-27T12:11:19.348-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : realizando inicializaci?n post-bootstrap ... hecho
+2026-11-27T12:11:20.379-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : sincronizando los datos a disco ... hecho
+2026-11-27T12:11:20.380-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T12:11:20.380-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : Completado. Ahora puede iniciar el servidor de bases de datos usando:
+2026-11-27T12:11:20.380-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T12:11:20.380-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      :     ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\embedded^-pg^\PG^-7b46dbb0e32fefa900a5cf6b05d7f9ad^\bin^\pg^_ctl^" -D ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\epg13639625406185985496^" -l archivo_de_registro start
+2026-11-27T12:11:20.380-04:00  INFO 9512 --- [ahorra-mas-nucleo] [itdb:pid(11936)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T12:11:20.387-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 2c44c325-f098-4e43-8353-55d859d32418 initdb completed in 00:00:03.640
+2026-11-27T12:11:20.401-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 2c44c325-f098-4e43-8353-55d859d32418 postmaster started as Process[pid=18216, exitValue="not exited"] on port 57674.  Waiting up to PT10S for server startup to finish.
+2026-11-27T12:11:20.766-04:00  INFO 9512 --- [ahorra-mas-nucleo] [gres:pid(18216)] i.z.t.d.p.embedded.EmbeddedPostgres      : esperando que el servidor se inicie....2026-11-27 12:11:20.766 -04 [35860] LOG:  iniciando PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2026-11-27T12:11:20.782-04:00  INFO 9512 --- [ahorra-mas-nucleo] [gres:pid(18216)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:11:20.783 -04 [35860] LOG:  escuchando en la direcci?n IPv6 ?::1?, port 57674
+2026-11-27T12:11:20.783-04:00  INFO 9512 --- [ahorra-mas-nucleo] [gres:pid(18216)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:11:20.783 -04 [35860] LOG:  escuchando en la direcci?n IPv4 ?127.0.0.1?, port 57674
+2026-11-27T12:11:20.877-04:00  INFO 9512 --- [ahorra-mas-nucleo] [gres:pid(18216)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:11:20.877 -04 [41640] LOG:  el sistema de bases de datos fue apagado en 2026-11-27 12:11:19 -04
+2026-11-27T12:11:20.918-04:00  INFO 9512 --- [ahorra-mas-nucleo] [gres:pid(18216)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:11:20.918 -04 [35860] LOG:  el sistema de bases de datos est? listo para aceptar conexiones
+2026-11-27T12:11:21.019-04:00  INFO 9512 --- [ahorra-mas-nucleo] [gres:pid(18216)] i.z.t.d.p.embedded.EmbeddedPostgres      :  listo
+2026-11-27T12:11:21.019-04:00  INFO 9512 --- [ahorra-mas-nucleo] [gres:pid(18216)] i.z.t.d.p.embedded.EmbeddedPostgres      : servidor iniciado
+2026-11-27T12:11:21.084-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 2c44c325-f098-4e43-8353-55d859d32418 postmaster startup finished in 00:00:00.692
+2026-11-27T12:11:21.091-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Starting...
+2026-11-27T12:11:21.184-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.pool.HikariPool        : ahorra-embebido - Added connection org.postgresql.jdbc.PgConnection@57bac3f0
+2026-11-27T12:11:21.186-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Start completed.
+2026-11-27T12:11:21.431-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:57674/postgres?user=postgres (PostgreSQL 17.6)
+2026-11-27T12:11:21.536-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-11-27T12:11:21.541-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.044s)
+2026-11-27T12:11:21.555-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-11-27T12:11:21.614-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-11-27T12:11:21.631-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - esquemas y auditoria"
+2026-11-27T12:11:21.679-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - identidad"
+2026-11-27T12:11:21.743-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - consolidacion"
+2026-11-27T12:11:21.834-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - pagos"
+2026-11-27T12:11:21.907-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - perfil ia"
+2026-11-27T12:11:21.951-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - cofre protector"
+2026-11-27T12:11:22.030-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - puntos"
+2026-11-27T12:11:22.104-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - backoffice y notificaciones"
+2026-11-27T12:11:22.156-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - datos semilla"
+2026-11-27T12:11:22.190-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - marca tarjeta"
+2026-11-27T12:11:22.199-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - version modelo honesta"
+2026-11-27T12:11:22.208-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"
+2026-11-27T12:11:22.216-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "public", now at version v12 (execution time 00:00.473s)
+2026-11-27T12:11:24.406-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-27T12:11:24.498-04:00  INFO 9512 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 57707 (http) with context path '/'
+mvnw.cmd : Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future 
+releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: 
+https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+En línea: 7 Carácter: 21
++ ... ocation $C; & .\mvnw.cmd -o -B test "-Dtest=$($casos[$m])" *>> $log;  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Mockito is curr...ockito.html#0.3:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap 
+classpath has been appended
+WARNING: A Java agent has been loaded dynamically 
+(C:\Users\sebas\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-11-27T12:11:25.744-04:00  INFO 9512 --- [ahorra-mas-nucleo] [omcat-handler-0] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-27T12:11:25.744-04:00  INFO 9512 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-27T12:11:25.745-04:00  INFO 9512 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-11-27T12:11:26.801-04:00  WARN 9512 --- [ahorra-mas-nucleo] [mcat-handler-15] v.i.a.p.aplicacion.ServicioConciliacion  : Archivo de liquidaci�n rechazado: se pidi� el 2025-06-20 y el suiche entreg� uno �ntegro declarado 2025-06-21
+2026-11-27T12:11:26.960-04:00  WARN 9512 --- [ahorra-mas-nucleo] [mcat-handler-19] v.i.a.p.aplicacion.ServicioConciliacion  : Archivo de liquidaci�n rechazado: se pidi� el 2025-06-24 y el suiche entreg� uno �ntegro declarado 2025-06-25
+2026-11-27T12:11:27.343-04:00  WARN 9512 --- [ahorra-mas-nucleo] [mcat-handler-35] v.i.a.p.aplicacion.ServicioConciliacion  : Archivo de liquidaci�n del 2025-06-22 rechazado: su hash no coincide con el del archivo ya recibido (fila 2)
+2026-11-27T12:11:27.432-04:00  WARN 9512 --- [ahorra-mas-nucleo] [mcat-handler-38] v.i.a.p.aplicacion.ServicioConciliacion  : Archivo de liquidaci�n [omitido: forma de PAN] del 2025-06-25 en cuarentena: su SHA-256 no coincide con el contenido
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 16.21 s <<< FAILURE! -- in ve.impulsatech.ahorramas.ConciliacionArchivoAjenoIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.ConciliacionArchivoAjenoIntegracionTest.unNombreOHashConFormaDePanNoLlegaALaAuditoriaDeFechaDistintaNiALaFila -- Time elapsed: 0.083 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  "{"fecha": "2025-06-24", "hashDeclarado": "[omitido: forma de PAN]", "nombreArchivo": "[omitido: forma de PAN]", "fechaDeclarada": "2025-06-25"}"
+not to contain:
+  "nombreArchivo"
+
+	at ve.impulsatech.ahorramas.ConciliacionArchivoAjenoIntegracionTest.unNombreOHashConFormaDePanNoLlegaALaAuditoriaDeFechaDistintaNiALaFila(ConciliacionArchivoAjenoIntegracionTest.java:179)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   ConciliacionArchivoAjenoIntegracionTest.unNombreOHashConFormaDePanNoLlegaALaAuditoriaDeFechaDistintaNiALaFila:179 
+Expecting actual:
+  "{"fecha": "2025-06-24", "hashDeclarado": "[omitido: forma de PAN]", "nombreArchivo": "[omitido: forma de PAN]", "fechaDeclarada": "2025-06-25"}"
+not to contain:
+  "nombreArchivo"
+
+[INFO] 
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  35.181 s
+[INFO] Finished at: 2026-11-27T12:11:30-04:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project nucleo: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\c\mut\backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

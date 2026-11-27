@@ -1,0 +1,5 @@
+log real ZAP (bueno): apariciones de la clave antes=1 · después de redactar_clave=0 · líneas <redactado>=1
+log real ZAP (pan): apariciones de la clave antes=1 · después de redactar_clave=0 · líneas <redactado>=1
+log real ZAP (sinauth): apariciones de la clave antes=1 · después de redactar_clave=0 · líneas <redactado>=1
+log real ZAP (muere): apariciones de la clave antes=1 · después de redactar_clave=0 · líneas <redactado>=1
+log real ZAP (mixto): apariciones de la clave antes=1 · después de redactar_clave=0 · líneas <redactado>=1

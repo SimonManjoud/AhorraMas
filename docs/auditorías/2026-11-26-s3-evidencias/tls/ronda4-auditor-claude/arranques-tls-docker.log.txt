@@ -1,0 +1,6 @@
+run-tls/nucleo.log.txt:2026-11-27T12:56:20.017-04:00  INFO 78132 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : The following 2 profiles are active: "local", "tls"
+run-tls/nucleo.log.txt:2026-11-27T12:56:26.560-04:00  INFO 78132 --- [ahorra-mas-nucleo] [           main] v.i.a.c.i.BaseDatosEmbebidaConfig        : PostgreSQL embebido iniciado en el puerto 18433
+run-tls/nucleo.log.txt:2026-11-27T12:56:28.777-04:00  INFO 78132 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18443 (https) with context path '/'
+run-docker/nucleo.log.txt:2026-11-27T12:56:20.327-04:00  INFO 58148 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : The following 1 profile is active: "docker"
+run-docker/nucleo.log.txt:2026-11-27T12:56:26.572-04:00  INFO 58148 --- [ahorra-mas-nucleo] [           main] v.i.a.c.i.BaseDatosEmbebidaConfig        : PostgreSQL embebido iniciado en el puerto 18434
+run-docker/nucleo.log.txt:2026-11-27T12:56:28.774-04:00  INFO 58148 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18080 (http) with context path '/'

@@ -131,4 +131,145 @@ class CalculadoraKpisTest {
         assertThat(CalculadoraKpis.bucketAutomatico(Duration.ofHours(24))).isEqualTo(Duration.ofHours(1));
         assertThat(CalculadoraKpis.bucketAutomatico(Duration.ofDays(7))).isEqualTo(Duration.ofDays(1));
     }
+
+    // ------------------------------------------------------------------------ U-26 (R-01): tasas y percentiles sin punto flotante
+
+    /** Fórmula ANTERIOR (con double), reproducida solo en la prueba como oráculo de equivalencia. */
+    static Integer tasaPbAnterior(long numerador, long denominador) {
+        return denominador == 0 ? null : (int) Math.round(numerador * 10_000.0 / denominador);
+    }
+
+    /** El oráculo anterior llevado a {@code Long} (la tasa ahora es de 64 bits, KPIs E-1), para comparar valores y no tipos. */
+    static Long anteriorComoLong(long numerador, long denominador) {
+        Integer t = tasaPbAnterior(numerador, denominador);
+        return t == null ? null : t.longValue();
+    }
+
+    /** Posición ANTERIOR del percentil (con double), oráculo de equivalencia. */
+    static int indiceAnterior(int p, int n) {
+        return (int) Math.ceil(p / 100.0 * n) - 1;
+    }
+
+    @Test
+    void laTasaEnteraRedondeaHalfUpEnLasFronteras() {
+        assertThat(CalculadoraKpis.tasaPb(1, 2)).isEqualTo(5_000);
+        assertThat(CalculadoraKpis.tasaPb(1, 20_000)).as("0,5 pb sube (HALF_UP)").isEqualTo(1);
+        assertThat(CalculadoraKpis.tasaPb(1, 40_000)).as("0,25 pb baja").isZero();
+        assertThat(CalculadoraKpis.tasaPb(3, 40_000)).as("0,75 pb sube").isEqualTo(1);
+        assertThat(CalculadoraKpis.tasaPb(1, 3)).isEqualTo(3_333);
+        assertThat(CalculadoraKpis.tasaPb(2, 3)).isEqualTo(6_667);
+        assertThat(CalculadoraKpis.tasaPb(0, 7)).isZero();
+        assertThat(CalculadoraKpis.tasaPb(7, 7)).isEqualTo(10_000);
+        assertThat(CalculadoraKpis.tasaPb(3, 2)).as("reversos > aprobados").isEqualTo(15_000);
+        assertThat(CalculadoraKpis.tasaPb(5, 0)).isNull();
+    }
+
+    // ------------------------------------------------------------------------ KPIs E-1 (U-28): tasas de 64 bits y rango explícito
+
+    /** El caso de Codex (H-01): 214 749 reversos por 1 aprobación pasa de int; la tasa exacta cabe en 64 bits. */
+    @Test
+    void unaTasaMayorQueIntEsExactaEnSesentaYCuatroBits() {
+        assertThat(CalculadoraKpis.tasaPb(214_749, 1)).isEqualTo(2_147_490_000L);
+        assertThat(CalculadoraKpis.tasaPb(Integer.MAX_VALUE, 1)).isEqualTo(21_474_836_470_000L);
+        assertThat(CalculadoraKpis.tasaPb(Integer.MAX_VALUE, Integer.MAX_VALUE)).isEqualTo(10_000L);
+        assertThat(CalculadoraKpis.tasaPb(1, Integer.MAX_VALUE)).isZero();
+        assertThat(2_147_490_000L).as("el resultado de verdad no cabe en int").isGreaterThan(Integer.MAX_VALUE);
+    }
+
+    /** Rango de entrada (C-02): conteos de 0 a Integer.MAX_VALUE; fuera de él, IllegalArgumentException (reemplaza los negativos). */
+    @Test
+    void fueraDelRangoDeConteosLanza() {
+        for (long[] malo : new long[][] {{-1, 20_000}, {1, -2}, {-1, 0}, {Integer.MAX_VALUE + 1L, 1}, {1, Integer.MAX_VALUE + 1L}, {Long.MIN_VALUE, 1},
+                {1, Long.MIN_VALUE}, {Long.MAX_VALUE, 1}}) {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> CalculadoraKpis.tasaPb(malo[0], malo[1])).as("%d/%d", malo[0], malo[1])
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    /**
+     * El caso de Codex de punta a punta en el dominio: 214 749 pagos REVERSADO sin captura y 1 aprobado en la misma ventana ⇒ el
+     * resumen y el intervalo dan la tasa exacta, sin excepción. Una segunda aprobación en OTRO intervalo deja el desborde solo en
+     * el primero (como en la sonda de Codex).
+     */
+    @Test
+    void elCalculoConMuchosReversosPorAprobacionDaLaTasaExactaEnElResumenYEnElIntervalo() {
+        List<Pago> pagos = new java.util.ArrayList<>();
+        pagos.add(pago(1, EstadoPago.CAPTURADO, 1_500_000, T0.plusSeconds(1), true));
+        for (int i = 0; i < 214_749; i++) {
+            pagos.add(pago(10 + i, EstadoPago.REVERSADO, 1_500_077, T0.plusSeconds(2), false));
+        }
+        pagos.add(pago(5, EstadoPago.CAPTURADO, 1_500_000, T0.plusMinutes(90), true));
+        Calculo c = CalculadoraKpis.calcular(T0, T0.plusHours(2), Duration.ofHours(1), CARACAS, pagos, List.of(), List.of());
+        assertThat(c.resumen().tasaReversosPb()).as("214 749 / 2 · 10 000").isEqualTo(1_073_745_000L);
+        Bucket primero = c.series().getFirst();
+        assertThat(primero.aprobados()).isEqualTo(1);
+        assertThat(primero.reversados()).isEqualTo(214_749);
+        assertThat(primero.tasaReversosPb()).as("el intervalo con 1 aprobación").isEqualTo(2_147_490_000L);
+        assertThat(c.series().get(1).tasaReversosPb()).isZero();
+    }
+
+    /** La forma del JSON no cambia: un número entero (ahora de 64 bits) o null, con el mismo nombre. */
+    @Test
+    void elResumenSeSerializaConLaTasaExactaComoNumero() {
+        List<Pago> pagos = new java.util.ArrayList<>();
+        pagos.add(pago(1, EstadoPago.CAPTURADO, 1_500_000, T0.plusSeconds(1), true));
+        for (int i = 0; i < 214_749; i++) {
+            pagos.add(pago(10 + i, EstadoPago.REVERSADO, 1_500_077, T0.plusSeconds(2), false));
+        }
+        Calculo c = CalculadoraKpis.calcular(T0, T0.plusHours(1), Duration.ofHours(1), CARACAS, pagos, List.of(), List.of());
+        String json = tools.jackson.databind.json.JsonMapper.builder().build().writeValueAsString(c.resumen());
+        assertThat(json).contains("\"tasaReversosPb\":2147490000").contains("\"tasaTimeoutsPb\":null").contains("\"tasaAprobacionPb\":");
+        String chico = tools.jackson.databind.json.JsonMapper.builder().build().writeValueAsString(
+                CalculadoraKpis.calcular(T0, T0.plusHours(1), Duration.ofHours(1), CARACAS, List.of(pago(1, EstadoPago.CAPTURADO, 1_500_000,
+                        T0.plusSeconds(1), true)), List.of(), List.of()).resumen());
+        assertThat(chico).contains("\"tasaAprobacionPb\":10000").contains("\"tasaReversosPb\":0");
+    }
+
+    /** U-26: la versión entera da EXACTAMENTE lo mismo que la anterior en todo el rango de conteos que maneja el tablero. */
+    @Test
+    void laTasaEnteraEsIgualALaAnteriorEnTodoElRango() {
+        int comparadas = 0;
+        for (long d = 1; d <= 1_500; d++) {
+            for (long n = 0; n <= 2 * d; n++) {
+                if (!java.util.Objects.equals(CalculadoraKpis.tasaPb(n, d), anteriorComoLong(n, d))) {
+                    throw new AssertionError(n + "/" + d + ": " + CalculadoraKpis.tasaPb(n, d) + " ≠ " + anteriorComoLong(n, d));
+                }
+                comparadas++;
+            }
+        }
+        java.util.Random azar = new java.util.Random(20_261_127L);   // semilla fija: determinista
+        for (int i = 0; i < 200_000; i++) {
+            long d = 1 + azar.nextInt(Integer.MAX_VALUE);
+            long n = Math.min(Integer.MAX_VALUE, (long) (azar.nextDouble() * 2 * d));   // E-1: dentro del rango de conteos
+            assertThat(CalculadoraKpis.tasaPb(n, d)).as("%d/%d", n, d).isEqualTo(anteriorComoLong(n, d));
+            comparadas++;
+        }
+        assertThat(comparadas).isGreaterThan(2_000_000);
+    }
+
+    /** U-26: el percentil entero coincide con el anterior en los p50/p95/p99 del tablero (y corrige los p donde el double fallaba). */
+    @Test
+    void elPercentilEnteroEsIgualAlAnteriorEnP50P95YP99() {
+        long[] base = new long[20_000];
+        for (int i = 0; i < base.length; i++) {
+            base[i] = i;
+        }
+        for (int n = 1; n <= base.length; n++) {
+            long[] v = java.util.Arrays.copyOf(base, n);
+            for (int p : new int[] {50, 95, 99}) {
+                long anterior = v[Math.max(0, Math.min(n - 1, indiceAnterior(p, n)))];
+                if (CalculadoraKpis.percentil(v, p) != anterior) {
+                    throw new AssertionError("p" + p + " de " + n + ": " + CalculadoraKpis.percentil(v, p) + " ≠ " + anterior);
+                }
+            }
+        }
+        long[] cien = new long[100];
+        for (int i = 0; i < 100; i++) {
+            cien[i] = i + 1;
+        }
+        assertThat(indiceAnterior(7, 100)).as("el double daba la 8.ª muestra").isEqualTo(7);
+        assertThat(CalculadoraKpis.percentil(cien, 7)).as("p7 de 100 es la 7.ª muestra").isEqualTo(7);
+        assertThat(CalculadoraKpis.percentil(cien, 0)).isEqualTo(1);
+        assertThat(CalculadoraKpis.percentil(cien, 100)).isEqualTo(100);
+    }
 }

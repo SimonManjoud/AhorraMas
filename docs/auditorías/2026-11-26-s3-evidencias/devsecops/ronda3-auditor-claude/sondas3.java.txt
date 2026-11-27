@@ -1,0 +1,61 @@
+package sondas3;
+
+import java.util.*;
+
+// Sondas de Auditor-Claude, ronda 3 (ramas B/C de R-01 y fuentes nuevas de E-19). Marca: //@ <id> <regla> <debe|nodebe|limite> <desc>
+// "limite" = caso que cae en un límite DECLARADO en ahorra.yml:11-20 (se informa, no cuenta como hueco).
+
+class R01b {
+    org.slf4j.Logger log;
+    static final double FACTOR = 1.5;
+    void m(long montoCts, long restanteCts, int dias, double factor, long aprobados, long total, long valorBsX10000, long netoCts) {
+        long xCts = Math.round(montoCts * factor);                                       //@ E01 r01 limite factor double sin sufijo (límite declarado A11)
+        long yCts = (long) (montoCts + 0.5);                                             //@ E02 r01 debe suma con literal decimal y conversión
+        double r = Double.valueOf(montoCts);                                             //@ E03 r01 debe Double.valueOf de céntimos
+        double usd = montoCts;                                                           //@ E04 r01 debe conversión IMPLÍCITA long→double
+        long zCts = montoCts * 2;                                                        //@ E05 r01 nodebe aritmética entera
+        int tasaAprobacionPb = (int) (aprobados * 10_000L / total);                      //@ E06 r01 nodebe Pb entero
+        String s = String.format("%.2f", montoCts / 100.0);                              //@ E07 r01 debe formato con división flotante
+        var mitadCts = montoCts / 2.0;                                                   //@ E08 r01 debe var con división flotante
+        log.info("monto {}", montoCts / 100.0);                                          //@ E09 r01 debe división flotante dentro de un log
+        double t = valorBsX10000 / 1e4;                                                  //@ E10 r01 debe literal exponencial
+        double t2 = valorBsX10000 / 10000d;                                              //@ E11 r01 debe literal con sufijo d
+        long cuotaCts = restanteCts / dias;                                              //@ E12 r01 nodebe división entera
+        long wCts = Math.round(montoCts * 0.5f);                                         //@ E13 r01 debe literal float
+        long kCts = Math.round(montoCts * FACTOR);                                       //@ E14 r01 debe constante double sin sufijo
+        long sumaCts = montoCts + netoCts;                                               //@ E15 r01 nodebe suma entera
+        String etiqueta = "x" + (montoCts / 100) + "," + (montoCts % 100);               //@ E16 r01 nodebe formato entero (lo que propone U-26b)
+    }
+    double usdDe(long montoCts) { return montoCts / 100.0; }                             //@ E17 r01 debe return flotante en método sin sufijo
+}
+
+class SqlFp {
+    static final String SQL_BASE = "SELECT a FROM t";
+    void m(JdbcClient jdbc, String col) {
+        jdbc.sql("SELECT a FROM t WHERE x = :x".replace(":x", ":y")).query();            //@ F01 sql nodebe replace de literales
+        jdbc.sql(SQL_BASE.concat(" WHERE id = :id")).query();                            //@ F02 sql nodebe concat de constante y literal
+        StringBuilder sb = new StringBuilder();
+        sb.append("SELECT a ").append("FROM t");
+        jdbc.sql(sb.toString()).query();                                                 //@ F03 sql nodebe append de literales
+        jdbc.sql(SQL_BASE.replace("a", col)).query();                                    //@ F04 sql debe replace con variable
+        jdbc.sql(String.valueOf(col)).query();                                           //@ F05 sql limite valor recibido como parámetro (límite declarado)
+    }
+}
+
+class PiiR3 {
+    org.slf4j.Logger log, logger;
+    void m(Usuario usuario, String pinHash, String password) {
+        log.info("{}", usuario.getCorreoElectronico());                                  //@ G01 pii debe getter de correoElectronico
+        log.debug("{}", pinHash);                                                        //@ G02 pii nodebe hash del PIN (nombre fuera de la lista)
+        this.logger.warn("{}", password);                                                //@ G03 pii debe this.logger
+    }
+}
+
+class CorsR3 {
+    void m(org.springframework.web.cors.CorsConfiguration c) {
+        c.setAllowedOriginPatterns(Collections.singletonList("*"));                      //@ H01 cors debe singletonList en patrones
+        c.setAllowedOrigins(Collections.singletonList("https://a.test"));                //@ H03 cors nodebe origen exacto
+    }
+    @CrossOrigin(originPatterns = {"*"})
+    void a() {}                                                                          //@ H02 cors debe originPatterns arreglo (marca en la anotación, línea anterior)
+}

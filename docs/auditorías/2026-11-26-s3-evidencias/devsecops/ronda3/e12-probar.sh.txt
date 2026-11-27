@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# E-12 · Prueba del paso "Gitleaks sobre el árbol" de .github/workflows/devsecops.yml, ejecutado TAL CUAL está en el YAML
+# (extraído con PyYAML) con `bash -e -o pipefail` (shell de Actions) y un `docker` falso que simula Gitleaks.
+# Afirma: el paso falla cuando Gitleaks falla; no queda copia del árbol en target/devsecops/ ni en $RUNNER_TEMP; y lo que
+# subiría `actions/upload-artifact` (expansión de su `path:`) son solo SARIF. Control negativo: la versión de la ronda 2.
+set -u
+BASE="$(cygpath -u "$1")"; shift
+FALLAS=0
+extraer() {   # extraer <yaml> <salida_run> <salida_path>
+  python -I - "$1" "$2" "$3" <<'EOF'
+import sys, yaml
+y = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
+pasos = y["jobs"]["secretos"]["steps"]
+arbol = [p for p in pasos if p.get("name", "").startswith("Gitleaks sobre el árbol")][0]
+subida = [p for p in pasos if "upload-artifact" in p.get("uses", "")][0]
+open(sys.argv[2], "w", encoding="utf-8", newline="\n").write(arbol["run"])
+open(sys.argv[3], "w", encoding="utf-8", newline="\n").write(subida["with"]["path"])
+EOF
+}
+caso() {   # caso <id> <yaml> <rc de gitleaks> <exit esperado del paso: 0|no0> <arbol en artefacto esperado: no|si>
+  local id="$1" yml="$2" rcg="$3" espera_paso="$4" espera_arbol="$5"
+  local W="$BASE/ws-$id"; rm -rf "$W"; mkdir -p "$W/repo" "$W/runner_temp" "$W/falsos"
+  extraer "$yml" "$W/paso.sh" "$W/path.txt"
+  ( cd "$W/repo" && git init -q && mkdir -p cfg && echo "jwt_secret: SECRETO-SINTETICO-$id-$RANDOM$RANDOM" > cfg/app.yml \
+      && echo '[extend]' > .gitleaks.toml && git add -A && git -c user.email=t@l -c user.name=t commit -qm x )
+  cat > "$W/falsos/docker" <<EOF
+#!/usr/bin/bash
+# docker FALSO: escribe un SARIF mínimo donde el paso montó /salida y sale con el código pedido
+salida=""; prev=""
+for a in "\$@"; do case "\$prev" in -v) case "\$a" in *:/salida) salida="\${a%:/salida}";; esac;; esac; prev="\$a"; done
+[ -n "\$salida" ] && echo '{"version":"2.1.0","runs":[]}' > "\$salida/gitleaks-arbol.sarif"
+echo "gitleaks falso: exit $rcg"; exit $rcg
+EOF
+  chmod +x "$W/falsos/docker"
+  ( cd "$W/repo" && PATH="$W/falsos:$PATH" SALIDA=target/devsecops RUNNER_TEMP="$W/runner_temp" \
+      bash --noprofile --norc -e -o pipefail "$W/paso.sh" > "$W/paso.out" 2>&1 ); local rc=$?
+  local patron; patron="$(cat "$W/path.txt" | tr -d '\n')"
+  # expansión del path de upload-artifact (glob o carpeta completa)
+  local subiria
+  subiria="$(cd "$W/repo" && if [ -d "$patron" ]; then find "$patron" -type f; else compgen -G "$patron"; fi | sort)"
+  local arbol_en_artefacto=no
+  echo "$subiria" | grep -q "cfg/app.yml" && arbol_en_artefacto=si
+  local restos; restos="$(find "$W/repo/target" "$W/runner_temp" -path '*cfg/app.yml' 2>/dev/null | wc -l | tr -d ' ')"
+  local ok_paso=no; { [ "$espera_paso" = 0 ] && [ "$rc" = 0 ]; } || { [ "$espera_paso" = no0 ] && [ "$rc" != 0 ]; } && ok_paso=si
+  local veredicto=PASA
+  { [ "$ok_paso" = si ] && [ "$arbol_en_artefacto" = "$espera_arbol" ]; } || { veredicto="NO PASA"; FALLAS=$((FALLAS + 1)); }
+  echo "[$id] yaml=$(basename "$yml") gitleaks_rc=$rcg → paso exit=$rc · path:'$patron' · copias del árbol en disco=$restos · árbol en el artefacto=$arbol_en_artefacto (esperado $espera_arbol) · $veredicto"
+  echo "     subiría: $(echo "$subiria" | tr '\n' ' ')"
+}
+YML_R3="$1"; YML_R2="$2"
+echo "E-12 · $(date '+%Y-%m-%dT%H:%M:%S%z') · ronda 3 sha256 $(sha256sum "$YML_R3" | cut -c1-16)… · ronda 2 sha256 $(sha256sum "$YML_R2" | cut -c1-16)…"
+caso R3-secreto  "$YML_R3" 1 no0 no
+caso R3-error    "$YML_R3" 2 no0 no
+caso R3-limpio   "$YML_R3" 0 0   no
+caso R2-secreto  "$YML_R2" 1 no0 si    # control negativo: la versión anterior deja el árbol y lo sube
+echo "Casos que no pasan: $FALLAS"
+exit "$FALLAS"

@@ -1,0 +1,35 @@
+== HMAC (perfil produccion)
+JCA: tag(dev) == tag(dev+ceros a 64): true
+jwt = dev + ceros hasta 64 bytes: RECHAZADA: AHORRA_JWT_SECRETO es una llave de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+jwt = dev + 1 cero: RECHAZADA: AHORRA_JWT_SECRETO es una llave de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+indice = dev indice + 32 ceros: RECHAZADA: AHORRA_CLAVE_INDICE es una llave de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+JCA: tag(idx) == tag(idx+33 ceros, 65 bytes): false (65 bytes se hashean: NO equivalente)
+indice = dev indice + 33 ceros (65 B): ACEPTADA
+JCA: tag(K80) == tag(SHA256(K80)): true
+jwt = K80, indice = SHA256(K80): RECHAZADA: AHORRA_CLAVE_INDICE repite la llave de otro propósito (cada propósito necesita su propia llave)
+jwt = K80, pii = SHA256(K80) (pii no es HMAC): RECHAZADA: AHORRA_CLAVE_PII repite la llave de otro propósito (cada propósito necesita su propia llave)
+jwt = 32 bytes en cero (llave efectiva vacia): RECHAZADA: AHORRA_JWT_SECRETO tiene todos sus bytes iguales: no es una llave aleatoria
+JCA: tag(32 ceros) == tag(1 byte cero): true
+pii = 32 bytes en cero: RECHAZADA: AHORRA_CLAVE_PII tiene todos sus bytes iguales: no es una llave aleatoria | AHORRA_CLAVE_INDICE deja una llave HMAC efectiva de 248 bits (los bytes cero finales no cuentan); se exigen al menos 256. Genera una llave aleatoria de 48 bytes (por ejemplo, openssl rand -base64 48)
+jwt = 3 bytes al azar + 61 ceros (efectiva de 24 bits): RECHAZADA: AHORRA_JWT_SECRETO tiene solo 4 valores de byte distintos (se exigen al menos 8): no es una llave aleatoria
+== CORS (al crear el bean)
+'http://localhost:8070'                       -> ACEPTADA efectiva=[http://localhost:8070] checkOrigin(null)=null
+'http://localhost:8070,null'                  -> RECHAZADA
+'null/'                                       -> RECHAZADA
+'http://localhost:8070/'                      -> RECHAZADA
+'http://localhost:8070/x'                     -> RECHAZADA
+'http://localhost:8070,http://evil.example'   -> RECHAZADA
+'HTTP://LOCALHOST:8070'                       -> RECHAZADA
+'http://user@localhost:8070'                  -> RECHAZADA
+'http://localhost:8070?x=1'                   -> RECHAZADA
+'http://localhost:8070#f'                     -> RECHAZADA
+'http://[::1]:8070'                           -> ACEPTADA efectiva=[http://[::1]:8070] checkOrigin(null)=null
+'http://localhost:99999'                      -> RECHAZADA
+'http://localhost:8070 ,null'                 -> RECHAZADA
+'http://localhost:8070\tnull'                 -> RECHAZADA
+'http://localhost:8070;null'                  -> RECHAZADA
+'file://'                                     -> RECHAZADA
+'http://-x-:80'                               -> RECHAZADA
+'http://localhost.:8070'                      -> RECHAZADA
+'http://127.0.0.1:8070'                       -> ACEPTADA efectiva=[http://127.0.0.1:8070] checkOrigin(null)=null
+'https://xn--bcher-kva.example'               -> ACEPTADA efectiva=[https://xn--bcher-kva.example] checkOrigin(null)=null

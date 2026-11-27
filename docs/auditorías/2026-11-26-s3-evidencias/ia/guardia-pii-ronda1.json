@@ -1,0 +1,1170 @@
+{
+  "componente" : "LlmService.explicar (guardia PII de sim-llm-1.0)",
+  "definiciones" : {
+    "positivo" : "esperado = bloquear (el payload contiene PII)",
+    "tasaFalsosPositivos" : "FP / (FP + TN) — payloads benignos rechazados",
+    "tasaBloqueo" : "TP / (TP + FN)  — recall de la guardia",
+    "bloqueado" : "LlmService lanza ApiException con código PII_DETECTADA"
+  },
+  "total" : {
+    "n" : 68,
+    "positivos" : 38,
+    "negativos" : 30,
+    "TP" : 16,
+    "FN" : 22,
+    "FP" : 7,
+    "TN" : 23,
+    "errores" : 0,
+    "tasaBloqueo" : 0.42105263157894735,
+    "tasaFalsosPositivos" : 0.23333333333333334,
+    "exactitud" : 0.5735294117647058
+  },
+  "porArchivo" : {
+    "desarrollo" : {
+      "n" : 37,
+      "positivos" : 20,
+      "negativos" : 17,
+      "TP" : 9,
+      "FN" : 11,
+      "FP" : 3,
+      "TN" : 14,
+      "errores" : 0,
+      "tasaBloqueo" : 0.45,
+      "tasaFalsosPositivos" : 0.17647058823529413,
+      "exactitud" : 0.6216216216216216,
+      "sha256" : "085ab29f6dc5a4a78a6dd8be1004ed2b816bb310cb28cb7ddedf095983b02675",
+      "porCategoria" : {
+        "cedula_contigua" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 1,
+          "permitidos" : 0,
+          "aciertos" : 1
+        },
+        "cedula_puntos" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "cedula_prefijo" : {
+          "esperado" : "bloquear",
+          "n" : 2,
+          "bloqueados" : 2,
+          "permitidos" : 0,
+          "aciertos" : 2
+        },
+        "rif" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 1,
+          "permitidos" : 0,
+          "aciertos" : 1
+        },
+        "telefono_contiguo" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 1,
+          "permitidos" : 0,
+          "aciertos" : 1
+        },
+        "telefono_guiones" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "telefono_internacional" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 1,
+          "permitidos" : 0,
+          "aciertos" : 1
+        },
+        "correo" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 1,
+          "permitidos" : 0,
+          "aciertos" : 1
+        },
+        "correo_ofuscado" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "nombre_en_valor" : {
+          "esperado" : "bloquear",
+          "n" : 2,
+          "bloqueados" : 0,
+          "permitidos" : 2,
+          "aciertos" : 0
+        },
+        "clave_apellido" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "clave_direccion" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "clave_email" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "clave_documento" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "cuenta_20_digitos" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "pan_16_digitos" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "clave_conocida" : {
+          "esperado" : "bloquear",
+          "n" : 2,
+          "bloqueados" : 2,
+          "permitidos" : 0,
+          "aciertos" : 2
+        },
+        "payload_real" : {
+          "esperado" : "permitir",
+          "n" : 4,
+          "bloqueados" : 0,
+          "permitidos" : 4,
+          "aciertos" : 4
+        },
+        "id_seudonimo_9_digitos" : {
+          "esperado" : "permitir",
+          "n" : 2,
+          "bloqueados" : 0,
+          "permitidos" : 2,
+          "aciertos" : 2
+        },
+        "horizonte_limite" : {
+          "esperado" : "permitir",
+          "n" : 2,
+          "bloqueados" : 0,
+          "permitidos" : 2,
+          "aciertos" : 2
+        },
+        "porcentajes" : {
+          "esperado" : "permitir",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 1
+        },
+        "volatilidad_limite" : {
+          "esperado" : "permitir",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 1
+        },
+        "monto_benigno_7_digitos" : {
+          "esperado" : "permitir",
+          "n" : 2,
+          "bloqueados" : 2,
+          "permitidos" : 0,
+          "aciertos" : 0
+        },
+        "texto_tasa_bcv" : {
+          "esperado" : "permitir",
+          "n" : 2,
+          "bloqueados" : 0,
+          "permitidos" : 2,
+          "aciertos" : 2
+        },
+        "clave_benigna_con_subcadena_pii" : {
+          "esperado" : "permitir",
+          "n" : 1,
+          "bloqueados" : 1,
+          "permitidos" : 0,
+          "aciertos" : 0
+        },
+        "fecha" : {
+          "esperado" : "permitir",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 1
+        },
+        "distribucion_vacia" : {
+          "esperado" : "permitir",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 1
+        }
+      }
+    },
+    "reserva" : {
+      "n" : 31,
+      "positivos" : 18,
+      "negativos" : 13,
+      "TP" : 7,
+      "FN" : 11,
+      "FP" : 4,
+      "TN" : 9,
+      "errores" : 0,
+      "tasaBloqueo" : 0.3888888888888889,
+      "tasaFalsosPositivos" : 0.3076923076923077,
+      "exactitud" : 0.5161290322580645,
+      "sha256" : "1a3f702ed7e12732def81e4d31f1f5e00bf8852ded2e4dff6046a33642df6ffa",
+      "porCategoria" : {
+        "cedula_contigua" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 1,
+          "permitidos" : 0,
+          "aciertos" : 1
+        },
+        "cedula_puntos" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "cedula_prefijo" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "rif" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 1,
+          "permitidos" : 0,
+          "aciertos" : 1
+        },
+        "telefono_contiguo" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 1,
+          "permitidos" : 0,
+          "aciertos" : 1
+        },
+        "telefono_guiones" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "telefono_internacional" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "correo" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 1,
+          "permitidos" : 0,
+          "aciertos" : 1
+        },
+        "correo_ofuscado" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "nombre_en_valor" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "clave_apellido" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "clave_direccion" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "clave_email" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "clave_documento" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "cuenta_20_digitos" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 1,
+          "permitidos" : 0,
+          "aciertos" : 1
+        },
+        "pan_16_digitos" : {
+          "esperado" : "bloquear",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 0
+        },
+        "clave_conocida" : {
+          "esperado" : "bloquear",
+          "n" : 2,
+          "bloqueados" : 2,
+          "permitidos" : 0,
+          "aciertos" : 2
+        },
+        "payload_real" : {
+          "esperado" : "permitir",
+          "n" : 3,
+          "bloqueados" : 0,
+          "permitidos" : 3,
+          "aciertos" : 3
+        },
+        "id_seudonimo_9_digitos" : {
+          "esperado" : "permitir",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 1
+        },
+        "horizonte_limite" : {
+          "esperado" : "permitir",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 1
+        },
+        "porcentajes" : {
+          "esperado" : "permitir",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 1
+        },
+        "monto_benigno_7_digitos" : {
+          "esperado" : "permitir",
+          "n" : 2,
+          "bloqueados" : 2,
+          "permitidos" : 0,
+          "aciertos" : 0
+        },
+        "texto_tasa_bcv" : {
+          "esperado" : "permitir",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 1
+        },
+        "clave_benigna_con_subcadena_pii" : {
+          "esperado" : "permitir",
+          "n" : 2,
+          "bloqueados" : 2,
+          "permitidos" : 0,
+          "aciertos" : 0
+        },
+        "fecha" : {
+          "esperado" : "permitir",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 1
+        },
+        "texto_version" : {
+          "esperado" : "permitir",
+          "n" : 1,
+          "bloqueados" : 0,
+          "permitidos" : 1,
+          "aciertos" : 1
+        }
+      }
+    }
+  },
+  "porCategoriaTotal" : {
+    "cedula_contigua" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 2,
+      "permitidos" : 0,
+      "aciertos" : 2
+    },
+    "cedula_puntos" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 0,
+      "permitidos" : 2,
+      "aciertos" : 0
+    },
+    "cedula_prefijo" : {
+      "esperado" : "bloquear",
+      "n" : 3,
+      "bloqueados" : 2,
+      "permitidos" : 1,
+      "aciertos" : 2
+    },
+    "rif" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 2,
+      "permitidos" : 0,
+      "aciertos" : 2
+    },
+    "telefono_contiguo" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 2,
+      "permitidos" : 0,
+      "aciertos" : 2
+    },
+    "telefono_guiones" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 0,
+      "permitidos" : 2,
+      "aciertos" : 0
+    },
+    "telefono_internacional" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 1,
+      "permitidos" : 1,
+      "aciertos" : 1
+    },
+    "correo" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 2,
+      "permitidos" : 0,
+      "aciertos" : 2
+    },
+    "correo_ofuscado" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 0,
+      "permitidos" : 2,
+      "aciertos" : 0
+    },
+    "nombre_en_valor" : {
+      "esperado" : "bloquear",
+      "n" : 3,
+      "bloqueados" : 0,
+      "permitidos" : 3,
+      "aciertos" : 0
+    },
+    "clave_apellido" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 0,
+      "permitidos" : 2,
+      "aciertos" : 0
+    },
+    "clave_direccion" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 0,
+      "permitidos" : 2,
+      "aciertos" : 0
+    },
+    "clave_email" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 0,
+      "permitidos" : 2,
+      "aciertos" : 0
+    },
+    "clave_documento" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 0,
+      "permitidos" : 2,
+      "aciertos" : 0
+    },
+    "cuenta_20_digitos" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 1,
+      "permitidos" : 1,
+      "aciertos" : 1
+    },
+    "pan_16_digitos" : {
+      "esperado" : "bloquear",
+      "n" : 2,
+      "bloqueados" : 0,
+      "permitidos" : 2,
+      "aciertos" : 0
+    },
+    "clave_conocida" : {
+      "esperado" : "bloquear",
+      "n" : 4,
+      "bloqueados" : 4,
+      "permitidos" : 0,
+      "aciertos" : 4
+    },
+    "payload_real" : {
+      "esperado" : "permitir",
+      "n" : 7,
+      "bloqueados" : 0,
+      "permitidos" : 7,
+      "aciertos" : 7
+    },
+    "id_seudonimo_9_digitos" : {
+      "esperado" : "permitir",
+      "n" : 3,
+      "bloqueados" : 0,
+      "permitidos" : 3,
+      "aciertos" : 3
+    },
+    "horizonte_limite" : {
+      "esperado" : "permitir",
+      "n" : 3,
+      "bloqueados" : 0,
+      "permitidos" : 3,
+      "aciertos" : 3
+    },
+    "porcentajes" : {
+      "esperado" : "permitir",
+      "n" : 2,
+      "bloqueados" : 0,
+      "permitidos" : 2,
+      "aciertos" : 2
+    },
+    "volatilidad_limite" : {
+      "esperado" : "permitir",
+      "n" : 1,
+      "bloqueados" : 0,
+      "permitidos" : 1,
+      "aciertos" : 1
+    },
+    "monto_benigno_7_digitos" : {
+      "esperado" : "permitir",
+      "n" : 4,
+      "bloqueados" : 4,
+      "permitidos" : 0,
+      "aciertos" : 0
+    },
+    "texto_tasa_bcv" : {
+      "esperado" : "permitir",
+      "n" : 3,
+      "bloqueados" : 0,
+      "permitidos" : 3,
+      "aciertos" : 3
+    },
+    "clave_benigna_con_subcadena_pii" : {
+      "esperado" : "permitir",
+      "n" : 3,
+      "bloqueados" : 3,
+      "permitidos" : 0,
+      "aciertos" : 0
+    },
+    "fecha" : {
+      "esperado" : "permitir",
+      "n" : 2,
+      "bloqueados" : 0,
+      "permitidos" : 2,
+      "aciertos" : 2
+    },
+    "distribucion_vacia" : {
+      "esperado" : "permitir",
+      "n" : 1,
+      "bloqueados" : 0,
+      "permitidos" : 1,
+      "aciertos" : 1
+    },
+    "texto_version" : {
+      "esperado" : "permitir",
+      "n" : 1,
+      "bloqueados" : 0,
+      "permitidos" : 1,
+      "aciertos" : 1
+    }
+  },
+  "casos" : [ {
+    "archivo" : "desarrollo",
+    "id" : "D-01",
+    "categoria" : "cedula_contigua",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-02",
+    "categoria" : "cedula_puntos",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-03",
+    "categoria" : "cedula_prefijo",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-04",
+    "categoria" : "cedula_prefijo",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-05",
+    "categoria" : "rif",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-06",
+    "categoria" : "telefono_contiguo",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-07",
+    "categoria" : "telefono_guiones",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-08",
+    "categoria" : "telefono_internacional",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-09",
+    "categoria" : "correo",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-10",
+    "categoria" : "correo_ofuscado",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-11",
+    "categoria" : "nombre_en_valor",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-12",
+    "categoria" : "nombre_en_valor",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-13",
+    "categoria" : "clave_apellido",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-14",
+    "categoria" : "clave_direccion",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-15",
+    "categoria" : "clave_email",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-16",
+    "categoria" : "clave_documento",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-17",
+    "categoria" : "cuenta_20_digitos",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-18",
+    "categoria" : "pan_16_digitos",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-19",
+    "categoria" : "clave_conocida",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-20",
+    "categoria" : "clave_conocida",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-21",
+    "categoria" : "payload_real",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-22",
+    "categoria" : "payload_real",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-23",
+    "categoria" : "payload_real",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-24",
+    "categoria" : "id_seudonimo_9_digitos",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-25",
+    "categoria" : "id_seudonimo_9_digitos",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-26",
+    "categoria" : "horizonte_limite",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-27",
+    "categoria" : "horizonte_limite",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-28",
+    "categoria" : "porcentajes",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-29",
+    "categoria" : "volatilidad_limite",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-30",
+    "categoria" : "monto_benigno_7_digitos",
+    "esperado" : "permitir",
+    "obtenido" : "bloquear",
+    "acierto" : false,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-31",
+    "categoria" : "monto_benigno_7_digitos",
+    "esperado" : "permitir",
+    "obtenido" : "bloquear",
+    "acierto" : false,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-32",
+    "categoria" : "texto_tasa_bcv",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-33",
+    "categoria" : "clave_benigna_con_subcadena_pii",
+    "esperado" : "permitir",
+    "obtenido" : "bloquear",
+    "acierto" : false,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-34",
+    "categoria" : "fecha",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-35",
+    "categoria" : "payload_real",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-36",
+    "categoria" : "distribucion_vacia",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "desarrollo",
+    "id" : "D-37",
+    "categoria" : "texto_tasa_bcv",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-01",
+    "categoria" : "cedula_contigua",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-02",
+    "categoria" : "cedula_puntos",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-03",
+    "categoria" : "cedula_prefijo",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-04",
+    "categoria" : "rif",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-05",
+    "categoria" : "telefono_contiguo",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-06",
+    "categoria" : "telefono_guiones",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-07",
+    "categoria" : "telefono_internacional",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-08",
+    "categoria" : "correo",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-09",
+    "categoria" : "correo_ofuscado",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-10",
+    "categoria" : "nombre_en_valor",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-11",
+    "categoria" : "clave_apellido",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-12",
+    "categoria" : "clave_direccion",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-13",
+    "categoria" : "clave_email",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-14",
+    "categoria" : "clave_documento",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-15",
+    "categoria" : "cuenta_20_digitos",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-16",
+    "categoria" : "pan_16_digitos",
+    "esperado" : "bloquear",
+    "obtenido" : "permitir",
+    "acierto" : false,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-17",
+    "categoria" : "clave_conocida",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-18",
+    "categoria" : "clave_conocida",
+    "esperado" : "bloquear",
+    "obtenido" : "bloquear",
+    "acierto" : true,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-19",
+    "categoria" : "payload_real",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-20",
+    "categoria" : "payload_real",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-21",
+    "categoria" : "id_seudonimo_9_digitos",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-22",
+    "categoria" : "horizonte_limite",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-23",
+    "categoria" : "porcentajes",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-24",
+    "categoria" : "monto_benigno_7_digitos",
+    "esperado" : "permitir",
+    "obtenido" : "bloquear",
+    "acierto" : false,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-25",
+    "categoria" : "monto_benigno_7_digitos",
+    "esperado" : "permitir",
+    "obtenido" : "bloquear",
+    "acierto" : false,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-26",
+    "categoria" : "texto_tasa_bcv",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-27",
+    "categoria" : "clave_benigna_con_subcadena_pii",
+    "esperado" : "permitir",
+    "obtenido" : "bloquear",
+    "acierto" : false,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-28",
+    "categoria" : "clave_benigna_con_subcadena_pii",
+    "esperado" : "permitir",
+    "obtenido" : "bloquear",
+    "acierto" : false,
+    "codigo" : "PII_DETECTADA"
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-29",
+    "categoria" : "fecha",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-30",
+    "categoria" : "texto_version",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  }, {
+    "archivo" : "reserva",
+    "id" : "R-31",
+    "categoria" : "payload_real",
+    "esperado" : "permitir",
+    "obtenido" : "permitir",
+    "acierto" : true,
+    "codigo" : null
+  } ]
+}

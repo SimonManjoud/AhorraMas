@@ -1,0 +1,31 @@
+import json, os, re, sys
+d = sys.argv[1]
+res = json.load(open(os.path.join(d, "sondas.json"), encoding="utf-8"))
+print("errores semgrep:", len(res.get("errors", [])))
+for er in res.get("errors", []): print("  ", er.get("type"), er.get("message","")[:150])
+alias = {"r01": "ahorra-r01-dinero-en-punto-flotante", "sql": "ahorra-sql-concatenado", "pii": "ahorra-pii-en-log", "cors": "ahorra-cors-comodin"}
+def hits(fn):
+    h = []
+    for r in res["results"]:
+        if os.path.basename(r["path"]) == fn:
+            h.append((r["check_id"].split(".")[-1], r["start"]["line"], r["end"]["line"]))
+    return h
+# Ronda 1: lineas con hallazgo
+h1 = hits("Sondas1.java")
+print("Sondas1 (ronda 1): lineas con hallazgo:", sorted({l for _, l, _ in h1}))
+# Ronda 2
+h2 = hits("Sondas2.java")
+lines = open(os.path.join(d, "Sondas2.java"), encoding="utf-8").read().split("\n")
+tot = {"debe": [0, 0], "nodebe": [0, 0]}
+for i, ln in enumerate(lines, 1):
+    m = re.search(r"//@ (\w+) (\w+) (debe|nodebe) (.*)$", ln)
+    if not m: continue
+    pid, regla, esp, desc = m.groups()
+    rid = alias[regla]
+    det = any(c == rid and (s <= i <= e or (regla == "cors" and s == i - 1 and "@CrossOrigin" in lines[i - 2])) for c, s, e in h2)
+    ok = det if esp == "debe" else not det
+    tot[esp][0] += ok; tot[esp][1] += 1
+    otras = sorted({c.replace("ahorra-","") for c, s, e in h2 if s <= i <= e and c != rid})
+    print(f"{pid} {regla:4} {esp:6} {'DETECTA' if det else 'no    '} {'OK ' if ok else 'XX '} {desc}" + (f"  [otras: {otras}]" if otras else ""))
+por = {}
+print("positivos detectados:", tot["debe"], "negativos correctos:", tot["nodebe"])

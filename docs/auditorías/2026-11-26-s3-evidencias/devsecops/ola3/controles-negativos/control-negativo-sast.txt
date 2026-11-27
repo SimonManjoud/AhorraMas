@@ -1,0 +1,34 @@
+# Control negativo SAST (Ola 3): copia de backend/src/main + mocks/simuladores/src/main + .semgrep en el scratchpad, con UN archivo inyectado
+archivo inyectado: backend/src/main/java/ve/impulsatech/ahorramas/pagos/dominio/ControlNegativoSast.java
+package ve.impulsatech.ahorramas.pagos.dominio;
+
+/** Control negativo del corte SAST (Ola 3): SOLO existe en una copia del árbol en el scratchpad, nunca en el repo. */
+record ControlNegativoSast(double montoCts, long idPago) {
+}
+$ semgrep scan --metrics=off --disable-version-check --no-git-ignore --error --severity ERROR --config .semgrep/ahorra.yml backend/src/main mocks/simuladores/src/main  (mismo comando que el corte del script)
+└─────────────┘
+  Scanning 196 files with 3 Code rules:
+  Scanning 179 files with 3 java rules.
+┌────────────────┐
+│ 1 Code Finding │
+└────────────────┘
+    backend/src/main/java/ve/impulsatech/ahorramas/pagos/dominio/ControlNegativoSast.java
+   ❯❯❱ semgrep.ahorra-r01-dinero-en-punto-flotante
+          ❰❰ Blocking ❱❱
+          R-01: un monto, tasa o porcentaje (sufijo Cts, Pb, X10000 o X100; también en constantes _CTS/_PB…)
+          usa punto flotante: se declara double/float, se calcula con un literal decimal o se convierte a   
+          double/float. El dinero va en céntimos long/int, la tasa en valorBsX10000 y los porcentajes en    
+          puntos básicos, con aritmética entera y redondeo HALF_UP.                                         
+            4┆ record ControlNegativoSast(double montoCts, long idPago) {
+            5┆ }
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 1 (1 blocking)
+ • Rules run: 3
+ • Targets scanned: 179
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 3 rules on 179 files: 1 finding.
+exit=1

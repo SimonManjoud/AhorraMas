@@ -1,0 +1,327 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.0",
+	"@generated": "Fri, 27 Nov 2026 19:06:17",
+	"created": "2026-11-27T19:06:17.978032058Z",
+	"insights":[
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://host.docker.internal:8080",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "28"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://host.docker.internal:8080",
+			"key": "insight.code.3xx",
+			"description": "Percentage of responses with status code 3xx",
+			"statistic": "14"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://host.docker.internal:8080",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "57"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://host.docker.internal:8080",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "60"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://host.docker.internal:8080",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "20"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://host.docker.internal:8080",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "100"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "http://host.docker.internal:8080",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "5"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "http://host.docker.internal:8080",
+			"@host": "host.docker.internal",
+			"@port": "8080",
+			"@ssl": "false",
+			"alerts": [ 
+				{
+					"pluginid": "10038",
+					"alertRef": "10038-1",
+					"alert": "Content Security Policy (CSP) Header Not Set",
+					"name": "Content Security Policy (CSP) Header Not Set",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
+					"instances":[ 
+						{
+							"id": "2",
+							"uri": "http://host.docker.internal:8080/backoffice/",
+							"nodeName": "http:\/\/host.docker.internal:8080\/backoffice\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP</p><p>https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</p><p>https://www.w3.org/TR/CSP/</p><p>https://w3c.github.io/webappsec-csp/</p><p>https://web.dev/articles/csp</p><p>https://caniuse.com/#feat=contentsecuritypolicy</p><p>https://content-security-policy.com/</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "90004",
+					"alertRef": "90004-2",
+					"alert": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+					"name": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>Cross-Origin-Embedder-Policy header is a response header that prevents a document from loading any cross-origin resources that don't explicitly grant the document permission (using CORP or CORS).</p>",
+					"instances":[ 
+						{
+							"id": "15",
+							"uri": "http://host.docker.internal:8080/backoffice/",
+							"nodeName": "http:\/\/host.docker.internal:8080\/backoffice\/",
+							"method": "GET",
+							"param": "Cross-Origin-Embedder-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Ensure that the application/web server sets the Cross-Origin-Embedder-Policy header appropriately, and that it sets the Cross-Origin-Embedder-Policy header to 'require-corp' for documents.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that supports the Cross-Origin-Embedder-Policy header (https://caniuse.com/mdn-http_headers_cross-origin-embedder-policy).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy</p>",
+					"cweid": "693",
+					"wascid": "14",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "90004",
+					"alertRef": "90004-3",
+					"alert": "Cross-Origin-Opener-Policy Header Missing or Invalid",
+					"name": "Cross-Origin-Opener-Policy Header Missing or Invalid",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>Cross-Origin-Opener-Policy header is a response header that allows a site to control if others included documents share the same browsing context. Sharing the same browsing context with untrusted documents might lead to data leak.</p>",
+					"instances":[ 
+						{
+							"id": "17",
+							"uri": "http://host.docker.internal:8080/backoffice/",
+							"nodeName": "http:\/\/host.docker.internal:8080\/backoffice\/",
+							"method": "GET",
+							"param": "Cross-Origin-Opener-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Ensure that the application/web server sets the Cross-Origin-Opener-Policy header appropriately, and that it sets the Cross-Origin-Opener-Policy header to 'same-origin' for documents.</p><p>'same-origin-allow-popups' is considered as less secured and should be avoided.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that supports the Cross-Origin-Opener-Policy header (https://caniuse.com/mdn-http_headers_cross-origin-opener-policy).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy</p>",
+					"cweid": "693",
+					"wascid": "14",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "90004",
+					"alertRef": "90004-1",
+					"alert": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+					"name": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>Cross-Origin-Resource-Policy header is an opt-in header designed to counter side-channels attacks like Spectre. Resource should be specifically set as shareable amongst different origins.</p>",
+					"instances":[ 
+						{
+							"id": "14",
+							"uri": "http://host.docker.internal:8080/backoffice/",
+							"nodeName": "http:\/\/host.docker.internal:8080\/backoffice\/",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Ensure that the application/web server sets the Cross-Origin-Resource-Policy header appropriately, and that it sets the Cross-Origin-Resource-Policy header to 'same-origin' for all web pages.</p><p>'same-site' is considered as less secured and should be avoided.</p><p>If resources must be shared, set the header to 'cross-origin'.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that supports the Cross-Origin-Resource-Policy header (https://caniuse.com/mdn-http_headers_cross-origin-resource-policy).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy</p>",
+					"cweid": "693",
+					"wascid": "14",
+					"sourceid": "14"
+				},
+				{
+					"pluginid": "10063",
+					"alertRef": "10063-1",
+					"alert": "Permissions Policy Header Not Set",
+					"name": "Permissions Policy Header Not Set",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>Permissions Policy Header is an added layer of security that helps to restrict from unauthorized access or usage of browser/client features by web resources. This policy ensures the user privacy by limiting or specifying the features of the browsers can be used by the web resources. Permissions Policy provides a set of standard HTTP headers that allow website owners to limit which features of browsers can be used by the page such as camera, microphone, location, full screen etc.</p>",
+					"instances":[ 
+						{
+							"id": "11",
+							"uri": "http://host.docker.internal:8080/backoffice/",
+							"nodeName": "http:\/\/host.docker.internal:8080\/backoffice\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Permissions-Policy header.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy</p><p>https://developer.chrome.com/blog/feature-policy/</p><p>https://scotthelme.co.uk/a-new-security-header-feature-policy/</p><p>https://w3c.github.io/webappsec-feature-policy/</p><p>https://www.smashingmagazine.com/2018/12/feature-policy/</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "10109",
+					"alertRef": "10109",
+					"alert": "Modern Web Application",
+					"name": "Modern Web Application",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one.</p>",
+					"instances":[ 
+						{
+							"id": "4",
+							"uri": "http://host.docker.internal:8080/backoffice/",
+							"nodeName": "http:\/\/host.docker.internal:8080\/backoffice\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script>\nconst API = '/api/v1/backoffice';\nlet token = sessionStorage.getItem('bo_token'), rol = sessionStorage.getItem('bo_rol'), nombre = sessionStorage.getItem('bo_nombre');\nconst fmtBs = c => 'Bs ' + (c / 100).toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2});\nconst fecha = s => s ? new Date(s).toLocaleString('es-VE') : '\u2014';\nconst hoy = () => new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10);\nconst esc = s => String(s ?? '').replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));\nconst chipEstado = e => `<span class=\"chip ${['CONCILIADO','CAPTURADO','resuelto','cerrado','procesado','enviado','descartada','conciliado'].includes(e) ? 'ok'\n  : ['RECHAZADO','REVERSADO','CON_DIFERENCIA','alta','alto','escalada','con_diferencias','hash_invalido','dif_monto','falta_suiche','falta_ahorra'].includes(e) ? 'bad' : 'warn'}\">${esc(e)}</span>`;\n\nasync function api(metodo, ruta, cuerpo) {\n  const r = await fetch(API + ruta, {method: metodo, headers: {'Content-Type': 'application/json', ...(token ? {Authorization: 'Bearer ' + token} : {})},\n    body: cuerpo ? JSON.stringify(cuerpo) : undefined});\n  const txt = await r.text(); const datos = txt ? JSON.parse(txt) : null;\n  if (r.status === 401 && ruta !== '/auth/login') { salir(); }\n  if (!r.ok) throw new Error(datos?.mensaje || ('Error ' + r.status));\n  return datos;\n}\n\nfunction rapido(u) { document.getElementById('correo').value = u + '@ahorramas.test'; document.getElementById('clave').value = 'demo'; entrar(); }\nasync function entrar() {\n  try {\n    const s = await api('POST', '/auth/login', {correoCorporativo: correo.value, clave: clave.value});\n    token = s.accessToken; rol = s.rol; nombre = s.nombre;\n    sessionStorage.setItem('bo_token', token); sessionStorage.setItem('bo_rol', rol); sessionStorage.setItem('bo_nombre', nombre);\n    iniciar();\n  } catch (e) { msgLogin.textContent = e.message; }\n}\nfunction salir() { sessionStorage.clear(); token = null; location.reload(); }\n\nconst PESTANAS = [\n  {id: 'pagos', t: 'Pagos', roles: null},\n  {id: 'conciliacion', t: 'Conciliaci\u00F3n', roles: null},\n  {id: 'casos', t: 'Casos de soporte', roles: null},\n  {id: 'alertas', t: 'Alertas AML', roles: ['oficial_cumpl', 'admin']},\n  {id: 'reportes', t: 'Reportes regulatorios', roles: ['oficial_cumpl', 'admin']},\n  {id: 'limites', t: 'L\u00EDmites', roles: null},\n  {id: 'auditoria', t: 'Auditor\u00EDa', roles: null},\n];\n\nfunction iniciar() {\n  login.hidden = true; app.hidden = false;\n  yo.innerHTML = `${esc(nombre)} \u00B7 <b>${esc(rol)}</b> \u00B7 <a href=\"#\" style=\"color:#fff\" onclick=\"salir()\">salir</a>`;\n  tabs.innerHTML = PESTANAS.filter(p => !p.roles || p.roles.includes(rol))\n    .map(p => `<button data-id=\"${p.id}\" onclick=\"ir('${p.id}')\">${p.t}</button>`).join('');\n  ir('pagos');\n}\nfunction ir(id) {\n  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('activo', b.dataset.id === id));\n  VISTAS[id]().catch(e => contenido.innerHTML = `<div class=\"tarjeta msg\">${esc(e.message)}</div>`);\n}\n\nconst VISTAS = {\n  async pagos(estado = '') {\n    const l = await api('GET', '/pagos' + (estado ? '?estado=' + estado : ''));\n    const conteo = l.reduce((a, p) => (a[p.estado] = (a[p.estado] || 0) + 1, a), {});\n    contenido.innerHTML = `<div class=\"kpis\">${Object.entries(conteo).map(([k, v]) => `<div class=\"kpi\">${chipEstado(k)}<b>${v}</b></div>`).join('')}</div><br>\n      <div class=\"tarjeta\"><div class=\"fila\"><select id=\"fEstado\" onchange=\"VISTAS.pagos(this.value)\">${['', 'PENDIENTE', 'AUTORIZADO', 'EN_VERIFICACION', 'CAPTURADO',\n        'CONCILIADO', 'RECHAZADO', 'REVERSADO', 'CON_DIFERENCIA'].map(e => `<option ${e === estado ? 'selected' : ''} value=\"${e}\">${e || 'Todos los estados'}</option>`).join('')}</select></div>\n      <table><tr><th>#</th><th>Usuario</th><th>Estado</th><th>Monto</th><th>Comisi\u00F3n</th><th>Ref. suiche</th><th>Idempotency-Key</th><th>Creado</th></tr>\n      ${l.map(p => `<tr><td>${p.idPago}</td><td>${p.idUsuario}</td><td>${chipEstado(p.estado)}${p.motivoRechazo ? `<br><small>${esc(p.motivoRechazo)}</small>` : ''}</td>\n        <td>${fmtBs(p.montoCts)}</td><td>${fmtBs(p.comisionCts)}</td><td><code>${esc(p.referenciaSuiche || '\u2014')}</code></td><td><code>${esc(p.claveIdempotencia)}</code></td>\n        <td>${fecha(p.fechaHoraCreacion)}</td></tr>`).join('')}</table></div>`;\n  },\n  async conciliacion(f) {\n    const dia = f || hoy();\n    const c = await api('GET', '/conciliaciones?fecha=' + dia);\n    contenido.innerHTML = `<div class=\"tarjeta\"><div class=\"fila\"><input type=\"date\" id=\"fConc\" value=\"${dia}\" onchange=\"VISTAS.conciliacion(this.value)\">\n      ${['conciliacion', 'admin'].includes(rol) ? `<button class=\"p\" onclick=\"ejecutarConciliacion()\">Ejecutar conciliaci\u00F3n del d\u00EDa</button>` : ''}</div>\n      <div class=\"kpis\"><div class=\"kpi\">Archivo<b style=\"font-size:14px\">${esc(c.nombreArchivo || 'sin archivo')}</b></div>\n      <div class=\"kpi\">Estatus<b>${chipEstado(c.estatus)}</b></div>\n      <div class=\"kpi\">${c.estatus === 'hash_invalido' ? 'Registros (declarado, no verificado)' : 'Registros'}<b>${c.totalRegistros}</b></div>\n      <div class=\"kpi\">${c.estatus === 'hash_invalido' ? 'Monto declarado (no verificado)' : 'Monto liquidado'}<b style=\"font-size:16px\">${fmtBs(c.montoTotalCts)}</b></div>\n      <div class=\"kpi\">Conciliados<b>${c.conciliados}</b></div><div class=\"kpi\">Diferencias<b>${c.diferencias}</b></div></div>\n      ${c.hashArchivo ? `<p>SHA-256: <code>${esc(c.hashArchivo)}</code> ${c.hashValido ? '<span class=\"chip ok\">\u00EDntegro</span>' : '<span class=\"chip bad\">no coincide</span>'}</p>` : ''}\n      <table><tr><th>Pago</th><th>L\u00EDnea</th><th>Resultado</th><th>Diferencia</th></tr>\n      ${c.resultados.map(r => `<tr><td>${r.idPago ?? '\u2014'}</td><td>${r.linea ?? '\u2014'}</td><td>${chipEstado(r.resultado)}</td><td>${r.diferenciaCts == null ? '' : fmtBs(r.diferenciaCts)}</td></tr>`).join('')}</table></div>`;\n  },\n  async casos() {\n    const l = await api('GET', '/casos');\n    contenido.innerHTML = `<div class=\"tarjeta\"><table><tr><th>#</th><th>Tipo</th><th>Prioridad</th><th>Estatus</th><th>Descripci\u00F3n</th><th>Pago</th><th>Abierto</th><th></th></tr>\n      ${l.map(c => `<tr><td>${c.idCaso}</td><td>${esc(c.tipo)}</td><td>${chipEstado(c.prioridad)}</td><td>${chipEstado(c.estatus)}</td>\n        <td>${esc(c.descripcion)}${c.resolucion ? `<br><small><b>Resoluci\u00F3n:</b> ${esc(c.resolucion)}</small>` : ''}</td><td>${c.idPago ?? '\u2014'}</td><td>${fecha(c.fechaApertura)}</td>\n        <td>${['abierto', 'en_proceso'].includes(c.estatus) && rol !== 'oficial_cumpl' ? `<button class=\"s\" onclick=\"resolverCaso(${c.idCaso})\">Resolver</button>` : ''}</td></tr>`).join('')\n        || '<tr><td colspan=\"8\">Sin casos</td></tr>'}</table></div>`;\n  },\n  async alertas() {\n    const l = await api('GET', '/alertas-aml');\n    contenido.innerHTML = `<div class=\"tarjeta\"><table><tr><th>#</th><th>Usuario</th><th>Regla</th><th>Riesgo</th><th>Estatus</th><th>Pago</th><th>Fecha</th><th>Justificaci\u00F3n</th><th></th></tr>\n      ${l.map(a => `<tr><td>${a.idAlerta}</td><td>${a.idUsuario}</td><td><code>${esc(a.reglaDisparada)}</code></td><td>${chipEstado(a.nivelRiesgo)}</td><td>${chipEstado(a.estatus)}</td>\n        <td>${a.idPago ?? '\u2014'}</td><td>${fecha(a.fechaHora)}</td><td>${esc(a.justificacion || '')}</td>\n        <td>${['nueva', 'en_revision'].includes(a.estatus) ? `<button class=\"s\" onclick=\"revisar(${a.idAlerta},'descartada')\">Descartar</button>\n          <button class=\"s\" onclick=\"revisar(${a.idAlerta},'escalada')\">Escalar</button>` : a.estatus === 'escalada' ? `<button class=\"s\" onclick=\"ros(${a.idAlerta})\">Generar ROS</button>` : ''}</td></tr>`).join('')\n        || '<tr><td colspan=\"9\">Sin alertas</td></tr>'}</table></div>`;\n  },\n  async reportes() {\n    const l = await api('GET', '/reportes-regulatorios');\n    contenido.innerHTML = `<div class=\"tarjeta\"><table><tr><th>#</th><th>Tipo</th><th>Destino</th><th>Estatus</th><th>Generado</th><th>Acuse</th><th>Contenido</th><th></th></tr>\n      ${l.map(r => `<tr><td>${r.idReporteReg}</td><td>${esc(r.tipo)}</td><td>${esc(r.destinatario)}</td><td>${chipEstado(r.estatus)}</td><td>${fecha(r.fechaGeneracion)}</td>\n        <td><code>${esc(r.numeroAcuse || '\u2014')}</code></td><td><code>${esc(r.contenido)}</code></td>\n        <td>${r.estatus === 'borrador' ? `<button class=\"s\" onclick=\"enviar(${r.idReporteReg})\">Enviar a ${esc(r.destinatario)}</button>` : ''}</td></tr>`).join('')\n        || '<tr><td colspan=\"8\">Sin reportes</td></tr>'}</table></div>`;\n  },\n  async limites() {\n    contenido.innerHTML = `<div class=\"tarjeta\"><div class=\"fila\"><input id=\"lUsuario\" type=\"number\" placeholder=\"id de usuario\"><button class=\"p\" onclick=\"verLimite()\">Consultar</button></div>\n      <div id=\"lRes\"></div></div>`;\n  },\n  async auditoria() {\n    const a = await api('GET', '/auditoria?limite=150');\n    contenido.innerHTML = `<div class=\"tarjeta\"><p>Cadena de hashes: ${a.cadenaIntegra ? '<span class=\"chip ok\">\u00EDntegra \u2014 ning\u00FAn evento fue alterado</span>' : '<span class=\"chip bad\">ALTERADA</span>'}</p>\n      <table><tr><th>#</th><th>Fecha</th><th>Actor</th><th>Acci\u00F3n</th><th>Entidad</th><th>Detalle (sin PII)</th><th>Hash</th></tr>\n      ${a.eventos.map(e => `<tr><td>${e.idEvento}</td><td>${fecha(e.fechaHora)}</td><td>${esc(e.actorTipo)} ${esc(e.actorId || '')}</td><td><b>${esc(e.accion)}</b></td>\n        <td>${esc(e.entidad)} ${esc(e.idEntidad || '')}</td><td><code>${esc(e.detalle)}</code></td><td><code>${esc(e.hashActual.slice(0, 16))}\u2026</code></td></tr>`).join('')}</table></div>`;\n  },\n};\n\nasync function ejecutarConciliacion() {\n  try { await api('POST', '/conciliaciones', {fecha: fConc.value}); VISTAS.conciliacion(fConc.value); } catch (e) { alert(e.message); }\n}\nasync function resolverCaso(id) {\n  const res = prompt('Resoluci\u00F3n del caso #' + id); if (!res) return;\n  try { await api('PATCH', '/casos/' + id, {estatus: 'resuelto', resolucion: res}); ir('casos'); } catch (e) { alert(e.message); }\n}\nasync function revisar(id, estatus) {\n  const j = prompt('Justificaci\u00F3n (obligatoria)'); if (!j) return;\n  try { await api('PATCH', '/alertas-aml/' + id, {estatus, justificacion: j}); ir('alertas'); } catch (e) { alert(e.message); }\n}\nasync function ros(id) { try { await api('POST', '/reportes-regulatorios', {idAlerta: id}); ir('reportes'); } catch (e) { alert(e.message); } }\nasync function enviar(id) { try { await api('POST', `/reportes-regulatorios/${id}/enviar`); ir('reportes'); } catch (e) { alert(e.message); } }\nasync function verLimite() {\n  const id = lUsuario.value; if (!id) return;\n  try {\n    const l = await api('GET', `/usuarios/${id}/limite`);\n    lRes.innerHTML = `<p>Vigente: <b>${fmtBs(l.montoMaxDiarioCts)}</b> diarios \u00B7 <b>${l.maxOperacionesDiarias}</b> operaciones</p>\n      ${['oficial_cumpl', 'admin'].includes(rol) ? `<div class=\"fila\"><input id=\"lMonto\" type=\"number\" placeholder=\"nuevo m\u00E1ximo diario (Bs)\"><input id=\"lOps\" type=\"number\" placeholder=\"operaciones/d\u00EDa\">\n      <input id=\"lMotivo\" placeholder=\"motivo del cambio\" style=\"flex:1\"><button class=\"p\" onclick=\"cambiarLimite(${id})\">Cambiar</button></div>` : ''}`;\n  } catch (e) { lRes.innerHTML = `<p class=\"msg\">${esc(e.message)}</p>`; }\n}\nasync function cambiarLimite(id) {\n  try {\n    await api('PUT', `/usuarios/${id}/limite`, {montoMaxDiarioCts: Math.round(Number(lMonto.value) * 100), maxOperacionesDiarias: Number(lOps.value), motivoCambio: lMotivo.value});\n    verLimite();\n  } catch (e) { alert(e.message); }\n}\nif (token) iniciar();\n</script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>This is an informational alert and so no changes are required.</p>",
+					"otherinfo": "<p>No links have been found while there are scripts, which is an indication that this is a modern web application.</p>",
+					"reference": "",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "14"
+				},
+				{
+					"pluginid": "10049",
+					"alertRef": "10049-1",
+					"alert": "Non-Storable Content",
+					"name": "Non-Storable Content",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response contents are not storable by caching components such as proxy servers. If the response does not contain sensitive, personal or user-specific information, it may benefit from being stored and cached, to improve performance.</p>",
+					"instances":[ 
+						{
+							"id": "0",
+							"uri": "http://host.docker.internal:8080/",
+							"nodeName": "http:\/\/host.docker.internal:8080\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "6",
+							"uri": "http://host.docker.internal:8080/backoffice",
+							"nodeName": "http:\/\/host.docker.internal:8080\/backoffice",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "9",
+							"uri": "http://host.docker.internal:8080/backoffice/",
+							"nodeName": "http:\/\/host.docker.internal:8080\/backoffice\/",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "8",
+							"uri": "http://host.docker.internal:8080/robots.txt",
+							"nodeName": "http:\/\/host.docker.internal:8080\/robots.txt",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						},
+						{
+							"id": "1",
+							"uri": "http://host.docker.internal:8080/sitemap.xml",
+							"nodeName": "http:\/\/host.docker.internal:8080\/sitemap.xml",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-store",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": false,
+					"solution": "<p>The content may be marked as storable by ensuring that the following conditions are satisfied:</p><p>The request method must be understood by the cache and defined as being cacheable (\"GET\", \"HEAD\", and \"POST\" are currently defined as cacheable)</p><p>The response status code must be understood by the cache (one of the 1XX, 2XX, 3XX, 4XX, or 5XX response classes are generally understood)</p><p>The \"no-store\" cache directive must not appear in the request or response header fields</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"private\" response directive must not appear in the response</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"Authorization\" header field must not appear in the request, unless the response explicitly allows it (using one of the \"must-revalidate\", \"public\", or \"s-maxage\" Cache-Control response directives)</p><p>In addition to the conditions above, at least one of the following conditions must also be satisfied by the response:</p><p>It must contain an \"Expires\" header field</p><p>It must contain a \"max-age\" response directive</p><p>For \"shared\" caches such as \"proxy\" caches, it must contain a \"s-maxage\" response directive</p><p>It must contain a \"Cache Control Extension\" that allows it to be cached</p><p>It must have a status code that is defined as cacheable by default (200, 203, 204, 206, 300, 301, 404, 405, 410, 414, 501).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc7234</p><p>https://datatracker.ietf.org/doc/html/rfc7231</p><p>https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html</p>",
+					"cweid": "524",
+					"wascid": "13",
+					"sourceid": "10"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}

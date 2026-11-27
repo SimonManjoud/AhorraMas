@@ -1,0 +1,50 @@
+"""Sonda de la Fase E de conciliación. Uso: python -I sonda_e.py <url_nucleo> <fecha> <post|get>
+Imprime estatus HTTP y campos clave de la conciliación, más casos conc-hash y la verificación de la cadena de auditoría."""
+import json
+import sys
+import urllib.error
+import urllib.request
+
+API = sys.argv[1].rstrip("/") + "/api/v1"
+FECHA, ACCION = sys.argv[2], sys.argv[3]
+
+
+def ll(m, u, c=None, t=None):
+    h = {"Content-Type": "application/json", "Accept": "application/json"}
+    if t:
+        h["Authorization"] = "Bearer " + t
+    r = urllib.request.Request(API + u, data=json.dumps(c).encode() if c is not None else None, headers=h, method=m)
+    try:
+        with urllib.request.urlopen(r) as x:
+            return x.status, json.loads(x.read().decode() or "null")
+    except urllib.error.HTTPError as e:
+        cuerpo = e.read().decode()
+        try:
+            return e.code, json.loads(cuerpo)
+        except ValueError:
+            return e.code, cuerpo
+
+
+_, op = ll("POST", "/backoffice/auth/login", {"correoCorporativo": "admin@ahorramas.test", "clave": "demo"})
+tk = op["accessToken"]
+if ACCION == "post":
+    s, c = ll("POST", "/backoffice/conciliaciones", {"fecha": FECHA}, tk)
+    print("POST", s, {k: c.get(k) for k in ("codigo", "mensaje", "estatus", "hashValido", "conciliados", "diferencias", "resultados")}
+          if isinstance(c, dict) else c)
+s, c = ll("GET", f"/backoffice/conciliaciones?fecha={FECHA}", t=tk)
+print("GET", s, {k: c.get(k) for k in ("estatus", "hashValido", "nombreArchivo", "totalRegistros", "montoTotalCts", "conciliados", "diferencias",
+                                       "resultados")})
+s, casos = ll("GET", "/backoffice/casos", t=tk)
+if isinstance(casos, list):
+    propios = [x for x in casos if FECHA in str(x.get("descripcion", "")) and "cuarentena" in str(x.get("descripcion", ""))]
+    print("CASOS cuarentena", FECHA, len(propios), [x.get("descripcion", "")[:160] for x in propios])
+else:
+    print("CASOS", s, casos)
+s, aud = ll("GET", "/backoffice/auditoria?limite=500", t=tk)
+if isinstance(aud, dict):
+    eventos = aud.get("eventos") or aud.get("ultimos") or next((v for v in aud.values() if isinstance(v, list)), [])
+    cuarentenas = [e for e in eventos if e.get("accion") == "CONCILIACION_ARCHIVO_EN_CUARENTENA" and FECHA in json.dumps(e.get("detalle"))]
+    print("AUDITORIA cadenaIntegra", aud.get("cadenaIntegra"), "| CONCILIACION_ARCHIVO_EN_CUARENTENA", FECHA, len(cuarentenas),
+          [e.get("detalle") for e in cuarentenas])
+else:
+    print("AUDITORIA", s, aud)

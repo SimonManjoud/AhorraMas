@@ -1,0 +1,109 @@
+package sondas2;
+
+import java.util.*;
+import java.math.BigDecimal;
+
+// Sondas nuevas de Auditor-Claude, ronda 2. Formato de marca: //@ <id> <r01|sql|pii|cors> <debe|nodebe> <descripción>
+// "debe" = la línea DEBE dar hallazgo de esa regla; "nodebe" = NO debe dar hallazgo.
+
+record Anotado(@com.fasterxml.jackson.annotation.JsonProperty("m") double montoCts) {}   //@ A01 r01 debe componente de record anotado
+record Generico<T>(double montoCts, T extra) {}                                          //@ A02 r01 debe record genérico
+record ConImpl(double montoCts) implements Comparable<ConImpl> { public int compareTo(ConImpl o) { return 0; } } //@ A03 r01 debe record con implements
+enum Tarifa { A; double comisionPb; }                                                    //@ A04 r01 debe campo de enum
+
+interface Puerto {
+    default double cuotaCts() { return 0; }                                              //@ A05 r01 debe método default
+    Optional<Double> saldoCts();                                                         //@ A06 r01 debe retorno genérico abstracto
+}
+
+class R01 {
+    static final double COMISION_PB = 1.5;                                               //@ A07 r01 debe constante en MAYÚSCULAS
+    double aCts = 0, bCts = 0;                                                           //@ A08 r01 debe varios declaradores
+    double[][] matrizCts;                                                                //@ A09 r01 debe arreglo 2D
+    Double[] cuotasCts;                                                                  //@ A10 r01 debe arreglo de envoltorio
+    double monto;                                                                        //@ A11 r01 debe double sin sufijo pero con nombre monetario (convención: debería llevar Cts)
+    BigDecimal montoCts2;                                                                //@ A12 r01 nodebe BigDecimal no es punto flotante binario
+    void f(@Deprecated Double montoCts) {}                                               //@ A13 r01 debe parámetro anotado
+    double getMontoCts() { return 0; }                                                   //@ A14 r01 debe getter estilo bean
+    void m(long montoCts) {
+        final double totalCts = 0;                                                       //@ A15 r01 debe local final
+        var totalUsdCts = montoCts * 1.5;                                                //@ A16 r01 debe var inferido de aritmética decimal
+        long comisionCts = (long) (montoCts * 0.015);                                    //@ A17 r01 debe aritmética flotante sobre céntimos con resultado long
+        long redondeoCts = Math.round(montoCts / 100.0);                                 //@ A18 r01 debe división flotante sobre céntimos
+        int tasaAprobacionPb = (int) Math.round(3 * 10_000.0 / 7);                       //@ A19 r01 debe porcentaje Pb por aritmética flotante (patrón de CalculadoraKpis)
+        double usd = montoCts / 100.0;                                                   //@ A20 r01 debe conversión de céntimos a double sin sufijo
+        java.util.function.ToDoubleFunction<Long> g = (Long valorCts) -> valorCts;       //@ A21 r01 nodebe parámetro long
+    }
+}
+
+class Sql {
+    static final String TABLA = "t";
+    String tablaMutable = "t";
+    void m(JdbcClient jdbc, org.springframework.jdbc.core.JdbcTemplate jt, java.sql.Connection cn, String col, boolean x) throws Exception {
+        jdbc.sql("SELECT * FROM " + TABLA).query();                                      //@ B01 sql nodebe constante final
+        jdbc.sql("SELECT * FROM " + tablaMutable).query();                               //@ B02 sql debe campo no final
+        jdbc.sql("SELECT * FROM t WHERE c = '{c}'".replace("{c}", col)).query();         //@ B03 sql debe replace
+        jdbc.sql(java.text.MessageFormat.format("SELECT {0} FROM t", col)).query();      //@ B04 sql debe MessageFormat
+        jdbc.sql("SELECT * FROM t WHERE ".concat(col)).query();                          //@ B05 sql debe concat
+        StringBuilder sb = new StringBuilder();
+        sb.append("SELECT * FROM t WHERE ").append(col);
+        jdbc.sql(sb.toString()).query();                                                 //@ B06 sql debe append encadenado como sentencia
+        StringBuilder sb2 = new StringBuilder("SELECT * FROM t WHERE x = 1");
+        sb2.insert(0, col);
+        jdbc.sql(sb2.toString()).query();                                                //@ B07 sql debe insert
+        String s3 = x ? "SELECT a FROM t WHERE " + col : "SELECT 1";
+        jdbc.sql(s3).query();                                                            //@ B08 sql debe ternario con rama concatenada
+        String s4;
+        if (x) { s4 = "SELECT " + col; } else { s4 = "SELECT 1"; }
+        jdbc.sql(s4).query();                                                            //@ B09 sql debe asignación en rama
+        cn.createStatement().executeQuery("SELECT * FROM t WHERE c = " + col);           //@ B10 sql debe JDBC crudo
+        jt.queryForObject("SELECT count(*) FROM t WHERE c = " + col, Long.class);         //@ B11 sql debe queryForObject
+        jdbc.sql(armar(col)).query();                                                    //@ B12 sql debe helper del mismo archivo (límite declarado: intra-procedimiento)
+        jdbc.sql("SELECT a FROM t WHERE id = :id").param("id", Long.parseLong("1" + col)).query(); //@ B13 sql nodebe concatenación en el valor del parámetro
+        String fija = """
+            SELECT a FROM t WHERE id = :id
+            """;
+        jdbc.sql(fija).query();                                                          //@ B14 sql nodebe bloque de texto literal
+    }
+    String armar(String c) { return "SELECT * FROM t WHERE " + c; }
+}
+
+class Pii {
+    org.slf4j.Logger log;
+    java.util.logging.Logger jul;
+    Pii self;
+    void m(Usuario u, String cedula, String correoElectronico, String numeroTarjeta, String refreshToken,
+           String password, String nombreArchivo, Exception e, long idUsuario, String jwtSecreto, ComandoRegistro cmd) {
+        this.log.info("x {}", cedula);                                                   //@ C01 pii debe this.log
+        self.log.info("x {}", cedula);                                                   //@ C02 pii debe logger de otro objeto
+        log.info("x {}", correoElectronico);                                             //@ C03 pii debe correoElectronico
+        log.info("x {}", numeroTarjeta);                                                 //@ C04 pii debe numeroTarjeta (R-02)
+        log.info("x {}", refreshToken);                                                  //@ C05 pii debe refreshToken
+        log.info("x {}", password);                                                      //@ C06 pii debe password
+        log.info("x {}", jwtSecreto);                                                    //@ C07 pii debe jwtSecreto
+        jul.log(java.util.logging.Level.INFO, "x " + cedula);                            //@ C08 pii debe java.util.logging
+        log.info("x {}", Map.of("cedula", u.cedula()));                                  //@ C09 pii debe mapa con accesor
+        log.info(String.format("cedula %s", cedula));                                    //@ C10 pii debe String.format
+        log.atWarn().addKeyValue("cedula", cedula).log("alta");                          //@ C11 pii debe addKeyValue
+        log.info("x {}", nombreArchivo);                                                 //@ C12 pii nodebe nombreArchivo
+        log.info("id {}", idUsuario);                                                    //@ C13 pii nodebe id interno
+        log.warn("falla {}", e.getMessage());                                            //@ C14 pii debe getMessage (límite declarado)
+        log.info("cmd {}", cmd);                                                         //@ C15 pii debe ComandoRegistro completo
+        var copia = cmd;
+        log.info("cmd {}", copia);                                                       //@ C16 pii debe var de tipo con PII
+        log.info("x {}", u.cedula().substring(0, 2));                                    //@ C17 pii debe sub-expresión parcial
+        log.info("x {}", u.nombre);                                                      //@ C18 pii debe campo directo
+    }
+}
+
+class Cors {
+    static final String TODOS = "*";
+    void m(org.springframework.web.cors.CorsConfiguration c) {
+        c.setAllowedOrigins(Collections.singletonList("*"));                             //@ D01 cors debe singletonList
+        c.addAllowedOrigin(TODOS);                                                       //@ D02 cors debe constante "*"
+        c.applyPermitDefaultValues();                                                    //@ D03 cors debe applyPermitDefaultValues
+        c.setAllowedOriginPatterns(List.of("https://*.ahorra.test"));                    //@ D04 cors nodebe patrón acotado
+    }
+    @CrossOrigin(originPatterns = "*")
+    void a() {}                                                                          //@ D05 cors debe originPatterns (marca en la anotación, línea anterior)
+}

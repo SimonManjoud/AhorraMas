@@ -1,0 +1,32 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 214 files with 576 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>       5     214          Community     572                                                                
+  java             64     178          Custom          4                                                                
+  yaml             28       6                                                                                           
+  js               68       3                                                                                           
+  python          151       2                                                                                           
+  dockerfile        7       2                                                                                           
+  bash              1       2                                                                                           
+  html              1       2                                                                                           
+                                                                                                                        
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 0 (0 blocking)
+ • Rules run: 324
+ • Targets scanned: 214
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 324 rules on 214 files: 0 findings.
+(need more rules? `semgrep login` for additional free Semgrep Registry rules)
+

@@ -1,0 +1,5 @@
+2026-11-27T12:56:38.276-04:00  INFO 48372 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : The following 1 profile is active: "prod"
+2026-11-27T12:56:39.308-04:00  WARN 48372 --- [ahorra-mas-nucleo] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh 
+  - AHORRA_JWT_SECRETO tiene todos sus bytes iguales: no es una llave aleatoria
+java.lang.IllegalStateException: Arranque detenido por la configuración de secretos:
+  - AHORRA_JWT_SECRETO tiene todos sus bytes iguales: no es una llave aleatoria

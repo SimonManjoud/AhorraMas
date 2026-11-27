@@ -1,0 +1,34 @@
+"""Mutantes de control de U-26 (CalculadoraKpis sin double), sobre una COPIA de backend/.
+Uso: python -I mutar_kpis.py <copia/backend> <repo/backend> <M-K0|M-K1|M-K2|restaurar>"""
+import hashlib
+import shutil
+import sys
+
+copia, repo, accion = sys.argv[1:4]
+F = "src/main/java/ve/impulsatech/ahorramas/pagos/dominio/CalculadoraKpis.java"
+shutil.copyfile(f"{repo}/{F}", f"{copia}/{F}")
+raw = open(f"{copia}/{F}", "rb").read().decode("utf-8")
+crlf = "\r\n" in raw
+s = raw.replace("\r\n", "\n")
+TASA = "        return Math.toIntExact(Math.floorDiv(Math.addExact(Math.multiplyExact(20_000L, n), d), Math.multiplyExact(2L, d)));\n"
+PCT = "        long indice = Math.ceilDiv(Math.multiplyExact((long) p, ordenadas.length), 100L) - 1;\n"
+
+
+def cambiar(viejo, nuevo):
+    global s
+    assert s.count(viejo) == 1, f"{accion}: fragmento no encontrado una sola vez"
+    s = s.replace(viejo, nuevo)
+
+
+if accion == "M-K0":    # control: las fórmulas ANTERIORES con double (deben dar lo mismo salvo el p7 que corregían)
+    cambiar(TASA, "        return (int) Math.round(numerador * 10_000.0 / denominador);   // MUTANTE M-K0\n")
+    cambiar(PCT, "        long indice = (int) Math.ceil(p / 100.0 * ordenadas.length) - 1;\n")
+elif accion == "M-K1":  # truncar en vez de HALF_UP
+    cambiar(TASA, "        return Math.toIntExact(Math.floorDiv(Math.multiplyExact(20_000L, n), Math.multiplyExact(2L, d)));   // MUTANTE M-K1\n")
+elif accion == "M-K2":  # piso en vez de techo en la posición del percentil
+    cambiar(PCT, "        long indice = Math.floorDiv(Math.multiplyExact((long) p, ordenadas.length), 100L) - 1;   // MUTANTE M-K2\n")
+elif accion != "restaurar":
+    raise SystemExit("mutante desconocido")
+open(f"{copia}/{F}", "wb").write((s.replace("\n", "\r\n") if crlf else s).encode("utf-8"))
+a, b = open(f"{copia}/{F}", "rb").read(), open(f"{repo}/{F}", "rb").read()
+print(accion, "CalculadoraKpis.java", hashlib.sha256(a).hexdigest()[:16], "ORIGINAL" if a == b else "MUTADO")

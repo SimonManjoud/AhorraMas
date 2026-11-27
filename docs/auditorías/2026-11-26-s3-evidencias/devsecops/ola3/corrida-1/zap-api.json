@@ -1,0 +1,41 @@
+{
+  "zap": "2.17.0",
+  "nucleo": "http://host.docker.internal:8080",
+  "mensajes": 62,
+  "peticionesZapSesionDemo": 20,
+  "rutasExigidasCon200DeLaSesionDeZap": 2,
+  "criterioCobertura": "GET 200 en la ruta exigida, pedido por ZAP con la sesión de demo (origen zap-sesion-demo)",
+  "cobertura": {
+    "/api/v1/consolidado": true,
+    "/api/v1/tarjetas": true
+  },
+  "coberturaSoloInformativaDelE2e": {
+    "/api/v1/consolidado": true,
+    "/api/v1/tarjetas": true
+  },
+  "alertas": [
+    {
+      "pluginId": "10112",
+      "alerta": "Session Management Response Identified",
+      "riesgo": "Informational",
+      "accion": "IGNORE",
+      "instancias": 5,
+      "urls": [
+        "http://host.docker.internal:8080/api/v1/auth/registro",
+        "http://host.docker.internal:8080/api/v1/backoffice/auth/login",
+        "http://host.docker.internal:8080/api/v1/auth/login"
+      ]
+    },
+    {
+      "pluginId": "10038",
+      "alerta": "Content Security Policy (CSP) Header Not Set",
+      "riesgo": "Medium",
+      "accion": "WARN",
+      "instancias": 1,
+      "urls": [
+        "http://host.docker.internal:8080/api/v1/consentimientos/callback?code=cd_6fea6ddcea10821fc2d55be61dacdaad&state=cca94a17-cc2d-4a38-9488-3f64a027de6d"
+      ]
+    }
+  ],
+  "fallas": 0
+}

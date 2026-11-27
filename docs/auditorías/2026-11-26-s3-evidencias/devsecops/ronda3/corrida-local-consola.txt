@@ -1,0 +1,109 @@
+
+==> actionlint
+
+==> semgrep-test
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 1 file with 4 Code rules:
+  Scanning 1 file with 4 java rules.
+4/4: ✓ All tests passed
+No tests for fixes found.
+
+==> semgrep-scan
+                                                                                                            
+           36┆ "Bono de racha x" + (e.multiplicadorX100() / 100.0), "aporte:" + e.idAporte() + ":racha");
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 2 (2 blocking)
+ • Rules run: 324
+ • Targets scanned: 214
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 324 rules on 214 files: 2 findings.
+
+==> semgrep-corte
+                                                                                                            
+           36┆ "Bono de racha x" + (e.multiplicadorX100() / 100.0), "aporte:" + e.idAporte() + ":racha");
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 2 (2 blocking)
+ • Rules run: 3
+ • Targets scanned: 177
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 3 rules on 177 files: 2 findings.
+
+==> gitleaks
+3:56PM INF 5 commits scanned.
+3:56PM INF scanned ~1923667 bytes (1.92 MB) in 7.53s
+3:56PM INF no leaks found
+
+==> arbol-publicable
+archivos en la copia: 776
+
+==> gitleaks-arbol
+3:56PM INF scanned ~12344957 bytes (12.34 MB) in 3.56s
+3:56PM INF no leaks found
+
+==> trivy-fs-nucleo
+2026-11-27T15:56:53Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T15:56:55Z	INFO	Number of language-specific files	num=1
+2026-11-27T15:56:55Z	INFO	[pom] Detecting vulnerabilities...
+
+==> trivy-fs-simuladores
+2026-11-27T15:56:56Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T15:56:57Z	INFO	Number of language-specific files	num=1
+2026-11-27T15:56:57Z	INFO	[pom] Detecting vulnerabilities...
+
+==> trivy-fs-app
+2026-11-27T15:56:58Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T15:56:59Z	INFO	Number of language-specific files	num=1
+2026-11-27T15:56:59Z	INFO	[pub] Detecting vulnerabilities...
+
+==> trivy-config
+2026-11-27T15:57:00Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-11-27T15:57:00Z	INFO	[checks-client] Using existing checks from cache	path="/root/.cache/trivy/policy/content"
+2026-11-27T16:02:06Z	WARN	Provide a higher timeout value, see https://trivy.dev/docs/v0.76/guide/references/troubleshooting#timeout
+2026-11-27T16:02:06Z	FATAL	Fatal error	run error: fs scan error: scan error: scan failed: failed analysis: post analysis error: post analysis error: helm scan error: scan config error: context deadline exceeded
+
+==> trivy-corte
+2026-11-27T16:02:07Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T16:08:02Z	WARN	Provide a higher timeout value, see https://trivy.dev/docs/v0.76/guide/references/troubleshooting#timeout
+2026-11-27T16:08:02Z	FATAL	Fatal error	run error: fs scan error: scan error: scan failed: failed analysis: analyze with traversal: walk dir error: unknown error with backend/pom.xml: failed to analyze file: analyze file (backend/pom.xml): semaphore acquire: context deadline exceeded
+Reportes de esta corrida copiados a docs/auditorías/2026-11-26-s3-evidencias/devsecops/ronda3/corrida-local/
+
+==> Resumen (target/devsecops/resumen.txt)
+Ahorra+ · DevSecOps local · 2026-11-27T11:46:34-0400
+commit: 6a2a7c9e5406aebd667d04c27686524029f4a86b  ·  cambios sin confirmar: 61
+docker: 29.9.2
+pedido: sbom=no · dast=no
+actionlint                     exit=0   (corte)      OK
+semgrep-test                   exit=0   (corte)      OK
+semgrep-scan                   exit=0   (reporte)    OK
+semgrep-corte                  exit=1   (corte)      HALLAZGO
+gitleaks                       exit=0   (corte)      OK
+arbol-publicable               exit=0   (requisito)  OK
+gitleaks-arbol                 exit=0   (corte)      OK
+trivy-fs-nucleo                exit=0   (reporte)    OK
+trivy-fs-simuladores           exit=0   (reporte)    OK
+trivy-fs-app                   exit=0   (reporte)    OK
+trivy-config                   exit=1   (reporte)    FALLO_OPERATIVO
+trivy-corte                    exit=1   (corte)      FALLO_OPERATIVO
+sbom                           OMITIDO (--sin-maven)
+dast                           OMITIDO (--sin-dast)
+archivado                      OK: 19 archivo(s) + resumen.txt en docs/auditorías/2026-11-26-s3-evidencias/devsecops/ronda3/corrida-local
+hallazgos bloqueantes: 1 · fallos operativos o de precondición: 2
+Política de corte: INCOMPLETA (2 paso(s) no pudieron evaluar; 1 con hallazgos). NO es un verde.

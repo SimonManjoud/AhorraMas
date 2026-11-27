@@ -7,6 +7,7 @@ import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 import ve.impulsatech.ahorramas.backoffice.aplicacion.ServicioBackoffice;
 import ve.impulsatech.ahorramas.identidad.api.EventosIdentidad.KycResuelto;
+import ve.impulsatech.ahorramas.pagos.api.EventosPagos.ArchivoLiquidacionRechazado;
 import ve.impulsatech.ahorramas.pagos.api.EventosPagos.DiferenciaConciliacion;
 import ve.impulsatech.ahorramas.pagos.api.EventosPagos.PagoSolicitado;
 
@@ -23,6 +24,11 @@ class OyentesBackoffice {
     @ApplicationModuleListener
     void alDetectarDiferencia(DiferenciaConciliacion e) {
         backoffice.abrirCasoPorDiferencia(e);
+    }
+
+    @ApplicationModuleListener
+    void alRechazarArchivoDeLiquidacion(ArchivoLiquidacionRechazado e) {
+        backoffice.abrirCasoPorArchivoEnCuarentena(e);
     }
 
     @ApplicationModuleListener

@@ -1,0 +1,68 @@
+# COPIA ARCHIVADA CON VALORES REDACTADOS (los literales publicados se sustituyeron por su origen).
+# Arranques reales del JAR que DEBEN detenerse antes de crear el pool de la BD (seg Fase E, E-2/E-3/E-4).
+# Uso: powershell -File arranques_fallidos.ps1 <jar> <dir_salida>
+# Cada caso deja <dir_salida>\<caso>.log.txt y una línea de resumen. Ningún valor de llave/clave/huella se imprime.
+param([string]$Jar, [string]$Salida)
+$ErrorActionPreference = 'Continue'
+New-Item -ItemType Directory -Force $Salida | Out-Null
+$resumen = Join-Path $Salida 'resumen.txt'
+Set-Content -Path $resumen -Encoding utf8 -Value "# Arranques fallidos del JAR (seg Fase E) - $(Get-Date -Format o)`n# jar: $Jar"
+
+function Get-Llave { $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b) }
+$DEV_JWT = '<llave JWT de desarrollo: valor por defecto de application.yml, documento local | docker>'
+$TEST = @(<las 4 llaves de application-test.yml, en el orden de ValidadorSecretos.SECRETOS>)
+$VARS = 'AHORRA_JWT_SECRETO', 'AHORRA_CLAVE_PII', 'AHORRA_CLAVE_INDICE', 'AHORRA_CLAVE_BOVEDA', 'AHORRA_DB_URL', 'AHORRA_DB_USER',
+        'AHORRA_DB_PASSWORD', 'AHORRA_HUELLA_MTLS', 'SPRING_PROFILES_ACTIVE'
+
+function Limpiar { foreach ($v in $VARS) { Remove-Item "Env:$v" -ErrorAction SilentlyContinue } }
+function Base-Prod {
+    # producción "sana": llaves generadas, BD externa con credenciales no publicadas, huella no publicada
+    $env:AHORRA_JWT_SECRETO = Get-Llave; $env:AHORRA_CLAVE_PII = Get-Llave; $env:AHORRA_CLAVE_INDICE = Get-Llave; $env:AHORRA_CLAVE_BOVEDA = Get-Llave
+    $env:AHORRA_DB_URL = 'jdbc:postgresql://127.0.0.1:1/no-existe'; $env:AHORRA_DB_USER = 'nucleo'; $env:AHORRA_DB_PASSWORD = Get-Llave
+    $env:AHORRA_HUELLA_MTLS = 'SHA256:' + (Get-Llave)
+}
+
+function Caso([string]$nombre, [string[]]$argumentos, [string[]]$esperados, [string[]]$prohibidos) {
+    $log = Join-Path $Salida "$nombre.log.txt"
+    $p = Start-Process -FilePath java -ArgumentList (@('-jar', $Jar, '--server.port=0', '--spring.main.banner-mode=off') + $argumentos) `
+        -RedirectStandardOutput $log -RedirectStandardError "$log.err" -NoNewWindow -PassThru -Wait
+    Get-Content "$log.err" -ErrorAction SilentlyContinue | Add-Content $log; Remove-Item "$log.err" -ErrorAction SilentlyContinue
+    $texto = Get-Content $log -Raw
+    $faltan = @($esperados | Where-Object { -not $texto.Contains($_) })
+    $fugas = @($prohibidos | Where-Object { $_ -and $texto.Contains($_) })
+    $bd = [regex]::Matches($texto, 'HikariPool|HikariDataSource|Flyway|Migrating schema|Tomcat started|EmbeddedPostgres').Count
+    $ok = ($p.ExitCode -ne 0) -and ($faltan.Count -eq 0) -and ($fugas.Count -eq 0) -and ($bd -eq 0)
+    Add-Content $resumen -Encoding utf8 -Value ("{0,-34} exit={1} lineasBD/web={2} mensajesFaltantes={3} valoresFiltrados={4} -> {5}" -f $nombre, $p.ExitCode, $bd, $faltan.Count, $fugas.Count, $(if ($ok) { 'OK' } else { 'FALLA' }))
+}
+
+# 1) prod con la llave JWT de desarrollo SIN relleno
+Limpiar; Base-Prod; $sinRelleno = $DEV_JWT.Substring(0, $DEV_JWT.Length - 2); $env:AHORRA_JWT_SECRETO = $sinRelleno
+Caso 'prod-jwt-dev-sin-relleno' @('--spring.profiles.active=prod') @('AHORRA_JWT_SECRETO es una llave de DESARROLLO') @($sinRelleno)
+# 2) prod con la llave JWT de desarrollo con el último carácter no canónico
+Limpiar; Base-Prod; $noCanon = $DEV_JWT.Substring(0, $DEV_JWT.Length - 3) + 'B=='; $env:AHORRA_JWT_SECRETO = $noCanon
+Caso 'prod-jwt-dev-no-canonica' @('--spring.profiles.active=prod') @('AHORRA_JWT_SECRETO es una llave de DESARROLLO') @($noCanon)
+# 3) prod,docker sin variables: entran las llaves, la clave de BD y la huella de desarrollo del documento "local | docker"
+Limpiar
+Caso 'prod-docker-valores-dev' @('--spring.profiles.active=prod,docker') @('combinación de perfiles no permitida', 'AHORRA_JWT_SECRETO es una llave de DESARROLLO',
+    'AHORRA_DB_PASSWORD es la contraseña de BD de DESARROLLO', 'AHORRA_HUELLA_MTLS es una huella mTLS de DESARROLLO') @($DEV_JWT, '<huella mTLS de desarrollo>')
+# 4) prod con las cuatro llaves de prueba (application-test.yml)
+Limpiar; Base-Prod; $env:AHORRA_JWT_SECRETO = $TEST[0]; $env:AHORRA_CLAVE_PII = $TEST[1]; $env:AHORRA_CLAVE_INDICE = $TEST[2]; $env:AHORRA_CLAVE_BOVEDA = $TEST[3]
+Caso 'prod-llaves-de-prueba' @('--spring.profiles.active=prod') @('AHORRA_JWT_SECRETO es una llave de DESARROLLO o de PRUEBAS',
+    'AHORRA_CLAVE_PII es una llave', 'AHORRA_CLAVE_INDICE es una llave', 'AHORRA_CLAVE_BOVEDA es una llave') $TEST
+# 5) prod con una llave con salto de línea final
+Limpiar; Base-Prod; $conSalto = (Get-Llave); $env:AHORRA_JWT_SECRETO = $conSalto + "`n"
+Caso 'prod-llave-con-salto-de-linea' @('--spring.profiles.active=prod') @('AHORRA_JWT_SECRETO contiene espacios o saltos de línea') @($conSalto)
+# 6) prod con la contraseña de BD publicada
+Limpiar; Base-Prod; $env:AHORRA_DB_PASSWORD = '<contraseña de BD de desarrollo de application.yml>'
+Caso 'prod-clave-bd-publicada' @('--spring.profiles.active=prod') @('AHORRA_DB_PASSWORD es la contraseña de BD de DESARROLLO') @('<contraseña de BD de desarrollo>')
+# 7) prod con la huella mTLS publicada (de pruebas)
+Limpiar; Base-Prod; $env:AHORRA_HUELLA_MTLS = '<huella mTLS de application-test.yml>'
+Caso 'prod-huella-mtls-publicada' @('--spring.profiles.active=prod') @('AHORRA_HUELLA_MTLS es una huella mTLS de DESARROLLO o de PRUEBAS') @('<huella mTLS de pruebas>')
+# 8) prod sin las nuevas variables (BD y huella)
+Limpiar; Base-Prod; Remove-Item Env:AHORRA_DB_URL, Env:AHORRA_DB_USER, Env:AHORRA_DB_PASSWORD, Env:AHORRA_HUELLA_MTLS
+Caso 'prod-sin-bd-ni-huella' @('--spring.profiles.active=prod') @('falta AHORRA_DB_URL', 'falta AHORRA_DB_USER', 'falta AHORRA_DB_PASSWORD', 'falta AHORRA_HUELLA_MTLS') @()
+# 9) sin perfil (E-4): ya no cae en local
+Limpiar
+Caso 'sin-perfil' @() @('falta AHORRA_JWT_SECRETO', 'falta AHORRA_HUELLA_MTLS') @($DEV_JWT)
+Limpiar
+Get-Content $resumen

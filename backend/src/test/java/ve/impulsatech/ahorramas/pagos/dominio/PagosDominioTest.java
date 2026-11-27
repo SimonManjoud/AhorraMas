@@ -3,10 +3,12 @@ package ve.impulsatech.ahorramas.pagos.dominio;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
 import ve.impulsatech.ahorramas.pagos.dominio.Conciliador.PagoAConciliar;
@@ -20,7 +22,8 @@ class PagosDominioTest {
     static final TarifaComision TARIFA = new TarifaComision(1, 2_000, 20);
 
     PagoTdc pago(long monto) {
-        return PagoTdc.nuevo(1, 2, 3, null, TARIFA, "clave-" + monto, monto, true, AHORA).conId(99);
+        return PagoTdc.nuevo(1, 2, 3, null, TARIFA, UUID.nameUUIDFromBytes(("clave-" + monto).getBytes(StandardCharsets.UTF_8)).toString(), monto, true,
+                AHORA).conId(99);
     }
 
     @Test
@@ -53,8 +56,11 @@ class PagosDominioTest {
 
     @Test
     void exigeBeneficiarioConfirmadoYClave() {
-        assertThatThrownBy(() -> PagoTdc.nuevo(1, 2, 3, null, TARIFA, "k", 100, false, AHORA)).hasMessageContaining("titular");
+        assertThatThrownBy(() -> PagoTdc.nuevo(1, 2, 3, null, TARIFA, UUID.randomUUID().toString(), 100, false, AHORA)).hasMessageContaining("titular");
         assertThatThrownBy(() -> PagoTdc.nuevo(1, 2, 3, null, TARIFA, " ", 100, true, AHORA)).isInstanceOf(ErrorNegocio.class);
+        // U-31: una clave presente que no es un UUID canónico tampoco crea el pago (código estable propio)
+        assertThatThrownBy(() -> PagoTdc.nuevo(1, 2, 3, null, TARIFA, "k", 100, true, AHORA)).isInstanceOf(ErrorNegocio.class)
+                .extracting(e -> ((ErrorNegocio) e).codigo()).isEqualTo(ClaveIdempotencia.CODIGO_INVALIDA);
     }
 
     @Test

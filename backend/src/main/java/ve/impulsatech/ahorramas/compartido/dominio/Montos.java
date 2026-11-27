@@ -31,6 +31,17 @@ public final class Montos {
         }
     }
 
+    /**
+     * U-26b (R-01): un multiplicador {@code x100} para mostrarlo en es-VE, con aritmética entera y siempre dos decimales:
+     * 125 ⇒ "×1,25", 150 ⇒ "×1,50", 200 ⇒ "×2,00", 100 ⇒ "×1,00". Sin punto flotante (antes: {@code x100 / 100.0} ⇒ "x1.25").
+     */
+    public static String formatearMultiplicador(int multiplicadorX100) {
+        long v = multiplicadorX100;
+        String signo = v < 0 ? "-" : "";
+        long abs = Math.abs(v);
+        return "×" + signo + (abs / 100) + "," + (abs % 100 < 10 ? "0" : "") + (abs % 100);
+    }
+
     /** Formato para mensajes al usuario: "Bs 1.234,56" o "$12,34". */
     public static String formatear(long cts, Moneda moneda) {
         DecimalFormat f = new DecimalFormat("#,##0.00", DecimalFormatSymbols.getInstance(Locale.forLanguageTag("es-VE")));

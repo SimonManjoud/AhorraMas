@@ -1,0 +1,3 @@
+2026-11-27T10:52:14.179-04:00  INFO 3876 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : The following 2 profiles are active: "local", "tls"
+2026-11-27T10:52:20.770-04:00  INFO 3876 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8443 (https) with context path '/'
+2026-11-27T10:52:20.781-04:00  INFO 3876 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : Started AhorraMasApplication in 6.93 seconds (process running for 7.212)

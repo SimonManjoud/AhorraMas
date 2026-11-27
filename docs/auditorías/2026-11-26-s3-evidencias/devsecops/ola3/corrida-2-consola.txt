@@ -1,0 +1,329 @@
+
+==> actionlint
+
+==> semgrep-test
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 1 file with 4 Code rules:
+  Scanning 1 file with 4 java rules.
+4/4: ✓ All tests passed
+No tests for fixes found.
+
+==> semgrep-scan
+                                                                                                                        
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 0 (0 blocking)
+ • Rules run: 324
+ • Targets scanned: 214
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 324 rules on 214 files: 0 findings.
+(need more rules? `semgrep login` for additional free Semgrep Registry rules)
+
+
+==> semgrep-corte
+└─────────────┘
+  Scanning 195 files with 3 Code rules:
+  Scanning 178 files with 3 java rules.
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 0 (0 blocking)
+ • Rules run: 3
+ • Targets scanned: 178
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 3 rules on 178 files: 0 findings.
+
+==> gitleaks
+6:54PM INF 5 commits scanned.
+6:54PM INF scanned ~1923667 bytes (1.92 MB) in 7.05s
+6:54PM INF no leaks found
+
+==> arbol-publicable
+archivos en la copia: 1039
+
+==> gitleaks-arbol
+6:54PM INF scanned ~24371383 bytes (24.37 MB) in 4.05s
+6:54PM INF no leaks found
+
+==> trivy-fs-nucleo
+2026-11-27T18:54:45Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T18:54:48Z	INFO	Number of language-specific files	num=1
+2026-11-27T18:54:48Z	INFO	[pom] Detecting vulnerabilities...
+
+==> trivy-fs-simuladores
+2026-11-27T18:54:48Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T18:54:49Z	INFO	Number of language-specific files	num=1
+2026-11-27T18:54:49Z	INFO	[pom] Detecting vulnerabilities...
+
+==> trivy-fs-app
+2026-11-27T18:54:50Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T18:54:51Z	INFO	Number of language-specific files	num=1
+2026-11-27T18:54:51Z	INFO	[pub] Detecting vulnerabilities...
+
+==> trivy-config
+2026-11-27T18:54:52Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-11-27T18:54:52Z	INFO	[checks-client] Using existing checks from cache	path="/root/.cache/trivy/policy/content"
+2026-11-27T18:59:44Z	INFO	Detected config files	num=2
+
+==> trivy-corte
+Report Summary
+
+┌────────────────────────────────────┬──────┬─────────────────┐
+│               Target               │ Type │ Vulnerabilities │
+├────────────────────────────────────┼──────┼─────────────────┤
+│ backend/pom.xml                    │ pom  │        0        │
+├────────────────────────────────────┼──────┼─────────────────┤
+│ mobile/ahorra_mas_app/pubspec.lock │ pub  │        0        │
+├────────────────────────────────────┼──────┼─────────────────┤
+│ mocks/simuladores/pom.xml          │ pom  │        0        │
+└────────────────────────────────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+==> sbom-nucleo
+
+==> trivy-sbom-nucleo
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA3-512"
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA-384"
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA3-384"
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA3-256"
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA3-512"
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA-384"
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA3-384"
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA3-256"
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA3-512"
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA-384"
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA3-384"
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA3-256"
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA3-512"
+2026-11-27T19:04:40Z	INFO	Number of language-specific files	num=1
+2026-11-27T19:04:40Z	INFO	[jar] Detecting vulnerabilities...
+
+==> trivy-sbom-corte-nucleo
+2026-11-27T19:04:40Z	WARN	Unsupported hash algorithm	algorithm="SHA3-512"
+2026-11-27T19:04:40Z	INFO	Number of language-specific files	num=1
+2026-11-27T19:04:40Z	INFO	[jar] Detecting vulnerabilities...
+
+Report Summary
+
+┌────────┬──────┬─────────────────┐
+│ Target │ Type │ Vulnerabilities │
+├────────┼──────┼─────────────────┤
+│ Java   │ jar  │        0        │
+└────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+==> sbom-simuladores
+
+==> trivy-sbom-simuladores
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA3-512"
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA-384"
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA3-384"
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA3-256"
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA3-512"
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA-384"
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA3-384"
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA3-256"
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA3-512"
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA-384"
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA3-384"
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA3-256"
+2026-11-27T19:04:45Z	WARN	Unsupported hash algorithm	algorithm="SHA3-512"
+2026-11-27T19:04:45Z	INFO	Number of language-specific files	num=1
+2026-11-27T19:04:45Z	INFO	[jar] Detecting vulnerabilities...
+
+==> trivy-sbom-corte-simuladores
+2026-11-27T19:04:46Z	WARN	Unsupported hash algorithm	algorithm="SHA3-512"
+2026-11-27T19:04:46Z	INFO	Number of language-specific files	num=1
+2026-11-27T19:04:46Z	INFO	[jar] Detecting vulnerabilities...
+
+Report Summary
+
+┌────────┬──────┬─────────────────┐
+│ Target │ Type │ Vulnerabilities │
+├────────┼──────┼─────────────────┤
+│ Java   │ jar  │        0        │
+└────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+==> compose-up
+ Network ahorra-devsecops_default Created 
+ Container ahorra-devsecops-postgres-1 Creating 
+ Container ahorra-devsecops-simuladores-1 Creating 
+ Container ahorra-devsecops-simuladores-1 Created 
+ Container ahorra-devsecops-postgres-1 Created 
+ Container ahorra-devsecops-nucleo-1 Creating 
+ Container ahorra-devsecops-nucleo-1 Created 
+ Container ahorra-devsecops-simuladores-1 Starting 
+ Container ahorra-devsecops-postgres-1 Starting 
+ Container ahorra-devsecops-simuladores-1 Started 
+ Container ahorra-devsecops-postgres-1 Started 
+ Container ahorra-devsecops-postgres-1 Waiting 
+ Container ahorra-devsecops-postgres-1 Healthy 
+ Container ahorra-devsecops-nucleo-1 Starting 
+ Container ahorra-devsecops-nucleo-1 Started 
+
+==> trivy-imagen-nucleo
+2026-11-27T19:05:08Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T19:05:08Z	INFO	[secret] Secret scanning is enabled
+2026-11-27T19:05:08Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-11-27T19:05:08Z	INFO	[secret] Please see https://trivy.dev/docs/v0.76/guide/scanner/secret#recommendation for faster secret detection
+2026-11-27T19:05:13Z	INFO	Detected OS	family="ubuntu" version="26.04"
+2026-11-27T19:05:13Z	INFO	[ubuntu] Detecting vulnerabilities...	os_version="26.04" pkg_num=140
+2026-11-27T19:05:13Z	INFO	Number of language-specific files	num=2
+2026-11-27T19:05:13Z	INFO	[gobinary] Detecting vulnerabilities...
+2026-11-27T19:05:13Z	INFO	[jar] Detecting vulnerabilities...
+2026-11-27T19:05:13Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.76/guide/scanner/vulnerability#severity-selection for details.
+
+==> trivy-imagen-corte-nucleo
+Report Summary
+
+┌────────────────────────────────────────┬──────────┬─────────────────┬─────────┐
+│                 Target                 │   Type   │ Vulnerabilities │ Secrets │
+├────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ ahorra-devsecops-nucleo (ubuntu 26.04) │  ubuntu  │        0        │    -    │
+├────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ app/nucleo.jar                         │   jar    │        0        │    -    │
+├────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ usr/bin/pebble                         │ gobinary │        0        │    -    │
+└────────────────────────────────────────┴──────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+==> trivy-imagen-simuladores
+2026-11-27T19:05:18Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T19:05:18Z	INFO	[secret] Secret scanning is enabled
+2026-11-27T19:05:18Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-11-27T19:05:18Z	INFO	[secret] Please see https://trivy.dev/docs/v0.76/guide/scanner/secret#recommendation for faster secret detection
+2026-11-27T19:05:20Z	INFO	Detected OS	family="ubuntu" version="26.04"
+2026-11-27T19:05:20Z	INFO	[ubuntu] Detecting vulnerabilities...	os_version="26.04" pkg_num=140
+2026-11-27T19:05:20Z	INFO	Number of language-specific files	num=2
+2026-11-27T19:05:20Z	INFO	[gobinary] Detecting vulnerabilities...
+2026-11-27T19:05:20Z	INFO	[jar] Detecting vulnerabilities...
+2026-11-27T19:05:20Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.76/guide/scanner/vulnerability#severity-selection for details.
+
+==> trivy-imagen-corte-simuladores
+Report Summary
+
+┌─────────────────────────────────────────────┬──────────┬─────────────────┬─────────┐
+│                   Target                    │   Type   │ Vulnerabilities │ Secrets │
+├─────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ ahorra-devsecops-simuladores (ubuntu 26.04) │  ubuntu  │        0        │    -    │
+├─────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ app/simuladores.jar                         │   jar    │        0        │    -    │
+├─────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
+│ usr/bin/pebble                              │ gobinary │        0        │    -    │
+└─────────────────────────────────────────────┴──────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+==> zap-demonio
+64ad15855e1a71506b848fbedd15288a99adaf6983337345410cb0de9d9d94fb
+ZAP listo
+
+==> prueba-e2e-por-zap
+  [OK ] timeout → EN_VERIFICACION → consulta → CAPTURADO  → PENDIENTE → EN_VERIFICACION → AUTORIZADO → CAPTURADO
+  [OK ] captura rechazada → reverso → RECHAZADO  → Captura rechazada por el emisor: Operación no permitida por el emisor
+
+== 6. Asistente IA (M4 · F4)
+  [OK ] recomendación explicada por el LLM con datos seudonimizados  → perfil conservador
+        «Tu perfil es conservador: priorizas cuidar lo que ya tienes antes que buscar más rendimiento. Por eso la distribución sugerida es 10 % en Bs…»
+
+== 7. Cierre de día demo + conciliación + backoffice (M7)
+  [OK ] avance de día (racha/colchón + conciliación)  → [{"dia": "2026-11-27", "conciliados": 3, "diferencias": 0}]
+  [OK ] login de operador (SSO simulado)
+  [OK ] archivo del suiche con hash SHA-256 verificado  → 3 conciliados · 0 diferencias · procesado
+  [OK ] cadena de auditoría íntegra
+  [OK ] puntos acumulados  → 48 pts · nivel Base
+
+TODO OK ✅
+
+==> zap-api-autenticada
+ZAP 2.17.0 en http://127.0.0.1:8091; núcleo (visto por ZAP) http://host.docker.internal:8080
+Sesión de demo: login 200 (KYC aprobado); token solo en memoria y en la regla del replacer
+Mensajes del núcleo vistos: 62 · pedidos por ZAP con la sesión de demo: 20
+  cobertura GET /api/v1/consolidado con 200 de la sesión de ZAP: sí (e2e, solo informativo: sí)
+  cobertura GET /api/v1/tarjetas con 200 de la sesión de ZAP: sí (e2e, solo informativo: sí)
+  IGNORE  10112 Session Management Response Identified (Informational) ×6
+  WARN    10038 Content Security Policy (CSP) Header Not Set (Medium) ×1
+
+==> zap-baseline-backoffice
+	http://host.docker.internal:8080/robots.txt (401 Unauthorized)
+	http://host.docker.internal:8080/sitemap.xml (401 Unauthorized)
+IGNORE: Modern Web Application [10109] x 1 
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+WARN-NEW: Content Security Policy (CSP) Header Not Set [10038] x 1 
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+WARN-NEW: Permissions Policy Header Not Set [10063] x 1 
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+WARN-NEW: Cross-Origin-Embedder-Policy Header Missing or Invalid [90004] x 3 
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 3	WARN-INPROG: 0	INFO: 0	IGNORE: 2	PASS: 63
+Automation plan warnings:
+	Job spider error accessing URL http://host.docker.internal:8080/ status code returned : 404 expected 200
+Reportes de esta corrida copiados a docs/auditorías/2026-11-26-s3-evidencias/devsecops/ola3/corrida-2/
+
+==> Resumen (target/devsecops/resumen.txt)
+Ahorra+ · DevSecOps local · 2026-11-27T14:44:07-0400
+commit: 6a2a7c9e5406aebd667d04c27686524029f4a86b  ·  cambios sin confirmar: 80
+docker: 29.9.2
+pedido: sbom=sí · dast=sí
+actionlint                     exit=0   (corte)      OK
+semgrep-test                   exit=0   (corte)      OK
+semgrep-scan                   exit=0   (reporte)    OK
+semgrep-corte                  exit=0   (corte)      OK
+gitleaks                       exit=0   (corte)      OK
+arbol-publicable               exit=0   (requisito)  OK
+gitleaks-arbol                 exit=0   (corte)      OK
+trivy-fs-nucleo                exit=0   (reporte)    OK
+trivy-fs-simuladores           exit=0   (reporte)    OK
+trivy-fs-app                   exit=0   (reporte)    OK
+trivy-config                   exit=0   (reporte)    OK
+trivy-corte                    exit=0   (corte)      OK
+sbom-nucleo                    exit=0   (requisito)  OK
+trivy-sbom-nucleo              exit=0   (reporte)    OK
+trivy-sbom-corte-nucleo        exit=0   (corte)      OK
+sbom-simuladores               exit=0   (requisito)  OK
+trivy-sbom-simuladores         exit=0   (reporte)    OK
+trivy-sbom-corte-simuladores   exit=0   (corte)      OK
+compose-up                     exit=0   (requisito)  OK
+trivy-imagen-nucleo            exit=0   (reporte)    OK
+trivy-imagen-corte-nucleo      exit=0   (corte)      OK
+trivy-imagen-simuladores       exit=0   (reporte)    OK
+trivy-imagen-corte-simuladores exit=0   (corte)      OK
+zap-demonio                    exit=0   (requisito)  OK
+prueba-e2e-por-zap             exit=0   (requisito)  OK
+zap-api-autenticada            exit=0   (corte)      OK
+zap-baseline-backoffice        exit=0   (corte)      OK
+clave-zap-en-archivos          OK (0 archivos)
+archivado                      OK: 50 archivo(s) + resumen.txt en docs/auditorías/2026-11-26-s3-evidencias/devsecops/ola3/corrida-2
+hallazgos bloqueantes: 0 · fallos operativos o de precondición: 0
+Política de corte: OK
+SCRIPT_RC=0 (código de salida real del script)

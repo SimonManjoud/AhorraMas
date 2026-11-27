@@ -1,0 +1,14 @@
+    static boolean tieneFormaDePan(String texto) {   // MUTANTE M-C13b: barrido de la ronda 2 (misma expresión que producción)
+        if (texto == null) {
+            return false;
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+                "(?<![A-Za-z0-9])(\\d{13,19}|\\d{4}(?:[ -]\\d{4}){3}(?:[ -]?\\d{1,3})?)(?![A-Za-z0-9])").matcher(texto);
+        while (m.find()) {
+            String d = m.group(1).replaceAll("[ -]", "");
+            if (d.length() >= 13 && d.length() <= 19 && pasaLuhn(d)) {
+                return true;
+            }
+        }
+        return false;
+    }

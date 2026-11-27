@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# H-17: apaga la corrida <nombre>: java de núcleo y simuladores y el PostgreSQL embebido de SU pgdata (scratchpad).
+set -u
+H="$(cd "$(dirname "$0")" && pwd)"
+R="$H/run/$1"
+for p in nucleo simuladores; do
+  [ -f "$R/$p.pid" ] && kill "$(cat "$R/$p.pid")" 2>/dev/null
+done
+sleep 4
+PGCTL="$(ls -d /c/Users/sebas/AppData/Local/Temp/embedded-pg/PG-*/bin/pg_ctl.exe 2>/dev/null | head -1)"
+if [ -f "$R/pgdata/postmaster.pid" ] && [ -n "$PGCTL" ]; then
+  echo "postgres sobrevivió: pg_ctl stop"
+  "$PGCTL" stop -D "$(cd "$R/pgdata" && pwd -W)" -m fast
+fi
+sleep 2
+tasklist | grep -iE "java|postgres" || echo "sin java/postgres vivos"
+for port in 8080 8090; do netstat -ano | grep -E ":$port " | grep -q LISTEN && echo "$port OCUPADO" || echo "$port libre (sin LISTEN)"; done

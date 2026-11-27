@@ -1,0 +1,11 @@
+# Arranques fallidos del JAR (seg Fase E) - 2026-11-27T10:48:52.6195779-04:00
+# jar: C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\seg-e-nucleo.jar
+prod-jwt-dev-sin-relleno           exit=1 lineasBD/web=0 mensajesFaltantes=0 valoresFiltrados=0 -> OK
+prod-jwt-dev-no-canonica           exit=1 lineasBD/web=0 mensajesFaltantes=0 valoresFiltrados=0 -> OK
+prod-docker-valores-dev            exit=1 lineasBD/web=0 mensajesFaltantes=0 valoresFiltrados=0 -> OK
+prod-llaves-de-prueba              exit=1 lineasBD/web=0 mensajesFaltantes=0 valoresFiltrados=0 -> OK
+prod-llave-con-salto-de-linea      exit=1 lineasBD/web=0 mensajesFaltantes=0 valoresFiltrados=0 -> OK
+prod-clave-bd-publicada            exit=1 lineasBD/web=0 mensajesFaltantes=0 valoresFiltrados=0 -> OK
+prod-huella-mtls-publicada         exit=1 lineasBD/web=0 mensajesFaltantes=0 valoresFiltrados=0 -> OK
+prod-sin-bd-ni-huella              exit=1 lineasBD/web=0 mensajesFaltantes=0 valoresFiltrados=0 -> OK
+sin-perfil                         exit=1 lineasBD/web=0 mensajesFaltantes=0 valoresFiltrados=0 -> OK

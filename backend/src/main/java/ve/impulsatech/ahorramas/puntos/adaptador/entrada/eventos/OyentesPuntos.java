@@ -33,8 +33,13 @@ class OyentesPuntos {
                 "Aporte de " + Montos.formatear(e.montoUsdCts(), Moneda.USD) + " a «" + e.nombreMeta() + "»", "aporte:" + e.idAporte());
         if (e.bonoRacha() > 0) {
             puntos.acreditarDesdeSistema(e.idUsuario(), e.bonoRacha(), "racha",
-                    "Bono de racha x" + (e.multiplicadorX100() / 100.0), "aporte:" + e.idAporte() + ":racha");
+                    textoBonoRacha(e.multiplicadorX100()), "aporte:" + e.idAporte() + ":racha");
         }
+    }
+
+    /** U-26b: el concepto del bono que queda en el ledger de puntos (append-only), en es-VE y sin punto flotante. */
+    static String textoBonoRacha(int multiplicadorX100) {
+        return "Bono de racha " + Montos.formatearMultiplicador(multiplicadorX100);
     }
 
     @ApplicationModuleListener

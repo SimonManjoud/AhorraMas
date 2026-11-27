@@ -156,13 +156,92 @@ void main() {
       final s = SolicitudPagoTdc(idTarjeta: 4, idCuentaOrigen: cuenta.idCuenta, montoCts: 100000);
       final antes = (await fake.pagos()).length;
 
-      final p1 = await fake.pagar(s, idempotencyKey: 'k', stepUp: stepUp.token);
-      final p2 = await fake.pagar(s, idempotencyKey: 'k', stepUp: stepUp.token);
+      const clave = '3f2a9c1e-7b4d-4e8a-9c6f-0d1e2f3a4b5c';
+      final p1 = await fake.pagar(s, idempotencyKey: clave, stepUp: stepUp.token);
+      final p2 = await fake.pagar(s, idempotencyKey: clave, stepUp: stepUp.token);
 
       expect(p1.idPago, p2.idPago);
       expect((await fake.pagos()).length, antes + 1);
       final cuentaDespues = (await fake.cuentasOrigen()).firstWhere((c) => c.idCuenta == cuenta.idCuenta);
       expect(cuentaDespues.saldoCts, cuenta.saldoCts - 100000 - 200, reason: 'débito único con 0,2 % de comisión');
+    });
+
+    test('U-31: una clave que no es UUID canónico ⇒ 400 IDEMPOTENCY_KEY_INVALIDA sin crear pago (paridad con el núcleo)', () async {
+      final fake = FakeApi(latencia: Duration.zero);
+      await fake.login(
+          nacionalidadDoc: 'V', cedula: FakeApi.cedulaDemo, pin: FakeApi.pinDemo, dispositivo: _dispositivo);
+      final desafio = await fake.solicitarOtp('pago');
+      final stepUp = await fake.stepUp(pin: FakeApi.pinDemo, idDesafio: desafio.idDesafio, otp: desafio.otpDemo);
+      final cuenta = (await fake.cuentasOrigen()).first;
+      final s = SolicitudPagoTdc(idTarjeta: 4, idCuentaOrigen: cuenta.idCuenta, montoCts: 100000);
+      final antes = (await fake.pagos()).length;
+      const uuid = '3f2a9c1e-7b4d-4e8a-9c6f-0d1e2f3a4b5c';
+
+      for (final mala in [
+        '4111111111111111', '4111 1111 1111 1111', 'k', 'clave-123', uuid.toUpperCase(), '{$uuid}', 'urn:uuid:$uuid',
+        uuid.replaceAll('-', ''), '${uuid}0', ' $uuid',
+      ]) {
+        await expectLater(
+          fake.pagar(s, idempotencyKey: mala, stepUp: stepUp.token),
+          throwsA(isA<ApiException>()
+              .having((e) => e.statusCode, 'statusCode', 400)
+              .having((e) => e.codigo, 'codigo', 'IDEMPOTENCY_KEY_INVALIDA')
+              .having((e) => e.mensaje, 'mensaje', isNot(contains('4111')))),
+          reason: mala,
+        );
+      }
+      await expectLater(fake.pagar(s, idempotencyKey: '  ', stepUp: stepUp.token),
+          throwsA(isA<ApiException>().having((e) => e.codigo, 'codigo', 'IDEMPOTENCY_KEY_REQUERIDA')));
+      expect((await fake.pagos()).length, antes, reason: 'ninguna clave inválida crea un pago');
+      final sinCambio = (await fake.cuentasOrigen()).firstWhere((c) => c.idCuenta == cuenta.idCuenta);
+      expect(sinCambio.saldoCts, cuenta.saldoCts, reason: 'sin débito');
+
+      // control: la misma solicitud con un UUID canónico (y espacios en los extremos, como recorta el núcleo) sí paga una vez
+      final ok = await fake.pagar(s, idempotencyKey: ' $uuid ', stepUp: stepUp.token);
+      final otraVez = await fake.pagar(s, idempotencyKey: uuid, stepUp: stepUp.token);
+      expect(otraVez.idPago, ok.idPago);
+      expect((await fake.pagos()).length, antes + 1);
+    });
+
+    test('U-34 · AC-03: el step-up pin_otp va ANTES del reintento (la misma clave con solo PIN no devuelve el pago existente)',
+        () async {
+      final fake = FakeApi(latencia: Duration.zero);
+      await fake.login(
+          nacionalidadDoc: 'V', cedula: FakeApi.cedulaDemo, pin: FakeApi.pinDemo, dispositivo: _dispositivo);
+      final desafio = await fake.solicitarOtp('pago');
+      final conOtp = await fake.stepUp(pin: FakeApi.pinDemo, idDesafio: desafio.idDesafio, otp: desafio.otpDemo);
+      final soloPin = await fake.stepUp(pin: FakeApi.pinDemo);
+      expect(soloPin.nivel, NivelStepUp.pin);
+      final cuenta = (await fake.cuentasOrigen()).first;
+      final s = SolicitudPagoTdc(idTarjeta: 4, idCuentaOrigen: cuenta.idCuenta, montoCts: 100000);
+      const uuid = '8c1d2e3f-4a5b-4c6d-8e7f-901a2b3c4d5e';
+
+      final ok = await fake.pagar(s, idempotencyKey: uuid, stepUp: conOtp.token);
+      final antes = (await fake.pagos()).length;
+      final saldoAntes = (await fake.cuentasOrigen()).firstWhere((c) => c.idCuenta == cuenta.idCuenta).saldoCts;
+
+      for (final token in [soloPin.token, 'stepup-inexistente']) {
+        await expectLater(
+          fake.pagar(s, idempotencyKey: uuid, stepUp: token),
+          throwsA(isA<ApiException>()
+              .having((e) => e.statusCode, 'statusCode', 401)
+              .having((e) => e.codigo, 'codigo', 'STEP_UP_REQUERIDO')),
+          reason: 'reintento con $token: debe pedir step-up, no devolver el pago ${ok.idPago}',
+        );
+      }
+      expect((await fake.pagos()).length, antes, reason: 'sin pago nuevo');
+      expect((await fake.cuentasOrigen()).firstWhere((c) => c.idCuenta == cuenta.idCuenta).saldoCts, saldoAntes, reason: 'sin débito');
+
+      // control: con pin_otp el mismo reintento devuelve el mismo pago
+      final otraVez = await fake.pagar(s, idempotencyKey: uuid, stepUp: conOtp.token);
+      expect(otraVez.idPago, ok.idPago);
+    });
+
+    test('la clave que genera la app pasa la gramática canónica del contrato', () {
+      final canonica = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+      for (var i = 0; i < 1000; i++) {
+        expect(IntentoPago(_solicitud).idempotencyKey, matches(canonica));
+      }
     });
   });
 }

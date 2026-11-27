@@ -1,0 +1,78 @@
+package ve.impulsatech.ahorramas.pagos.dominio;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** MUTANTE M-C17a: el detector de la ronda 3 (agrupaciones convencionales con miradas que anulan la cadena más larga). */
+public final class DetectorPan {
+
+    private static final Pattern CONTIGUO = Pattern.compile("(?<![0-9])[0-9]{13,19}(?![0-9])");
+    private static final Pattern AGRUPADO = Pattern.compile(
+            "(?<![0-9])(?<![0-9][ ./-])([0-9]{4}[ ./-](?:[0-9]{6}[ ./-][0-9]{4,5}|[0-9]{4}[ ./-][0-9]{4}(?:[ ./-][0-9]{1,4}(?:[ ./-][0-9]{1,3})?)?))(?![0-9])(?![ ./-][0-9])");
+    private static final Pattern TOKEN_HEXADECIMAL = Pattern.compile("[0-9A-Fa-f]{32,}");
+    private static final Pattern UUID = Pattern.compile("[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}");
+
+    private DetectorPan() {
+    }
+
+    public static boolean contienePan(String texto) {
+        if (texto == null || texto.length() < 13) {
+            return false;
+        }
+        Matcher c = CONTIGUO.matcher(texto);
+        while (c.find()) {
+            if (luhn(c.group()) && !dentroDeTokenHexadecimal(texto, c.start(), c.end())) {
+                return true;
+            }
+        }
+        Matcher g = AGRUPADO.matcher(texto);
+        while (g.find()) {
+            String digitos = g.group(1).replaceAll("[^0-9]", "");
+            if (digitos.length() >= 13 && digitos.length() <= 19 && luhn(digitos) && !dentroDeUuid(texto, g.start(1), g.end(1))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean dentroDeUuid(String texto, int inicio, int fin) {
+        int a = inicio;
+        while (a > 0 && (Character.isLetterOrDigit(texto.charAt(a - 1)) || texto.charAt(a - 1) == '-')) {
+            a--;
+        }
+        int b = fin;
+        while (b < texto.length() && (Character.isLetterOrDigit(texto.charAt(b)) || texto.charAt(b) == '-')) {
+            b++;
+        }
+        return UUID.matcher(texto.substring(a, b)).find();
+    }
+
+    private static boolean dentroDeTokenHexadecimal(String texto, int inicio, int fin) {
+        int a = inicio;
+        while (a > 0 && Character.isLetterOrDigit(texto.charAt(a - 1))) {
+            a--;
+        }
+        int b = fin;
+        while (b < texto.length() && Character.isLetterOrDigit(texto.charAt(b))) {
+            b++;
+        }
+        return TOKEN_HEXADECIMAL.matcher(texto.substring(a, b)).matches();
+    }
+
+    static boolean luhn(String digitos) {
+        int suma = 0;
+        boolean doblar = false;
+        for (int i = digitos.length() - 1; i >= 0; i--) {
+            int d = digitos.charAt(i) - '0';
+            if (doblar) {
+                d *= 2;
+                if (d > 9) {
+                    d -= 9;
+                }
+            }
+            suma += d;
+            doblar = !doblar;
+        }
+        return suma % 10 == 0;
+    }
+}

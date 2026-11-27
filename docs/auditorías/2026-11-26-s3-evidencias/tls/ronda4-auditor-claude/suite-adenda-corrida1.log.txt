@@ -1,0 +1,7 @@
+expected: "aprobado"
+ but was: "rechazado"
+[ERROR]   CofreProtectorIntegracionTest.unDiaSinAporteUsaUnColchonYSinColchonesLaRachaSeCierra:109->PruebaIntegracion.usuarioConBancos:88->PruebaIntegracion.verificarKyc:67 
+expected: "aprobado"
+ but was: "rechazado"
+[ERROR] Tests run: 254, Failures: 1, Errors: 0, Skipped: 1
+[INFO] BUILD FAILURE

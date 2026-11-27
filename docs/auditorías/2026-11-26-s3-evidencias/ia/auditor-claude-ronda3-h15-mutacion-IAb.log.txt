@@ -1,0 +1,583 @@
+### corrida IAb clase DecisionRecomendacionConcurrenteIntegracionTest mutantes: IAb
+1,134c1,134
+< package ve.impulsatech.ahorramas.perfilia.aplicacion;
+< 
+< import java.time.OffsetDateTime;
+< import java.util.LinkedHashMap;
+< import java.util.List;
+< import java.util.Map;
+< import java.util.Optional;
+< import org.springframework.stereotype.Service;
+< import org.springframework.transaction.annotation.Transactional;
+< import ve.impulsatech.ahorramas.cofre.api.CofreApi;
+< import ve.impulsatech.ahorramas.cofre.api.CofreApi.ReglaCreada;
+< import ve.impulsatech.ahorramas.compartido.auditoria.Auditoria;
+< import ve.impulsatech.ahorramas.compartido.auditoria.Auditoria.Actor;
+< import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
+< import ve.impulsatech.ahorramas.compartido.dominio.Reloj;
+< import ve.impulsatech.ahorramas.consolidacion.api.CuentasApi;
+< import ve.impulsatech.ahorramas.identidad.api.UsuariosApi;
+< import ve.impulsatech.ahorramas.perfilia.aplicacion.puerto.entrada.AsistentePerfil;
+< import ve.impulsatech.ahorramas.perfilia.aplicacion.puerto.salida.PuertosPerfil.*;
+< import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil;
+< import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Clasificacion;
+< import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Rasgos;
+< import ve.impulsatech.ahorramas.perfilia.dominio.VerificadorExplicacion;
+< 
+< /** F4 · Recomendación de IA explicable (no ejecuta sin aprobación). */
+< @Service
+< class ServicioAsistente implements AsistentePerfil {
+< 
+<     static final int DIAS_VIGENCIA_RECOMENDACION = 7;
+< 
+<     private final Repositorio repo;
+<     private final RedactorExplicaciones llm;
+<     private final CuentasApi cuentas;
+<     private final CofreApi cofre;
+<     private final UsuariosApi usuarios;
+<     private final Reloj reloj;
+<     private final Auditoria auditoria;
+< 
+<     ServicioAsistente(Repositorio repo, RedactorExplicaciones llm, CuentasApi cuentas, CofreApi cofre, UsuariosApi usuarios, Reloj reloj,
+<                       Auditoria auditoria) {
+<         this.repo = repo;
+<         this.llm = llm;
+<         this.cuentas = cuentas;
+<         this.cofre = cofre;
+<         this.usuarios = usuarios;
+<         this.reloj = reloj;
+<         this.auditoria = auditoria;
+<     }
+< 
+<     @Override
+<     @Transactional
+<     public ResultadoEvaluacion evaluar(long idUsuario, String objetivo, int horizonte, String tolerancia) {
+<         // Paso 1: rasgos seudonimizados (rangos y proporciones; sin nombre, cédula ni cuentas)
+<         var financieros = cuentas.rasgos(idUsuario);
+<         Rasgos rasgos = new Rasgos(objetivo, horizonte, tolerancia, ClasificadorPerfil.rangoIngreso(financieros.ingresoMensualUsdCts()),
+<                 financieros.volatilidadSaldoPb(), cofre.metasActivas(idUsuario));
+<         // Paso 2: clasificación con reglas versionadas
+<         Clasificacion c = ClasificadorPerfil.clasificar(rasgos);
+<         VersionModelo version = repo.versionActiva();
+<         // Paso 3: el LLM solo redacta, con el id seudónimo
+<         Optional<String> redaccion = llm.redactar(usuarios.seudonimo(idUsuario), c, rasgos);
+<         // Paso 4: guardrail de salida — solo se muestra la redacción del LLM si es fiel a la clasificación
+<         VerificadorExplicacion.Resultado verificacion = redaccion.map(t -> VerificadorExplicacion.verificar(c, rasgos, t)).orElse(null);
+<         boolean usaLlm = verificacion != null && verificacion.fiel();
+<         String explicacion = usaLlm ? redaccion.get() : ClasificadorPerfil.explicacionRespaldo(c, rasgos);
+<         OffsetDateTime ahora = reloj.ahora();
+<         long idEval = repo.guardarEvaluacion(idUsuario, version.idVersion(), rasgos, c.perfil(), ahora);
+<         long idRec = repo.guardarRecomendacion(idEval, explicacion, c.distribucionPb(), c.reglaSugerida().tipo(), c.reglaSugerida().valor(), ahora);
+<         Map<String, Object> detalle = new LinkedHashMap<>();
+<         detalle.put("version", version.etiqueta());
+<         detalle.put("rasgos", Map.of("rangoIngreso", rasgos.rangoIngreso(), "volatilidadPb", rasgos.volatilidadSaldoPb(),
+<                 "objetivo", objetivo, "horizonte", horizonte, "tolerancia", tolerancia));
+<         detalle.put("perfil", c.perfil());
+<         detalle.put("distribucion", c.distribucionPb());
+<         detalle.put("fuenteExplicacion", usaLlm ? "llm" : "respaldo");
+<         auditoria.registrar(Actor.sistema, null, "IA_RECOMENDACION", "RECOMENDACION_IA", idRec, detalle);
+<         if (verificacion != null && !verificacion.fiel()) {
+<             // Solo los códigos del guardrail: nunca el texto del LLM (podría traer PII o cifras inventadas)
+<             auditoria.registrar(Actor.sistema, null, "IA_EXPLICACION_DESCARTADA", "RECOMENDACION_IA", idRec,
+<                     Map.of("hallazgos", verificacion.hallazgos(), "version", version.etiqueta()));
+<         }
+<         return new ResultadoEvaluacion(idEval, c.perfil(), vista(repo.recomendacion(idRec).orElseThrow()));
+<     }
+< 
+<     /** Paso 5: solo con aprobación (huella/PIN, exigida en el adaptador web) se crea la regla en el Cofre. */
+<     @Override
+<     @Transactional
+<     public ResultadoDecision decidir(long idUsuario, long idRecomendacion, boolean aceptar, Boolean entendio, Long idMeta) {
+<         Recomendacion r = repo.recomendacion(idRecomendacion).filter(x -> x.idUsuario() == idUsuario)
+<                 .orElseThrow(() -> ErrorNegocio.noEncontrado("Recomendación"));
+<         if (!"propuesta".equals(r.estatus())) {
+<             throw ErrorNegocio.conflicto("La recomendación ya fue " + r.estatus());
+<         }
+<         OffsetDateTime ahora = reloj.ahora();
+<         if (r.fechaHora().plusDays(DIAS_VIGENCIA_RECOMENDACION).isBefore(ahora)) {
+<             exigirTransicion(repo.decidir(idRecomendacion, "expirada", null, ahora));
+<             return new ResultadoDecision("expirada", null);   // el usuario debe pedir una nueva evaluación
+<         }
+<         String estatus = aceptar ? "aceptada" : "rechazada";
+<         // Compare-and-set ANTES de cualquier efecto: de dos decisiones concurrentes sobre la misma propuesta solo una pasa
+<         // (la otra recibe 409 CONFLICTO), así que no puede quedar una regla trazada a una recomendación rechazada ni dos reglas.
+<         exigirTransicion(repo.decidir(idRecomendacion, estatus, entendio, ahora));
+<         ReglaCreada regla = null;
+<         if (aceptar && idMeta != null && r.reglaTipo() != null) {
+<             // R-13: la regla nace de una recomendación aceptada. Si la regla no se puede crear, la transacción completa se
+<             // revierte y la recomendación vuelve a quedar en "propuesta".
+<             regla = cofre.crearReglaAprobada(idUsuario, idMeta, r.reglaTipo(), r.reglaValor(), idRecomendacion);
+<         }
+<         auditoria.registrar(Actor.usuario, idUsuario, "IA_DECISION", "RECOMENDACION_IA", idRecomendacion,
+<                 Map.of("decision", estatus, "entendio", String.valueOf(entendio), "reglaCreada", regla != null, "version", r.version()));
+<         return new ResultadoDecision(estatus, regla);
+<     }
+< 
+<     private static void exigirTransicion(boolean aplicada) {
+<         if (!aplicada) {
+<             throw ErrorNegocio.conflicto("La recomendación ya fue decidida");
+<         }
+<     }
+< 
+<     @Override
+<     @Transactional(readOnly = true)
+<     public List<VistaRecomendacion> recomendaciones(long idUsuario) {
+<         return repo.recomendaciones(idUsuario).stream().map(this::vista).toList();
+<     }
+< 
+<     private VistaRecomendacion vista(Recomendacion r) {
+<         String estatus = "propuesta".equals(r.estatus()) && r.fechaHora().plusDays(DIAS_VIGENCIA_RECOMENDACION).isBefore(reloj.ahora())
+<                 ? "expirada" : r.estatus();
+<         return new VistaRecomendacion(r.idRecomendacion(), estatus, r.explicacion(),
+<                 r.distribucion().stream().map(d -> new DistribucionVista(d.instrumento(), d.porcentajePb(), d.nivelRiesgo())).toList(),
+<                 r.reglaTipo() == null ? null : new ReglaSugeridaVista(r.reglaTipo(), r.reglaValor() == null ? null : r.reglaValor().intValue()),
+<                 r.version(), DISCLAIMER, r.perfil(), r.fechaHora());
+<     }
+< }
+---
+> package ve.impulsatech.ahorramas.perfilia.aplicacion;
+> 
+> import java.time.OffsetDateTime;
+> import java.util.LinkedHashMap;
+> import java.util.List;
+> import java.util.Map;
+> import java.util.Optional;
+> import org.springframework.stereotype.Service;
+> import org.springframework.transaction.annotation.Transactional;
+> import ve.impulsatech.ahorramas.cofre.api.CofreApi;
+> import ve.impulsatech.ahorramas.cofre.api.CofreApi.ReglaCreada;
+> import ve.impulsatech.ahorramas.compartido.auditoria.Auditoria;
+> import ve.impulsatech.ahorramas.compartido.auditoria.Auditoria.Actor;
+> import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
+> import ve.impulsatech.ahorramas.compartido.dominio.Reloj;
+> import ve.impulsatech.ahorramas.consolidacion.api.CuentasApi;
+> import ve.impulsatech.ahorramas.identidad.api.UsuariosApi;
+> import ve.impulsatech.ahorramas.perfilia.aplicacion.puerto.entrada.AsistentePerfil;
+> import ve.impulsatech.ahorramas.perfilia.aplicacion.puerto.salida.PuertosPerfil.*;
+> import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil;
+> import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Clasificacion;
+> import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Rasgos;
+> import ve.impulsatech.ahorramas.perfilia.dominio.VerificadorExplicacion;
+> 
+> /** F4 · Recomendación de IA explicable (no ejecuta sin aprobación). */
+> @Service
+> class ServicioAsistente implements AsistentePerfil {
+> 
+>     static final int DIAS_VIGENCIA_RECOMENDACION = 7;
+> 
+>     private final Repositorio repo;
+>     private final RedactorExplicaciones llm;
+>     private final CuentasApi cuentas;
+>     private final CofreApi cofre;
+>     private final UsuariosApi usuarios;
+>     private final Reloj reloj;
+>     private final Auditoria auditoria;
+> 
+>     ServicioAsistente(Repositorio repo, RedactorExplicaciones llm, CuentasApi cuentas, CofreApi cofre, UsuariosApi usuarios, Reloj reloj,
+>                       Auditoria auditoria) {
+>         this.repo = repo;
+>         this.llm = llm;
+>         this.cuentas = cuentas;
+>         this.cofre = cofre;
+>         this.usuarios = usuarios;
+>         this.reloj = reloj;
+>         this.auditoria = auditoria;
+>     }
+> 
+>     @Override
+>     @Transactional
+>     public ResultadoEvaluacion evaluar(long idUsuario, String objetivo, int horizonte, String tolerancia) {
+>         // Paso 1: rasgos seudonimizados (rangos y proporciones; sin nombre, cédula ni cuentas)
+>         var financieros = cuentas.rasgos(idUsuario);
+>         Rasgos rasgos = new Rasgos(objetivo, horizonte, tolerancia, ClasificadorPerfil.rangoIngreso(financieros.ingresoMensualUsdCts()),
+>                 financieros.volatilidadSaldoPb(), cofre.metasActivas(idUsuario));
+>         // Paso 2: clasificación con reglas versionadas
+>         Clasificacion c = ClasificadorPerfil.clasificar(rasgos);
+>         VersionModelo version = repo.versionActiva();
+>         // Paso 3: el LLM solo redacta, con el id seudónimo
+>         Optional<String> redaccion = llm.redactar(usuarios.seudonimo(idUsuario), c, rasgos);
+>         // Paso 4: guardrail de salida — solo se muestra la redacción del LLM si es fiel a la clasificación
+>         VerificadorExplicacion.Resultado verificacion = redaccion.map(t -> VerificadorExplicacion.verificar(c, rasgos, t)).orElse(null);
+>         boolean usaLlm = verificacion != null && verificacion.fiel();
+>         String explicacion = usaLlm ? redaccion.get() : ClasificadorPerfil.explicacionRespaldo(c, rasgos);
+>         OffsetDateTime ahora = reloj.ahora();
+>         long idEval = repo.guardarEvaluacion(idUsuario, version.idVersion(), rasgos, c.perfil(), ahora);
+>         long idRec = repo.guardarRecomendacion(idEval, explicacion, c.distribucionPb(), c.reglaSugerida().tipo(), c.reglaSugerida().valor(), ahora);
+>         Map<String, Object> detalle = new LinkedHashMap<>();
+>         detalle.put("version", version.etiqueta());
+>         detalle.put("rasgos", Map.of("rangoIngreso", rasgos.rangoIngreso(), "volatilidadPb", rasgos.volatilidadSaldoPb(),
+>                 "objetivo", objetivo, "horizonte", horizonte, "tolerancia", tolerancia));
+>         detalle.put("perfil", c.perfil());
+>         detalle.put("distribucion", c.distribucionPb());
+>         detalle.put("fuenteExplicacion", usaLlm ? "llm" : "respaldo");
+>         auditoria.registrar(Actor.sistema, null, "IA_RECOMENDACION", "RECOMENDACION_IA", idRec, detalle);
+>         if (verificacion != null && !verificacion.fiel()) {
+>             // Solo los códigos del guardrail: nunca el texto del LLM (podría traer PII o cifras inventadas)
+>             auditoria.registrar(Actor.sistema, null, "IA_EXPLICACION_DESCARTADA", "RECOMENDACION_IA", idRec,
+>                     Map.of("hallazgos", verificacion.hallazgos(), "version", version.etiqueta()));
+>         }
+>         return new ResultadoEvaluacion(idEval, c.perfil(), vista(repo.recomendacion(idRec).orElseThrow()));
+>     }
+> 
+>     /** Paso 5: solo con aprobación (huella/PIN, exigida en el adaptador web) se crea la regla en el Cofre. */
+>     @Override
+>     @Transactional
+>     public ResultadoDecision decidir(long idUsuario, long idRecomendacion, boolean aceptar, Boolean entendio, Long idMeta) {
+>         Recomendacion r = repo.recomendacion(idRecomendacion).filter(x -> x.idUsuario() == idUsuario)
+>                 .orElseThrow(() -> ErrorNegocio.noEncontrado("Recomendación"));
+>         if (!"propuesta".equals(r.estatus())) {
+>             throw ErrorNegocio.conflicto("La recomendación ya fue " + r.estatus());
+>         }
+>         OffsetDateTime ahora = reloj.ahora();
+>         if (r.fechaHora().plusDays(DIAS_VIGENCIA_RECOMENDACION).isBefore(ahora)) {
+>             exigirTransicion(repo.decidir(idRecomendacion, "expirada", null, ahora));
+>             return new ResultadoDecision("expirada", null);   // el usuario debe pedir una nueva evaluación
+>         }
+>         String estatus = aceptar ? "aceptada" : "rechazada";
+>         // Compare-and-set ANTES de cualquier efecto: de dos decisiones concurrentes sobre la misma propuesta solo una pasa
+>         // (la otra recibe 409 CONFLICTO), así que no puede quedar una regla trazada a una recomendación rechazada ni dos reglas.
+>         exigirTransicion(repo.decidir(idRecomendacion, estatus, entendio, ahora));
+>         ReglaCreada regla = null;
+>         if (aceptar && idMeta != null && r.reglaTipo() != null) {
+>             // R-13: la regla nace de una recomendación aceptada. Si la regla no se puede crear, la transacción completa se
+>             // revierte y la recomendación vuelve a quedar en "propuesta".
+>             try { regla = cofre.crearReglaAprobada(idUsuario, idMeta, r.reglaTipo(), r.reglaValor(), idRecomendacion); } catch (RuntimeException e) { regla = null; }
+>         }
+>         auditoria.registrar(Actor.usuario, idUsuario, "IA_DECISION", "RECOMENDACION_IA", idRecomendacion,
+>                 Map.of("decision", estatus, "entendio", String.valueOf(entendio), "reglaCreada", regla != null, "version", r.version()));
+>         return new ResultadoDecision(estatus, regla);
+>     }
+> 
+>     private static void exigirTransicion(boolean aplicada) {
+>         if (!aplicada) {
+>             throw ErrorNegocio.conflicto("La recomendación ya fue decidida");
+>         }
+>     }
+> 
+>     @Override
+>     @Transactional(readOnly = true)
+>     public List<VistaRecomendacion> recomendaciones(long idUsuario) {
+>         return repo.recomendaciones(idUsuario).stream().map(this::vista).toList();
+>     }
+> 
+>     private VistaRecomendacion vista(Recomendacion r) {
+>         String estatus = "propuesta".equals(r.estatus()) && r.fechaHora().plusDays(DIAS_VIGENCIA_RECOMENDACION).isBefore(reloj.ahora())
+>                 ? "expirada" : r.estatus();
+>         return new VistaRecomendacion(r.idRecomendacion(), estatus, r.explicacion(),
+>                 r.distribucion().stream().map(d -> new DistribucionVista(d.instrumento(), d.porcentajePb(), d.nivelRiesgo())).toList(),
+>                 r.reglaTipo() == null ? null : new ReglaSugeridaVista(r.reglaTipo(), r.reglaValor() == null ? null : r.reglaValor().intValue()),
+>                 r.version(), DISCLAIMER, r.perfil(), r.fechaHora());
+>     }
+> }
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< ve.impulsatech.ahorramas:nucleo >-------------------
+[INFO] Building Ahorra+ � N�cleo (monolito modular) 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ nucleo ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 13 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ nucleo ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 150 source files with javac [debug parameters release 21] to target\classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] Extracting Javadoc into C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\snap-sql-r3-auditor-claude\backend\.\target\generated-spring-modulith\javadoc.json.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ nucleo ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ nucleo ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 41 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/snap-sql-r3-auditor-claude/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/snap-sql-r3-auditor-claude/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ nucleo ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest
+11:26:22.134 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest]: DecisionRecomendacionConcurrenteIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:26:22.312 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest
+11:26:22.386 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest]: DecisionRecomendacionConcurrenteIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:26:22.387 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:26:22.389 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-27T11:26:24.618-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-27T11:26:24.636-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-27T11:26:24.636-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-27T11:26:24.744-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1975 ms
+2026-11-27T11:26:25.153-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Detected a Windows x86_64 system
+2026-11-27T11:26:25.156-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : Detected distribution: 'Unknown'
+2026-11-27T11:26:25.158-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : System specific postgres binaries found: 'postgres-windows-x86_64.txz'
+2026-11-27T11:26:25.218-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Postgres binaries at C:\Users\sebas\AppData\Local\Temp\embedded-pg\PG-7b46dbb0e32fefa900a5cf6b05d7f9ad
+2026-11-27T11:26:25.300-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : Los archivos de este cluster ser?n de propiedad del usuario ?sebas?.
+2026-11-27T11:26:25.301-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : Este usuario tambi?n debe ser quien ejecute el proceso servidor.
+2026-11-27T11:26:25.301-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T11:26:25.302-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : El cluster ser? inicializado con configuraci?n regional ?Spanish_Venezuela.1252?.
+2026-11-27T11:26:25.302-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : La configuraci?n de b?squeda en texto ha sido definida a ?spanish?.
+2026-11-27T11:26:25.302-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T11:26:25.302-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : Las sumas de verificaci?n en p?ginas de datos han sido desactivadas.
+2026-11-27T11:26:25.302-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T11:26:25.302-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : corrigiendo permisos en el directorio existente C:/Users/sebas/AppData/Local/Temp/epg1131690658828815770 ... hecho
+2026-11-27T11:26:25.306-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando subdirectorios ... hecho
+2026-11-27T11:26:25.307-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando implementaci?n de memoria compartida din?mica ... windows
+2026-11-27T11:26:25.350-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?max_connections? ... 100
+2026-11-27T11:26:25.398-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?shared_buffers? ... 128MB
+2026-11-27T11:26:25.401-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el huso horario por omisi?n ... America/Caracas
+2026-11-27T11:26:25.406-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando archivos de configuraci?n ... hecho
+2026-11-27T11:26:25.900-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : ejecutando script de inicio (bootstrap) ... hecho
+2026-11-27T11:26:26.730-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : realizando inicializaci?n post-bootstrap ... hecho
+2026-11-27T11:26:27.613-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : sincronizando los datos a disco ... hecho
+2026-11-27T11:26:27.613-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T11:26:27.613-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : Completado. Ahora puede iniciar el servidor de bases de datos usando:
+2026-11-27T11:26:27.613-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T11:26:27.613-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      :     ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\embedded^-pg^\PG^-7b46dbb0e32fefa900a5cf6b05d7f9ad^\bin^\pg^_ctl^" -D ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\epg1131690658828815770^" -l archivo_de_registro start
+2026-11-27T11:26:27.613-04:00  INFO 65612 --- [ahorra-mas-nucleo] [itdb:pid(44468)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T11:26:27.617-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 31d9f361-d688-48fb-8f43-0d76c5f68057 initdb completed in 00:00:02.396
+2026-11-27T11:26:27.627-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 31d9f361-d688-48fb-8f43-0d76c5f68057 postmaster started as Process[pid=13056, exitValue="not exited"] on port 55903.  Waiting up to PT10S for server startup to finish.
+2026-11-27T11:26:27.863-04:00  INFO 65612 --- [ahorra-mas-nucleo] [gres:pid(13056)] i.z.t.d.p.embedded.EmbeddedPostgres      : esperando que el servidor se inicie....2026-11-27 11:26:27.864 -04 [32168] LOG:  iniciando PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2026-11-27T11:26:27.870-04:00  INFO 65612 --- [ahorra-mas-nucleo] [gres:pid(13056)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:26:27.870 -04 [32168] LOG:  escuchando en la direcci?n IPv6 ?::1?, port 55903
+2026-11-27T11:26:27.870-04:00  INFO 65612 --- [ahorra-mas-nucleo] [gres:pid(13056)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:26:27.870 -04 [32168] LOG:  escuchando en la direcci?n IPv4 ?127.0.0.1?, port 55903
+2026-11-27T11:26:27.910-04:00  INFO 65612 --- [ahorra-mas-nucleo] [gres:pid(13056)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:26:27.910 -04 [41084] LOG:  el sistema de bases de datos fue apagado en 2026-11-27 11:26:26 -04
+2026-11-27T11:26:27.935-04:00  INFO 65612 --- [ahorra-mas-nucleo] [gres:pid(13056)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 11:26:27.934 -04 [32168] LOG:  el sistema de bases de datos est? listo para aceptar conexiones
+2026-11-27T11:26:28.007-04:00  INFO 65612 --- [ahorra-mas-nucleo] [gres:pid(13056)] i.z.t.d.p.embedded.EmbeddedPostgres      :  listo
+2026-11-27T11:26:28.007-04:00  INFO 65612 --- [ahorra-mas-nucleo] [gres:pid(13056)] i.z.t.d.p.embedded.EmbeddedPostgres      : servidor iniciado
+2026-11-27T11:26:28.102-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 31d9f361-d688-48fb-8f43-0d76c5f68057 postmaster startup finished in 00:00:00.481
+2026-11-27T11:26:28.109-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Starting...
+2026-11-27T11:26:28.152-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.pool.HikariPool        : ahorra-embebido - Added connection org.postgresql.jdbc.PgConnection@40ddf339
+2026-11-27T11:26:28.153-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Start completed.
+2026-11-27T11:26:28.325-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:55903/postgres?user=postgres (PostgreSQL 17.6)
+2026-11-27T11:26:28.392-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-11-27T11:26:28.397-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.029s)
+2026-11-27T11:26:28.407-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-11-27T11:26:28.442-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-11-27T11:26:28.452-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - esquemas y auditoria"
+2026-11-27T11:26:28.488-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - identidad"
+2026-11-27T11:26:28.530-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - consolidacion"
+2026-11-27T11:26:28.588-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - pagos"
+2026-11-27T11:26:28.636-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - perfil ia"
+2026-11-27T11:26:28.663-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - cofre protector"
+2026-11-27T11:26:28.706-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - puntos"
+2026-11-27T11:26:28.747-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - backoffice y notificaciones"
+2026-11-27T11:26:28.777-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - datos semilla"
+2026-11-27T11:26:28.797-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - marca tarjeta"
+2026-11-27T11:26:28.803-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - version modelo honesta"
+2026-11-27T11:26:28.808-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"
+2026-11-27T11:26:28.813-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "public", now at version v12 (execution time 00:00.287s)
+2026-11-27T11:26:30.301-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-27T11:26:30.358-04:00  INFO 65612 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 55934 (http) with context path '/'
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\sebas\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-11-27T11:26:31.302-04:00  INFO 65612 --- [ahorra-mas-nucleo] [omcat-handler-0] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-27T11:26:31.302-04:00  INFO 65612 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-27T11:26:31.303-04:00  INFO 65612 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+C-02 aceptar?rechazar: 20 repeticiones, gan� aceptar 11, gan� rechazar 9
+2026-11-27T11:26:33.545-04:00 ERROR 65612 --- [ahorra-mas-nucleo] [cat-handler-229] v.i.a.compartido.web.ManejadorErrores    : Error inesperado
+
+org.springframework.transaction.UnexpectedRollbackException: Transaction rolled back because it has been marked as rollback-only
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.processRollback(AbstractPlatformTransactionManager.java:937) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.commit(AbstractPlatformTransactionManager.java:753) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.commitTransactionAfterReturning(TransactionAspectSupport.java:687) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:408) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.10.jar:7.0.10]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:714) ~[spring-aop-7.0.10.jar:7.0.10]
+	at ve.impulsatech.ahorramas.perfilia.aplicacion.ServicioAsistente$$SpringCGLIB$$0.decidir(<generated>) ~[classes/:na]
+	at ve.impulsatech.ahorramas.perfilia.adaptador.entrada.web.AsistenteController.decidir(AsistenteController.java:40) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:252) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:184) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117) ~[spring-webmvc-7.0.10.jar:7.0.10]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:934) ~[spring-webmvc-7.0.10.jar:7.0.10]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:853) ~[spring-webmvc-7.0.10.jar:7.0.10]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:86) ~[spring-webmvc-7.0.10.jar:7.0.10]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963) ~[spring-webmvc-7.0.10.jar:7.0.10]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866) ~[spring-webmvc-7.0.10.jar:7.0.10]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1000) ~[spring-webmvc-7.0.10.jar:7.0.10]
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:903) ~[spring-webmvc-7.0.10.jar:7.0.10]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:649) ~[tomcat-embed-core-11.0.27.jar:6.1]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:874) ~[spring-webmvc-7.0.10.jar:7.0.10]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710) ~[tomcat-embed-core-11.0.27.jar:6.1]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:132) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:59) ~[tomcat-embed-websocket-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$2(FilterChainProxy.java:235) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:491) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:353) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:84) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:131) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:132) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:86) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:101) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:181) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.doFilterInternal(BearerTokenAuthenticationFilter.java:209) ~[spring-security-oauth2-resource-server-7.1.2.jar:7.1.2]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.oauth2.server.resource.web.OAuth2ProtectedResourceMetadataFilter.doFilterInternal(OAuth2ProtectedResourceMetadataFilter.java:98) ~[spring-security-oauth2-resource-server-7.1.2.jar:7.1.2]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:110) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:96) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:91) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:76) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:336) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:237) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:195) ~[spring-security-web-7.1.2.jar:7.1.2]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:317) ~[spring-security-config-7.1.2.jar:7.1.2]
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:355) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:272) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:110) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:164) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:77) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:540) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:86) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:71) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:347) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:411) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:71) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1308) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:2202) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:74) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329) ~[na:na]
+
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 11.51 s <<< FAILURE! -- in ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest.siLaReglaNoSePuedeCrearLaRecomendacionVuelveAPropuesta -- Time elapsed: 0.193 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[decisi�n: {codigo=ERROR_INTERNO, mensaje=Ocurri� un error inesperado. Intenta de nuevo., detalles={}}] 
+expected: 409
+ but was: 500
+	at ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest.siLaReglaNoSePuedeCrearLaRecomendacionVuelveAPropuesta(DecisionRecomendacionConcurrenteIntegracionTest.java:129)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   DecisionRecomendacionConcurrenteIntegracionTest.siLaReglaNoSePuedeCrearLaRecomendacionVuelveAPropuesta:129 [decisi�n: {codigo=ERROR_INTERNO, mensaje=Ocurri� un error inesperado. Intenta de nuevo., detalles={}}] 
+expected: 409
+ but was: 500
+[INFO] 
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  23.262 s
+[INFO] Finished at: 2026-11-27T11:26:35-04:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project nucleo: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\snap-sql-r3-auditor-claude\backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+exit=1
+restaurado: 7b84f89fd92e6648 1c39eaadb21e4998

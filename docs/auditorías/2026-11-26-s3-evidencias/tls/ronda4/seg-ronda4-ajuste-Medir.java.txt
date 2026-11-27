@@ -1,0 +1,15 @@
+import ve.impulsatech.ahorramas.pagos.dominio.DetectorPan;
+import java.time.LocalDate;
+public class Medir {
+    public static void main(String[] a) {
+        int fp = 0, n = 0;
+        for (LocalDate d = LocalDate.of(2025, 1, 1); d.isBefore(LocalDate.of(2027, 1, 1)); d = d.plusDays(1)) {
+            for (int s = 1; s <= 300; s++) {
+                String ref = "S7B-" + d.toString().replace("-", "") + "-" + String.format("%06d", s);
+                n++;
+                if (DetectorPan.contienePan(ref)) fp++;
+            }
+        }
+        System.out.printf("refs simulador S7B-AAAAMMDD-NNNNNN: %d/%d (%.2f%%)%n", fp, n, fp * 100.0 / n);
+    }
+}

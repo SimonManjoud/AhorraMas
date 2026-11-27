@@ -1,0 +1,44 @@
+"""Controles negativos de U-31: aplica cada mutante, corre las pruebas focalizadas, restaura y verifica byte a byte."""
+import io
+import pathlib
+import shutil
+import subprocess
+import sys
+
+REPO = pathlib.Path(r"C:\dev\Fintech\backend")
+OUT = pathlib.Path(__file__).parent
+CLAVE = REPO / "src/main/java/ve/impulsatech/ahorramas/pagos/dominio/ClaveIdempotencia.java"
+SUICHE = REPO / "src/main/java/ve/impulsatech/ahorramas/pagos/adaptador/salida/externos/SuicheHttp.java"
+PRUEBAS = ("ClaveIdempotenciaTest,PagosDominioTest,SuicheHttpLiquidacionTest,PagosTdcIntegracionTest,"
+           "SuicheHttpConciliacionIntegracionTest")
+
+MUTANTES = {
+    "M-U31a-sin-gramatica-al-crear": (CLAVE, "if (!esUuidCanonico(clave)) {", "if (false && !esUuidCanonico(clave)) {"),
+    "M-U31b-sin-gramatica-en-referencia": (SUICHE, "if (referencia != null && !ClaveIdempotencia.esUuidCanonico(referencia)) {",
+                                           "if (false && referencia != null && !ClaveIdempotencia.esUuidCanonico(referencia)) {"),
+    "M-U31c-vuelve-heuristica-pan-en-referencia": (SUICHE, "if (DetectorPan.contienePan(referenciaSuiche)) {",
+                                                   "if (DetectorPan.contienePan(referencia) || DetectorPan.contienePan(referenciaSuiche)) {"),
+    "M-U31d-mayusculas-admitidas": (CLAVE, 'Pattern.compile("[0-9a-f]{8}', 'Pattern.compile("(?i)[0-9a-f]{8}'),
+}
+
+solo = sys.argv[1:] or list(MUTANTES)
+for nombre in solo:
+    archivo, a, b = MUTANTES[nombre]
+    copia = OUT / (archivo.name + ".orig")
+    shutil.copyfile(archivo, copia)
+    s = io.open(archivo, encoding="utf-8", newline="").read()
+    assert s.count(a) == 1, (nombre, a)
+    io.open(archivo, "w", encoding="utf-8", newline="").write(s.replace(a, b))
+    log = OUT / f"mutante-{nombre}.log.txt"
+    try:
+        with open(log, "w", encoding="utf-8") as f:
+            r = subprocess.run(["cmd", "/c", str(REPO / "mvnw.cmd"), "-o", "-B", "test", f"-Dtest={PRUEBAS}", "-Dsurefire.failIfNoSpecifiedTests=false"],
+                               cwd=REPO, stdout=f, stderr=subprocess.STDOUT)
+    finally:
+        shutil.copyfile(copia, archivo)
+    igual = archivo.read_bytes() == copia.read_bytes()
+    texto = log.read_text(encoding="utf-8", errors="replace")
+    fallos = [l for l in texto.splitlines() if l.startswith("[ERROR]   ") or "Tests run:" in l and "Failures" in l and "-- in" not in l]
+    print(f"{nombre}: exit={r.returncode} restaurado={igual}")
+    for l in fallos[:14]:
+        print("   ", l[:220])

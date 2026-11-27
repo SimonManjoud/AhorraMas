@@ -1,0 +1,191 @@
+# =====================================================================================
+# Ahorra+ · Integración continua (build + pruebas + evaluación de IA) — R5 del ciclo 2026-11-26-s3
+# Reproduce la verificación de CLAUDE.md §8 en un runner limpio.
+# Acciones fijadas por SHA de commit (comentario = etiqueta resuelta con `git ls-remote` el 2026-11-26).
+# =====================================================================================
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TZ: America/Caracas
+
+jobs:
+  nucleo:
+    name: Núcleo (mvnw verify · ArquitecturaTest · OE4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Permiso de ejecución de mvnw (el archivo está versionado como 100644)
+        run: chmod +x mvnw
+      - name: Build y pruebas
+        run: ./mvnw -B verify
+      - name: Reportes de pruebas y evaluación de IA
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nucleo-reportes
+          path: |
+            backend/target/surefire-reports/
+            backend/target/evaluacion-ia/
+            backend/target/spring-modulith-docs/
+          if-no-files-found: warn
+          retention-days: 30
+
+  simuladores:
+    name: Simuladores (mvnw verify)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mocks/simuladores
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Permiso de ejecución de mvnw
+        run: chmod +x mvnw
+      - name: Build y pruebas
+        run: ./mvnw -B verify
+      - name: Reportes de pruebas y evaluación de la guardia PII
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: simuladores-reportes
+          path: |
+            mocks/simuladores/target/surefire-reports/
+            mocks/simuladores/target/evaluacion-ia/
+          if-no-files-found: warn
+          retention-days: 30
+
+  app:
+    name: App Flutter (analyze + test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile/ahorra_mas_app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: "3.47.9" # misma versión que el entorno local del equipo (flutter --version, 2026-11-26)
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  evaluacion-ia:
+    name: Evaluación de IA contra el LLM simulado (R2c / R3)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: [nucleo, simuladores]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Permiso de ejecución de mvnw
+        run: chmod +x backend/mvnw mocks/simuladores/mvnw
+      - name: Empaquetar y arrancar los simuladores (puerto 8090)
+        working-directory: mocks/simuladores
+        run: |
+          ./mvnw -B -q -DskipTests package
+          nohup java -Duser.timezone=America/Caracas -jar target/simuladores-*.jar > "$RUNNER_TEMP/simuladores.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://localhost:8090/; then echo "simuladores arriba"; exit 0; fi
+            sleep 2
+          done
+          echo "Los simuladores no arrancaron"; cat "$RUNNER_TEMP/simuladores.log"; exit 1
+      - name: Evaluación viva contra el LLM simulado (falla si alguna de las dos pruebas no existe o no corre)
+        working-directory: backend
+        run: >-
+          ./mvnw -B test
+          -Dtest='EvaluacionLlmVivoTest,EvaluacionGuardrailSalidaTest'
+          -Dahorra.eval.llm-url=http://localhost:8090
+      - name: Comprobar que la evaluación produjo sus resultados (un job verde sin evaluar no vale)
+        working-directory: backend
+        run: |
+          for f in target/evaluacion-ia/llm.json target/evaluacion-ia/guardrail-salida.json; do
+            if [ ! -s "$f" ]; then echo "Falta $f: la evaluación no se ejecutó"; exit 1; fi
+            echo "ok: $f ($(wc -c < "$f") bytes)"
+          done
+      - name: Resultados de la evaluación
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evaluacion-ia
+          path: |
+            backend/target/evaluacion-ia/
+            ${{ runner.temp }}/simuladores.log
+          if-no-files-found: warn
+          retention-days: 30
+
+  # "CD" del MVP académico: en cada push a main, y solo si todo lo anterior está verde, se empaquetan los entregables
+  # ejecutables como artefactos del run. No publica imágenes, no despliega y no pide permisos ni secretos nuevos
+  # (sin autorización SUDEBAN no existe un entorno productivo al que desplegar).
+  entrega:
+    name: Entrega (artefactos ejecutables del núcleo y los simuladores)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [nucleo, simuladores, app, evaluacion-ia]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Empaquetar (las pruebas ya pasaron en los jobs de los que depende)
+        run: |
+          chmod +x backend/mvnw mocks/simuladores/mvnw
+          (cd backend && ./mvnw -B -q -DskipTests package)
+          (cd mocks/simuladores && ./mvnw -B -q -DskipTests package)
+          sha256sum backend/target/nucleo-*.jar mocks/simuladores/target/simuladores-*.jar | tee sha256-entrega.txt
+      - name: Artefactos de la entrega
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: entrega-${{ github.sha }}
+          path: |
+            backend/target/nucleo-*.jar
+            mocks/simuladores/target/simuladores-*.jar
+            sha256-entrega.txt
+          if-no-files-found: error
+          retention-days: 30

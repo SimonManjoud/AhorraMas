@@ -1,0 +1,46 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 214 files with 576 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>       5     214          Community     572                                                                
+  java             64     177          Custom          4                                                                
+  yaml             28       6                                                                                           
+  js               68       3                                                                                           
+  python          151       2                                                                                           
+  dockerfile        7       2                                                                                           
+  bash              1       2                                                                                           
+  html              1       2                                                                                           
+                                                                                                                        
+                  
+                  
+┌────────────────┐
+│ 1 Code Finding │
+└────────────────┘
+                                                                                                      
+    backend/src/main/java/ve/impulsatech/ahorramas/puntos/adaptador/entrada/eventos/OyentesPuntos.java
+   ❯❯❱ semgrep.ahorra-r01-dinero-en-punto-flotante
+          ❰❰ Blocking ❱❱
+          R-01: un monto, tasa o porcentaje (sufijo Cts, Pb, X10000 o X100; también en constantes _CTS/_PB…)
+          usa punto flotante: se declara double/float, se calcula con un literal decimal o se convierte a   
+          double/float. El dinero va en céntimos long/int, la tasa en valorBsX10000 y los porcentajes en    
+          puntos básicos, con aritmética entera y redondeo HALF_UP.                                         
+                                                                                                            
+           36┆ "Bono de racha x" + (e.multiplicadorX100() / 100.0), "aporte:" + e.idAporte() + ":racha");
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 1 (1 blocking)
+ • Rules run: 324
+ • Targets scanned: 214
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 324 rules on 214 files: 1 finding.

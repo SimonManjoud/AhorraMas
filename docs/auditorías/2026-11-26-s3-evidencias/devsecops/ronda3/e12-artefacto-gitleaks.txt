@@ -1,0 +1,10 @@
+E-12 · 2026-11-27T12:33:20-0400 · ronda 3 sha256 5439cfe6d076a9f1… · ronda 2 sha256 a0725da4eda7c609…
+[R3-secreto] yaml=devsecops.yml gitleaks_rc=1 → paso exit=1 · path:'target/devsecops/*.sarif' · copias del árbol en disco=0 · árbol en el artefacto=no (esperado no) · PASA
+     subiría: target/devsecops/gitleaks-arbol.sarif 
+[R3-error] yaml=devsecops.yml gitleaks_rc=2 → paso exit=2 · path:'target/devsecops/*.sarif' · copias del árbol en disco=0 · árbol en el artefacto=no (esperado no) · PASA
+     subiría: target/devsecops/gitleaks-arbol.sarif 
+[R3-limpio] yaml=devsecops.yml gitleaks_rc=0 → paso exit=0 · path:'target/devsecops/*.sarif' · copias del árbol en disco=0 · árbol en el artefacto=no (esperado no) · PASA
+     subiría: target/devsecops/gitleaks-arbol.sarif 
+[R2-secreto] yaml=devsecops.yml gitleaks_rc=1 → paso exit=1 · path:'target/devsecops/' · copias del árbol en disco=1 · árbol en el artefacto=si (esperado si) · PASA
+     subiría: target/devsecops/arbol/.gitleaks.toml target/devsecops/arbol/cfg/app.yml target/devsecops/gitleaks-arbol.sarif 
+Casos que no pasan: 0

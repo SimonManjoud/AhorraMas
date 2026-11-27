@@ -212,12 +212,12 @@ void main() {
           "explicacion": "Texto redactado por el LLM con datos seudonimizados...",
           "distribucion": [{"instrumento": "USD", "porcentajePb": 6000, "nivelRiesgo": "bajo"}],
           "reglaSugerida": {"tipo": "pct_ingreso", "porcentajePb": 1000},
-          "versionModelo": "reglas-1.2 / modelo-0.3",
+          "versionModelo": "reglas-1.2 / sim-llm-1.0",
           "disclaimer": "Recomendación orientativa..."}}'''));
     expect(e.perfilResultante, 'conservador');
     expect(e.recomendacion.distribucion.single.porcentajePb, 6000);
     expect(e.recomendacion.reglaSugerida!.tipo, TipoRegla.pctIngreso);
-    expect(e.recomendacion.versionModelo, 'reglas-1.2 / modelo-0.3');
+    expect(e.recomendacion.versionModelo, 'reglas-1.2 / sim-llm-1.0');
   });
 
   test('error {codigo, mensaje, detalles}', () {
