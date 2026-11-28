@@ -85,7 +85,9 @@ class _MetaDetalleScreenState extends ConsumerState<MetaDetalleScreen> {
     );
     if (monto == null || !mounted) return;
     final tasa = ref.read(tasaHoyProvider).value;
-    final enBs = Equivalencia.bsDeUsd(monto, tasa?.valorBsX10000);
+    // El «≈ Bs» de la hoja PIN y del mensaje lleva su tasa y su fecha (Dos Monedas, R-07; E-16),
+    // igual que el pago TDC. Sin tasa, el texto es el de la base (solo USD).
+    final enBs = Equivalencia.bsDeUsd(monto, tasa?.valorBsX10000, fechaTasa: tasa?.fecha, rotular: true);
     final montoDual = enBs == null ? Dinero.usd(monto) : '${Dinero.usd(monto)} ($enBs)';
     final stepUp = await solicitarStepUp(context, motivo: 'Retirar $montoDual de «${meta.nombre}».');
     if (stepUp == null) return;
@@ -214,9 +216,15 @@ class _MetaDetalleScreenState extends ConsumerState<MetaDetalleScreen> {
                         alApartar: () => _aportar(m.cuotaHoy!.faltanteHoyUsdCts, 'cuota_del_dia'),
                       ),
                       const SizedBox(height: 12),
-                      _SelectorCuenta(
-                        seleccion: _idCuentaOrigen,
-                        alCambiar: (id) => setState(() => _idCuentaOrigen = id),
+                      // Nodo semántico propio (H-18/H4-01): sin él, el selector absorbía los textos de la
+                      // Ruta y el lector lo anunciaba como «Pendiente, Hoy toca…». Así vuelve a llamarse
+                      // «Cuenta de origen del apartado», como en b36bd99. El toque no cambia.
+                      Semantics(
+                        container: true,
+                        child: _SelectorCuenta(
+                          seleccion: _idCuentaOrigen,
+                          alCambiar: (id) => setState(() => _idCuentaOrigen = id),
+                        ),
                       ),
                     ],
                   ),
@@ -282,7 +290,6 @@ class _Encabezado extends StatelessWidget {
     final c = AhorraColores.of(context);
     final t = Theme.of(context).textTheme;
     final tasa = meta.cuotaHoy?.tasaValorBsX10000;
-    final fechaTasa = meta.cuotaHoy?.fecha;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -290,7 +297,7 @@ class _Encabezado extends StatelessWidget {
         // aprietan (con texto grande, "de $300,00" ya no se parte en columna).
         Text(Dinero.usd(meta.acumuladoUsdCts), style: t.displaySmall),
         const SizedBox(height: 2),
-        // El objetivo con su par en Bs a la tasa de la cuota (rotulada con su fecha más abajo).
+        // El objetivo con su par en Bs a la tasa fijada para la cuota (rotulada más abajo).
         // Sin cuota no hay tasa: se queda solo en USD y no se inventa ningún Bs.
         Text(
           'de ${Dinero.usd(meta.montoObjetivoUsdCts)}'
@@ -302,10 +309,15 @@ class _Encabezado extends StatelessWidget {
         const SizedBox(height: 10),
         TiraProgreso(fraccion: Dinero.fraccionPb(meta.progresoPb)),
         const SizedBox(height: 8),
+        // `cuotaHoy.fecha` es el inicio del periodo de la cuota, no la fecha de la tasa (R-07, mismo
+        // criterio que E-4 en el Cofre): la tasa se identifica por su origen y no lleva fecha entre
+        // paréntesis. La fecha del periodo la muestra la tarjeta de la Ruta («Cuota del …»). El valor
+        // y «Bs/USD» van unidos por un espacio duro: si la línea no cabe, la tasa baja entera.
         if (tasa != null)
           Text(
-              '≈ ${Dinero.bs(Dinero.usdABs(meta.acumuladoUsdCts, tasa))} a tasa BCV ${Dinero.tasa(tasa)}'
-              '${fechaTasa == null ? '' : ' (${Fechas.libreta(fechaTasa)})'}',
+              '≈ ${Dinero.bs(Dinero.usdABs(meta.acumuladoUsdCts, tasa))} a tasa BCV fijada para la cuota '
+              '(${Dinero.tasa(tasa).replaceAll(' ', '\u00A0')})',
+              key: const ValueKey('meta-acumulado-bs'),
               style: t.bodySmall?.copyWith(color: c.tintaGris)),
         Text('Meta: ${Fechas.larga(meta.fechaObjetivo)}', style: t.bodySmall?.copyWith(color: c.tintaGris)),
       ],

@@ -4,6 +4,7 @@ library;
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:ahorra_mas_app/app/app.dart';
 import 'package:ahorra_mas_app/core/config/app_config.dart';
 import 'package:ahorra_mas_app/core/di/providers.dart';
 import 'package:ahorra_mas_app/core/storage/almacen_seguro.dart';
@@ -11,8 +12,15 @@ import 'package:ahorra_mas_app/core/theme/app_theme.dart';
 import 'package:ahorra_mas_app/core/widgets/libreta.dart';
 import 'package:ahorra_mas_app/fake/fake_api.dart';
 import 'package:ahorra_mas_app/features/auth/domain/auth_models.dart';
+import 'package:ahorra_mas_app/features/cofre/domain/cofre_models.dart';
+import 'package:ahorra_mas_app/features/cofre/presentation/cofre_providers.dart';
+import 'package:ahorra_mas_app/features/consolidacion/domain/consolidacion_models.dart';
+import 'package:ahorra_mas_app/features/consolidacion/presentation/consolidacion_providers.dart';
 import 'package:ahorra_mas_app/features/pagos/domain/pagos_models.dart';
+import 'package:ahorra_mas_app/features/pagos/presentation/pagos_providers.dart';
 import 'package:ahorra_mas_app/features/pagos/presentation/resultado_pago.dart';
+import 'package:ahorra_mas_app/features/puntos/domain/puntos.dart';
+import 'package:ahorra_mas_app/features/puntos/presentation/puntos_providers.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -351,6 +359,47 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
     await tester.pumpAndSettle();
     await capturar(tester, '22-meta-pausada-sellada-texto130');
+  });
+
+  // Ronda 3 (UI-14 / H-09 y H-10): estados vacíos sin acción propia y asiento sin Bs del ledger.
+  // Los providers se sobrescriben solo para fabricar el escenario; la app no cambia.
+  testWidgets('libreta r3: estados vacíos y asiento sin Bs histórico (claro)', (tester) async {
+    configurarVista(tester);
+    final fake = _fake();
+    await tester.pumpWidget(ProviderScope(
+      retry: (_, _) => null,
+      overrides: [
+        appConfigProvider.overrideWithValue(const AppConfig(apiBaseUrl: 'http://test/api/v1', fakeApi: true)),
+        fakeApiProvider.overrideWithValue(fake),
+        almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+        tarjetasProvider.overrideWith((ref) async => const <Tarjeta>[]),
+        consentimientosProvider.overrideWith((ref) async => const <Consentimiento>[]),
+        movimientosPuntosProvider.overrideWith((ref) async => const <MovimientoPuntos>[]),
+        canjesProvider.overrideWith((ref) async => const <Canje>[]),
+        aportesProvider.overrideWith((ref, id) async => [
+              Aporte(idAporte: 9001, fechaHora: DateTime(2026, 10, 15, 9), tipo: 'aporte', origen: 'manual', montoUsdCts: 1000, montoBsCts: null),
+              Aporte(idAporte: 9002, fechaHora: DateTime(2026, 10, 1, 9), tipo: 'aporte', origen: 'cuota_del_dia', montoUsdCts: 1000, montoBsCts: 300000),
+            ]),
+      ],
+      child: const AhorraApp(),
+    ));
+    await tester.pumpAndSettle();
+    await _cedula(tester);
+    await _pin(tester);
+    await _tocar(tester, find.text('Gestionar vínculos'));
+    await capturar(tester, '24-vinculos-vacio-claro');
+    await _volver(tester);
+    await _irA(tester, 'Pagar');
+    await capturar(tester, '25-pagar-vacio-claro');
+    await _irA(tester, 'Puntos');
+    await capturar(tester, '26-puntos-vacio-claro');
+    await _tocar(tester, find.widgetWithText(Tab, 'Mis canjes'));
+    await capturar(tester, '27-puntos-canjes-vacio-claro');
+    await _irA(tester, 'Cofre');
+    await tester.scrollUntilVisible(find.text('Asientos del cofre'), 200);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -260));
+    await tester.pumpAndSettle();
+    await capturar(tester, '28-asientos-sin-bs-claro');
   });
 }
 

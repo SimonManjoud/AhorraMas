@@ -29,10 +29,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.modulith.events.core.EventSerializer;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.cfg.JsonNodeFeature;
 import tools.jackson.databind.json.JsonMapper;
 import ve.impulsatech.ahorramas.cofre.api.EventosCofre;
 import ve.impulsatech.ahorramas.consolidacion.api.EventosConsolidacion;
@@ -220,15 +221,16 @@ class SinPanIntegracionTest extends PruebaIntegracion {
 
     /**
      * Lector JSON PROPIO del barrido (Jackson 3, el mismo stack que main), en modo estricto y sin fiarse de los valores por defecto:
-     * clave duplicada y tokens sobrantes son error (entonces se barre el texto crudo); los números se leen como
-     * {@code BigInteger}/{@code BigDecimal} sin quitar ceros, para conservar todos los dígitos del literal.
+     * clave duplicada y tokens sobrantes son error (entonces se barre el texto crudo).
+     *
+     * <p>Ronda 4 (H-05): el árbol que produce este lector solo se usa para VALIDAR la carga (estricta, raíz objeto). El barrido no
+     * mira los valores numéricos del árbol: un {@code BigDecimal} no conserva el literal ({@code 0.00000000000} se vuelve
+     * {@code 0E-11} y pierde 11 ceros que, junto al número anterior de un arreglo, podían completar una ventana de 16 dígitos). Los
+     * dígitos se toman del TEXTO LITERAL de cada token ({@link JsonParser#getString()}, ver {@link #tokensTienenFormaDePan}).
      */
     static final JsonMapper JSON_ESTRICTO = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-            .enable(DeserializationFeature.USE_BIG_INTEGER_FOR_INTS)
-            .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
-            .disable(JsonNodeFeature.STRIP_TRAILING_BIGDECIMAL_ZEROES)
             .build();
 
     /**
@@ -237,18 +239,26 @@ class SinPanIntegracionTest extends PruebaIntegracion {
      * <ol>
      *   <li>Si el texto no parsea con {@link #JSON_ESTRICTO} (incluye clave duplicada o basura al final) o la raíz no es un objeto,
      *       se barre el texto crudo con {@link #tieneFormaDePan}, sin ninguna exclusión (lado seguro).</li>
-     *   <li>Si parsea, se barre el árbol completo: cada nombre de propiedad (a cualquier profundidad), cada valor de texto y cada
-     *       número (con todos los dígitos de su literal) pasan por {@link #tieneFormaDePan}. En un arreglo, los números consecutivos
-     *       se barren además unidos por coma, como los vería el barrido sobre el texto crudo (entre dos tokens JSON solo la coma y el
-     *       espacio son separadores, y solo dos números seguidos de un arreglo quedan unidos así).</li>
+     *   <li>Si parsea, se barren TODOS sus tokens ({@link #tokensTienenFormaDePan}): cada nombre de propiedad (a cualquier
+     *       profundidad), cada valor de texto y cada número pasan por {@link #tieneFormaDePan}. Un número se barre por su TEXTO
+     *       LITERAL tal como está en la carga ({@code 0.00000000000}, {@code 1e-4002}), nunca por su valor (ronda 4, H-05). En un
+     *       arreglo, los literales numéricos consecutivos se barren además unidos por coma, como los vería el barrido sobre el texto
+     *       crudo (entre dos tokens JSON solo la coma y el espacio son separadores, y solo dos números seguidos de un arreglo quedan
+     *       unidos así).</li>
      *   <li>Única exclusión: una propiedad de PROFUNDIDAD 1 cuyo nombre está en {@code CAMPOS_TEMPORALES} para ese
      *       {@code event_type} y cuyo valor es texto que parsea ENTERO con {@link DateTimeFormatter#ISO_OFFSET_DATE_TIME}. Un tipo de
      *       evento desconocido no tiene campos en la lista y se barre entero; el mismo nombre en otro tipo, anidado o con un valor que
      *       no es fecha-hora, se barre.</li>
      * </ol>
-     * Residual (C-15): el valor de esos 3 campos tipados no se barre. Su capacidad máxima es la ventana
-     * {@code SS|fracción de 9|HH} = 13 dígitos con desfase negativo; {@code MovimientoRegistrado.fechaHora} la elige el banco
-     * ({@code MovimientoExterno.fechaHora}). Ningún PAN de 15 a 19 dígitos cabe ahí.
+     * Residual (C-15, precisado en la ronda 4 por H-07): el valor de esos 3 campos tipados no se barre. El límite de 13 dígitos es
+     * el de la SERIALIZACIÓN CANÓNICA que escribe el outbox para los records actuales (Spring Modulith + el {@code JsonMapper} de la
+     * aplicación, ISO-8601): (a) con año de 4 dígitos, la ventana más larga es {@code SS|fracción de 9|HH} = 13 dígitos con desfase
+     * negativo; (b) con año extendido ({@code +411111111-11-19T00:00:00-04:00}), el tramo de la fecha {@code AAAAAAAAA|MM|DD} llega
+     * también a 13 (el año ISO canónico tiene a lo sumo 9 dígitos y el signo corta el tramo). El filtro de esta prueba
+     * ({@link #esFechaHoraIsoConZona}) acepta además formas NO canónicas que el serializador nunca escribe, como un año con cero
+     * inicial de 10 dígitos ({@code +0411111111-…}: 14 dígitos en el tramo); quedan fijadas como residual en
+     * {@code elResidualTemporalDelOutboxSeLimitaALaSerializacionCanonica}. {@code MovimientoRegistrado.fechaHora} la elige el banco
+     * ({@code MovimientoExterno.fechaHora}). Ningún PAN de 15 a 19 dígitos cabe en una serialización canónica.
      */
     static boolean eventoTieneFormaDePan(String tipoEvento, String json) {
         if (json == null) {
@@ -264,16 +274,61 @@ class SinPanIntegracionTest extends PruebaIntegracion {
             return tieneFormaDePan(json);
         }
         Set<String> temporales = tipoEvento == null ? Set.of() : CAMPOS_TEMPORALES.getOrDefault(tipoEvento, Set.of());
-        for (Map.Entry<String, JsonNode> p : raiz.properties()) {
-            if (tieneFormaDePan(p.getKey())) {
-                return true;
+        // ronda 4 (H-05): validado el árbol, el barrido recorre los TOKENS de la misma carga para tener el literal de cada número
+        try (JsonParser p = JSON_ESTRICTO.createParser(json)) {
+            return tokensTienenFormaDePan(p, temporales);
+        } catch (JacksonException e) {
+            return tieneFormaDePan(json);   // no ocurre (la carga ya parseó en modo estricto); lado seguro igual
+        }
+    }
+
+    /**
+     * Ronda 4 (H-05): barre una carga JSON ya validada token por token (ver {@link #eventoTieneFormaDePan}). Cada nombre de
+     * propiedad, texto y número pasa por {@link #tieneFormaDePan}; el número, por su TEXTO LITERAL ({@link JsonParser#getString()}
+     * devuelve el número tal como está escrito en la carga). En un arreglo, los literales numéricos consecutivos se barren también
+     * unidos por coma; cualquier otro elemento (texto, objeto, arreglo, {@code true}/{@code false}/{@code null}) o el fin del
+     * arreglo corta esa unión. Única exclusión: la propiedad de PROFUNDIDAD 1 cuyo nombre está en {@code temporales} y cuyo valor es
+     * un texto que es ENTERO una fecha-hora ISO con zona.
+     */
+    static boolean tokensTienenFormaDePan(JsonParser p, Set<String> temporales) {
+        // por cada contenedor abierto: null si es un objeto; si es un arreglo, el texto de sus números seguidos (unidos por coma)
+        List<StringBuilder> abiertos = new ArrayList<>();
+        JsonToken t;
+        while ((t = p.nextToken()) != null) {
+            if (t == JsonToken.PROPERTY_NAME) {
+                String nombre = p.currentName();
+                if (tieneFormaDePan(nombre)) {
+                    return true;
+                }
+                if (abiertos.size() != 1 || !temporales.contains(nombre)) {
+                    continue;
+                }
+                t = p.nextToken();   // valor de un campo temporal tipado a profundidad 1
+                if (t == JsonToken.VALUE_STRING && esFechaHoraIsoConZona(p.getString())) {
+                    continue;
+                }
             }
-            JsonNode v = p.getValue();
-            if (temporales.contains(p.getKey()) && v.isString() && esFechaHoraIsoConZona(v.stringValue())) {
-                continue;
+            StringBuilder numerosSeguidos = t == JsonToken.END_OBJECT || abiertos.isEmpty() ? null : abiertos.getLast();
+            if (numerosSeguidos != null) {   // un elemento de un arreglo, o su cierre
+                if (t == JsonToken.VALUE_NUMBER_INT || t == JsonToken.VALUE_NUMBER_FLOAT) {
+                    numerosSeguidos.append(numerosSeguidos.isEmpty() ? "" : ",").append(p.getString());
+                    continue;
+                }
+                if (tieneFormaDePan(numerosSeguidos.toString())) {
+                    return true;
+                }
+                numerosSeguidos.setLength(0);
             }
-            if (nodoTieneFormaDePan(v)) {
-                return true;
+            switch (t) {
+                case START_OBJECT -> abiertos.add(null);
+                case START_ARRAY -> abiertos.add(new StringBuilder());
+                case END_OBJECT, END_ARRAY -> abiertos.removeLast();
+                case VALUE_STRING, VALUE_NUMBER_INT, VALUE_NUMBER_FLOAT -> {
+                    if (tieneFormaDePan(p.getString())) {
+                        return true;
+                    }
+                }
+                default -> { }   // true, false y null no llevan dígitos
             }
         }
         return false;
@@ -287,39 +342,6 @@ class SinPanIntegracionTest extends PruebaIntegracion {
         } catch (DateTimeParseException e) {
             return false;
         }
-    }
-
-    /** Barre un nodo JSON decodificado sin ninguna exclusión (ver {@link #eventoTieneFormaDePan}). */
-    static boolean nodoTieneFormaDePan(JsonNode n) {
-        if (n.isObject()) {
-            for (Map.Entry<String, JsonNode> p : n.properties()) {
-                if (tieneFormaDePan(p.getKey()) || nodoTieneFormaDePan(p.getValue())) {
-                    return true;
-                }
-            }
-            return false;
-        }
-        if (n.isArray()) {
-            StringBuilder numerosSeguidos = new StringBuilder();
-            for (JsonNode e : n.values()) {
-                if (e.isNumber()) {
-                    numerosSeguidos.append(numerosSeguidos.isEmpty() ? "" : ",").append(e.numberValue());
-                    continue;
-                }
-                if (tieneFormaDePan(numerosSeguidos.toString()) || nodoTieneFormaDePan(e)) {
-                    return true;
-                }
-                numerosSeguidos.setLength(0);
-            }
-            return tieneFormaDePan(numerosSeguidos.toString());
-        }
-        if (n.isString()) {
-            return tieneFormaDePan(n.stringValue());
-        }
-        if (n.isNumber()) {
-            return tieneFormaDePan(n.numberValue().toString());
-        }
-        return false;   // true, false y null no llevan dígitos
     }
 
     /**
@@ -904,6 +926,59 @@ class SinPanIntegracionTest extends PruebaIntegracion {
         assertThat(tieneFormaDePan(casos.get("T12c"))).as("T12c: el crudo sí lo ve").isTrue();
     }
 
+    /** Ronda 4 (H-05): cargas del outbox cuyos dígitos solo están completos en el LITERAL de los números (Codex, ronda 3). */
+    static final List<String> NUMEROS_POR_SU_LITERAL = List.of("{\"a\":[4002,0.00000000000]}", "{\"a\":[1e-4002,0.00000000000]}");
+
+    /**
+     * Ronda 4 (H-05, Codex ronda 3): el barrido del outbox toma los dígitos del TEXTO LITERAL de cada número, también al unir los
+     * números seguidos de un arreglo. En {@code [4002,0.00000000000]} el tramo crudo {@code 4002,0.00000000000} contiene
+     * {@code 4002000000000000} (16 dígitos, Luhn válido); con el valor del árbol ({@code BigDecimal} → {@code 0E-11}) la ronda 3 barría
+     * {@code 4002,0E-11} y lo perdía. b36bd99 (barrido crudo) lo detectaba: es la paridad que se restituye.
+     */
+    @Test
+    void elBarridoDelOutboxTomaLosDigitosDelLiteralDeCadaNumero() {
+        assertThat(pasaLuhn("4002000000000000")).as("precondición: la secuencia del literal pasa Luhn").isTrue();
+        assertThat(new java.math.BigDecimal("0.00000000000").toString()).as("el valor pierde el literal").isEqualTo("0E-11");
+        for (String x : NUMEROS_POR_SU_LITERAL) {
+            assertThat(tieneFormaDePan(x)).as("crudo (como b36bd99) · %s", x).isTrue();
+            assertThat(eventoTieneFormaDePan(MOVIMIENTO, x)).as("outbox · MovimientoRegistrado · %s", x).isTrue();
+            assertThat(eventoTieneFormaDePan(null, x)).as("outbox · sin tipo · %s", x).isTrue();
+        }
+        // el literal también cuenta fuera de un arreglo y con exponente; y la unión se corta con cualquier elemento que no es número
+        assertThat(eventoTieneFormaDePan(MOVIMIENTO, "{\"a\":4002.000000000000}")).isTrue();
+        assertThat(eventoTieneFormaDePan(MOVIMIENTO, "{\"a\":4111111111111111e0}")).isTrue();
+        assertThat(eventoTieneFormaDePan(MOVIMIENTO, "{\"a\":[[4002],0.00000000000]}")).as("el ']' corta el tramo, como en el crudo")
+                .isEqualTo(tieneFormaDePan("{\"a\":[[4002],0.00000000000]}")).isFalse();
+        assertThat(eventoTieneFormaDePan(MOVIMIENTO, "{\"a\":[4002,null,0.00000000000]}")).as("'null' corta el tramo, como en el crudo")
+                .isEqualTo(tieneFormaDePan("{\"a\":[4002,null,0.00000000000]}")).isFalse();
+        // controles de Codex: el escalar 4002e12 no tiene la secuencia en su literal (la 'e' corta el tramo) ni en el crudo
+        assertThat(eventoTieneFormaDePan(MOVIMIENTO, "{\"a\":4002e12}")).isFalse();
+        assertThat(tieneFormaDePan("{\"a\":4002e12}")).isFalse();
+        assertThat(eventoTieneFormaDePan(MOVIMIENTO, "{\"a\":[4002,0E-11]}")).as("literal 0E-11: no hay 11 ceros que barrer").isFalse();
+    }
+
+    /**
+     * Ronda 4 (H-07 de Codex, C-15): el residual temporal se limita a lo que escribe el serializador real. Con año extendido, la
+     * serialización canónica de un {@code OffsetDateTime} lleva a lo sumo 13 dígitos en el tramo de la fecha (se excluye: residual
+     * declarado); la variante con cero inicial (14 dígitos) la acepta el filtro de la prueba pero el serializador nunca la escribe.
+     */
+    @Test
+    void elResidualTemporalDelOutboxSeLimitaALaSerializacionCanonica() {
+        OffsetDateTime anioExtendido = OffsetDateTime.of(411_111_111, 11, 19, 0, 0, 0, 0, java.time.ZoneOffset.ofHours(-4));
+        String canonico = eventoLegitimo(MOVIMIENTO, anioExtendido.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+        assertThat(canonico).as("serialización canónica del año extendido").contains("\"fechaHora\":\"+411111111-11-19T00:00:00-04:00\"");
+        assertThat(pasaLuhn("4111111111119")).as("tramo de 13 dígitos AAAAAAAAA|MM|DD").isTrue();
+        assertThat(tieneFormaDePan(canonico)).as("crudo: el tramo de 13 pasa Luhn").isTrue();
+        assertThat(eventoTieneFormaDePan(MOVIMIENTO, canonico)).as("residual C-15 (13 dígitos, serialización canónica)").isFalse();
+        String noCanonico = canonico.replace("+411111111-", "+0411111111-");
+        assertThat(pasaLuhn("04111111111119")).as("tramo de 14 dígitos de la forma no canónica").isTrue();
+        assertThat(tieneFormaDePan(noCanonico)).isTrue();
+        assertThat(eventoTieneFormaDePan(MOVIMIENTO, noCanonico)).as("residual fijado: forma no canónica que el outbox no escribe").isFalse();
+        assertThat(serializar(new EventosConsolidacion.MovimientoRegistrado(7, 11, 3, "credito", "ingreso", 1_500_000, "VES",
+                OffsetDateTime.parse("+0411111111-11-19T00:00:00-04:00"), "x"))).as("el serializador normaliza el año")
+                .contains("+411111111-11-19T00:00:00-04:00").doesNotContain("+0411111111");
+    }
+
     /**
      * Ronda 3 (C-10, E-5.6): {@link #CAMPOS_TEMPORALES} es IGUAL a los componentes de fecha-hora de los records de eventos, por
      * reflexión. No consulta la BD. Si alguien agrega un campo temporal a un evento, esta prueba falla y obliga a decidir a mano.
@@ -985,6 +1060,17 @@ class SinPanIntegracionTest extends PruebaIntegracion {
             return barrer();
         });
         assertThat(nuevos(conF1, antes)).as("F1 en el outbox (%s): campo temporal tipado", filaTemporal[2]).isEmpty();
+        // ronda 4 (H-05): las cargas cuyos dígitos solo están en el literal de los números, por el camino real de barrer()
+        for (String literal : NUMEROS_POR_SU_LITERAL) {
+            Set<Hallazgo> conLiteral = tx.execute(estado -> {
+                estado.setRollbackOnly();
+                assertThat(jdbc.sql("UPDATE public.event_publication SET serialized_event = :s WHERE id = CAST(:id AS uuid)")
+                        .param("s", literal).param("id", filaTemporal[0]).update()).isEqualTo(1);
+                return barrer();
+            });
+            assertThat(nuevos(conLiteral, antes)).as("H-05 en el outbox (%s): %s", filaTemporal[2], literal)
+                    .containsExactly(new Hallazgo(COLUMNA_OUTBOX, literal));
+        }
         assertThat(eventoDelOutbox(filaTemporal[0])).as("revertido: la fila del tipo temporal").isEqualTo(filaTemporal[1]);
         // 2026-11-27-ci: "revertido" se mide contra el estado previo (por valor) y en las filas tocadas, no como "el barrido global
         // vacío": así no depende de lo que otras clases dejaron antes en la BD compartida

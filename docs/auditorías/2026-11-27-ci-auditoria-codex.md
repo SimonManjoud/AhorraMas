@@ -224,3 +224,60 @@ La falta de una ejecución propia reduce la confianza sobre la integración y el
 
 1. Cerrar H-05 con el barrido de los literales numéricos originales y verificar ambos arreglos contra la base y la corrección. Alinear la afirmación sobre conservación de dígitos en `-cambios.md` con el comportamiento entregado.
 2. Repetir F1/F2, T1–T13, paridad, rollback del outbox y la contraprueba de limpieza de E-17. Presentar evidencia de la suite del núcleo en Linux, incluido el orden de CI, para reauditoría.
+
+
+# Ronda 4
+
+**28 de noviembre de 2026 · Veredicto: APROBADO CON OBSERVACIONES**
+
+H-05 queda cerrado para los dos literales numéricos que la ronda 3 perdía. H-07/C-15 queda cerrado por precisión documental y prueba de serialización. H-06 sigue como observación informativa. El veredicto corresponde al paquete CI, según M-02 y la separación acordada en CI-03.
+
+## Alcance y contexto leído
+
+- Rama `s3-entrega`, HEAD `34a940c`, con el diff de trabajo de `backend/src/test/java/ve/impulsatech/ahorramas/SinPanIntegracionTest.java`, `docs/arquitectura.md:193` y `2026-11-27-ci-cambios.md` §§6, 9 y 10. Bases comparadas: `b36bd99` y `869e586`.
+- `AGENTS.md` §§0–5, `CLAUDE.md` §4, README en HEAD, `PRODUCT.md`, `DESIGN.md`, arquitectura R-02, R-10, R-19, R-23 y R-O, y los dos contratos vigentes. Consulté los pasajes de seguridad y conciliación del concepto, C4, OpenAPI y plan de certificación, incluido CP-SEG-05.
+- Rondas 1–3 de este informe, cierre de CI, entrega de ronda 4, logs de CI propios de la mesa y decisiones CI-03 y M-02. La ronda se revisó sobre el mismo árbol que R-02 texto externo, con veredictos independientes.
+
+## Evidencia ejecutada
+
+| Comando | Resultado observado |
+|---|---|
+| `git rev-parse --short HEAD`, `git status --short --branch`, `git diff HEAD` acotado y `git diff --check HEAD` sobre las rutas auditadas | Rama y base confirmadas. El chequeo de whitespace terminó con código 0. El diff de esta ronda cambia el oráculo de prueba y su documentación. |
+| `python -I -B -` por entrada estándar, invocando `jshell --no-startup --feedback silent --class-path <clases y JAR locales> -` | Java 21.0.8, Jackson 3.1.7 y `JacksonEventSerializer` real de Spring Modulith 2.1.2 con un `JsonMapper` local. Se ejecutaron seis métodos del test fuente, incluidos F1–F2, T1–T13, la regresión de nanosegundos, ambos literales, C-15 y la paridad por reflexión. Pasaron además 79 comparaciones. Para cada literal el resultado fue `b36bd99=true`, ronda 3 `false`, ronda 4 `true`. |
+| Mismo comando de JShell con los métodos de `ArquitecturaTest` que operan sobre bytecode | Pasaron `ApplicationModules.verify()` y las cuatro reglas de ArchUnit sobre las clases compiladas disponibles en `backend/target/classes`. |
+
+**Evidencia de la mesa leída.** `mvnw.cmd -B verify` en Windows y `./mvnw -B verify` en Linux, con orden por defecto e inverso, registran cada uno 294 pruebas, 0 fallas, 0 errores y 1 omitida, con `SinPanIntegracionTest` 21/0/0/0, `ArquitecturaTest` 6/0/0/0 y OE4 1/0/0/0. `contrapruebas-r4.txt:20` y `:43`–`:45` muestran que M-H05 hace fallar tanto la regresión unitaria como el control transaccional. La sonda E-17 registra 0 filas con la referencia de prueba y 1 limpiada con la corrección, frente a 1 y 0 cuando se retira la limpieza por valor (`:61`, `:78`). Evidencias en `2026-11-27-ci-evidencias/*-r4.txt`.
+
+**NO EJECUTADO por Codex.** `cd backend && mvnw.cmd -B verify`, sus variantes Linux, `cd mocks/simuladores && mvnw.cmd -B verify`, las contrapruebas con PostgreSQL y la generación de documentación de módulos requieren escribir en destinos adicionales. E2E, Flutter y GitHub Actions quedan sin ejecución propia por el alcance y las restricciones de escritura y arranque. La confianza es directa para el diferencial del oráculo y menor para la suite completa y el runner remoto.
+
+## Hallazgos
+
+Las referencias abreviadas a `SinPanIntegracionTest.java` corresponden a `backend/src/test/java/ve/impulsatech/ahorramas/SinPanIntegracionTest.java`.
+
+| ID | Severidad | Estado | Evidencia y regla |
+|---|---|---|---|
+| H-05 | ALTO histórico | Cerrado | `SinPanIntegracionTest.java:266`, `:293`, `:312`, `:939`, `:1064`–`:1074` · R-02, CP-SEG-05, E-5.3 |
+| H-06 / C-14 | INFO | Residual preexistente | `SinPanIntegracionTest.java:269`–`:275`, `:915` · R-02, C-14 |
+| H-07 / C-15 | INFO | Cerrado documentalmente | `SinPanIntegracionTest.java:253`–`:260`, `:966`–`:981`, `docs/arquitectura.md:193`, `2026-11-27-ci-cambios.md` §§6 y 10.2 |
+
+### H-05 · Cierre verificado
+
+El árbol valida la raíz objeto, duplicados y tokens sobrantes. El recorrido posterior usa `JsonParser.getString()` para conservar el literal, y evalúa las rachas numéricas contiguas de cada arreglo al encontrar otro tipo de token o al cerrar el arreglo. Se fijó Luhn para la secuencia sintética de 16 dígitos y se reprodujeron `[4002,0.00000000000]` y `[1e-4002,0.00000000000]` como valores de una propiedad. El escalar `4002e12`, la variante `[4002,0E-11]` y los cortes con `null` o un arreglo anidado conservan el resultado esperado.
+
+El control transaccional cambia una fila identificada por UUID, exige un único `Hallazgo` con columna y carga exactas para cada literal y comprueba el valor original tras el rollback. Conservar ambas regresiones y el control de sensibilidad M-H05.
+
+### H-06 · Caída al texto crudo
+
+Una carga inválida o de raíz distinta de objeto conserva el límite de la ronda anterior. Reproduje que un mismo fixture con separadores escapados como Unicode se detecta en un objeto válido y se omite al caer al texto crudo tras un duplicado, un sufijo inválido o una raíz de tipo cadena. Los productores actuales serializan records como objetos. Mantener el residual documentado y añadir un control de producción de cargas válidas si aparece un escritor distinto del serializador de Modulith.
+
+### H-07/C-15 · Precisión verificada
+
+Las tres referencias acotan la ventana de 13 dígitos a la serialización canónica de los tres campos `OffsetDateTime` y describen tanto segundos, fracción y hora del desfase como año extendido, mes y día. El test fija el año canónico de nueve dígitos, la entrada sintética de diez dígitos con cero inicial que parsea y la normalización al serializarla con Modulith. Conservar ambas variantes junto al caso original de nanosegundos.
+
+## Lo que se mantiene verificado
+
+Los PAN sintéticos junto a ambos extremos de una fecha, la comilla escapada, las claves y los campos anidados se detectaron. La excepción se mantiene por tipo de evento y profundidad. El `finally` de E-17 sigue limpiando por referencia aun si `idPago` queda sin asignar. H-01/C-10 y C-11 permanecen cerrados. El H-02 histórico de ingreso de texto se evalúa en el informe de R-02.
+
+## Condiciones de cierre
+
+Cumplidas para la ronda 4 de CI. H-06 queda registrado como INFO. Las corridas remotas posteriores al push quedan pendientes de evidencia.

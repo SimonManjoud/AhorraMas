@@ -2,8 +2,9 @@
 
 > Auditor externo (Codex): no leas auditoria-claude.md antes de emitir tu veredicto.
 
-**Estado:** ronda 3 (Fase E) entregada → `EN_DOBLE_AUDITORIA` (ronda 3, pendiente). Las rondas 1 y 2 terminaron `OBSERVADO`
-(`2026-11-27-ci-cierre.md`). La ronda 2 está en el §8 y la ronda 3 en el §9. El Carpintero no se auto-aprueba.
+**Estado:** ronda 4 (Fase E, mínima: H-05 de Codex) entregada → `EN_DOBLE_AUDITORIA` (ronda 4, pendiente). Las rondas 1 y 2
+terminaron `OBSERVADO` (`2026-11-27-ci-cierre.md`); la ronda 3 la rechazó Codex por H-05 (`-auditoria-codex.md`, "Ronda 3") y el
+usuario decidió corregirlo. La ronda 2 está en el §8, la ronda 3 en el §9 y la ronda 4 en el §10. El Carpintero no se auto-aprueba.
 **Copia de trabajo:** `C:\dev\Fintech-s3fix` (git worktree, rama `s3-entrega`). Sin commit ni push (CI-02).
 **Decisiones de la mesa:** `2026-11-27-ci-decisiones.md` (CI-01: se autoriza tocar backend y CI).
 
@@ -178,9 +179,12 @@ y `OrdenCiTemporal.java` se crearon solo para el diagnóstico y ya se borraron.
   comilla a cada lado, se dejaba engañar por una comilla escapada, una clave o comillas literales (C-10). Desde la ronda 3 el detector
   general no excluye ninguna fecha, igual que en b36bd99. En el outbox se excluye solo, por TIPO, el valor ISO con zona de los campos
   `OffsetDateTime` tipados `fechaHora` de `UsuarioRegistrado`, `MovimientoRegistrado` y `PagoSolicitado`, a profundidad 1 del JSON
-  decodificado y según el `event_type`. **Residual (C-15):** ese valor no se barre; su capacidad máxima es la ventana
-  `SS|fracción de 9|HH` = 13 dígitos con desfase negativo, y `MovimientoRegistrado.fechaHora` la elige el banco
-  (`MovimientoExterno.fechaHora`). Ningún PAN de 15 a 19 dígitos cabe ahí.
+  decodificado y según el `event_type`. **Residual (C-15, precisado en la ronda 4 por H-07):** ese valor no se barre. El límite de
+  13 dígitos es el de la **serialización canónica** que escribe el outbox para los records actuales: con año de 4 dígitos, la ventana
+  `SS|fracción de 9|HH` con desfase negativo; con año extendido (`+411111111-11-19T00:00:00-04:00`), el tramo `AAAAAAAAA|MM|DD`. El
+  filtro de la prueba acepta además formas no canónicas que el serializador nunca escribe (año de 10 dígitos con cero inicial: 14
+  dígitos), fijadas en `elResidualTemporalDelOutboxSeLimitaALaSerializacionCanonica`. `MovimientoRegistrado.fechaHora` la elige el
+  banco (`MovimientoExterno.fechaHora`). Ningún PAN de 15 a 19 dígitos cabe en una serialización canónica.
 - **Fecha-hora sin zona:** no se excluye en ningún lado. Su tramo más largo es de 11 dígitos.
 - **Barridos globales:** siguen dependiendo de que **ninguna** clase anterior deje un valor con forma de PAN. Es intencional (sección 3.1.2).
   Un fallo futuro ya muestra el valor enmascarado.
@@ -403,9 +407,12 @@ Archivo único de código: `backend/src/test/java/ve/impulsatech/ahorramas/SinPa
 3. **`eventoTieneFormaDePan(tipoEvento, json)`** (`:253`), independiente de producción:
    - **Parseo** con `JSON_ESTRICTO` (`:226`), un `JsonMapper` propio de Jackson 3 con `StreamReadFeature.STRICT_DUPLICATE_DETECTION` y
      `DeserializationFeature.FAIL_ON_TRAILING_TOKENS` activados **explícitamente**. Además `USE_BIG_INTEGER_FOR_INTS`,
-     `USE_BIG_DECIMAL_FOR_FLOATS` y `STRIP_TRAILING_BIGDECIMAL_ZEROES` desactivado: así un número conserva todos los dígitos de su
-     literal (con `double`, `5105105105105100.0` perdería dígitos). Esto es lo que el cierre llama "barrer el número con su texto literal":
-     el árbol de Jackson no guarda el literal, pero `BigInteger`/`BigDecimal` sin quitar ceros conservan la secuencia de dígitos.
+     `USE_BIG_DECIMAL_FOR_FLOATS` y `STRIP_TRAILING_BIGDECIMAL_ZEROES` desactivado. ~~Así un número conserva todos los dígitos de su
+     literal: el árbol de Jackson no guarda el literal, pero `BigInteger`/`BigDecimal` sin quitar ceros conservan la secuencia de
+     dígitos.~~ **Corrección de la ronda 4 (H-05 de Codex): esa afirmación era falsa.** `BigDecimal.toString()` usa notación científica
+     cuando el exponente ajustado es menor que −6: `0.00000000000` se barría como `0E-11` y perdía 11 ceros, y en
+     `{"a":[4002,0.00000000000]}` el barrido dejaba de ver `4002000000000000` (16 dígitos, Luhn válido) que b36bd99 sí veía. Desde la
+     ronda 4 los números se barren por su **texto literal** (`JsonParser.getString()`), ver §10.
    - **Lado seguro:** si `readTree` lanza `JacksonException` o la raíz no es un objeto, devuelve `tieneFormaDePan(json)` sobre el crudo.
    - **Recorrido** (`nodoTieneFormaDePan`, `:293`): cada nombre de propiedad a cualquier profundidad, cada texto y cada número pasan por
      `tieneFormaDePan`; `true/false/null` no. Única exclusión: profundidad 1, nombre en `CAMPOS_TEMPORALES.getOrDefault(tipo, Set.of())` y
@@ -552,3 +559,90 @@ Riesgos:
 - **Mensajes de AssertJ:** cuando falla un caso de `allSatisfy`, el reporte muestra el texto del caso, que lleva PAN de prueba públicos
   (`4111…`, `5105…`); los hallazgos reales del barrido siguen saliendo enmascarados por `Hallazgo.toString()`.
 - **Lo que no se tocó.** C-02 (texto externo sin depurar en producción), C-12 y C-13 siguen en el paquete `2026-11-27-r02-texto-externo`.
+
+---
+
+## 10. Ronda 4 (Fase E, mínima: H-05 de Codex)
+
+**Origen:** `2026-11-27-ci-auditoria-codex.md`, "Ronda 3": **RECHAZADO** por **H-05 (ALTO)**. Decisión del usuario (vía la mesa):
+corregir. Alcance cerrado: `SinPanIntegracionTest.java` (barrido del outbox), su Javadoc, `docs/arquitectura.md:193` y este archivo.
+Se aprovecha para precisar el residual **C-15** (H-07 de Codex, INFO). **No** se tocó `DetectorPan` ni ninguna otra parte del oráculo:
+F1/F2, T1-T13, la paridad por reflexión, el control transaccional y la limpieza de E-17 quedan como en la ronda 3.
+**Copia:** `C:\dev\Fintech`, rama `s3-entrega`, HEAD `34a940c` (la ronda 3 quedó en `869e586`), diff sin commit. La suite corre junto
+con el paquete `2026-11-27-r02-texto-externo`, que está en el mismo árbol (una corrida cubre los dos).
+
+### 10.1 H-05 (ALTO): el barrido del outbox usa el texto literal de cada número
+
+**Causa.** La ronda 3 recorría el árbol de Jackson y barría cada número con `numberValue().toString()`. Un `BigDecimal` no conserva el
+literal: `0.00000000000` se imprime `0E-11` (notación científica cuando el exponente ajustado es menor que −6). En
+`{"a":[4002,0.00000000000]}` el crudo tiene el tramo `4002,0.00000000000` (`4002000000000000`, 16 dígitos, Luhn válido) y b36bd99 lo
+detectaba; la ronda 3 barría `4002,0E-11` y no. Lo mismo con `{"a":[1e-4002,0.00000000000]}`. La afirmación del §9.1 punto 3 de que
+`BigInteger`/`BigDecimal` "conservan la secuencia de dígitos" era **falsa**; queda corregida en su lugar (tachada, con la nota).
+
+**Cambio** (`backend/src/test/java/ve/impulsatech/ahorramas/SinPanIntegracionTest.java`):
+1. `eventoTieneFormaDePan` (`:263`) sigue validando la carga con `JSON_ESTRICTO.readTree` (clave duplicada, texto sobrante o raíz que
+   no es objeto ⇒ barrido crudo, igual que en la ronda 3). Validada, recorre los **tokens** de la misma carga con un `JsonParser` del
+   mismo lector (`:286-291`).
+2. `tokensTienenFormaDePan` (`:293`, nuevo; reemplaza a `nodoTieneFormaDePan`): cada nombre de propiedad, texto y número pasa por
+   `tieneFormaDePan`; el número, por su **texto literal** (`JsonParser.getString()`). En un arreglo, los literales numéricos seguidos
+   se barren además unidos por coma; cualquier otro elemento o el fin del arreglo corta la unión (igual que antes). La única exclusión
+   sigue siendo la misma: profundidad 1, nombre de `CAMPOS_TEMPORALES` para ese `event_type` y texto que es entero una fecha-hora ISO.
+3. `JSON_ESTRICTO` (`:231`) ya no activa `USE_BIG_INTEGER_FOR_INTS`, `USE_BIG_DECIMAL_FOR_FLOATS` ni desactiva
+   `STRIP_TRAILING_BIGDECIMAL_ZEROES`: el árbol solo valida. `STRICT_DUPLICATE_DETECTION` y `FAIL_ON_TRAILING_TOKENS` siguen activos.
+
+**Regresiones** (Codex, "Recomendación y test sugerido"):
+- `elBarridoDelOutboxTomaLosDigitosDelLiteralDeCadaNumero` (`:939`, nuevo, sin BD): precondición `pasaLuhn("4002000000000000")`
+  fijada; `NUMEROS_POR_SU_LITERAL` (`:930`) = `{"a":[4002,0.00000000000]}` y `{"a":[1e-4002,0.00000000000]}`: crudo `true` (como
+  b36bd99) y `eventoTieneFormaDePan` `true` con `MovimientoRegistrado` y sin tipo. Además `4002.000000000000` y `4111111111111111e0`
+  `true`; `[[4002],0.000…]` y `[4002,null,0.000…]` igual que el crudo (`false`); los controles de Codex `4002e12` y `[4002,0E-11]` `false`.
+- Control transaccional del outbox (`elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox`, `:1063-1073`): cada carga de
+  `NUMEROS_POR_SU_LITERAL` se inyecta en una fila real de un tipo de `CAMPOS_TEMPORALES`, con rollback, y se exige el `Hallazgo`
+  **exacto** (`containsExactly(new Hallazgo(COLUMNA_OUTBOX, literal))`) por el camino real de `barrer()`. La restauración por `id`
+  sigue verificada al final.
+
+### 10.2 C-15 / H-07 (INFO): residual temporal precisado
+
+- Javadoc de `eventoTieneFormaDePan` (`:253-261`), `docs/arquitectura.md:193` y §6: el límite de 13 dígitos es el de la
+  **serialización canónica** que escribe el outbox para los records actuales: `SS|fracción de 9|HH` con año de 4 dígitos y
+  `AAAAAAAAA|MM|DD` con año extendido. El filtro de la prueba acepta además formas no canónicas que el serializador nunca escribe.
+- Prueba `elResidualTemporalDelOutboxSeLimitaALaSerializacionCanonica` (`:966`, nueva): con el serializador real, el año 411111111 se
+  escribe `+411111111-11-19T00:00:00-04:00` (tramo de 13 dígitos, Luhn válido: crudo `true`, outbox `false` = residual); la variante con
+  cero inicial `+0411111111-…` (14 dígitos) también queda excluida (residual fijado) y el serializador la normaliza a la canónica.
+- No se hizo la mitigación opcional (truncar `MovimientoRegistrado.fechaHora` en origen): no está en el plan R-02 y cambiaría el valor
+  del evento.
+
+### 10.3 Verificación (resultados reales; evidencias en `2026-11-27-ci-evidencias/*-r4.txt`)
+
+| Verificación | Resultado real | Evidencia |
+|---|---|---|
+| Windows `cd backend && mvnw.cmd -B verify` | **294 pruebas, 0 fallas, 0 errores, 1 omitida** (`EvaluacionLlmVivoTest`), BUILD SUCCESS | `windows-verify-r4.txt` |
+| Linux `./mvnw -B verify`, orden por defecto (`eclipse-temurin:21-jdk`, `--user 1000:1000`, `TZ=America/Caracas`, copia efímera sin `backend/data`) | **294 / 0 / 0 / 1**, BUILD SUCCESS | `linux-verify-r4.txt` |
+| Linux `./mvnw -B verify -Dsurefire.runOrder=reversealphabetical` | **294 / 0 / 0 / 1**, BUILD SUCCESS | `linux-reverso-r4.txt` |
+| Contraprueba **M-H05**: el barrido vuelve a tomar el VALOR del número (`getDecimalValue()`, como la ronda 3) | **Muere**: fallan `elBarridoDelOutboxTomaLosDigitosDelLiteralDeCadaNumero` (`:944`, `{"a":[4002,0.00000000000]}` ⇒ `false`) y el control transaccional (`:1072`, falta el hallazgo exacto) | `contrapruebas-r4.txt` |
+| Repetición de la contraprueba de limpieza de E-17 (M-E3e / M-E3e2 de la ronda 3) | Con la falla forzada después del POST: **0 filas** con la referencia de prueba y **1 limpiada**; sin el `UPDATE` por valor: **1 fila** con la referencia y **0 limpiadas** (igual que en la ronda 3) | `contrapruebas-r4.txt` |
+
+Conteo: 275 de la ronda 3 + **2** `@Test` nuevos de esta ronda (`elBarridoDelOutboxTomaLosDigitosDelLiteralDeCadaNumero`,
+`elResidualTemporalDelOutboxSeLimitaALaSerializacionCanonica`) + 17 del paquete R-02 que comparte el árbol = 294.
+`SinPanIntegracionTest` pasa de 19 a **21**, verde en las tres corridas; F1/F2, T1-T13, la paridad por reflexión, el rollback del outbox
+(restauración por `id`) y E-17 siguen verdes. `ArquitecturaTest` 6/0 y OE4 1/0 en las tres.
+Criterios estáticos: el diff de `backend/src/main` es solo del paquete R-02 (nada de esta ronda); `DetectorPan*`, `SEPARADORES`, las
+máscaras de hex/UUID, `CAMPOS_TEMPORALES` y `.github/` no cambian en esta ronda.
+**NO EJECUTADO:** Flutter, E2E y ZAP por los mismos motivos de las rondas anteriores (los simuladores sí corrieron para el paquete R-02:
+31/0/0/0); GitHub Actions depende del push del usuario; el orden exacto de `ci-failed.log` (es de b36bd99 y no contiene las clases
+nuevas).
+
+### 10.4 Archivos y riesgos de la ronda 4
+
+| Archivo | Cambio |
+|---|---|
+| `backend/src/test/java/ve/impulsatech/ahorramas/SinPanIntegracionTest.java` | H-05 (`tokensTienenFormaDePan`, `JSON_ESTRICTO`, 1 `@Test` nuevo y el control transaccional ampliado); C-15 (Javadoc y 1 `@Test` nuevo) |
+| `docs/arquitectura.md` | `:193` (barrido por literal y residual C-15 preciso; la misma fila nombra las pruebas del paquete R-02) |
+| `docs/auditorías/2026-11-27-ci-cambios.md` | Cabecera, §6, corrección del §9.1 punto 3 y este §10 |
+| `docs/auditorías/2026-11-27-ci-evidencias/*-r4.txt` | `windows-verify-r4`, `linux-verify-r4`, `linux-reverso-r4`, `contrapruebas-r4` |
+
+Riesgos:
+- **H-06 (INFO, preexistente) sin cambio:** una carga que no parsea o cuya raíz no es un objeto sigue yendo al barrido crudo, que no
+  decodifica `\uXXXX`. Codex lo dejó como límite documentado; no entra en la ronda mínima.
+- **Doble lectura de la carga** (árbol para validar y tokens para barrer): es el mismo texto con el mismo lector; si el árbol parsea, los
+  tokens también. El `catch` del recorrido cae al barrido crudo (lado seguro) aunque no debería ocurrir.
+- **Lo demás** (C-12, C-13, texto externo en producción) es del paquete `2026-11-27-r02-texto-externo`, entregado junto.

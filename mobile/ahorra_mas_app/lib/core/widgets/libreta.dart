@@ -220,12 +220,17 @@ class Costura extends CustomPainter {
 
 /// Encabezado de folio: el título impreso de una sección de la hoja, con su detalle a la
 /// derecha y la regla de 2 px en Tinta a todo el ancho. Si [onTap], todo el encabezado se toca.
+///
+/// [chevron] es solo visual (E-15): pinta el chevron y el alto de 44 dp **sin** crear un gesto
+/// propio, para cuando el toque lo lleva el bloque que contiene al encabezado (una sola acción y
+/// una sola parada de foco, como en `b36bd99`).
 class EncabezadoFolio extends StatelessWidget {
   const EncabezadoFolio(
     this.titulo, {
     super.key,
     this.detalle,
     this.onTap,
+    this.chevron = false,
     this.estilo,
     this.arriba = 22,
     this.textoKey,
@@ -234,6 +239,9 @@ class EncabezadoFolio extends StatelessWidget {
   final String titulo;
   final String? detalle;
   final VoidCallback? onTap;
+
+  /// Pinta el chevron (y el alto mínimo de 44) aunque [onTap] sea nulo. No añade ningún gesto.
+  final bool chevron;
   final TextStyle? estilo;
 
   /// Aire sobre el encabezado.
@@ -243,8 +251,9 @@ class EncabezadoFolio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AhorraColores.of(context);
+    final conChevron = onTap != null || chevron;
     final fila = ConstrainedBox(
-      constraints: BoxConstraints(minHeight: onTap == null ? 0 : 44),
+      constraints: BoxConstraints(minHeight: conChevron ? 44 : 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -270,7 +279,7 @@ class EncabezadoFolio extends StatelessWidget {
               child: Text(detalle!, style: AppTheme.cifra(tamano: 12, peso: FontWeight.w600, color: c.tintaGris)),
             ),
           ],
-          if (onTap != null) Icon(Icons.chevron_right_rounded, size: 22, color: c.tintaGris),
+          if (conChevron) Icon(Icons.chevron_right_rounded, size: 22, color: c.tintaGris),
         ],
       ),
     );

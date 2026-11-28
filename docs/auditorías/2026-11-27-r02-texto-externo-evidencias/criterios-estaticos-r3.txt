@@ -1,0 +1,52 @@
+# 2026-11-27-r02 ronda 3 · criterios estáticos · 2026-11-28 01:49:16 -0400 · HEAD 34a940c + diff sin commit
+# 'ronda 2' = foto de backend/src tomada ANTES de empezar la ronda 3 (scratchpad r02-r3/foto-r2)
+## 1. Migraciones: git status --short (vacío = sin cambios)
+última migración: V12__liquidacion_cuarentena.sql
+## 2. Archivos congelados frente a la ronda 2 (byte a byte)
+IGUAL a la ronda 2: main/java/ve/impulsatech/ahorramas/compartido/dominio/DetectorPan.java
+IGUAL a la ronda 2: main/java/ve/impulsatech/ahorramas/compartido/dominio/TextoNoConfiable.java
+IGUAL a la ronda 2: main/java/ve/impulsatech/ahorramas/pagos/dominio/DetectorPan.java
+IGUAL a la ronda 2: main/java/ve/impulsatech/ahorramas/pagos/dominio/TextoNoConfiable.java
+IGUAL a la ronda 2: test/java/ve/impulsatech/ahorramas/pagos/dominio/DetectorPanTest.java
+IGUAL a la ronda 2: test/java/ve/impulsatech/ahorramas/pagos/dominio/TextoNoConfiableTest.java
+IGUAL a la ronda 2: test/java/ve/impulsatech/ahorramas/SinPanIntegracionTest.java
+IGUAL a la ronda 2: test/java/ve/impulsatech/ahorramas/Oe4ConciliacionIntegracionTest.java
+IGUAL a la ronda 2: main/java/ve/impulsatech/ahorramas/pagos/dominio/Conciliador.java
+IGUAL a la ronda 2: main/java/ve/impulsatech/ahorramas/pagos/adaptador/salida/externos/SuicheHttp.java
+IGUAL a la ronda 2: main/java/ve/impulsatech/ahorramas/backoffice/adaptador/entrada/eventos/OyentesBackoffice.java
+IGUAL a la ronda 2: main/java/ve/impulsatech/ahorramas/pagos/adaptador/salida/persistencia/PersistenciaPagosJdbc.java
+IGUAL a la ronda 2: main/java/ve/impulsatech/ahorramas/compartido/web/ManejadorErrores.java
+Conciliador.java, SuicheHttp.java y Oe4ConciliacionIntegracionTest.java: sin diff contra HEAD
+## 3. ServicioConciliacion.java: diff completo frente a la ronda 2 (solo las dos líneas de log autorizadas por M-03)
+259c259,263
+<                 log.warn("No se pudo verificar el pago {}: {}", p.idPago(), e.getMessage());
+---
+>                 // 2026-11-27-r02 ronda 3 (H-R2-01): texto propio (ErrorNegocio, acotado y sin forma de PAN) o solo la clase; nunca
+>                 // getMessage() de una excepción de la BD (su Detail cita los valores de la fila, p. ej. la referencia del suiche)
+>                 log.warn("No se pudo verificar el pago {}: {}", p.idPago(), e instanceof ErrorNegocio negocio
+>                         ? negocio.codigo() + ": " + TextoNoConfiable.paraEvidencia(negocio.getMessage(), TextoNoConfiable.MAX_TEXTO_LIBRE)
+>                         : e.getClass().getSimpleName());
+269c273,276
+<                     log.warn("No se pudo capturar el pago {}: {}", p.idPago(), e.getMessage());
+---
+>                     // 2026-11-27-r02 ronda 3 (H-R2-01): ídem
+>                     log.warn("No se pudo capturar el pago {}: {}", p.idPago(), e instanceof ErrorNegocio negocio
+>                             ? negocio.codigo() + ": " + TextoNoConfiable.paraEvidencia(negocio.getMessage(), TextoNoConfiable.MAX_TEXTO_LIBRE)
+>                             : e.getClass().getSimpleName());
+## 4. Records de eventos (*/api/Eventos*.java) frente a la ronda 2
+IGUAL: main/java/ve/impulsatech/ahorramas/cofre/api/EventosCofre.java
+IGUAL: main/java/ve/impulsatech/ahorramas/consolidacion/api/EventosConsolidacion.java
+IGUAL: main/java/ve/impulsatech/ahorramas/identidad/api/EventosIdentidad.java
+IGUAL: main/java/ve/impulsatech/ahorramas/pagos/api/EventosPagos.java
+IGUAL: main/java/ve/impulsatech/ahorramas/puntos/api/EventosPuntos.java
+## 5. Archivos de backend/src que cambian en la ronda 3
+Files src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java and src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java differ
+Files src/main/java/ve/impulsatech/ahorramas/compartido/infraestructura/BaseDatosEmbebidaConfig.java and src/main/java/ve/impulsatech/ahorramas/compartido/infraestructura/BaseDatosEmbebidaConfig.java differ
+Files src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java and src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java differ
+Files src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioConciliacion.java and src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioConciliacion.java differ
+Files src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java and src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java differ
+Only in src/test/java/ve/impulsatech/ahorramas/pagos/aplicacion: ProcesadorPagoCodigoMensajeTest.java
+Files src/test/java/ve/impulsatech/ahorramas/soporte/SistemasExternosFalsos.java and src/test/java/ve/impulsatech/ahorramas/soporte/SistemasExternosFalsos.java differ
+## 6. Restos de mutantes o sondas en backend/src (grep 'M3-\|SONDA')
+src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java:959:    // ------------------------------------------------------------------------------------------ ronda 3 · T-11 · H-R2-01 (H2-01, SONDA-RK5)
+src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java:962:     * T-11 (Codex H-R2-01 / Auditor-Claude H2-01; SONDA-RK5 convertida en prueba): el suiche devuelve la MISMA referencia con forma de

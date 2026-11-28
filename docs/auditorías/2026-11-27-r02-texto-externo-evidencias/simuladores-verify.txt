@@ -1,0 +1,17 @@
+# 2026-11-27-r02 · simuladores (no se tocaron; CA-09) · cd mocks/simuladores && mvnw.cmd -B -o verify (Windows)
+# Fecha: 2026-11-27 23:48:57 -0400
+# ---------------- salida ----------------
+[INFO] Running ve.impulsatech.ahorramas.simuladores.bcv.BcvTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.652 s -- in ve.impulsatech.ahorramas.simuladores.bcv.BcvTest
+[INFO] Running ve.impulsatech.ahorramas.simuladores.instituciones.OpenBankingTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.160 s -- in ve.impulsatech.ahorramas.simuladores.instituciones.OpenBankingTest
+[INFO] Running ve.impulsatech.ahorramas.simuladores.llm.EvaluacionGuardiaPiiTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s -- in ve.impulsatech.ahorramas.simuladores.llm.EvaluacionGuardiaPiiTest
+[INFO] Running ve.impulsatech.ahorramas.simuladores.OtrosSimuladoresTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.089 s -- in ve.impulsatech.ahorramas.simuladores.OtrosSimuladoresTest
+[INFO] Running ve.impulsatech.ahorramas.simuladores.suiche.SuicheTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.395 s -- in ve.impulsatech.ahorramas.simuladores.suiche.SuicheTest
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  6.145 s
+exit=0

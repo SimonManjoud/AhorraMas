@@ -409,7 +409,9 @@ class MetaCard extends StatelessWidget {
   }
 }
 
-/// Racha como encabezado de folio que se toca (abre la Racha): días, multiplicador y colchones.
+/// Racha como encabezado de folio: días, multiplicador y colchones. Si [onTap], **todo** el
+/// resumen (encabezado y línea de colchones) es un solo gesto que abre la Racha, como en
+/// `b36bd99:262-292` (E-13). El encabezado solo pinta el chevron: no crea un segundo gesto (E-15).
 class RachaResumen extends StatelessWidget {
   const RachaResumen({super.key, required this.racha, this.onTap});
 
@@ -420,13 +422,13 @@ class RachaResumen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AhorraColores.of(context);
     final activa = racha.diasConsecutivos > 0;
-    return Column(
+    final resumen = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         EncabezadoFolio(
           activa ? '${racha.diasConsecutivos} días de racha' : 'Empieza tu racha hoy',
           detalle: Dinero.multiplicador(racha.multiplicadorX100),
-          onTap: onTap,
+          chevron: onTap != null,
         ),
         const SizedBox(height: 8),
         Text(
@@ -437,6 +439,8 @@ class RachaResumen extends StatelessWidget {
         ),
       ],
     );
+    if (onTap == null) return resumen;
+    return Material(type: MaterialType.transparency, child: InkWell(onTap: onTap, child: resumen));
   }
 }
 

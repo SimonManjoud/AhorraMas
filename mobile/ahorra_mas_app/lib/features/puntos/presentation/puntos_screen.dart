@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/theme/app_theme.dart';
@@ -123,16 +122,15 @@ class _Movimientos extends ConsumerWidget {
       valor: ref.watch(movimientosPuntosProvider),
       alReintentar: () => ref.invalidate(movimientosPuntosProvider),
       datos: (lista) => lista.isEmpty
+          // Vacío solo con texto e icono, como en la base (UI-14): sin acción propia.
           ? ListView(
               padding: const EdgeInsets.all(16),
-              children: [
+              children: const [
                 EstadoVacio(
                   icono: Icons.stars_outlined,
                   titulo: 'Aún no tienes movimientos',
                   texto: 'Ganas puntos apartando en tus metas (con el multiplicador de tu racha) y '
                       'pagando tus TDC a tiempo.',
-                  accion: 'Ir a mi Cofre',
-                  alAccionar: () => context.go('/cofre'),
                 ),
               ],
             )
@@ -254,15 +252,14 @@ class _Canjes extends ConsumerWidget {
       valor: ref.watch(canjesProvider),
       alReintentar: () => ref.invalidate(canjesProvider),
       datos: (lista) => lista.isEmpty
+          // Vacío solo con texto e icono, como en la base (UI-14): sin acción propia.
           ? ListView(
               padding: const EdgeInsets.all(16),
-              children: [
+              children: const [
                 EstadoVacio(
                   icono: Icons.redeem_outlined,
                   titulo: 'Aún no has canjeado recompensas',
                   texto: 'Cuando canjees, aquí verás el código para presentar en el comercio.',
-                  accion: 'Ver recompensas',
-                  alAccionar: () => DefaultTabController.of(context).animateTo(1),
                 ),
               ],
             )

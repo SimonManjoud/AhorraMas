@@ -1,0 +1,335 @@
+== ajustes
+Saldo rápido / Ver tu total en Bs y USD desde el inicio de sesión, sin detalle por banco. Requiere PIN.|tap+focus|toggle
+Revocar este dispositivo / Cierra la sesión y anula el saldo rápido aquí.|tap+focus|button
+Cerrar sesión|tap+focus|button
+Modo demo: avanzar el reloj # día / Ejecuta el cierre de día (racha, colchón, cuotas). Solo con backend en perfil demo.|tap+focus|button
+Atrás|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== cofre-asientos-error
+Viaje en marzo / Viaje - Diaria / ≈ Bs ##.###,## sellados a tasa BCV ## nov / Progreso ## por ciento / $###,## / de / $###,## / ## mar #### / ≈ Bs ##.###,## de ≈ Bs ###.###,## / a tasa BCV ## nov|tap+focus|
+Apartar $#,## / Bs ###,##|tap+focus|button
+## días de racha / #,##x / # colchón libre|tap+focus|
+Espejo de Impacto / Bs #.###,## / ≈ $#,## a tasa BCV ## nov / Tu cofre de $###,## te protegió de perder Bs #.###,## este mes. / Simulación informativa, no asesoría.|tap+focus|
+Reintentar|tap+focus|button
+Fondo de emergencia / Emergencias - Semanal / Progreso ## por ciento / $##,## / de / $###,## / ## jul #### / ≈ Bs ##.###,## de ≈ Bs ###.###,## / Hoy toca / $##,## / ≈ Bs #.###,##|tap+focus|
+Nueva meta|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== cofre-demo
+Viaje en marzo / Viaje - Diaria / ≈ Bs ##.###,## sellados a tasa BCV ## nov / Progreso ## por ciento / $###,## / de / $###,## / ## mar #### / ≈ Bs ##.###,## de ≈ Bs ###.###,## / a tasa BCV ## nov|tap+focus|
+Apartar $#,## / Bs ###,##|tap+focus|button
+## días de racha / #,##x / # colchón libre|tap+focus|
+Espejo de Impacto / Bs #.###,## / ≈ $#,## a tasa BCV ## nov / Tu cofre de $###,## te protegió de perder Bs #.###,## este mes. / Simulación informativa, no asesoría.|tap+focus|
+Fondo de emergencia / Emergencias - Semanal / Progreso ## por ciento / $##,## / de / $###,## / ## jul #### / ≈ Bs ##.###,## de ≈ Bs ###.###,## / Hoy toca / $##,## / ≈ Bs #.###,##|tap+focus|
+Nueva meta|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== cofre-seis-aportes
+Viaje en marzo / Viaje - Diaria / ≈ Bs ##.###,## sellados a tasa BCV ## nov / Progreso ## por ciento / $###,## / de / $###,## / ## mar #### / ≈ Bs ##.###,## de ≈ Bs ###.###,## / a tasa BCV ## nov|tap+focus|
+Apartar $#,## / Bs ###,##|tap+focus|button
+## días de racha / #,##x / # colchón libre|tap+focus|
+Espejo de Impacto / Bs #.###,## / ≈ $#,## a tasa BCV ## nov / Tu cofre de $###,## te protegió de perder Bs #.###,## este mes. / Simulación informativa, no asesoría.|tap+focus|
+Fondo de emergencia / Emergencias - Semanal / Progreso ## por ciento / $##,## / de / $###,## / ## jul #### / ≈ Bs ##.###,## de ≈ Bs ###.###,## / Hoy toca / $##,## / ≈ Bs #.###,##|tap+focus|
+Nueva meta|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== comprobante-capturado
+Listo|tap+focus|button
+== comprobante-en_verificacion
+Actualizar estado|tap+focus|button
+Listo|tap+focus|button
+== comprobante-rechazado
+Listo|tap+focus|button
+== espejo
+|tap+focus|button
+||button+inhabilitado
+Atrás|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== ingreso-cedula
+Venezolano / V|tap|button
+Extranjero / E|tap|button
+##.###.###|tap+focus|textField
+Continuar|tap+focus|button
+¿No tienes cuenta? Regístrate|tap+focus|button
+== ingreso-pin
+|tap+focus|button
+Mis bancos / Se verán tras tu primer ingreso|tap+focus|
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+Borrar|tap+focus|button
+Entrar|tap+focus|button
+== inicio-ruta-cumplida
+|tap+focus|button
+Gestionar vínculos|tap+focus|button
+¡Cumpliste tu Ruta de hoy!|tap+focus|
+## / Nómina / Cuenta corriente - VES - #### / $##,## / Bs ##.###,##|tap+focus|
+## / Ahorro en divisas / Cuenta de ahorro - USD - #### / $###,## / Bs ##.###,##|tap+focus|
+## / Gastos del mes / Cuenta corriente - VES - #### / $##,## / Bs ##.###,##|tap+focus|
+## / Cuenta ahorro / Cuenta de ahorro - VES - #### / $##,## / Bs #.###,##|tap+focus|
+## / USDT / Billetera - USDT - #F#A / $##,## / Bs ##.###,##|tap+focus|
+Vincular bancos|tap+focus|button
+|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== inicio-ruta-pendiente
+|tap+focus|button
+Gestionar vínculos|tap+focus|button
+Ruta de hoy - ## nov / Viaje en marzo, hoy toca / $#,##|tap+focus|
+Apartar $#,## / Bs ###,##|tap+focus|button
+y # más en tu Cofre|tap+focus|button
+## / Nómina / Cuenta corriente - VES - #### / $##,## / Bs ##.###,##|tap+focus|
+## / Ahorro en divisas / Cuenta de ahorro - USD - #### / $###,## / Bs ##.###,##|tap+focus|
+## / Gastos del mes / Cuenta corriente - VES - #### / $##,## / Bs ##.###,##|tap+focus|
+## / Cuenta ahorro / Cuenta de ahorro - VES - #### / $##,## / Bs #.###,##|tap+focus|
+## / USDT / Billetera - USDT - #F#A / $##,## / Bs ##.###,##|tap+focus|
+Vincular bancos|tap+focus|button
+|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== mas
+Asistente IA / Tu perfil de ahorro y una recomendación|tap+focus|button
+Notificaciones|tap+focus|button
+Vínculos con bancos / Consentimientos Open Banking|tap+focus|button
+Mi racha|tap+focus|button
+Espejo de Impacto|tap+focus|button
+Perfil y seguridad / Saldo rápido, dispositivo, sesión|tap+focus|button
+Cerrar sesión|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== meta-detalle
+Apartar $#,## / Bs ###,##|tap+focus|button
+Cuenta de origen del apartado / Sin especificar|tap+focus|button
+Aportar|tap+focus|button
+Retirar|tap+focus|button
+Romper sello|tap+focus|button
+Nueva|tap+focus|button
+Atrás|tap+focus|button
+|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== pagar
+Mastercard de Banco Orinoco terminada en ####. Toca para ver el reverso. / Toca la tarjeta para girarla / Saldo total / Bs ##.###,## / ≈ $###,## / Pago mínimo / Bs ##.###,## / ≈ $##,## / Fecha de corte / ##/##/#### / Fecha límite / ##/##/#### - # días||button
+Pagar esta tarjeta|tap+focus|button
+VISA de Banco Ávila terminada en ####. Toca para ver el reverso. / Toca la tarjeta para girarla / Visa Ávila / Saldo total / Bs ##.###,## / ≈ $##,## / Pago mínimo / Bs #.###,## / ≈ $#,## / Fecha de corte / ##/##/#### / Fecha límite / ##/##/#### - # días||button
+Pagar esta tarjeta|tap+focus|button
+Bs ##.###,## / ≈ $##,## - ##/##/#### ##:## / Conciliado|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== puntos-canjes
+Café de especialidad ##/##/#### ##:## / -### pts|longPress+focus|textField
+Movimientos / Pestaña # de #|tap+focus|role:tab
+Recompensas / Pestaña # de #|tap+focus|role:tab
+Mis canjes / Pestaña # de #|tap+focus|role:tab
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== puntos-movimientos
+Movimientos / Pestaña # de #|tap+focus|role:tab
+Recompensas / Pestaña # de #|tap+focus|role:tab
+Mis canjes / Pestaña # de #|tap+focus|role:tab
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== puntos-recompensas
+Canjear|tap+focus|button
+Canjear|tap+focus|button
+Canjear|tap+focus|button
+Bloqueada||button+inhabilitado
+Bloqueada||button+inhabilitado
+Movimientos / Pestaña # de #|tap+focus|role:tab
+Recompensas / Pestaña # de #|tap+focus|role:tab
+Mis canjes / Pestaña # de #|tap+focus|role:tab
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== racha
+Atrás|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== tdc-paso-beneficiario
+Tarjeta / Banco Orinoco •••• ####|tap+focus|
+Origen y monto / Bs #.###,## (≈ $#,## a tasa BCV ## nov)|tap+focus|
+# / Confirmar beneficiario / MARIA PEREZ / Tarjeta terminada en #### - Banco Orinoco|tap+focus|
+Confirmo que el titular es MARIA PEREZ y la tarjeta termina en ####|tap+focus|checkbox
+Es correcto||button+inhabilitado
+# / Autorizar con PIN + SMS|tap+focus|
+Atrás|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== tdc-paso-confirmar
+Tarjeta / Banco Orinoco •••• ####|tap+focus|
+Origen y monto / Bs #.###,## (≈ $#,## a tasa BCV ## nov)|tap+focus|
+Confirmar beneficiario|tap+focus|
+# / Autorizar con PIN + SMS / Tarjeta / Banco Orinoco •••• #### / Desde / Nómina •••• #### / Total a debitar / Bs #.###,## / ≈ $#,## / a tasa BCV ## nov / Te enviaremos un código por SMS. Confirma con tu PIN y ese código.|tap+focus|
+Pagar Bs #.###,## / ≈ $#,##|tap+focus|button
+Atrás|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== tdc-paso-monto
+Tarjeta / Banco Orinoco •••• ####|tap+focus|
+# / Origen y monto|tap+focus|
+Cuenta de origen (Bs)|tap+focus|button
+Mínimo Bs ##.###,## (≈ $##,##)|tap+focus|button
+Total Bs ##.###,## (≈ $###,##)|tap+focus|button
+Monto a pagar|tap+focus|textField
+Ver comisión|tap+focus|button
+# / Confirmar beneficiario|tap+focus|
+# / Autorizar con PIN + SMS|tap+focus|
+Atrás|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== tdc-paso-monto-cotizado
+Tarjeta / Banco Orinoco •••• ####|tap+focus|
+# / Origen y monto / Bs #.###,## (≈ $#,## a tasa BCV ## nov)|tap+focus|
+Cuenta de origen (Bs) / Nómina •••• ####|tap+focus|button
+Mínimo Bs ##.###,## (≈ $##,##)|tap+focus|button
+Total Bs ##.###,## (≈ $###,##)|tap+focus|button
+Monto a pagar|tap+focus|textField
+Continuar|tap+focus|button
+# / Confirmar beneficiario|tap+focus|
+# / Autorizar con PIN + SMS|tap+focus|
+Atrás|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== tdc-paso-tarjeta
+# / Tarjeta|tap+focus|
+Banco Orinoco •••• #### / Mínimo Bs ##.###,## (≈ $##,##) / Total Bs ##.###,## (≈ $###,##)|tap+focus|button
+Banco Ávila •••• #### / Mínimo Bs #.###,## (≈ $#,##) / Total Bs ##.###,## (≈ $##,##)|tap+focus|button
+# / Origen y monto|tap+focus|
+# / Confirmar beneficiario|tap+focus|
+# / Autorizar con PIN + SMS|tap+focus|
+Atrás|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== teclado-pin-habilitado
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+#|tap+focus|button
+Borrar|tap+focus|button
+== teclado-pin-ocupado
+#||button+inhabilitado
+#||button+inhabilitado
+#||button+inhabilitado
+#||button+inhabilitado
+#||button+inhabilitado
+#||button+inhabilitado
+#||button+inhabilitado
+#||button+inhabilitado
+#||button+inhabilitado
+#||button+inhabilitado
+Borrar||button+inhabilitado
+== vacio-pagar
+Bs ##.###,## / ≈ $##,## - ##/##/#### ##:## / Conciliado|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== vacio-puntos-canjes
+Movimientos / Pestaña # de #|tap+focus|role:tab
+Recompensas / Pestaña # de #|tap+focus|role:tab
+Mis canjes / Pestaña # de #|tap+focus|role:tab
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== vacio-puntos-movimientos
+Movimientos / Pestaña # de #|tap+focus|role:tab
+Recompensas / Pestaña # de #|tap+focus|role:tab
+Mis canjes / Pestaña # de #|tap+focus|role:tab
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== vacio-vinculos
+Atrás|tap+focus|button
+Vincular|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab
+== vinculos
+|tap+focus|button
+|tap+focus|button
+|tap+focus|button
+Atrás|tap+focus|button
+Vincular|tap+focus|button
+Inicio / Pestaña # de #|tap+focus|button+role:tab
+Cofre / Pestaña # de #|tap+focus|button+role:tab
+Pagar / Pestaña # de #|tap+focus|button+role:tab
+Puntos / Pestaña # de #|tap+focus|button+role:tab
+Más / Pestaña # de #|tap+focus|button+role:tab

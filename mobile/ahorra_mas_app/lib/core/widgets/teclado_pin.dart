@@ -110,9 +110,12 @@ class _Tecla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Rol de botón en cada tecla (ROL-1, ronda 5): el lector anuncia «1, botón» y, con el teclado
+    // ocupado, «inhabilitado». Solo semántica: el toque es el mismo InkWell que en b36bd99.
     return Semantics(
       label: semantica,
       button: true,
+      enabled: onTap != null,
       child: SizedBox(
         width: ancho,
         height: alto,

@@ -1,0 +1,79 @@
+M-R4-1 (E-13) lib/features/cofre/presentation/widgets/cofre_widgets.dart :: test/widget/libreta_r4_test.dart test/widget/inventario_interacciones_test.dart
+  00:06 +15 -2: Some tests failed.
+  falla: 00:01 +0 -1: test/widget/libreta_r4_test.dart: E-13 · todo el resumen de la Racha abre la Racha (como b36bd99:262-292) días, multiplicador y colchones abren la Racha una vez; la franja no navega [E]
+  falla: 00:04 +12 -2: test/widget/inventario_interacciones_test.dart: (b) sonda de áreas: cada texto e icono de un bloque tocable de la base abre su destino una vez Cofre: Espejo, Racha (sin la franja), meta destacada y «Mis metas» [E]
+  restaurado byte a byte: True
+M-R4-2 (E-14) lib/features/cofre/presentation/cofre_screen.dart :: test/widget/libreta_r4_test.dart test/widget/inventario_interacciones_test.dart
+  00:06 +14 -3: Some tests failed.
+  falla: 00:01 +1 -1: test/widget/inventario_interacciones_test.dart: recorrido de la demo: ingreso, Inicio, Cofre y engranajes, Pagar y flujo TDC, Puntos, Vínculos, Más y Ajustes [E]
+  falla: 00:02 +3 -2: test/widget/libreta_r4_test.dart: E-14 · sin «Ver los N asientos»: el Detalle se abre como en la base (la meta) con 6 aportes [E]
+  falla: 00:02 +3 -3: test/widget/inventario_interacciones_test.dart: Cofre con 6 aportes y Cofre con los asientos en error [E]
+  restaurado byte a byte: True
+M-R4-3 (E-15) lib/features/cofre/presentation/cofre_screen.dart :: test/widget/libreta_r4_test.dart test/widget/inventario_interacciones_test.dart
+  00:06 +14 -3: Some tests failed.
+  falla: 00:01 +1 -1: test/widget/inventario_interacciones_test.dart: recorrido de la demo: ingreso, Inicio, Cofre y engranajes, Pagar y flujo TDC, Puntos, Vínculos, Más y Ajustes [E]
+  falla: 00:02 +4 -2: test/widget/inventario_interacciones_test.dart: Cofre con 6 aportes y Cofre con los asientos en error [E]
+  falla: 00:02 +7 -3: test/widget/libreta_r4_test.dart: E-15 · el Espejo tiene una sola acción y una sola parada de foco (como b36bd99:211-232) un gesto, un nodo semántico tocable, un Tab y Enter abre el Espejo una vez [E]
+  restaurado byte a byte: True
+M-R4-4 (E-22) lib/features/puntos/presentation/puntos_screen.dart :: test/widget/inventario_interacciones_test.dart
+  00:06 +8 -1: Some tests failed.
+  falla: 00:03 +3 -1: los 4 vacíos de UI-14, a pantalla completa [E]
+  restaurado byte a byte: True
+M-R4-5 (E-22) lib/features/cofre/presentation/widgets/cofre_widgets.dart :: test/widget/inventario_interacciones_test.dart
+  00:05 +8 -1: Some tests failed.
+  falla: 00:03 +5 -1: (b) sonda de áreas: cada texto e icono de un bloque tocable de la base abre su destino una vez Cofre: Espejo, Racha (sin la franja), meta destacada y «Mis metas» [E]
+  restaurado byte a byte: True
+M-R4-6 (E-22) lib/features/consolidacion/presentation/widgets/grafico_posicion.dart :: test/widget/inventario_interacciones_test.dart
+  00:05 +6 -3: Some tests failed.
+  falla: 00:01 +0 -1: recorrido de la demo: ingreso, Inicio, Cofre y engranajes, Pagar y flujo TDC, Puntos, Vínculos, Más y Ajustes [E]
+  falla: 00:01 +0 -2: Inicio con la Ruta de hoy cumplida [E]
+  falla: 00:04 +4 -3: (b) sonda de áreas: cada texto e icono de un bloque tocable de la base abre su destino una vez Inicio: Ruta de hoy pendiente y filas de cuenta [E]
+  restaurado byte a byte: True
+M-R4-7 (E-19) lib/features/consolidacion/presentation/home_screen.dart :: test/widget/libreta_r4_test.dart
+  00:03 +8: All tests passed!
+  restaurado byte a byte: True
+M-R4-8 (E-20) lib/features/auth/presentation/login_screen.dart :: test/widget/libreta_r2_test.dart
+  00:03 +33 -1: Some tests failed.
+  falla: 00:03 +13 -1: E-9 · el selector V/E es una píldora y conserva su selección [E]
+  restaurado byte a byte: True
+M-R4-9 (E-16) lib/features/cofre/presentation/meta_detalle_screen.dart :: test/widget/libreta_r4_test.dart
+  00:04 +7 -1: Some tests failed.
+  falla: 00:03 +5 -1: E-16 · el «≈ Bs» del retiro lleva su tasa y su fecha con tasa del 26 nov: la hoja PIN y el mensaje rotulan la tasa; el retiro es de $10,00 [E]
+  restaurado byte a byte: True
+M-R4-10 (E-21) lib/features/cofre/presentation/meta_detalle_screen.dart :: test/widget/cofre_ui_test.dart
+  00:04 +17 -1: Some tests failed.
+  falla: 00:02 +8 -1: Detalle de meta: tasa fijada para la cuota y fecha del periodo; el diálogo de aporte rotula la tasa vigente con su fecha [E]
+  restaurado byte a byte: True
+M-R4-11 (E-17) lib/features/pagos/presentation/pagar_screen.dart :: test/widget/lecturas_tasa_test.dart
+  00:02 +3 -1: Some tests failed.
+  falla: 00:01 +1 -1: (b) arrastrar para refrescar en Pagar, Cuenta y Cofre: +1 lectura cada vez [E]
+  restaurado byte a byte: True
+M-R4-12 (E-21) test/widget/cofre_ui_test.dart :: test/widget/cofre_ui_test.dart
+  00:04 +17 -1: Some tests failed.
+  falla: 00:02 +8 -1: Detalle de meta: tasa fijada para la cuota y fecha del periodo; el diálogo de aporte rotula la tasa vigente con su fecha [E]
+  restaurado byte a byte: True
+M-R4-7 (E-19) lib/features/consolidacion/presentation/home_screen.dart :: test/widget/libreta_r4_test.dart
+  00:03 +7 -1: Some tests failed.
+  falla: 00:03 +7 -1: E-19 · la Ruta cumplida de Inicio tiene un blanco de 48 dp y abre la meta [E]
+  restaurado byte a byte: True
+M-R4-9 (E-16) lib/features/cofre/presentation/meta_detalle_screen.dart :: test/widget/libreta_r4_test.dart
+  00:04 +7 -1: Some tests failed.
+  falla: 00:03 +5 -1: E-16 · el «≈ Bs» del retiro lleva su tasa y su fecha con tasa del 26 nov: la hoja PIN y el mensaje rotulan la tasa; el retiro es de $10,00 [E]
+  restaurado byte a byte: True
+M-R4-1 (E-13) lib/features/cofre/presentation/widgets/cofre_widgets.dart :: test/widget/libreta_r4_test.dart test/widget/inventario_interacciones_test.dart
+  00:06 +15 -2: Some tests failed.
+  falla: 00:01 +0 -1: test/widget/libreta_r4_test.dart: E-13 · todo el resumen de la Racha abre la Racha (como b36bd99:262-292) días, multiplicador y colchones abren la Racha una vez; la franja no navega [E]
+  falla: 00:04 +12 -2: test/widget/inventario_interacciones_test.dart: (b) sonda de áreas: cada texto e icono de un bloque tocable de la base abre su destino una vez Cofre: Espejo, Racha (sin la franja), meta destacada y «Mis metas» [E]
+  restaurado byte a byte: True
+M-R4-2 (E-14) lib/features/cofre/presentation/cofre_screen.dart :: test/widget/libreta_r4_test.dart test/widget/inventario_interacciones_test.dart
+  00:06 +14 -3: Some tests failed.
+  falla: 00:01 +1 -1: test/widget/inventario_interacciones_test.dart: recorrido de la demo: ingreso, Inicio, Cofre y engranajes, Pagar y flujo TDC, Puntos, Vínculos, Más y Ajustes [E]
+  falla: 00:02 +3 -2: test/widget/libreta_r4_test.dart: E-14 · sin «Ver los N asientos»: el Detalle se abre como en la base (la meta) con 6 aportes [E]
+  falla: 00:02 +3 -3: test/widget/inventario_interacciones_test.dart: Cofre con 6 aportes y Cofre con los asientos en error [E]
+  restaurado byte a byte: True
+M-R4-3 (E-15) lib/features/cofre/presentation/cofre_screen.dart :: test/widget/libreta_r4_test.dart test/widget/inventario_interacciones_test.dart
+  00:06 +14 -3: Some tests failed.
+  falla: 00:01 +1 -1: test/widget/inventario_interacciones_test.dart: recorrido de la demo: ingreso, Inicio, Cofre y engranajes, Pagar y flujo TDC, Puntos, Vínculos, Más y Ajustes [E]
+  falla: 00:02 +4 -2: test/widget/inventario_interacciones_test.dart: Cofre con 6 aportes y Cofre con los asientos en error [E]
+  falla: 00:02 +7 -3: test/widget/libreta_r4_test.dart: E-15 · el Espejo tiene una sola acción y una sola parada de foco (como b36bd99:211-232) un gesto, un nodo semántico tocable, un Tab y Enter abre el Espejo una vez [E]
+  restaurado byte a byte: True

@@ -459,7 +459,9 @@ class AppTheme {
         shape: pildora,
         labelStyle: TextStyle(fontFamily: familia, color: c.tinta, fontWeight: FontWeight.w600, fontSize: 13),
       ),
-      // «Pasar página» solo en web/escritorio. En Android, iOS y macOS se conservan los builders
+      // «Pasar página» solo en Windows, Linux y Fuchsia (app o web: en web manda la plataforma del
+      // anfitrión, así que la web en Android, iOS o macOS usa la transición del sistema). En Android,
+      // iOS y macOS se conservan los builders
       // del SDK: son los que llevan el atrás predictivo (Android 14+) y el gesto de volver desde el
       // borde (Cupertino). Reemplazarlos quitaría comportamiento de navegación (UI-13, E-1).
       pageTransitionsTheme: const PageTransitionsTheme(

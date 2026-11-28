@@ -114,6 +114,12 @@ Catálogo fijo (códigos ficticios, **no** son bancos reales):
   UUID y SHA-256). Usa referencias como `TDC-0902-<hex>` con a lo sumo 12 dígitos seguidos. Los campos que no están en el contrato
   (p. ej. `numero`, `cvv`) se ignoran al deserializar.
 * Movimientos: últimos 60 días; nómina (`ingreso`) los días 15 y último de cada mes y 6–12 gastos/mes.
+* **Texto del banco (R-02, 2026-11-27-r02):** la `descripcion` del movimiento se guarda, se publica (`MovimientoRegistrado`), se
+  notifica y se devuelve acotada a 200, sin caracteres de control y, si tiene forma de número de tarjeta (§ arriba), **reemplazada
+  entera** por `[omitido: forma de PAN]`; el movimiento se registra igual. `refMovimiento` y `refCuenta` son llaves de protocolo
+  (idempotencia y llamadas al banco): se guardan tal cual en su fila y nunca llegan a eventos, ledgers ni casos (residual R-O). Las
+  descripciones del simulador nunca se marcan (medido: 0 %); una cuenta de 20 dígitos dentro de la descripción sí suele marcarse
+  (95,67 % contigua, 68,22 % con guiones; R-M en `docs/arquitectura.md` §8).
 * Control demo: `POST /simulador/ob/{codigo}/movimientos`
   `{"cedula":"V12345678","refCuenta":"..","naturaleza":"credito","montoCts":500000,"descripcion":"PAGO NOMINA","clasificacion":"ingreso"}`
   inyecta un movimiento (y ajusta el saldo) para disparar reglas de ahorro.
@@ -144,6 +150,12 @@ duplica (idempotencia del lado del suiche).
 // Operacion
 {"referencia": "..", "estado": "no_existe|autorizado|capturado|rechazado|reversado",
  "referenciaSuiche": "..", "codigoAutorizacion": "..", "montoCts": 1500000, "fechaHora": "..."}
+// R-02 (2026-11-27-r02): el núcleo trata el texto del suiche como no confiable. `motivo` (rechazo de la autorización o de la
+// captura, y el `mensaje` de un 4xx) llega a la fila del pago, a `PagoEstadoCambiado`, a la notificación y a la respuesta acotado a
+// 200 y, con forma de PAN, como `[omitido: forma de PAN]`. Un `estado` de la consulta que no es de la lista deja el pago
+// `EN_VERIFICACION` y al log va acotado a 20, sin forma de PAN. `codigoAutorizacion` y `referenciaSuiche` se guardan tal cual en la
+// fila (la captura y el emparejamiento de la conciliación los usan: residual R-O); la respuesta de la app devuelve
+// `codigoAutorizacion` depurado, y el evento y el caso de una diferencia de conciliación llevan la referencia depurada.
 // ArchivoLiquidacion
 {"fechaLiquidacion": "2026-11-04", "nombreArchivo": "LIQ_S7B_20261104.json", "hashArchivo": "<sha256>",
  "totalRegistros": 2, "montoTotalCts": 3000000,
@@ -193,6 +205,12 @@ duplica (idempotencia del lado del suiche).
 * Cédula terminada en `666` → `coincideListaSanciones: true`, `rechazado`.
 * Cédula terminada en `000` → `pruebaVidaSuperada: false`, `rechazado`.
 * Falta selfie o cédula → `400 DOCUMENTOS_INCOMPLETOS`.
+* **Lo que hace el núcleo (R-02, 2026-11-27-r02):** `motivo` (máx. 200) se guarda, se publica en `KycResuelto`, se notifica y se
+  devuelve; `refProveedor` (máx. 80) solo se guarda (`identidad.verificacion_kyc`). Los dos, sin caracteres de control y, con forma
+  de PAN, como `[omitido: forma de PAN]`. **`coincideListaSanciones` es la fuente de la alerta `AML-04-LISTAS`** (viaja en
+  `KycResuelto`): `true` la crea (también con `resultado: aprobado`) y `false` no la crea aunque el `motivo` mencione sanciones. El
+  texto del motivo ("sancion") solo cuenta para un evento viejo sin el indicador (`null`). Los nombres que el núcleo envía
+  (`primerNombre`, `primerApellido`) ya van depurados (un nombre con forma de PAN llega como `[OMITIDO: FORMA DE PAN]`, en mayúsculas).
 
 ## 5. Proveedor de IA (LLM) simulado
 

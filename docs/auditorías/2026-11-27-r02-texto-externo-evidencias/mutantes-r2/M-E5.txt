@@ -1,0 +1,30 @@
+# M-E5 · E-5: la respuesta HTTP devuelve el código de autorización crudo
+# inicio 2026-11-28T00:53:40-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E5 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioPagos.java
+# - 'TextoNoConfiable.sinPan(p.codigoAutorizacion())'
+# + 'p.codigoAutorizacion()'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E5\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['lasLlavesDeProtocoloConFormaDePanSoloQuedanEnSuColumna']
+# fallaron: ['lasLlavesDeProtocoloConFormaDePanSoloQuedanEnSuColumna']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 18.30 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.lasLlavesDeProtocoloConFormaDePanSoloQuedanEnSuColumna -- Time elapsed: 0.716 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[POST /pagos-tdc] 
+expected: "[omitido: forma de PAN]"
+ but was: "3566 0020 2036 0505"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.lasLlavesDeProtocoloConFormaDePanSoloQuedanEnSuColumna(TextoExternoSinPanIntegracionTest.java:647)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TextoExternoSinPanIntegracionTest.lasLlavesDeProtocoloConFormaDePanSoloQuedanEnSuColumna:647 [POST /pagos-tdc] 
+expected: "[omitido: forma de PAN]"
+ but was: "3566 0020 2036 0505"
+    (…)
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

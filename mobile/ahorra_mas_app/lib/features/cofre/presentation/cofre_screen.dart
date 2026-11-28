@@ -93,7 +93,7 @@ class CofreScreen extends ConsumerWidget {
                       // El Espejo va antes de los asientos: es un engranaje del Cofre y debe verse
                       // en la primera pantalla (recorrido_test lo toca sin desplazarse).
                       if (espejo.value case final e?) _BloqueEspejo(espejo: e),
-                      _AsientosCofre(meta: destacada, tasa: tasa),
+                      _AsientosCofre(meta: destacada),
                       EncabezadoFolio(
                         'Mis metas - ${Dinero.usd(apartado)} apartados${apartadoBs == null ? '' : ' ($apartadoBs)'}',
                         arriba: 28,
@@ -213,12 +213,12 @@ class _BloqueRacha extends StatelessWidget {
 
 /// Asientos del cofre: los 5 aportes y retiros más recientes de la meta del día, con su fecha y
 /// su Bs del ledger (`montoBsCts`, a la tasa del día del aporte). Solo lee `aportesProvider`
-/// (`GET /metas/{id}/aportes`, UI-12). Si el ledger no trae el Bs, se usa la tasa de la vista con «≈».
+/// (`GET /metas/{id}/aportes`, UI-12). Si el ledger no trae el Bs, la fila lo dice («Bs al aportar no
+/// disponible»): bajo la columna «Bs al aportar» nunca se pone un equivalente a la tasa vigente (H-10).
 class _AsientosCofre extends ConsumerWidget {
-  const _AsientosCofre({required this.meta, required this.tasa});
+  const _AsientosCofre({required this.meta});
 
   final Meta meta;
-  final Tasa? tasa;
 
   static const _maximo = 5;
 
@@ -250,13 +250,16 @@ class _AsientosCofre extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const EncabezadoAsientos(fecha: true, monto: 'US\$ / Bs al aportar'),
-            for (final a in recientes) _AsientoAporte(aporte: a, tasa: tasa),
+            for (final a in recientes) _AsientoAporte(aporte: a),
+            // Solo texto (E-14): no es un acceso nuevo al Detalle. El Detalle con todo el historial se
+            // sigue abriendo como en la base, tocando la meta.
             if (lista.length > _maximo)
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => context.push('/cofre/meta/${meta.idMeta}'),
-                  child: Text('Ver los ${lista.length} asientos'),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'Los $_maximo más recientes de ${lista.length} asientos',
+                  textAlign: TextAlign.end,
+                  style: t.bodySmall?.copyWith(color: c.tintaGris),
                 ),
               ),
           ],
@@ -264,6 +267,7 @@ class _AsientosCofre extends ConsumerWidget {
       },
     );
     return Column(
+      key: const ValueKey('asientos-cofre'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const EncabezadoFolio('Asientos del cofre'),
@@ -275,10 +279,12 @@ class _AsientosCofre extends ConsumerWidget {
 }
 
 class _AsientoAporte extends StatelessWidget {
-  const _AsientoAporte({required this.aporte, required this.tasa});
+  const _AsientoAporte({required this.aporte});
+
+  /// Texto de la columna «Bs al aportar» cuando el ledger no trae `montoBsCts` (H-10).
+  static const bsNoDisponible = 'Bs al aportar no disponible';
 
   final Aporte aporte;
-  final Tasa? tasa;
 
   @override
   Widget build(BuildContext context) {
@@ -291,10 +297,10 @@ class _AsientoAporte extends StatelessWidget {
       _ => 'Aporte manual',
     };
     final signo = a.esRetiro ? '−' : '';
+    // Solo el Bs histórico del ledger (a la tasa del día del aporte). Si falta, no se sustituye por
+    // un equivalente a la tasa vigente: quedaría bajo «Bs al aportar» sin su fuente ni su fecha.
     final bsLedger = a.montoBsCts;
-    final String? bs = bsLedger != null
-        ? '$signo${Dinero.bs(bsLedger)}'
-        : (tasa == null ? null : '$signo≈ ${Dinero.bs(Dinero.usdABs(a.montoUsdCts, tasa!.valorBsX10000))}');
+    final String bs = bsLedger != null ? '$signo${Dinero.bs(bsLedger)}' : bsNoDisponible;
     return Asiento(
       key: ValueKey('asiento-aporte-${a.idAporte}'),
       fecha: Fechas.libreta(a.fechaHora),
@@ -308,7 +314,8 @@ class _AsientoAporte extends StatelessWidget {
 }
 
 /// Espejo de Impacto en la hoja: la pérdida evitada en vino, la frase del contrato y el aviso.
-/// Todo el bloque abre el detalle, como en la base (E-2); el encabezado conserva su chevron.
+/// Todo el bloque abre el detalle con un único gesto, como en la base (E-2, E-15); el encabezado
+/// conserva su chevron.
 class _BloqueEspejo extends StatelessWidget {
   const _BloqueEspejo({required this.espejo});
 
@@ -331,7 +338,9 @@ class _BloqueEspejo extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          EncabezadoFolio('Espejo de Impacto', onTap: abrir),
+          // Un solo gesto (el de la lámina), como en `b36bd99:211-232`: el encabezado solo pinta el
+          // chevron y no crea una segunda parada de foco ni un segundo botón (E-15).
+          const EncabezadoFolio('Espejo de Impacto', chevron: true),
           const SizedBox(height: 10),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.end,

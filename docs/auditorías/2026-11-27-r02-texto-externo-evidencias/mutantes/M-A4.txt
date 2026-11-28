@@ -1,0 +1,30 @@
+# M-A4 · Sin la guarda A4: el motivo del KYC llega crudo
+# inicio 2026-11-27T23:40:05-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-A4 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/identidad/aplicacion/ServicioKyc.java
+# - String motivo = TextoNoConfiable.paraEvidencia(r.motivo(), TextoNoConfiable.MAX_TEXTO_LIBRE);
+# + String motivo = r.motivo();
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-A4\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan']
+# fallaron: ['elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos (5105…, 5500…, 4012…), no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 14.51 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan -- Time elapsed: 0.200 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Documento 6011 1111 1111 1117 ilegible"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan(TextoExternoSinPanIntegracionTest.java:436)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TextoExternoSinPanIntegracionTest.elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan:436 
+expected: "[omitido: forma de PAN]"
+ but was: "Documento 6011 1111 1111 1117 ilegible"
+    (…)
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

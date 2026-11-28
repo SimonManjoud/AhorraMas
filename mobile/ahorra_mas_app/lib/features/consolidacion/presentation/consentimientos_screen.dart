@@ -66,14 +66,14 @@ class ConsentimientosScreen extends ConsumerWidget {
             children: [
               const AvisoSinClaves(),
               const SizedBox(height: 12),
+              // Vacío solo con texto e icono, como en la base (UI-14): vincular sigue en el botón
+              // flotante «Vincular», el único acceso de la base.
               if (items.isEmpty)
-                EstadoVacio(
+                const EstadoVacio(
                   icono: Icons.link,
                   titulo: 'Aún no vinculas bancos',
                   texto: 'Autoriza a tu banco desde su propia banca en línea: Ahorra+ nunca ve tus claves '
                       'y puedes revocar el permiso cuando quieras.',
-                  accion: 'Vincular un banco',
-                  alAccionar: () => iniciarVinculacion(context, ref),
                 ),
               for (final c in items) ...[
                 Card(

@@ -32,6 +32,13 @@ Base URL: `http://<host>:8080/api/v1` (en el emulador Android: `http://10.0.2.2:
   `SERVICIO_EXTERNO`(502), `PIN_INVALIDO`(401, `detalles.intentosRestantes`),
   `DISPOSITIVO_REVOCADO`(401/403), `ANTIFRAUDE`(422), y `R-xx`(422) cuando se viola una regla de negocio del E-R
   (p. ej. `R-12` sello, `R-16` pago). La app no debe cerrar sesión ante `PIN_INVALIDO` en `/auth/step-up`.
+* **Texto libre con forma de número de tarjeta (R-02, 2026-11-27-r02).** Todo texto que llega de un sistema externo (banco, suiche,
+  KYC) o que el titular escribe y el núcleo reenvía se guarda y se devuelve **acotado al largo de su columna, sin caracteres de
+  control** y, si tiene forma de PAN (ventana de 13-19 dígitos que pasa Luhn, contigua o con los separadores y agrupaciones que
+  define la heurística de `docs/contrato-simuladores.md` §2.2, "Frontera de confianza"), **reemplazado ENTERO** por
+  `[omitido: forma de PAN]`. Si el campo tiene un máximo menor que el marcador, el marcador llega cortado (p. ej. 20 caracteres:
+  `[omitido: forma de P`). La **forma** del contrato no cambia (mismos campos, tipos y códigos de error; sin error nuevo): solo puede
+  cambiar el **valor** de los campos anotados con *(R-02)* más abajo. El `FakeApi` no emite PAN, así que no necesita paridad.
 
 ---
 
@@ -45,6 +52,13 @@ Base URL: `http://<host>:8080/api/v1` (en el emulador Android: `http://10.0.2.2:
  "dispositivo": {"huella": "<hash estable del equipo>", "plataforma": "Android", "modelo": "Pixel 8"}}
 ```
 `201` → `Sesion` (ver 1.2). Valida: mayor de edad, cédula/correo/teléfono únicos (`409`), PIN de exactamente 6 dígitos (solo al registrar).
+*(R-02)* `primerNombre`, `segundoNombre`, `primerApellido` y `segundoApellido` (máx. 60) y `dispositivo.modelo` (máx. 80) se
+guardan como `[omitido: forma de PAN]` si tienen forma de PAN. Destinos: los cuatro nombres se guardan en `identidad.usuario`;
+`primerNombre` y `primerApellido` salen además en la `Sesion`, en `GET /me` y en la solicitud al proveedor KYC (los otros dos no salen);
+`modelo` se guarda en `identidad.dispositivo` y viaja en el evento `DispositivoRegistrado`. Un nombre obligatorio que solo trae
+caracteres de control responde `400 VALIDACION` ("Nombre y apellido son obligatorios"). **Un nombre de más de 60 caracteres no da
+error:** el registro responde `201` y el nombre se guarda (y, si es `primerNombre` o `primerApellido`, sale así en la `Sesion`, en `/me` y hacia el KYC) recortado a sus primeros
+60 caracteres, igual que un `modelo` de más de 80.
 
 ### 1.2 Login — `POST /auth/login` (público)
 ```json
@@ -61,13 +75,15 @@ Base URL: `http://<host>:8080/api/v1` (en el emulador Android: `http://10.0.2.2:
 * 3 PIN fallidos seguidos ⇒ dispositivo revocado (`motivo 3_fallas`), saldo rápido anulado y `401`. **Límite conocido:** el
   bloqueo es eludible (el contador vuelve a 0, el PIN correcto reactiva el dispositivo revocado y una huella nueva no revoca
   nada): no es un bloqueo de la cuenta (riesgo R-A, ALTO, declarado en `docs/auditorías/2026-11-26-s3-stride-owasp.md`).
-* Un dispositivo nuevo se registra solo y se envía una notificación de seguridad.
+* Un dispositivo nuevo se registra solo y se envía una notificación de seguridad. *(R-02)* `modelo` sigue la misma regla que en el
+  registro (máx. 80; vacío ⇒ `"desconocido"`).
 
 ### 1.3 Perfil — `GET /me` → `{"idUsuario","nacionalidadDoc","cedula","primerNombre","primerApellido","correo","telefonoMovil","kycAprobado","estatus","fechaRegistro"}`
 
 ### 1.4 Step-up (huella/PIN y OTP)
 * `POST /auth/otp` `{"proposito": "pago"}` → `{"idDesafio": "uuid", "expiraEn": "...", "otpDemo": "482913"}`
   Envía el OTP por SMS (simulador). `otpDemo` solo viene cuando el backend corre en modo demo.
+  *(R-02)* `proposito` se guarda, se audita y se publica acotado a 20; con forma de PAN, como el marcador cortado `[omitido: forma de P`.
 * `POST /auth/step-up` `{"pin": "123456"}` → nivel `pin`; o
   `{"pin": "123456", "idDesafio": "uuid", "otp": "482913"}` → nivel `pin_otp`.
   Respuesta: `{"stepUpToken": "eyJ...", "nivel": "pin|pin_otp", "expiraEn": "..."}` (vida 5 min).
@@ -79,7 +95,10 @@ Base URL: `http://<host>:8080/api/v1` (en el emulador Android: `http://10.0.2.2:
 → `{"idVerificacion": 1, "resultado": "aprobado|rechazado|pendiente", "pruebaVidaSuperada": true,
 "coincideListaSanciones": false, "motivoRechazo": null}`. Las fotos van cifradas al almacén de
 objetos; la BD guarda solo referencia + SHA-256. Sin KYC aprobado, vincular bancos, metas y
-pagos responden `403 KYC_PENDIENTE`.
+pagos responden `403 KYC_PENDIENTE`. *(R-02)* `motivoRechazo` es texto del proveedor (máx. 200): puede llegar como
+`[omitido: forma de PAN]`. La alerta AML-04 de backoffice no depende de ese texto: la decide `coincideListaSanciones` (`true` ⇒
+alerta, también con un resultado `aprobado`; `false` ⇒ ninguna, aunque el motivo mencione sanciones). Solo un evento `KycResuelto`
+serializado antes del indicador (`null`) recurre al texto del motivo ("sancion").
 
 ### 1.6 Saldo rápido (F3)
 * `POST /auth/saldo-rapido` (Bearer + `X-Step-Up` nivel `pin`) → `{"tokenSaldo": "eyJ...", "expiraEn": "..."}`
@@ -117,8 +136,13 @@ pagos responden `403 KYC_PENDIENTE`.
                    "moneda": "VES", "saldoCts": 1543022, "saldoBsCts": 1543022, "saldoUsdCts": 3094,
                    "soloLectura": false}]}]}
   ```
-* `PATCH /cuentas/{id}` `{"alias": "Nómina"}`
-* `GET /cuentas/{id}/movimientos` → `[{"idMovimiento","fechaHora","naturaleza","clasificacion","montoCts","moneda","descripcion"}]`
+* `PATCH /cuentas/{id}` `{"alias": "Nómina"}` → `204`. *(R-02)* `alias` (máx. 40) se guarda y se devuelve (en `GET /consolidado`,
+  `GET /pagos-tdc/cuentas-origen`) como `[omitido: forma de PAN]` si tiene forma de PAN.
+* `GET /cuentas/{id}/movimientos` → `[{"idMovimiento","fechaHora","naturaleza","clasificacion","montoCts","moneda","descripcion"}]`.
+  *(R-02)* `descripcion` es texto del banco (máx. 200) y puede llegar como `[omitido: forma de PAN]`. **Falso positivo medido (R-M):** una
+  descripción que trae una cuenta bancaria de 20 dígitos queda reemplazada entera el 95,67 % de las veces si la cuenta va contigua y
+  el 68,22 % si va con guiones 4-4-2-10 (en un alias, el 95,60 %; `TextoExternoFalsosPositivosTest`, semilla fija). El movimiento se
+  registra igual y el monto, la naturaleza y la clasificación no cambian; las formas del simulador dan 0 %.
 * `GET /tasas/hoy` → `{"fecha","valorBsX10000","fuente":"BCV"}`
 
 ---
@@ -140,7 +164,8 @@ pagos responden `403 KYC_PENDIENTE`.
    "sello": {"idSello": 2, "montoSelladoUsdCts": 1000, "fechaLiberacion": "2027-03-15", "estatus": "activo"} ,
    "cuotaHoy": RutaDelDia}
   ```
-  (`sello` puede ser `null`.)
+  (`sello` puede ser `null`.) *(R-02)* `nombre` (máx. 60) se guarda y se devuelve como `[omitido: forma de PAN]` si tiene forma de PAN;
+  también una meta guardada antes de este cambio se devuelve así (la fila vieja no se reescribe).
 * `PATCH /metas/{id}` `{"estatus": "pausada|activa|cancelada"}`
 
 ### 3.2 Ruta del día
@@ -152,6 +177,7 @@ pagos responden `403 KYC_PENDIENTE`.
    "periodosRestantes": 131, "mensaje": "Hoy toca apartar $2,40 (Bs 1.196,96) para «Viaje en marzo»"}
   ```
   `PATCH /metas/{id}` devuelve la `Meta`; `PATCH /reglas/{id}` devuelve la `Regla`; `PATCH /cuentas/{id}` → `204`.
+  *(R-02)* `nombreMeta` y el nombre dentro de `mensaje` siguen la regla de `nombre` (§3.1).
   Fórmula (R-09): `(objetivo − acumulado) / periodos restantes`, redondeo hacia arriba al céntimo;
   convertida a Bs con la tasa BCV del día.
 
@@ -244,6 +270,11 @@ pagos responden `403 KYC_PENDIENTE`.
   Estados (R-14): `PENDIENTE → AUTORIZADO → CAPTURADO → CONCILIADO`; alternos `RECHAZADO`,
   `EN_VERIFICACION` (la app muestra "en proceso", no "fallido"), `REVERSADO`, `CON_DIFERENCIA`.
 * `GET /pagos-tdc` → `Pago[]` (sin historial); `GET /pagos-tdc/{id}` → `Pago` con historial.
+* *(R-02)* En `POST /pagos-tdc`, `GET /pagos-tdc` y `GET /pagos-tdc/{id}`: `motivoRechazo` es texto del suiche (máx. 200; en la
+  captura rechazada conserva el prefijo propio `Captura rechazada por el emisor: `) y puede llegar como `[omitido: forma de PAN]`; y
+  `codigoAutorizacion` llega como `[omitido: forma de PAN]` si el suiche lo entrega con forma de PAN (la fila lo conserva crudo porque la
+  captura lo reenvía al suiche: llave de protocolo, residual R-O). `referenciaSuiche` se devuelve tal como la entrega el suiche
+  (residual R-O aceptado, A9): nunca llega a eventos, ledgers ni casos.
 * `GET /limites` → `{"montoMaxDiarioCts": 50000000, "maxOperacionesDiarias": 5, "usadoHoyCts": 1500000, "operacionesHoy": 1}`
 
 ---
@@ -254,6 +285,8 @@ pagos responden `403 KYC_PENDIENTE`.
   `{"saldo": 1240, "puntosGanadosTotal": 1500, "nivel": {"nombre": "Base", "desde": "..."},
   "siguienteNivel": {"nombre": "Gold", "puntosMinimos": 5000, "puntosFaltantes": 3500}}`
 * `GET /puntos/movimientos` → `[{"idTransaccion","fechaHora","concepto":"meta|pago_puntual|racha|referido|canje|reverso","descripcion","puntos": 36}]` (puntos con signo para el usuario)
+  *(R-02)* `descripcion` (máx. 200) se fija al escribir el asiento (ledger append-only): un texto con forma de PAN queda **entero**
+  como `[omitido: forma de PAN]` (el nombre de una meta con esa forma ya llega depurado: `Aporte de $3,00 a «[omitido: forma de PAN]»`).
 * `GET /recompensas` → `[{"idRecompensa","descripcion","costoPuntos","comercio","nivelMinimo":"Base|Gold|Platinum","stockDisponible"}]`
 * `POST /recompensas/{id}/canjes` → `201 {"idCanje","codigoCanje","puntosCanjeados","estatus":"emitido","fechaHora"}`
 * `GET /canjes` → `Canje[]`
@@ -343,7 +376,9 @@ Roles: `soporte`, `conciliacion`, `oficial_cumpl`, `admin`. UI web mínima en `h
   no evita la alerta). Las excepciones, que dan 502 sin rastro persistido (R2-02): `registros` ausente o `null`, totales no
   convertibles a número o fuera de rango, un `hashArchivo` objeto o arreglo, o un cuerpo que no es JSON. **R-02:** un nombre o hash declarado
   con forma de número de tarjeta se reemplaza por `[omitido: forma de PAN]` en toda la evidencia (fila, auditoría, evento, caso,
-  log y respuesta).
+  log y respuesta). Igual en una **diferencia** de conciliación (`falta_suiche` y las demás): si la referencia del suiche tiene esa
+  forma, el evento y la descripción del caso llevan `ref. suiche [omitido: forma de PAN]`; el emparejamiento usa la referencia cruda
+  de la fila del pago (residual R-O) y su resultado no cambia.
 * `GET /backoffice/casos`, `PATCH /backoffice/casos/{id}` `{"estatus","resolucion"}`
 * `GET /backoffice/alertas-aml`, `PATCH /backoffice/alertas-aml/{id}` `{"estatus":"en_revision|descartada|escalada","justificacion"}`
 * `POST /backoffice/reportes-regulatorios` `{"idAlerta": 3}` → ROS en borrador (solo desde alerta escalada);

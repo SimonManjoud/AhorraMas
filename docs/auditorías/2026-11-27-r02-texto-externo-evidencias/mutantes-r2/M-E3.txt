@@ -1,0 +1,30 @@
+# M-E3 · E-3: RedactorLlmHttp vuelve a registrar getMessage() (el cuerpo del proveedor)
+# inicio 2026-11-28T00:50:02-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E3 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/perfilia/adaptador/salida/externos/RedactorLlmHttp.java
+# - 'log.warn("Proveedor LLM no disponible (HTTP {}), se usa la explicación de respaldo", e.getStatusCode().value());'
+# + 'log.warn("Proveedor LLM no disponible (HTTP {}), se usa la explicación de respaldo: {}", e.getStatusCode().value(), e.getMessage());'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E3\mvnw.cmd -B -o test -Dtest=RedactorLlmHttpSinPanEnLogTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['unErrorDelProveedorConUnPanEnElCuerpoNoLlegaAlLog']
+# fallaron: ['unErrorDelProveedorConUnPanEnElCuerpoNoLlegaAlLog']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.406 s <<< FAILURE! -- in ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos.RedactorLlmHttpSinPanEnLogTest
+[ERROR] ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos.RedactorLlmHttpSinPanEnLogTest.unErrorDelProveedorConUnPanEnElCuerpoNoLlegaAlLog(CapturedOutput) -- Time elapsed: 0.368 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  "00:50:14.604 [main] WARN ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos.RedactorLlmHttp -- Proveedor LLM no disponible (HTTP 500), se usa la explicaci�n de respaldo: 500 Internal Server Error: "{"error":"tarjeta 3056 9300 0902 0004 rechazada","titular":"MARIA SECRETA"}"
+00:50:14.615 [main] WARN ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos.RedactorLlmHttp -- Proveedor LLM no disponible (HTTP 400), se usa la explicaci�n de respaldo: 400 Bad Request: "{"error":"tarjeta 3056 9300 0902 0004 rechazada","titular":"MARIA SECRETA"}"
+00:50:14.652 [main] WARN ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos.RedactorLlmHttp -- Proveedor LLM no disponible (RestClientException), se usa la explicaci�n de respaldo
+"
+not to contain:
+  "MARIA SECRETA"
+
+	at ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos.RedactorLlmHttpSinPanEnLogTest.unErrorDelProveedorConUnPanEnElCuerpoNoLlegaAlLog(RedactorLlmHttpSinPanEnLogTest.java:59)
+
+[INFO] 
+    (…)
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

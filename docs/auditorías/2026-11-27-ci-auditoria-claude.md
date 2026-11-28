@@ -677,3 +677,141 @@ cubren lo que la tabla 9.4.1 no tocaba (profundidad, validez ISO, renombres y ti
 - **Criterio práctico final, después del push:**
   - `ci` en verde: Núcleo, Simuladores, App, Evaluación IA y Entrega;
   - `devsecops` en verde: SAST, Secretos, SCA y DAST.
+
+
+---
+
+# Ronda 4 (Fase E, mínima: H-05 de Codex)
+
+**Fecha:** 2026-11-28 · **Copia auditada:** `C:\dev\Fintech`, rama `s3-entrega`, HEAD `34a940c` (la ronda 3 está en `869e586`), diff sin
+commit. Se audita junto con el paquete `2026-11-27-r02-texto-externo` (M-02): el árbol y la suite son los mismos, y cada paquete tiene su
+veredicto.
+**Insumos:**
+- `-cambios.md` §10, junto con su cabecera, §6 y la corrección del §9.1;
+- las rondas 1-3 de Codex (H-05, H-06 y H-07);
+- `-cierre.md`;
+- mis rondas 1-3.
+
+**Independencia:** no leí ningún informe de Codex de la ronda 4.
+**Veredicto de la ronda 4:** **APROBADO CON OBSERVACIONES** (0 CRÍTICO, 0 ALTO, 0 MEDIO, 0 BAJO, 3 INFO).
+
+H-05 queda cerrado con evidencia ejecutada. En la familia de cargas que lo provoca, la ronda 3 tenía **246** regresiones en 50 000
+frente a b36bd99; la ronda 4 tiene **0**. Repetí la batería masiva de la ronda 3 y no hay ninguna regresión en las 37 formas. C-15 queda
+documentado con precisión. Este paquete es el oráculo de R-02 (seguridad): por CLAUDE.md §6, no queda `APROBADO` sin la ronda 4 de Codex.
+
+## R4.1 Criterios estáticos (verificado en el código)
+
+| Criterio | Cómo lo verifiqué | Resultado |
+|---|---|---|
+| El detector general no cambia | `metodos.py` (extracción por llaves balanceadas) contra `b36bd99` y contra `869e586` | `tieneFormaDePan`, `sinIdentificadoresExactos`, `hayVentanaConLuhn`, `pasaLuhn`, `esHex` y `tieneLetraHex`: **IGUAL** (833, 1827, 429, 356, 153 y 137 caracteres). `SEPARADORES`, `SEPARACION_MAXIMA` y `SECUENCIA_PAN` también son iguales. La máscara de fechas sigue sin existir (0 apariciones) |
+| Cambio acotado al barrido del outbox | `git diff HEAD -- …/SinPanIntegracionTest.java` | `JSON_ESTRICTO` ya no activa `USE_BIG_INTEGER_FOR_INTS` ni `USE_BIG_DECIMAL_FOR_FLOATS` ni desactiva `STRIP_TRAILING_BIGDECIMAL_ZEROES`: el árbol **solo valida** (`:231-234`). `nodoTieneFormaDePan` se reemplaza por `tokensTienenFormaDePan` (`:293-335`), que recorre los tokens de la misma carga con `JSON_ESTRICTO.createParser` (`:278`) y barre cada número por `JsonParser.getString()`, es decir, el texto literal. Hay 2 `@Test` nuevos (`:939`, `:966`) y se amplía el control transaccional (`:1063-1073`). `CAMPOS_TEMPORALES`, la paridad por reflexión, F1/F2, T1-T13 y E-17 no cambian |
+| Lógica del recorrido por tokens | Lectura de `:293-335` | Es correcta. La exclusión solo vale a profundidad 1 (`abiertos.size() == 1`), con un nombre de la lista y un valor `VALUE_STRING` ISO; con cualquier otro valor cae al barrido normal. En un arreglo, los números seguidos se acumulan por coma y se barren al llegar a otro elemento o al cierre; el cierre de un objeto no consume la unión. `STRICT_DUPLICATE_DETECTION` llega al parser porque sale del mismo `JsonMapper` |
+| Producción | `git diff HEAD -- backend/src/main` | Solo hay cambios del paquete R-02; nada de esta ronda |
+| Líneas citadas en `-cambios.md` §10 | Las comprobé una a una (`:231`, `:263`, `:293`, `:930`, `:939`, `:944`, `:966`, `:1063-1073`) | Correctas. Solo `:286-291` apunta al Javadoc de `tokensTienenFormaDePan` y no a la llamada a `createParser` (`:278`). Es un detalle sin efecto |
+
+## R4.2 Evidencia ejecutada (resultados reales)
+
+**Snapshot nuevo, el mismo del paquete R-02:**
+- `…\scratchpad\audit-r02-claude\snap`, con `diff -rq backend/src` igual al worktree, al empezar y al terminar.
+- Logs en `…\audit-r02-claude\logs\`.
+- **Condiciones y desviación** (Maven 3.9.9 local en el contenedor, porque `./mvnw` no arranca): las mismas declaradas en
+  `2026-11-27-r02-texto-externo-auditoria-claude.md` §3.
+
+| # | Comando | Resultado real |
+|---|---|---|
+| R4-E1 | Windows · `mvnw.cmd -B verify` | **294/0/0/1 · BUILD SUCCESS** (1:47 min). `SinPanIntegracionTest` **21/0**, `ArquitecturaTest` 6/0, OE4 1/0, `DetectorPanTest` 10/0 (`win-verify.log`) |
+| R4-E2 | Linux · `mvn -B verify`, orden por defecto | **294/0/0/1 · BUILD SUCCESS** (2:21 min); SinPan 21/0 (`linux-ambos.log`) |
+| R4-E3 | Linux · `mvn -B verify -Dsurefire.runOrder=reversealphabetical` | **294/0/0/1 · BUILD SUCCESS** (1:27 min); SinPan 21/0 |
+| R4-E4 | Mi batería masiva de la ronda 3 (`Probe.java`, sin cambios) contra el detector entregado, copiado **literalmente** (`extraer4.py` → `DetR4.java`), con Jackson 3.1.7. Semilla 20261127, 20 000 casos por forma | Ver R4.3 (`sonda-masiva-r4.log`) |
+| R4-E5 | Sonda dirigida a H-05 (`H05.java`): 50 000 arreglos cuyo PAN solo está completo en el **literal** de 2-4 números (enteros, `0.ddd…` con ceros iniciales y finales, decimales, negativos y `ne-<trozo>`). Compara crudo b36bd99, ronda 3 (`DetR3`, copia literal de `869e586`) y ronda 4. Semilla 20261128 | Ver R4.3 (`sonda-h05-r4.log`) |
+| R4-E6 | Casos de borde de la ronda 3 (`Edge.java`): año extendido, ceros iniciales en notación científica, exponentes fuera de rango y uniones de arreglos | Ver R4.3 (`bordes-r4.log`) |
+| R4-E7 | 2 contrapruebas propias (`mutar.py MX5 MX6`), cada una con `mvnw.cmd -B -o test -Dtest=SinPanIntegracionTest` sobre una copia mutada | Ver R4.4 |
+
+## R4.3 Resultados de las sondas
+
+**Batería masiva de la ronda 3 (R4-E4):**
+- **0 regresiones** frente a b36bd99 en las 37 formas: claves, textos con escapes y `\"`, enteros, decimales, exponentes, ceros a la
+  izquierda, más de 1000 dígitos, arreglos, `fechaHora` anidado, no ISO o de otro tipo, claves duplicadas, basura final, JSON inválido,
+  raíz que no es objeto, 1200 niveles y BOM.
+- Las cifras de "ocultos" coinciden con las de la ronda 3, forma por forma. Los únicos son los de A1-A2 (2885 y 1025), un artefacto ya
+  explicado de mi generador (un grupo que empieza en 0 se escribe `-…`) en el que el crudo tampoco lo ve.
+- **Falsos positivos** en eventos legítimos de los 3 tipos, con una fracción de 9 dígitos y `-04:00`: **0/20 000**. La causa raíz del CI
+  sigue resuelta.
+- **Residual C-15** (`SS|f9|HH` Luhn de 13 en el `fechaHora` tipado): oculto 20 000/20 000, que es lo declarado.
+
+**Sonda H-05 (R4-E5)**, con N = 50 000:
+
+| Detector | Detectados por el crudo b36bd99 | Ocultos | **Regresiones frente a b36bd99** |
+|---|---|---|---|
+| Ronda 3 (`869e586`) | 48 815 | 1 355 | **246** (ej.: `{"x":{"y":[9E-4,-4.966030400725]},…}`) |
+| **Ronda 4 (entregado)** | 48 815 | 1 185 | **0** |
+
+Los 1 185 ocultos de la ronda 4 tampoco los ve el crudo, por ejemplo cuando la `e` de un exponente corta el tramo. No son regresiones.
+
+**Casos dirigidos (R4-E5/E6), en el orden crudo b36bd99 → ronda 3 → ronda 4:**
+
+| Caso | crudo b36bd99 | Ronda 3 | Ronda 4 | Lectura |
+|---|---|---|---|---|
+| Regresiones de Codex: `{"a":[4002,0.00000000000]}` y `{"a":[1e-4002,0.00000000000]}` | true | false | **true** | **H-05 cerrado** |
+| Controles de Codex: `{"a":4002e12}` y `{"a":[4002,0E-11]}` | false | false | false | Sin cambio |
+| Mi R3-H02: `{"m":0.000000469665815640}` (6 ceros) y `…0.0000000469…` (7) | true | false | **true** | R3-H02 cerrado de paso |
+| Mi R3-H03: `1e9999999999`, `1e-9999999999` y `1E+2147483648` junto a un PAN | true | **`NumberFormatException`** | **true** / false (igual que el crudo) | R3-H03 cerrado de paso. El árbol ya no usa `BigDecimal` y el barrido no convierte el número |
+| Arreglos: `[4111 ,1111 ,1111 ,1111]`, `[4111,-1111,…]`, `[4111.1111,1111.1111]` y `[1,2,3,4111…]` | true | true | true | Paridad |
+| Cortes de la unión: `null` en medio, texto en medio, `[[…],[…]]`, objeto en medio y dos arreglos | false | false | false | Paridad |
+| Año extendido `+426887968-11-11T…Z` (Luhn de 13) en el `fechaHora` tipado | true | false | false | Es el residual C-15 (b), ya documentado |
+
+## R4.4 Contrapruebas propias
+
+Las dos son distintas de la M-H05 del Carpintero, que usa `getDecimalValue()`.
+
+| Mutante | Cambio | Esperado | Resultado real |
+|---|---|---|---|
+| **MX5** | Los literales seguidos de un arreglo se unen con `\|` (que no es separador) en vez de `,` | Fallan la regresión H-05 y el control transaccional | **21 pruebas, 3 fallas:** `elBarridoDelOutboxTomaLosDigitosDelLiteralDeCadaNumero:944` (`{"a":[4002,0.00000000000]}`), el control transaccional `:1072` (falta el `Hallazgo` exacto) y además `elBarridoDelOutboxBarreTodoLoDemasSinExcepcionTemporal:917` (los arreglos de T1-T13) |
+| **MX6** | El número se barre por su **valor** (`getNumberValue().toString()`), tanto en la unión como suelto | Fallan la regresión y el control | **21 pruebas, 2 fallas:** `:944` y `:1072` |
+
+**Cómo se reproducen:**
+- `python -I mutar.py MX5 MX6` (en `…\audit-r02-claude\`), con la salida en `logs\mut-MX5.log` y `mut-MX6.log`.
+- Las dos muestran que la prueba nueva y el control transaccional no son tautológicos. La aserción `containsExactly(new Hallazgo(…))`
+  falla por la ruta real de `barrer()`.
+
+**Contraprueba de limpieza de E-17** (M-E3e/M-E3e2): no la repetí en esta ronda. El código de la limpieza (`:1133`, el `UPDATE` por valor) no cambia frente a la ronda
+3 (diff), y la verifiqué entonces con M-R3g/M-R3h. Además, `contrapruebas-r4.txt` del Carpintero da los mismos conteos (0/1 y 1/0).
+
+## R4.5 Documentación de C-15 (H-07 de Codex)
+
+- **`docs/arquitectura.md:193`** (fila Seguridad): veraz y precisa.
+  - Dice "barre … cada número por su **texto literal** (también los números seguidos de un arreglo)".
+  - Dice también: "en la serialización canónica que escribe el outbox su ventana máxima es de 13 dígitos (`SS|fracción|HH` o, con año
+    extendido, `AAAAAAAAA|MM|DD`), y el filtro de la prueba acepta además formas no canónicas".
+  - Lo comprobé con el serializador: Jackson 3 escribe `+411111111-11-11T11:11:11.111111111-11:11:11` y `+294276-…`, y nunca `+0…`
+    (`bordes-r4.log`). Así queda resuelto mi R3-H01: la ronda adoptó su opción (a), redacción, y además fija la forma no canónica en una
+    prueba.
+- **Javadoc `:253-261`, `-cambios.md` §6 y §10.2:** son coherentes con lo anterior.
+- **Corrección del §9.1.3:** el tachado y la nota de "esa afirmación era falsa" son la forma correcta de dejar constancia.
+- **Mitigación no hecha** (truncar `fechaHora` en el origen): está justificada, porque cambiaría el valor del evento y no está en el plan.
+
+## R4.6 Hallazgos de la ronda 4
+
+| ID | Severidad | Archivo:línea | Resumen |
+|---|---|---|---|
+| R4-H01 | INFO | `SinPanIntegracionTest.java:268-275`; `docs/arquitectura.md:193` | El **H-06** de Codex sigue igual, como límite preexistente: una carga que no parsea o cuya raíz no es un objeto va al crudo, que no decodifica `\uXXXX`. `-cambios.md` §10.4 lo declara, pero `arquitectura.md:193` dice solo "se barre el texto crudo", sin ese límite. Recomendación opcional: media frase en `:193` |
+| R4-H02 | INFO | `-cambios.md` §10.1 punto 1 | Cita `:286-291` para el recorrido por tokens. La llamada a `createParser` está en `:278`; el rango citado es el Javadoc |
+| R4-H03 | INFO | — | Confirmaciones: H-05 cerrado; R3-H01, R3-H02 y R3-H03 (mis observaciones de la ronda 3) cerrados; 0 regresiones; la paridad por reflexión, F1/F2, T1-T13 y el rollback del outbox siguen intactos y verdes en las tres corridas |
+
+## R4.7 NO EJECUTADO (con motivo)
+
+- **Orden exacto de CI con `ClassOrderer`:** no lo repetí. Corrí el orden por defecto (el que reprodujo las fallas en la ronda 1) y el
+  inverso.
+- **`./mvnw` dentro del contenedor:** lo sustituí por Maven 3.9.9, la misma versión.
+- **Flutter y E2E:** no aplican, o necesitan los puertos 8080/8090, que están prohibidos.
+- **GitHub Actions (`ci` y `devsecops`, incluido ZAP):** depende del push del usuario (CI-02).
+
+## R4.8 Veredicto y condiciones
+
+**APROBADO CON OBSERVACIONES** (ronda 4): 0 CRÍTICO, 0 ALTO, 0 MEDIO, 0 BAJO y 3 INFO.
+
+- **H-05 (ALTO de Codex) queda cerrado con evidencia ejecutada.** No hay bloqueantes de mi parte. R4-H01 y R4-H02 son opcionales.
+- **Estado del ciclo:** falta la ronda 4 de Codex. Por CLAUDE.md §6, no se puede declarar `APROBADO` con una sola auditoría.
+- **Criterio práctico final, después del push:**
+  - `ci` en verde: Núcleo, Simuladores, App, Evaluación IA y Entrega;
+  - `devsecops` en verde: SAST, Secretos, SCA y DAST.

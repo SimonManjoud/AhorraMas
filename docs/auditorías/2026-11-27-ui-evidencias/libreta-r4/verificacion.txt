@@ -1,0 +1,63 @@
+# 2026-11-27-ui-libreta · Ronda 4 · verificación real (Carpintero, 2026-11-28)
+Flutter 3.47.9 • channel stable • https://github.com/flutter/flutter.git
+
+$ flutter analyze
+No issues found! (ran in 2.3s)
+
+$ flutter test
+00:10 +216 ~1: All tests passed!
+
+$ flutter test test/widget/libreta_r4_test.dart
+00:03 +8: All tests passed!
+
+$ flutter test test/widget/lecturas_tasa_test.dart
+00:02 +4: All tests passed!
+
+$ flutter test test/widget/inventario_interacciones_test.dart
+00:05 +9: All tests passed!
+
+$ flutter test test/widget/libreta_r2_test.dart
+00:03 +34: All tests passed!
+
+$ flutter test test/widget/cofre_ui_test.dart
+00:03 +18: All tests passed!
+
+$ flutter test test/widget/libreta_r3_test.dart
+00:02 +5: All tests passed!
+
+$ git diff --name-only b36bd99 -- lib/fake lib/app/router.dart lib/core/money lib/core/di lib/core/util "lib/features/*/data" "lib/features/*/domain" "lib/features/*/presentation/*_providers.dart" pubspec.yaml pubspec.lock ../../docs/contrato-api.md ../../docs/contrato-simuladores.md ../../mocks
+(fin de la lista)
+
+$ grep -n "una acción útil" DESIGN.md
+(sin coincidencias: exit 1)
+
+$ flutter test --tags capturas --run-skipped --update-goldens --dart-define=CAPTURAS_DIR=goldens-libreta-r4 test/capturas
+00:07 +17: All tests passed!   (líneas AVISO: 0; 55 PNG; carpeta temporal borrada tras copiar)
+
+# cmp contra libreta-r3/ (19) y, para el resto, contra libreta-r2/
+DISTINTA 01-login-cedula-claro.png
+DISTINTA 01-login-cedula-oscuro.png
+igual    03-inicio-claro.png
+igual    03-inicio-oscuro.png
+igual    05-cofre-claro.png
+igual    05-cofre-oscuro.png
+igual    06-meta-detalle-claro.png
+igual    06-meta-detalle-oscuro.png
+igual    08-espejo-claro.png
+igual    08-espejo-oscuro.png
+DISTINTA 16-cofre-asientos-claro.png
+DISTINTA 16-cofre-asientos-oscuro.png
+igual    18-resultado-pagado-claro.png
+igual    18-resultado-pagado-oscuro.png
+igual    24-vinculos-vacio-claro.png
+igual    25-pagar-vacio-claro.png
+igual    26-puntos-vacio-claro.png
+igual    27-puntos-canjes-vacio-claro.png
+igual    28-asientos-sin-bs-claro.png
+DISTINTA 22-meta-pausada-sellada-texto130.png (vs r2)
+DISTINTA 09-pagar-claro.png (vs r2)
+DISTINTA 09-pagar-oscuro.png (vs r2)
+DISTINTA pagar-1280.png (vs r2)
+(las otras 32 PNG del arnés: idénticas byte a byte a libreta-r2/)
+
+# mutaciones: ver mutaciones.txt

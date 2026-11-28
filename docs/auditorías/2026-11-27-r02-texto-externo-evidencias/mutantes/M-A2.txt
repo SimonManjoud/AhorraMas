@@ -1,0 +1,45 @@
+# M-A2 · Sin la guarda A2: el motivo del suiche llega crudo
+# inicio 2026-11-27T23:39:04-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-A2 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java
+# - return TextoNoConfiable.paraEvidencia(r.motivo() != null ? r.motivo() : "Código " + r.codigoRespuesta(), TextoNoConfiable.MAX_TEXTO_LIBRE);
+# + return r.motivo() != null ? r.motivo() : "Código " + r.codigoRespuesta();
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-A2\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan', 'elMotivoDeUnaCapturaRechazadaNoGuardaUnPan']
+# fallaron: ['elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan', 'elMotivoDeUnaCapturaRechazadaNoGuardaUnPan']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos (5105…, 5500…, 4012…), no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 9, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 17.11 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoDeUnaCapturaRechazadaNoGuardaUnPan -- Time elapsed: 0.273 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "Captura rechazada por el emisor: [omitido: forma de PAN]"
+ but was: "Captura rechazada por el emisor: Emisor 3530 1113 3330 0000 no permite"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoDeUnaCapturaRechazadaNoGuardaUnPan(TextoExternoSinPanIntegracionTest.java:377)
+
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan -- Time elapsed: 0.271 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Rechazo tarjeta 5500-0000-0000-0004"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan(TextoExternoSinPanIntegracionTest.java:344)
+
+    (…)
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan -- Time elapsed: 0.271 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Rechazo tarjeta 5500-0000-0000-0004"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan(TextoExternoSinPanIntegracionTest.java:344)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TextoExternoSinPanIntegracionTest.elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan:344 
+expected: "[omitido: forma de PAN]"
+ but was: "Rechazo tarjeta 5500-0000-0000-0004"
+    (…)
+[ERROR] Tests run: 9, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

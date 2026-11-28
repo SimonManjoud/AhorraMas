@@ -12,6 +12,7 @@ import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
 import ve.impulsatech.ahorramas.compartido.dominio.Moneda;
 import ve.impulsatech.ahorramas.compartido.dominio.Reloj;
 import ve.impulsatech.ahorramas.compartido.dominio.TasaBcv;
+import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
 import ve.impulsatech.ahorramas.consolidacion.api.CuentasApi;
 import ve.impulsatech.ahorramas.consolidacion.api.TasasApi;
 import ve.impulsatech.ahorramas.consolidacion.aplicacion.puerto.entrada.CasosDeUsoConsolidacion.ConsultarConsolidado;
@@ -27,6 +28,8 @@ import ve.impulsatech.ahorramas.consolidacion.dominio.PosicionGlobal;
 @Service
 class ServicioConsolidado implements ConsultarConsolidado, CuentasApi {
 
+    /** Largo de {@code consolidacion.cuenta_vinculada.alias_usuario} (VARCHAR 40). */
+    static final int MAX_ALIAS = 40;
     private final Repositorio repo;
     private final TasasApi tasas;
     private final BovedaSecretos boveda;
@@ -49,8 +52,10 @@ class ServicioConsolidado implements ConsultarConsolidado, CuentasApi {
     @Transactional
     public void cambiarAlias(long idUsuario, long idCuenta, String alias) {
         propia(idUsuario, idCuenta);
-        String a = alias == null ? null : alias.trim();
-        repo.cambiarAlias(idCuenta, a == null || a.isEmpty() ? null : a.length() > 40 ? a.substring(0, 40) : a);
+        // 2026-11-27-r02 (B3, R-02): texto libre del titular; acotado a la columna (VARCHAR 40), sin caracteres de control y, con
+        // forma de PAN, reemplazado entero por el marcador
+        String a = alias == null ? null : TextoNoConfiable.paraEvidencia(alias.trim(), MAX_ALIAS).trim();
+        repo.cambiarAlias(idCuenta, a == null || a.isEmpty() ? null : a);
     }
 
     @Override

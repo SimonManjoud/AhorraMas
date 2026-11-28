@@ -68,8 +68,10 @@ class ServicioPuntos implements ConsultarPuntos, CanjearRecompensa, AcreditarPun
         OffsetDateTime ahora = reloj.ahora();
         abrirCuenta(idUsuario);
         long cuenta = repo.cuentaUsuario(idUsuario, ahora);
-        repo.registrar(TransaccionPuntos.transferencia(origen, cuenta, puntos, concepto, descripcion, clave, ahora));
-        eventos.publishEvent(new PuntosAcreditados(idUsuario, puntos, concepto, descripcion));
+        TransaccionPuntos tx = TransaccionPuntos.transferencia(origen, cuenta, puntos, concepto, descripcion, clave, ahora);
+        repo.registrar(tx);
+        // 2026-11-27-r02 ronda 2 (E-1): el evento lleva la descripción DEL ASIENTO (ya depurada), no el parámetro
+        eventos.publishEvent(new PuntosAcreditados(idUsuario, puntos, concepto, tx.descripcion()));
         recalcularNivel(idUsuario, cuenta);
     }
 

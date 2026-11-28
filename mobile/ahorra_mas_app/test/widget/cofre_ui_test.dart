@@ -45,6 +45,18 @@ void _pantallaAlta(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+/// E-21 (H3-03): el núcleo puede devolver la última tasa publicada, de un día anterior. Con la tasa
+/// del 26 nov y la cuota del 27 nov, la fecha de la tasa y la del periodo divergen en la prueba.
+class _FakeTasaDeAyer extends FakeApi {
+  _FakeTasaDeAyer() : super(latencia: Duration.zero);
+
+  @override
+  Future<Tasa> tasaHoy() async {
+    final t = await super.tasaHoy();
+    return Tasa(fecha: t.fecha!.subtract(const Duration(days: 1)), valorBsX10000: t.valorBsX10000);
+  }
+}
+
 Future<void> _irA(WidgetTester tester, String pestana) async {
   await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(pestana)));
   await tester.pumpAndSettle();
@@ -78,7 +90,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('RutaDelDiaCard rotula la tasa con su fecha y conserva "Apartar \$2,40"', (tester) async {
+  testWidgets('RutaDelDiaCard rotula la tasa fijada para la cuota y la fecha del periodo, y conserva "Apartar \$2,40"', (tester) async {
     final ruta = RutaDelDia(
       idMeta: 1,
       nombreMeta: 'Viaje en marzo',
@@ -252,16 +264,24 @@ void main() {
     expect(find.textContaining('≈ Bs'), findsNothing);
   });
 
-  testWidgets('Detalle de meta: el diálogo de aporte muestra el equivalente en Bs con la tasa del día', (tester) async {
+  testWidgets('Detalle de meta: tasa fijada para la cuota y fecha del periodo; el diálogo de aporte rotula la tasa vigente con su fecha', (tester) async {
     _pantallaAlta(tester);
-    final fake = FakeApi(latencia: Duration.zero);
+    final fake = _FakeTasaDeAyer();
     await _entrar(tester, fake);
     final tasa = await fake.tasaHoy();
+    // E-21 (H3-03): la fecha del periodo sale de la cuota de la meta, no de la tasa vigente (que
+    // aquí es de un día antes: las dos fechas divergen y la prueba distingue los dos conceptos).
+    final meta = (await fake.metas()).firstWhere((m) => m.nombre == 'Viaje en marzo');
     await _irA(tester, 'Cofre');
     await tester.tap(find.text('Viaje en marzo').first);
     await tester.pumpAndSettle();
-    // La tasa del encabezado lleva su fecha.
-    expect(find.textContaining('(${_libreta(tasa.fecha!)})'), findsWidgets);
+    // Ronda 3 (H2-01): la tasa del encabezado es la fijada para la cuota y se identifica por su
+    // origen; la fecha es la del periodo y va en «Cuota del …», nunca entre paréntesis tras la tasa.
+    expect(find.textContaining('a tasa BCV fijada para la cuota'), findsWidgets);
+    expect(meta.cuotaHoy!.fecha, isNot(tasa.fecha), reason: 'escenario: periodo y tasa con fechas distintas');
+    expect(find.textContaining('Cuota del ${_libreta(meta.cuotaHoy!.fecha!)}'), findsOneWidget);
+    expect(find.textContaining('Cuota del ${_libreta(tasa.fecha!)}'), findsNothing);
+    expect(find.textContaining(RegExp(r'Bs/USD \(\d')), findsNothing);
 
     await tester.tap(find.widgetWithText(OutlinedButton, 'Aportar'));
     await tester.pumpAndSettle();
@@ -422,8 +442,12 @@ void main() {
 
       // La insignia (DESIGN.md › Sello de compromiso) se queda solo en USD.
       expect(find.descendant(of: find.byType(SelloRectangular), matching: find.textContaining('Bs')), findsNothing);
-      // La tasa de esa equivalencia está rotulada con su fecha en la misma vista.
-      expect(find.textContaining('(27 nov)'), findsWidgets);
+      // Ronda 3 (H2-01): la tasa de esa equivalencia se rotula por su origen (la cuota) y la fecha
+      // del periodo va en «Cuota del …» en la misma vista, nunca entre paréntesis tras la tasa.
+      expect(tester.widget<Text>(find.byKey(const ValueKey('meta-acumulado-bs'))).data,
+          endsWith('a tasa BCV fijada para la cuota (${Dinero.tasa(tasa).replaceAll(' ', '\u00A0')})'));
+      expect(find.textContaining('Cuota del ${_libreta(meta.cuotaHoy!.fecha!)}'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'Bs/USD \(\d')), findsNothing);
     });
 
     // Se pausa "Fondo de emergencia" (sin sello). Pausar la meta sellada destapa un desborde

@@ -1,0 +1,46 @@
+# M-E4 · E-4: los nombres del titular solo se recortan (sin paraEvidencia)
+# inicio 2026-11-28T00:53:05-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E4 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/identidad/dominio/Usuario.java
+# - 'String d = TextoNoConfiable.paraEvidencia(s.trim(), MAX_NOMBRE).trim();'
+# + 'String d = s.trim();'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E4\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest,TextoExternoSinPanDominioTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox', 'losNombresDelTitularNoGuardanUnPan']
+# fallaron: ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox', 'losNombresDelTitularNoGuardanUnPan']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.315 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.losNombresDelTitularNoGuardanUnPan -- Time elapsed: 0.016 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting ArrayList:
+  ["3787 344936 71000",
+    "Tarjeta 3787 344936 71000",
+    "P�rez 3787 344936 71000",
+    "3787 344936 71000"]
+to contain only:
+  ["[omitido: forma de PAN]"]
+element(s) not found:
+  ["[omitido: forma de PAN]"]
+and element(s) not expected:
+  ["3787 344936 71000",
+    (…)
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 17.83 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox -- Time elapsed: 0.181 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[sesi�n del registro] 
+expected: "[omitido: forma de PAN]"
+ but was: "6555 9000 0060 4105"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox(TextoExternoSinPanIntegracionTest.java:559)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TextoExternoSinPanDominioTest.losNombresDelTitularNoGuardanUnPan:135 
+Expecting ArrayList:
+  ["3787 344936 71000",
+    (…)
+[ERROR] Tests run: 20, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

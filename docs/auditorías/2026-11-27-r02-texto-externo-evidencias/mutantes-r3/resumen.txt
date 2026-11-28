@@ -1,0 +1,13 @@
+# 2026-11-27-r02 ronda 3 · mutantes (python -X utf8 -I mutantes_r3.py <ids>; copia por mutante en el scratchpad, sin backend/data)
+# M3-1a/b/c repetidos sobre el árbol FINAL (T-11 con el SHOW); los demás no dependen del ajuste final de T-11
+M3-2a	MUERE	exit=1	fallaron=1/1	AML-04 vuelve a la ronda 2: TRUE o el texto (el false no decide)
+M3-2b	MUERE	exit=1	fallaron=1/1	AML-04 solo con el indicador (null ya no recurre al texto)
+M3-2c	MUERE	exit=1	fallaron=2/2	AML-04: el texto manda sobre el indicador (true con el motivo depurado ya no alerta)
+MX5	MUERE	exit=1	fallaron=1/1	(de Auditor-Claude) El oyente vuelve a if (!e.aprobado())
+M3-3a	MUERE	exit=1	fallaron=2/2	codigoParaMensaje vuelve al corte a 10 de la ronda 2 (sin detectar)
+M3-3b	MUERE	exit=1	fallaron=1/1	La consulta vuelve a guardar op.estado() crudo
+M3-1a	MUERE	exit=1	fallaron=1/1	El verificador (:259) vuelve a registrar e.getMessage()
+M3-1b	MUERE	exit=1	fallaron=1/1	La captura de huérfanos (:269) vuelve a registrar e.getMessage()
+M3-1c	MUERE	exit=1	fallaron=1/1	Sin log_error_verbosity=terse en el PostgreSQL embebido
+M3-1c-linux	MUERE	exit=1	fallaron=1/1	Sin terse, en Linux (eclipse-temurin:21-jdk): T-11 falla en el SHOW (expected "terse") · mutante-linux.sh
+# Resultado: 9/9 MUEREN (M3-1c también en Linux)

@@ -331,7 +331,7 @@ Seis casillas de papel con su raya inferior (vino y un punto cuando está llena;
 
 ### Estados de carga, vacío y error
 - **Carga:** renglones esqueleto planos en Hoja Honda (un título y tres asientos), sin brillo ni giro, anunciados como "Cargando…".
-- **Vacío:** icono en un cuadro de Hoja Honda, título, texto con voz de marca y una acción útil.
+- **Vacío:** icono en un cuadro de Hoja Honda, título y texto con voz de marca. Solo lleva una acción si la pantalla ya la tenía en ese estado; los vacíos de Pagar, Puntos (movimientos y canjes) y Vínculos son informativos (UI-14).
 - **Error:** título, el mensaje del contrato y "Reintentar", anunciado. Los asientos del cofre fallan en una sola línea («No pudimos cargar los asientos» + "Reintentar") sin tumbar el resto del Cofre.
 - **Pago reintentable:** aviso en Hoja Honda con un reloj: el pago está en proceso, nunca en rojo; se reintenta con el mismo intento.
 
@@ -339,7 +339,7 @@ Seis casillas de papel con su raya inferior (vino y un punto cuando está llena;
 | Gesto | Animación | Movimiento reducido |
 |---|---|---|
 | **Estampar** (aparece una estampa) | escala 1,25 → 1,0 con `easeOutBack` y opacidad 0 → 1 en 240 ms | estado final inmediato |
-| **Pasar página** (navegar hacia adelante, solo web/escritorio) | la página nueva entra desde la derecha (0,12 → 0) con un filo de 1 px en Regla y un fundido; la anterior se corre −0,04 (`PasarPagina`, duración de la ruta). Pasar página solo en web/escritorio (Windows, Linux); en iOS, macOS y Android se usan las transiciones del sistema para conservar el gesto de volver y el atrás predictivo (UI-13) | sin desplazamiento ni fundido |
+| **Pasar página** (navegar hacia adelante, solo Windows, Linux y Fuchsia) | la página nueva entra desde la derecha (0,12 → 0) con un filo de 1 px en Regla y un fundido; la anterior se corre −0,04 (`PasarPagina`, duración de la ruta). Pasar página solo con anfitrión Windows, Linux o Fuchsia (app o web), que es el mapa de `pageTransitionsTheme` en `app_theme.dart` y lo que fija la prueba E-1; en la web sobre macOS, iOS o Android, y en las apps de iOS, macOS y Android, se usa la transición del sistema para conservar el gesto de volver y el atrás predictivo (UI-13) | sin desplazamiento ni fundido |
 | Pasos del ingreso | fundido de 180 ms | inmediato |
 | Dona | barrido de 900 ms y selección de 280 ms | inmediato |
 

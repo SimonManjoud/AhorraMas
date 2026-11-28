@@ -1,0 +1,323 @@
+== ajustes
+Atrás|tap+focus|button
+Cerrar sesión|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Inicio|tap+focus|button+role:tab
+Modo demo: avanzar el reloj # día|tap+focus|button
+Más|tap+focus|button+role:tab
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Revocar este dispositivo|tap+focus|button
+Saldo rápido|tap+focus|toggle
+== cofre-asientos-error
+## días de racha|tap+focus|
+Apartar $#,##|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Espejo de Impacto|tap+focus|
+Fondo de emergencia|tap+focus|
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Nueva meta|tap+focus|button
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Viaje en marzo|tap+focus|
+== cofre-demo
+## días de racha|tap+focus|
+Apartar $#,##|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Espejo de Impacto|tap+focus|
+Fondo de emergencia|tap+focus|
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Nueva meta|tap+focus|button
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Viaje en marzo|tap+focus|
+== cofre-seis-aportes
+## días de racha|tap+focus|
+Apartar $#,##|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Espejo de Impacto|tap+focus|
+Fondo de emergencia|tap+focus|
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Nueva meta|tap+focus|button
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Viaje en marzo|tap+focus|
+== comprobante-capturado
+Listo|tap+focus|button
+== comprobante-en_verificacion
+Actualizar estado|tap+focus|button
+Listo|tap+focus|button
+== comprobante-rechazado
+Listo|tap+focus|button
+== espejo
+Atrás|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+|tap+focus|button
+||button+inhabilitado
+== ingreso-cedula
+##.###.###|tap+focus|textField
+Continuar|tap+focus|button
+Extranjero|tap|button
+Venezolano|tap|button
+¿No tienes cuenta? Regístrate|tap+focus|button
+== ingreso-pin
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+Cambiar cédula|tap+focus|button
+Entrar|tap+focus|button
+Mis bancos|tap+focus|
+|tap+focus|
+== inicio-ruta-cumplida
+Ahorro en divisas|tap+focus|
+Cofre|tap+focus|button+role:tab
+Cuenta ahorro|tap+focus|
+Gastos del mes|tap+focus|
+Gestionar vínculos|tap+focus|button
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Notificaciones|tap+focus|button
+Nómina|tap+focus|
+Ocultar montos|tap+focus|button
+Pagar|tap+focus|button+role:tab
+Posición global|tap+focus|
+Puntos|tap+focus|button+role:tab
+USDT|tap+focus|
+Vincular bancos|tap+focus|button
+== inicio-ruta-pendiente
+Ahorro en divisas|tap+focus|
+Apartar $#,##|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Cuenta ahorro|tap+focus|
+Gastos del mes|tap+focus|
+Gestionar vínculos|tap+focus|button
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Notificaciones|tap+focus|button
+Nómina|tap+focus|
+Ocultar montos|tap+focus|button
+Pagar|tap+focus|button+role:tab
+Posición global|tap+focus|
+Puntos|tap+focus|button+role:tab
+USDT|tap+focus|
+Vincular bancos|tap+focus|button
+y # más en tu Cofre|tap+focus|button
+== mas
+Asistente IA|tap+focus|button
+Cerrar sesión|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Espejo de Impacto|tap+focus|button
+Inicio|tap+focus|button+role:tab
+Mi racha|tap+focus|button
+Más|tap+focus|button+role:tab
+Notificaciones|tap+focus|button
+Pagar|tap+focus|button+role:tab
+Perfil y seguridad|tap+focus|button
+Puntos|tap+focus|button+role:tab
+Vínculos con bancos|tap+focus|button
+== meta-detalle
+Apartar $#,##|tap+focus|button
+Aportar|tap+focus|button
+Atrás|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Cuenta de origen del apartado|tap+focus|button
+Inicio|tap+focus|button+role:tab
+Mostrar menú|tap+focus|button
+Más|tap+focus|button+role:tab
+Nueva|tap+focus|button
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Retirar|tap+focus|button
+Romper sello|tap+focus|button
+== pagar
+Bs ##.###,##|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Inicio|tap+focus|button+role:tab
+Mastercard de Banco Orinoco terminada en ####. Toca para ver el reverso.||button
+Más|tap+focus|button+role:tab
+Pagar esta tarjeta|tap+focus|button
+Pagar esta tarjeta|tap+focus|button
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+VISA de Banco Ávila terminada en ####. Toca para ver el reverso.||button
+== puntos-canjes
+Café de especialidad ##/##/#### ##:##|longPress+focus|textField
+Cofre|tap+focus|button+role:tab
+Inicio|tap+focus|button+role:tab
+Mis canjes|tap+focus|role:tab
+Movimientos|tap+focus|role:tab
+Más|tap+focus|button+role:tab
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Recompensas|tap+focus|role:tab
+== puntos-movimientos
+Cofre|tap+focus|button+role:tab
+Inicio|tap+focus|button+role:tab
+Mis canjes|tap+focus|role:tab
+Movimientos|tap+focus|role:tab
+Más|tap+focus|button+role:tab
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Recompensas|tap+focus|role:tab
+== puntos-recompensas
+Bloqueada||button+inhabilitado
+Bloqueada||button+inhabilitado
+Canjear|tap+focus|button
+Canjear|tap+focus|button
+Canjear|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Inicio|tap+focus|button+role:tab
+Mis canjes|tap+focus|role:tab
+Movimientos|tap+focus|role:tab
+Más|tap+focus|button+role:tab
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Recompensas|tap+focus|role:tab
+== racha
+Atrás|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+== tdc-paso-beneficiario
+Atrás|tap+focus|button
+Autorizar con PIN + SMS|tap+focus|
+Cofre|tap+focus|button+role:tab
+Confirmar beneficiario|tap+focus|
+Confirmo que el titular es MARIA PEREZ y la tarjeta termina en ####|tap+focus|checkbox
+Es correcto||button+inhabilitado
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Origen y monto|tap+focus|
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Tarjeta|tap+focus|
+== tdc-paso-confirmar
+Atrás|tap+focus|button
+Autorizar con PIN + SMS|tap+focus|
+Cofre|tap+focus|button+role:tab
+Confirmar beneficiario|tap+focus|
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Origen y monto|tap+focus|
+Pagar Bs #.###,##|tap+focus|button
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Tarjeta|tap+focus|
+== tdc-paso-monto
+Atrás|tap+focus|button
+Autorizar con PIN + SMS|tap+focus|
+Cofre|tap+focus|button+role:tab
+Confirmar beneficiario|tap+focus|
+Cuenta de origen (Bs)|tap+focus|button
+Inicio|tap+focus|button+role:tab
+Monto a pagar|tap+focus|textField
+Más|tap+focus|button+role:tab
+Mínimo Bs ##.###,##|tap+focus|button
+Origen y monto|tap+focus|
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Tarjeta|tap+focus|
+Total Bs ##.###,##|tap+focus|button
+Ver comisión|tap+focus|button
+== tdc-paso-monto-cotizado
+Atrás|tap+focus|button
+Autorizar con PIN + SMS|tap+focus|
+Cofre|tap+focus|button+role:tab
+Confirmar beneficiario|tap+focus|
+Continuar|tap+focus|button
+Cuenta de origen (Bs)|tap+focus|button
+Inicio|tap+focus|button+role:tab
+Monto a pagar|tap+focus|textField
+Más|tap+focus|button+role:tab
+Mínimo Bs ##.###,##|tap+focus|button
+Origen y monto|tap+focus|
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Tarjeta|tap+focus|
+Total Bs ##.###,##|tap+focus|button
+== tdc-paso-tarjeta
+Atrás|tap+focus|button
+Autorizar con PIN + SMS|tap+focus|
+Banco Orinoco •••• ####|tap+focus|button
+Banco Ávila •••• ####|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Confirmar beneficiario|tap+focus|
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Origen y monto|tap+focus|
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Tarjeta|tap+focus|
+== teclado-pin-habilitado
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+#|tap+focus|
+|tap+focus|
+== teclado-pin-ocupado
+== vacio-pagar
+Bs ##.###,##|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+== vacio-puntos-canjes
+Cofre|tap+focus|button+role:tab
+Inicio|tap+focus|button+role:tab
+Mis canjes|tap+focus|role:tab
+Movimientos|tap+focus|role:tab
+Más|tap+focus|button+role:tab
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Recompensas|tap+focus|role:tab
+== vacio-puntos-movimientos
+Cofre|tap+focus|button+role:tab
+Inicio|tap+focus|button+role:tab
+Mis canjes|tap+focus|role:tab
+Movimientos|tap+focus|role:tab
+Más|tap+focus|button+role:tab
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Recompensas|tap+focus|role:tab
+== vacio-vinculos
+Atrás|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Vincular|tap+focus|button
+== vinculos
+Atrás|tap+focus|button
+Cofre|tap+focus|button+role:tab
+Inicio|tap+focus|button+role:tab
+Más|tap+focus|button+role:tab
+Pagar|tap+focus|button+role:tab
+Puntos|tap+focus|button+role:tab
+Revocar|tap+focus|button
+Revocar|tap+focus|button
+Revocar|tap+focus|button
+Vincular|tap+focus|button

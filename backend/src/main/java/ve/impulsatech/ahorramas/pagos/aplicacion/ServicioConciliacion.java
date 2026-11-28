@@ -118,8 +118,10 @@ class ServicioConciliacion implements PagosApi {
                 }
             }
             Long idUsuario = pago == null ? null : pago.idUsuario();
-            String refSuiche = pago != null ? pago.referenciaSuiche()
-                    : registros.stream().filter(x -> x.linea() == r.linea()).map(Conciliador.RegistroLiquidacion::referenciaSuiche).findFirst().orElse(null);
+            // 2026-11-27-r02 (A1, R-02): la referencia es texto del suiche; al evento (outbox) y al caso de backoffice nunca llega con
+            // forma de PAN. El emparejamiento de arriba (Conciliador, pagosPorReferencias) sigue con la referencia CRUDA.
+            String refSuiche = TextoNoConfiable.sinPan(pago != null ? pago.referenciaSuiche()
+                    : registros.stream().filter(x -> x.linea() == r.linea()).map(Conciliador.RegistroLiquidacion::referenciaSuiche).findFirst().orElse(null));
             tx.executeWithoutResult(s -> {
                 auditoria.registrar(Actor.sistema, null, "CONCILIACION_DIFERENCIA", "RESULTADO_CONCILIACION", r.idPago(),
                         Map.of("resultado", r.tipo().name(), "diferenciaCts", r.diferenciaCts() == null ? 0 : r.diferenciaCts()));
@@ -254,7 +256,11 @@ class ServicioConciliacion implements PagosApi {
                 procesador.verificar(p);
                 n++;
             } catch (RuntimeException e) {
-                log.warn("No se pudo verificar el pago {}: {}", p.idPago(), e.getMessage());
+                // 2026-11-27-r02 ronda 3 (H-R2-01): texto propio (ErrorNegocio, acotado y sin forma de PAN) o solo la clase; nunca
+                // getMessage() de una excepción de la BD (su Detail cita los valores de la fila, p. ej. la referencia del suiche)
+                log.warn("No se pudo verificar el pago {}: {}", p.idPago(), e instanceof ErrorNegocio negocio
+                        ? negocio.codigo() + ": " + TextoNoConfiable.paraEvidencia(negocio.getMessage(), TextoNoConfiable.MAX_TEXTO_LIBRE)
+                        : e.getClass().getSimpleName());
             }
         }
         for (PagoTdc p : repo.pagosPorEstado(EstadoPago.AUTORIZADO, 200)) {
@@ -264,7 +270,10 @@ class ServicioConciliacion implements PagosApi {
                     procesador.procesar(p.idPago());
                     n++;
                 } catch (RuntimeException e) {
-                    log.warn("No se pudo capturar el pago {}: {}", p.idPago(), e.getMessage());
+                    // 2026-11-27-r02 ronda 3 (H-R2-01): ídem
+                    log.warn("No se pudo capturar el pago {}: {}", p.idPago(), e instanceof ErrorNegocio negocio
+                            ? negocio.codigo() + ": " + TextoNoConfiable.paraEvidencia(negocio.getMessage(), TextoNoConfiable.MAX_TEXTO_LIBRE)
+                            : e.getClass().getSimpleName());
                 }
             }
         }

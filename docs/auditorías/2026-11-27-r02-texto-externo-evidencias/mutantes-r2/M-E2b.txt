@@ -1,0 +1,30 @@
+# M-E2b · E-2: el indicador como boolean primitivo (¿qué hace Jackson 3 con un evento viejo sin el campo?)
+# inicio 2026-11-28T00:47:02-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E2b (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/identidad/api/EventosIdentidad.java
+# - 'String motivo, Boolean coincideListaSanciones)'
+# + 'String motivo, boolean coincideListaSanciones)'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E2b\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['unKycResueltoViejoSinElIndicadorSigueCreandoLaAlertaPorElTexto']
+# fallaron: ['unKycResueltoViejoSinElIndicadorSigueCreandoLaAlertaPorElTexto']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 14, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 18.83 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.unKycResueltoViejoSinElIndicadorSigueCreandoLaAlertaPorElTexto -- Time elapsed: 0.062 s <<< ERROR!
+tools.jackson.databind.exc.MismatchedInputException: 
+Cannot map `null` into type `boolean` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #UNKNOWN] (through reference chain: ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$KycResuelto["coincideListaSanciones"])
+	at tools.jackson.databind.exc.MismatchedInputException.from(MismatchedInputException.java:67)
+	at tools.jackson.databind.DeserializationContext.reportInputMismatch(DeserializationContext.java:1839)
+	at tools.jackson.databind.DeserializationContext.handleNullForPrimitives(DeserializationContext.java:1467)
+	at tools.jackson.databind.deser.jdk.NumberDeserializers$PrimitiveOrWrapperDeserializer.getNullValue(NumberDeserializers.java:168)
+	at tools.jackson.databind.ValueDeserializer.getAbsentValue(ValueDeserializer.java:384)
+	at tools.jackson.databind.deser.bean.PropertyValueBuffer._findMissing(PropertyValueBuffer.java:298)
+	at tools.jackson.databind.deser.bean.PropertyValueBuffer.getParameters(PropertyValueBuffer.java:213)
+	at tools.jackson.databind.deser.ValueInstantiator.createFromObjectWith(ValueInstantiator.java:271)
+	at tools.jackson.databind.deser.bean.PropertyBasedCreator.build(PropertyBasedCreator.java:294)
+	at tools.jackson.databind.deser.bean.BeanDeserializer._deserializeUsingPropertyBased(BeanDeserializer.java:822)
+    (…)
+[ERROR] Tests run: 14, Failures: 0, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE

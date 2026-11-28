@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import ve.impulsatech.ahorramas.perfilia.aplicacion.puerto.salida.PuertosPerfil.RedactorExplicaciones;
 import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Clasificacion;
 import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Rasgos;
@@ -48,8 +49,13 @@ class RedactorLlmHttp implements RedactorExplicaciones {
                     .body(Map.of("idSeudonimo", idSeudonimo, "perfil", c.perfil(), "rasgos", rasgos, "distribucion", dist))
                     .retrieve().body(Respuesta.class);
             return Optional.ofNullable(resp).map(Respuesta::texto).filter(t -> !t.isBlank());
+        } catch (RestClientResponseException e) {
+            // 2026-11-27-r02 ronda 2 (E-3, X-03; patrón C-14): el mensaje de la excepción trae el CUERPO de la respuesta del
+            // proveedor; al log va solo el código HTTP. Nunca getMessage()
+            log.warn("Proveedor LLM no disponible (HTTP {}), se usa la explicación de respaldo", e.getStatusCode().value());
+            return Optional.empty();
         } catch (RestClientException e) {
-            log.warn("Proveedor LLM no disponible, se usa la explicación de respaldo: {}", e.getMessage());
+            log.warn("Proveedor LLM no disponible ({}), se usa la explicación de respaldo", e.getClass().getSimpleName());
             return Optional.empty();
         }
     }

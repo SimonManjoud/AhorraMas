@@ -1,0 +1,485 @@
+# 2026-11-27-r02 ronda 3 · diff -ruN <foto de backend/src tomada ANTES de la ronda 3> backend/src (+ docker-compose.yml)
+diff -ruN src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java backend/src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java
+--- src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java	2026-11-28 01:27:34.259070000 -0400
++++ backend/src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java	2026-11-28 01:34:25.729198700 -0400
+@@ -109,13 +109,16 @@
+     }
+ 
+     /**
+-     * AML-04-LISTAS. 2026-11-27-r02 ronda 2 (E-2, X-02): decide el indicador ESTRUCTURADO del proveedor ({@code sanciones}); el texto
+-     * del motivo ("sancion") queda como vuelta compatible para los eventos en vuelo sin el indicador ({@code null}). Misma regla,
+-     * mismo nivel y misma {@code clave_origen}: idempotente.
++     * AML-04-LISTAS. 2026-11-27-r02 ronda 2 (E-2, X-02): decide el indicador ESTRUCTURADO del proveedor ({@code sanciones}). Ronda 3
++     * (Codex H-R2-02, decisión M-03): {@code true} y {@code false} deciden SIEMPRE; solo {@code null} (un evento en vuelo serializado
++     * antes del campo) recurre al texto histórico del motivo ("sancion"). Así un negativo explícito con un motivo como «Sin
++     * coincidencia en listas de sanciones» no crea una alerta espuria que ocuparía la {@code clave_origen} de un positivo posterior.
++     * Misma regla, mismo nivel y misma {@code clave_origen}: idempotente.
+      */
+     @Transactional
+     public void alertaPorKyc(long idUsuario, Boolean sanciones, String motivo) {
+-        if (Boolean.TRUE.equals(sanciones) || motivo != null && motivo.toLowerCase().contains("sancion")) {
++        boolean coincide = sanciones != null ? sanciones : motivo != null && motivo.toLowerCase().contains("sancion");
++        if (coincide) {
+             repo.crearAlerta(idUsuario, null, "AML-04-LISTAS", "alto", "aml:listas:" + idUsuario, reloj.ahora());
+         }
+     }
+diff -ruN src/main/java/ve/impulsatech/ahorramas/compartido/infraestructura/BaseDatosEmbebidaConfig.java backend/src/main/java/ve/impulsatech/ahorramas/compartido/infraestructura/BaseDatosEmbebidaConfig.java
+--- src/main/java/ve/impulsatech/ahorramas/compartido/infraestructura/BaseDatosEmbebidaConfig.java	2026-11-28 01:27:34.331602900 -0400
++++ backend/src/main/java/ve/impulsatech/ahorramas/compartido/infraestructura/BaseDatosEmbebidaConfig.java	2026-11-28 01:34:25.729697700 -0400
+@@ -29,7 +29,11 @@
+                                       @Value("${ahorra.base-datos-embebida.directorio:}") String directorio) throws IOException {
+         EmbeddedPostgres.Builder builder = EmbeddedPostgres.builder()
+                 .setServerConfig("timezone", "America/Caracas")
+-                .setServerConfig("max_connections", "120");
++                .setServerConfig("max_connections", "120")
++                // 2026-11-27-r02 ronda 3 (H-R2-01, R-02): el log del SERVIDOR omite DETAIL/HINT/CONTEXT, que citan los valores de la fila
++                // (p. ej. "Key (referencia_suiche)=(…)"); este binario reenvía su salida al log de la aplicación. El cliente (PgJDBC)
++                // sigue recibiendo el Detail, que ningún log de la aplicación registra (ManejadorErrores, ServicioConciliacion).
++                .setServerConfig("log_error_verbosity", "terse");
+         if (puerto > 0) {
+             builder.setPort(puerto);
+         }
+diff -ruN src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java backend/src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java
+--- src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java	2026-11-28 01:27:34.479129000 -0400
++++ backend/src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java	2026-11-28 01:34:08.204920400 -0400
+@@ -32,6 +32,12 @@
+     private static final Logger log = LoggerFactory.getLogger(ProcesadorPago.class);
+     /** 2026-11-27-r02 ronda 2 (E-3): largo máximo del estado del suiche que se escribe en el log. */
+     static final int MAX_ESTADO_EN_LOG = 20;
++    /**
++     * 2026-11-27-r02 ronda 3 (RK-R2-1; Auditor-Claude H2-03, Codex H-R2-03): largo de {@code pagos.mensaje_suiche.codigo_respuesta}
++     * ({@code V4__pagos.sql}, {@code VARCHAR(10)}, append-only R-10). El código o estado que devuelve el suiche es texto externo: se
++     * guarda por {@code paraEvidencia}, que detecta la forma de PAN sobre el texto COMPLETO antes de cortar.
++     */
++    static final int MAX_CODIGO_RESPUESTA = 10;
+ 
+     private final Repositorio repo;
+     private final Suiche suiche;
+@@ -83,7 +89,8 @@
+             }
+             return;
+         }
+-        repo.registrarMensaje(p.idPago(), "autoriz", envio, reloj.ahora(), r.aprobado() ? "aprobado" : "rechazado", r.codigoRespuesta());
++        repo.registrarMensaje(p.idPago(), "autoriz", envio, reloj.ahora(), r.aprobado() ? "aprobado" : "rechazado",
++                codigoParaMensaje(r.codigoRespuesta()));
+         if (r.aprobado()) {
+             PagoTdc autorizado = transicion(p.idPago(), "suiche", x -> x.autorizado(r.codigoAutorizacion(), r.referenciaSuiche()));
+             if (autorizado.estado() == EstadoPago.AUTORIZADO) {
+@@ -105,7 +112,8 @@
+             transicion(p.idPago(), "sistema", x -> x.estado() == EstadoPago.EN_VERIFICACION ? x : x.pasarA(EstadoPago.EN_VERIFICACION));
+             return;
+         }
+-        repo.registrarMensaje(p.idPago(), "captura", envio, reloj.ahora(), r.aprobado() ? "aprobado" : "rechazado", r.codigoRespuesta());
++        repo.registrarMensaje(p.idPago(), "captura", envio, reloj.ahora(), r.aprobado() ? "aprobado" : "rechazado",
++                codigoParaMensaje(r.codigoRespuesta()));
+         if (r.aprobado()) {
+             OffsetDateTime ahora = reloj.ahora();
+             transicion(p.idPago(), "suiche", x -> x.capturado(r.referenciaSuiche(), ahora, c.fechaLimitePago()));
+@@ -126,7 +134,7 @@
+             repo.registrarMensaje(p.idPago(), "consulta", envio, null, "timeout", null);
+             return; // sigue EN_VERIFICACION; el worker reintentará
+         }
+-        repo.registrarMensaje(p.idPago(), "consulta", envio, reloj.ahora(), "aprobado", op.estado());
++        repo.registrarMensaje(p.idPago(), "consulta", envio, reloj.ahora(), "aprobado", codigoParaMensaje(op.estado()));
+         switch (op.estado()) {
+             case "no_existe" -> {
+                 if (p.codigoAutorizacion() == null) {
+@@ -156,11 +164,17 @@
+         }
+     }
+ 
++    /** Ronda 3 (RK-R2-1): código o estado del suiche hacia el ledger append-only de mensajes, sin forma de PAN ({@code null} se conserva). */
++    static String codigoParaMensaje(String codigo) {
++        return TextoNoConfiable.paraEvidencia(codigo, MAX_CODIGO_RESPUESTA);
++    }
++
+     boolean reversarEnSuiche(PagoTdc p, String motivo) {
+         OffsetDateTime envio = reloj.ahora();
+         try {
+             RespuestaSuiche r = suiche.reversar(p.claveIdempotencia(), motivo);
+-            repo.registrarMensaje(p.idPago(), "reverso", envio, reloj.ahora(), r.aprobado() ? "aprobado" : "rechazado", r.codigoRespuesta());
++            repo.registrarMensaje(p.idPago(), "reverso", envio, reloj.ahora(), r.aprobado() ? "aprobado" : "rechazado",
++                    codigoParaMensaje(r.codigoRespuesta()));
+             return r.aprobado();
+         } catch (SuicheSinRespuesta e) {
+             repo.registrarMensaje(p.idPago(), "reverso", envio, null, "timeout", null);
+diff -ruN src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioConciliacion.java backend/src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioConciliacion.java
+--- src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioConciliacion.java	2026-11-28 01:27:34.487128400 -0400
++++ backend/src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioConciliacion.java	2026-11-28 01:34:25.728698600 -0400
+@@ -256,7 +256,11 @@
+                 procesador.verificar(p);
+                 n++;
+             } catch (RuntimeException e) {
+-                log.warn("No se pudo verificar el pago {}: {}", p.idPago(), e.getMessage());
++                // 2026-11-27-r02 ronda 3 (H-R2-01): texto propio (ErrorNegocio, acotado y sin forma de PAN) o solo la clase; nunca
++                // getMessage() de una excepción de la BD (su Detail cita los valores de la fila, p. ej. la referencia del suiche)
++                log.warn("No se pudo verificar el pago {}: {}", p.idPago(), e instanceof ErrorNegocio negocio
++                        ? negocio.codigo() + ": " + TextoNoConfiable.paraEvidencia(negocio.getMessage(), TextoNoConfiable.MAX_TEXTO_LIBRE)
++                        : e.getClass().getSimpleName());
+             }
+         }
+         for (PagoTdc p : repo.pagosPorEstado(EstadoPago.AUTORIZADO, 200)) {
+@@ -266,7 +270,10 @@
+                     procesador.procesar(p.idPago());
+                     n++;
+                 } catch (RuntimeException e) {
+-                    log.warn("No se pudo capturar el pago {}: {}", p.idPago(), e.getMessage());
++                    // 2026-11-27-r02 ronda 3 (H-R2-01): ídem
++                    log.warn("No se pudo capturar el pago {}: {}", p.idPago(), e instanceof ErrorNegocio negocio
++                            ? negocio.codigo() + ": " + TextoNoConfiable.paraEvidencia(negocio.getMessage(), TextoNoConfiable.MAX_TEXTO_LIBRE)
++                            : e.getClass().getSimpleName());
+                 }
+             }
+         }
+diff -ruN src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java backend/src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java
+--- src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java	2026-11-28 01:27:34.671028400 -0400
++++ backend/src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java	2026-11-28 01:55:04.285421100 -0400
+@@ -30,6 +30,7 @@
+ import ve.impulsatech.ahorramas.cofre.api.EventosCofre;
+ import ve.impulsatech.ahorramas.identidad.api.EventosIdentidad;
+ import ve.impulsatech.ahorramas.pagos.api.EventosPagos;
++import ve.impulsatech.ahorramas.pagos.api.PagosApi;
+ import ve.impulsatech.ahorramas.puntos.api.EventosPuntos;
+ import ve.impulsatech.ahorramas.soporte.ClienteApi;
+ import ve.impulsatech.ahorramas.soporte.PruebaIntegracion;
+@@ -87,6 +88,10 @@
+     static final List<String> PANES_R2 = List.of(PAN_T05C_SANCIONES, PAN_T05C_CONTROL, PAN_T07_NOMBRE, PAN_T09_META, PAN_T09B_EVENTO,
+             PAN_T10_ESTADO);
+ 
++    // 2026-11-27-r02 ronda 3: un PAN de prueba público NUEVO, distinto de los 20 de las rondas 1 y 2
++    static final String PAN_T11_REF_REPETIDA = "5425 2334 3010 9903";
++    static final List<String> PANES_R3 = List.of(PAN_T11_REF_REPETIDA);
++
+     /** Fecha dedicada de T-01 (no la usa ninguna otra prueba): la conciliación del día de hoy es de OE4. */
+     static final LocalDate DIA_T01 = LocalDate.of(2025, 9, 17);
+ 
+@@ -98,6 +103,8 @@
+     ApplicationEventPublisher publicador;
+     @Autowired
+     TransactionTemplate tx;
++    @Autowired
++    PagosApi pagosApi;
+ 
+     // ------------------------------------------------------------------------------------------ oráculo
+ 
+@@ -322,6 +329,15 @@
+             assertThat(DetectorPan.contienePan(p)).as("el detector lo ve · %s", p).isTrue();
+             assertThat(SinPanIntegracionTest.tieneFormaDePan(p)).as("el barrido de forma lo ve · %s", p).isTrue();
+         });
++        // ronda 3: igual para el estímulo nuevo, distinto de los 20 anteriores; cabe en pago_tdc.referencia_suiche (VARCHAR(40))
++        todos.addAll(PANES_R3);
++        assertThat(todos.stream().map(TextoExternoSinPanIntegracionTest::digitos).distinct()).hasSameSizeAs(todos);
++        assertThat(PANES_R3).allSatisfy(p -> {
++            assertThat(SinPanIntegracionTest.pasaLuhn(digitos(p))).as("Luhn propio · %s", p).isTrue();
++            assertThat(DetectorPan.contienePan(p)).as("el detector lo ve · %s", p).isTrue();
++            assertThat(SinPanIntegracionTest.tieneFormaDePan(p)).as("el barrido de forma lo ve · %s", p).isTrue();
++            assertThat(p).hasSizeLessThanOrEqualTo(40);
++        });
+     }
+ 
+     // ------------------------------------------------------------------------------------------ T-01 · A1 (E-17 ampliado)
+@@ -503,12 +519,15 @@
+             assertThat(r.texto("motivoRechazo")).isEqualTo(MARCADOR);
+             kyc.refForzada = null;
+             kyc.motivoForzado = "Coincidencia en listas de sanciones";
++            // ronda 3 (H-R2-02, M-03): el indicador decide; un proveedor que reporta sanciones lo hace con true (como el …666 del doble)
++            kyc.sancionesForzado = true;
+             var r2 = enviarKyc(sancionado);
+             assertThat(r2.status()).as("kyc: %s", r2.cuerpo()).isEqualTo(200);
+             assertThat(r2.texto("motivoRechazo")).isEqualTo("Coincidencia en listas de sanciones");
+         } finally {
+             kyc.motivoForzado = null;
+             kyc.refForzada = null;
++            kyc.sancionesForzado = null;
+         }
+         assertThat(jdbc.sql("SELECT motivo_rechazo || '|' || ref_proveedor_kyc FROM identidad.verificacion_kyc WHERE id_usuario = :u")
+                 .param("u", u.idUsuario()).query(String.class).single()).isEqualTo(MARCADOR + "|" + MARCADOR);
+@@ -752,6 +771,72 @@
+         esperar(() -> assertThat(alertasAml04(u.idUsuario())).as("vuelta al texto").isEqualTo(1));
+     }
+ 
++    // ------------------------------------------------------------------------------------------ ronda 3 · T-05d, T-05e · AML-04 (M-03)
++
++    /**
++     * T-05d (Auditor-Claude H2-02; mata MX5): un KYC APROBADO con coincidencia en listas (indicador {@code true}, sin motivo) crea
++     * EXACTAMENTE una {@code AML-04-LISTAS} de nivel alto: el oyente también llama a la regla cuando el resultado es aprobado y el
++     * indicador es {@code true}. Control: aprobado con {@code false} ⇒ ninguna alerta (afirmado después de que los oyentes terminan).
++     */
++    @Test
++    void unKycAprobadoConCoincidenciaEnListasCreaLaAlertaAml04() {
++        UsuarioPrueba conCoincidencia = registrar();
++        UsuarioPrueba control = registrar();
++        try {
++            kyc.sancionesForzado = true;
++            var r = enviarKyc(conCoincidencia);
++            assertThat(r.status()).as("kyc: %s", r.cuerpo()).isEqualTo(200);
++            assertThat(r.texto("resultado")).isEqualTo("aprobado");
++            assertThat(r.get("coincideListaSanciones")).isEqualTo(true);
++            kyc.sancionesForzado = false;
++            var c = enviarKyc(control);
++            assertThat(c.status()).as("kyc: %s", c.cuerpo()).isEqualTo(200);
++            assertThat(c.texto("resultado")).isEqualTo("aprobado");
++            assertThat(c.get("coincideListaSanciones")).isEqualTo(false);
++        } finally {
++            kyc.sancionesForzado = null;
++        }
++        assertThat(campoDeEventos(EventosIdentidad.KycResuelto.class, "idUsuario", conCoincidencia.idUsuario(), "aprobado"))
++                .containsExactly("true");
++        assertThat(campoDeEventos(EventosIdentidad.KycResuelto.class, "idUsuario", conCoincidencia.idUsuario(), "coincideListaSanciones"))
++                .containsExactly("true");
++        esperar(() -> assertThat(alertasAml04(conCoincidencia.idUsuario())).isEqualTo(1));
++        assertThat(jdbc.sql("SELECT nivel_riesgo FROM backoffice.alerta_aml WHERE id_usuario = :u AND regla_disparada = 'AML-04-LISTAS'")
++                .param("u", conCoincidencia.idUsuario()).query(String.class).single()).isEqualTo("alto");
++        esperarOyentes(EventosIdentidad.KycResuelto.class, "idUsuario", control.idUsuario());
++        assertThat(alertasAml04(control.idUsuario())).as("control: aprobado sin coincidencia ⇒ sin alerta").isZero();
++        esperarOyentes(EventosIdentidad.KycResuelto.class, "idUsuario", conCoincidencia.idUsuario());
++        assertThat(alertasAml04(conCoincidencia.idUsuario())).as("exactamente una (idempotente por clave_origen)").isEqualTo(1);
++    }
++
++    /**
++     * T-05e (Codex H-R2-02, decisión M-03): un negativo EXPLÍCITO del proveedor ({@code coincideListaSanciones = false}) decide aunque
++     * el motivo mencione sanciones («Sin coincidencia en listas de sanciones»): ninguna alerta AML-04 (antes se creaba una espuria de
++     * nivel alto que ocupaba la {@code clave_origen} {@code aml:listas:<id>} de un positivo posterior). El motivo llega intacto (no
++     * tiene forma de PAN). T-05c fija {@code true} con el motivo depurado; la compatibilidad, {@code null} con el texto.
++     */
++    @Test
++    void unNegativoExplicitoDelProveedorNoCreaLaAlertaAunqueElMotivoMencioneSanciones() {
++        UsuarioPrueba u = registrar();
++        try {
++            kyc.motivoForzado = "Sin coincidencia en listas de sanciones";
++            kyc.sancionesForzado = false;
++            var r = enviarKyc(u);
++            assertThat(r.status()).as("kyc: %s", r.cuerpo()).isEqualTo(200);
++            assertThat(r.texto("resultado")).isEqualTo("rechazado");
++            assertThat(r.texto("motivoRechazo")).isEqualTo("Sin coincidencia en listas de sanciones");
++            assertThat(r.get("coincideListaSanciones")).isEqualTo(false);
++        } finally {
++            kyc.motivoForzado = null;
++            kyc.sancionesForzado = null;
++        }
++        assertThat(campoDeEventos(EventosIdentidad.KycResuelto.class, "idUsuario", u.idUsuario(), "coincideListaSanciones"))
++                .containsExactly("false");
++        // se espera a que TODOS los oyentes del evento (también el de backoffice, que sí se invoca: resultado rechazado) terminen
++        esperarOyentes(EventosIdentidad.KycResuelto.class, "idUsuario", u.idUsuario());
++        assertThat(alertasAml04(u.idUsuario())).as("el false explícito decide: sin alerta espuria").isZero();
++    }
++
+     // ------------------------------------------------------------------------------------------ ronda 2 · T-09, T-09b · E-1 (X-01)
+ 
+     /**
+@@ -843,7 +928,8 @@
+     /**
+      * T-10 (E-3.1, X-03): la consulta al suiche devuelve un estado desconocido con forma de PAN. El pago queda {@code EN_VERIFICACION}
+      * (sin cambio de comportamiento) y ni la salida (el WARN de {@code ProcesadorPago}) ni {@code pagos.mensaje_suiche} llevan los dígitos
+-     * del PAN. Nota: {@code mensaje_suiche.codigo_respuesta} sigue acotado a 10 caracteres, como antes.
++     * del PAN. Ronda 3 (RK-R2-1; H2-03, H-R2-03): {@code mensaje_suiche.codigo_respuesta} (append-only) guarda el marcador acotado a
++     * su columna ({@code [omitido: }), no los 10 primeros dígitos del PAN.
+      */
+     @Test
+     void unEstadoDesconocidoDelSuicheNoLlegaAlLogNiAlMensaje(CapturedOutput salida) {
+@@ -865,7 +951,132 @@
+                 .query(String.class).list()).isNotEmpty().allSatisfy(c -> {
+                     assertThat(c).hasSizeLessThanOrEqualTo(10);
+                     assertThat(digitos(c)).doesNotContain(digitos(PAN_T10_ESTADO));
++                    assertThat(c).as("ronda 3: el marcador, no el prefijo del PAN").isEqualTo(MARCADOR.substring(0, 10));
+                 });
+         exigirLimpio(antes);
+     }
++
++    // ------------------------------------------------------------------------------------------ ronda 3 · T-11 · H-R2-01 (H2-01, SONDA-RK5)
++
++    /**
++     * T-11 (Codex H-R2-01 / Auditor-Claude H2-01; SONDA-RK5 convertida en prueba): el suiche devuelve la MISMA referencia con forma de
++     * PAN para tres operaciones. La primera queda {@code CAPTURADO} con ella (R-O). Al resolver los pendientes como lo hace el worker
++     * ({@code PagosApi.resolverEnVerificacion}), las otras dos chocan con el {@code UNIQUE} de {@code pagos.pago_tdc.referencia_suiche}
++     * por las DOS ramas del verificador: la consulta de un pago {@code EN_VERIFICACION} ({@code ServicioConciliacion:259}) y la captura
++     * de un autorizado huérfano ({@code :269}). El flujo no cambia (siguen donde estaban; el worker reintentará); los dos WARN conservan
++     * la correlación (id del pago y clase del error); y NINGUNA línea de la salida lleva los dígitos del PAN: ni los logs de la
++     * aplicación ni el log del SERVIDOR PostgreSQL, que el binario embebido reenvía (sin {@code log_error_verbosity=terse}, su
++     * {@code DETAIL} cita {@code Key (referencia_suiche)=(…)}). En Windows, antes de afirmar la ausencia se espera a que la salida del
++     * servidor llegue (sus dos {@code STATEMENT}, que siguen al {@code DETAIL}); en las dos plataformas se exige
++     * {@code SHOW log_error_verbosity = terse}. Control: {@code mensaje_suiche} guarda el estado conocido y el
++     * desconocido sin forma de PAN tal cual (acotado a 10).
++     */
++    @Test
++    void elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche(CapturedOutput salida) {
++        Antes antes = antes(PAN_T11_REF_REPETIDA);
++        Pagador p = pagador();
++        String clave1 = UUID.randomUUID().toString();
++        String clave2 = UUID.randomUUID().toString();
++        String clave3 = UUID.randomUUID().toString();
++        Long idCapturado = null;
++        try {
++            long id2;
++            long id3;
++            suiche.refSuicheForzada = PAN_T11_REF_REPETIDA;
++            try {
++                var pago1 = p.pagar(100_000, clave1);
++                assertThat(pago1.status()).as("pago: %s", pago1.cuerpo()).isEqualTo(201);
++                assertThat(pago1.texto("estado")).isEqualTo("CAPTURADO");
++                idCapturado = pago1.largo("idPago");
++                suiche.estadoConsultaForzado = "t11-desconocido";   // escenario 13 + estado desconocido ⇒ EN_VERIFICACION
++                var pago2 = p.pagar(100_013, clave2);
++                var pago3 = p.pagar(200_013, clave3);
++                assertThat(pago2.status()).as("pago: %s", pago2.cuerpo()).isEqualTo(201);
++                assertThat(pago3.status()).as("pago: %s", pago3.cuerpo()).isEqualTo(201);
++                assertThat(pago2.texto("estado")).isEqualTo("EN_VERIFICACION");
++                assertThat(pago3.texto("estado")).isEqualTo("EN_VERIFICACION");
++                id2 = pago2.largo("idPago");
++                id3 = pago3.largo("idPago");
++            } finally {
++                suiche.refSuicheForzada = null;
++                suiche.estadoConsultaForzado = null;
++            }
++            assertThat(suiche.ops.get(clave2).refSuiche()).isEqualTo(PAN_T11_REF_REPETIDA);
++            assertThat(suiche.ops.get(clave3).refSuiche()).isEqualTo(PAN_T11_REF_REPETIDA);
++            // pago 3: autorizado huérfano (caída del núcleo entre la autorización y la captura), creado hace más de 2 minutos
++            assertThat(jdbc.sql("""
++                    UPDATE pagos.pago_tdc SET estado_actual = 'AUTORIZADO', codigo_autorizacion = 'AUT-T11',
++                        fecha_hora_creacion = fecha_hora_creacion - INTERVAL '10 minutes'
++                     WHERE id_pago = :p AND estado_actual = 'EN_VERIFICACION'
++                    """).param("p", id3).update()).isEqualTo(1);
++
++            pagosApi.resolverEnVerificacion();
++
++            // (a) el flujo no cambia: el choque deja cada pago donde estaba, sin la referencia
++            assertThat(jdbc.sql("SELECT estado_actual || '|' || COALESCE(referencia_suiche, '-') FROM pagos.pago_tdc WHERE id_pago = :p")
++                    .param("p", id2).query(String.class).single()).isEqualTo("EN_VERIFICACION|-");
++            assertThat(jdbc.sql("SELECT estado_actual || '|' || COALESCE(referencia_suiche, '-') FROM pagos.pago_tdc WHERE id_pago = :p")
++                    .param("p", id3).query(String.class).single()).isEqualTo("AUTORIZADO|-");
++            assertThat(suiche.ops.get(clave3).estado()).as("la captura llegó al suiche (se reintentará, idempotente)").isEqualTo("capturado");
++            // (b) En Windows el binario embebido reenvía el log del SERVIDOR al de la aplicación: se espera a que lleguen sus dos STATEMENT
++            // (con $1, no con valores), que siguen al DETAIL, para que una fuga no pueda llegar después de afirmar. En Linux pg_ctl deja
++            // el log del servidor fuera de la salida (verificado en el contenedor de CI); ahí lo fija el SHOW de abajo.
++            if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win")) {
++                esperar(() -> assertThat(salida.getAll().split(java.util.regex.Pattern.quote("UPDATE pagos.pago_tdc SET estado_actual = $1"), -1)
++                        .length - 1).as("las dos sentencias fallidas en el log del servidor").isGreaterThanOrEqualTo(2));
++            }
++            salidaSinDigitos(salida, PAN_T11_REF_REPETIDA);
++            assertThat(jdbc.sql("SHOW log_error_verbosity").query(String.class).single()).as("el servidor omite el DETAIL en su log")
++                    .isEqualTo("terse");
++            // (c) los dos WARN existen y conservan la correlación, con la clase del error y no su mensaje
++            assertThat(salida.getAll()).contains("No se pudo verificar el pago " + id2 + ": DuplicateKeyException")
++                    .contains("No se pudo capturar el pago " + id3 + ": DuplicateKeyException");
++            // (d) control de mensaje_suiche: el estado desconocido sin forma de PAN y el conocido quedan tal cual (acotados a 10)
++            assertThat(jdbc.sql("SELECT codigo_respuesta FROM pagos.mensaje_suiche WHERE id_pago = :p AND tipo = 'consulta' ORDER BY numero_intento")
++                    .param("p", id2).query(String.class).list()).containsExactly("t11-descon", "autorizado");
++            // (e) el PAN solo está en la fila mutable del pago capturado (R-O), por los dos oráculos
++            exigirSoloPermitidas(antes, Map.of(PAN_T11_REF_REPETIDA,
++                    Set.of(new Celda("pagos.pago_tdc.referencia_suiche", PAN_T11_REF_REPETIDA))));
++        } finally {
++            // limpieza (RK-4): la fila del pago capturado, por id y por valor; en el suiche falso, la operación capturada se alinea con
++            // ella (el archivo de hoy es de OE4) y las dos que chocaron se retiran (no están liquidadas en el núcleo)
++            if (idCapturado != null) {
++                jdbc.sql("UPDATE pagos.pago_tdc SET referencia_suiche = 'S7B-LIMPIADA-T11' WHERE id_pago = :p").param("p", idCapturado).update();
++            }
++            jdbc.sql("UPDATE pagos.pago_tdc SET referencia_suiche = 'S7B-LIMPIADA-T11' WHERE referencia_suiche = :r")
++                    .param("r", PAN_T11_REF_REPETIDA).update();
++            suiche.ops.computeIfPresent(clave1, (k, op) -> new SuicheFalso.Op(op.referencia(), op.monto(), op.estado(), "S7B-LIMPIADA-T11",
++                    op.codAut(), op.fecha()));
++            suiche.ops.remove(clave2);
++            suiche.ops.remove(clave3);
++        }
++        exigirLimpio(antes);
++    }
++
++    // ------------------------------------------------------------------------------------------ ronda 3 · T-12 · M-04 (RK-R2-2)
++
++    /**
++     * T-12 (decisión M-04; Codex H-R2-04 / Auditor-Claude H2-04, RK-R2-2): fija el comportamiento DOCUMENTADO del registro con un nombre
++     * largo ({@code docs/contrato-api.md} §1.1), sin cambiarlo: 60 caracteres se aceptan tal cual; 61 responden {@code 201} y el nombre
++     * queda recortado a 60 en la fila, en la sesión, en {@code GET /me} y en la solicitud al proveedor KYC. La alternativa
++     * {@code 400 VALIDACION} queda PENDIENTE DE USUARIO.
++     */
++    @Test
++    void unNombreDeMasDe60CaracteresSeRegistraRecortadoA60() {
++        String sesenta = "María" + "a".repeat(55);
++        assertThat(sesenta).hasSize(60);
++        UsuarioPrueba exacto = registrarCon(sesenta, "Pixel 8");   // registrarCon exige 201
++        assertThat(registroT07.texto("usuario.primerNombre")).as("sesión del registro · 60").isEqualTo(sesenta);
++        UsuarioPrueba largo = registrarCon(sesenta + "z", "Pixel 8");
++        assertThat(registroT07.texto("usuario.primerNombre")).as("sesión del registro · 61").isEqualTo(sesenta);
++        for (UsuarioPrueba u : List.of(exacto, largo)) {
++            assertThat(jdbc.sql("SELECT primer_nombre FROM identidad.usuario WHERE id_usuario = :u").param("u", u.idUsuario())
++                    .query(String.class).single()).isEqualTo(sesenta);
++            assertThat(u.api().get("/api/v1/me").texto("primerNombre")).isEqualTo(sesenta);
++            verificarKyc(u);
++            int cedula = u.cedula();
++            assertThat(kyc.solicitudes.stream().filter(sk -> sk.cedula() == cedula)).as("lo que recibe el proveedor KYC")
++                    .singleElement().satisfies(sk -> assertThat(sk.primerNombre()).isEqualTo(sesenta));
++        }
++    }
+ }
+diff -ruN src/test/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPagoCodigoMensajeTest.java backend/src/test/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPagoCodigoMensajeTest.java
+--- src/test/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPagoCodigoMensajeTest.java	1969-12-31 20:00:00.000000000 -0400
++++ backend/src/test/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPagoCodigoMensajeTest.java	2026-11-28 01:34:44.986960300 -0400
+@@ -0,0 +1,34 @@
++package ve.impulsatech.ahorramas.pagos.aplicacion;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import org.junit.jupiter.api.Test;
++import ve.impulsatech.ahorramas.pagos.dominio.TextoNoConfiable;
++
++/**
++ * 2026-11-27-r02 ronda 3 (RK-R2-1; Auditor-Claude H2-03, Codex H-R2-03): el código o estado que devuelve el suiche llega a
++ * {@code pagos.mensaje_suiche.codigo_respuesta} ({@code VARCHAR(10)}, append-only R-10) por {@link ProcesadorPago#codigoParaMensaje}:
++ * la forma de PAN se detecta sobre el texto COMPLETO antes de cortar (queda el marcador acotado, nunca los 10 primeros dígitos); los
++ * códigos y estados del contrato del suiche quedan intactos. Lo usan las cuatro escrituras (autorización, captura, consulta y reverso);
++ * la consulta la fija además T-10 de {@code TextoExternoSinPanIntegracionTest} contra la BD.
++ */
++class ProcesadorPagoCodigoMensajeTest {
++
++    @Test
++    void unCodigoConFormaDePanQuedaComoMarcadorYLosDelContratoIntactos() {
++        assertThat(ProcesadorPago.MAX_CODIGO_RESPUESTA).isEqualTo(10);
++        String marcador = TextoNoConfiable.MARCADOR_PAN.substring(0, 10);
++        // PAN de prueba público (Luhn válido) con y sin separadores: ni completo ni su prefijo de 10
++        assertThat(ProcesadorPago.codigoParaMensaje("4263982640269299")).isEqualTo(marcador);
++        assertThat(ProcesadorPago.codigoParaMensaje("4263 9826 4026 9299")).isEqualTo(marcador);
++        assertThat(ProcesadorPago.codigoParaMensaje("estado 4263-9826-4026-9299")).isEqualTo(marcador);
++        // los del contrato del suiche (docs/contrato-simuladores.md) y los estados de la consulta, intactos
++        for (String c : new String[] {"00", "05", "51", "404", "no_existe", "autorizado", "capturado", "rechazado", "reversado"}) {
++            assertThat(ProcesadorPago.codigoParaMensaje(c)).as(c).isEqualTo(c);
++        }
++        // sin forma de PAN: se acota a la columna y se quitan los caracteres de control; null se conserva
++        assertThat(ProcesadorPago.codigoParaMensaje("t11-desconocido")).isEqualTo("t11-descon");
++        assertThat(ProcesadorPago.codigoParaMensaje("0\r\n5")).isEqualTo("05");
++        assertThat(ProcesadorPago.codigoParaMensaje(null)).isNull();
++    }
++}
+diff -ruN src/test/java/ve/impulsatech/ahorramas/soporte/SistemasExternosFalsos.java backend/src/test/java/ve/impulsatech/ahorramas/soporte/SistemasExternosFalsos.java
+--- src/test/java/ve/impulsatech/ahorramas/soporte/SistemasExternosFalsos.java	2026-11-28 01:27:34.644030900 -0400
++++ backend/src/test/java/ve/impulsatech/ahorramas/soporte/SistemasExternosFalsos.java	2026-11-28 01:34:25.730700900 -0400
+@@ -107,7 +107,8 @@
+         public volatile String refForzada;
+         /**
+          * 2026-11-27-r02 ronda 2 (T-05c, E-2): con {@link #motivoForzado}, el indicador {@code coincideListaSanciones} que se devuelve
+-         * ({@code null} = {@code false}, como en la ronda 1).
++         * ({@code null} = {@code false}, como en la ronda 1). Ronda 3 (T-05d, H2-02): SIN {@link #motivoForzado}, si no es
++         * {@code null}, el resultado es {@code aprobado} con este indicador (p. ej. aprobado con coincidencia en listas).
+          */
+         public volatile Boolean sancionesForzado;
+         /** 2026-11-27-r02 ronda 2 (T-07, E-4): cada solicitud recibida (lo que el núcleo envía al proveedor KYC, un tercero). */
+@@ -123,6 +124,10 @@
+                 return new ServiciosExternosIdentidad.ResultadoKyc(ref != null ? ref : "KYC-F", "rechazado", true,
+                         sanciones != null ? sanciones : false, motivo);
+             }
++            Boolean sancionesAprobado = sancionesForzado;
++            if (sancionesAprobado != null) {
++                return new ServiciosExternosIdentidad.ResultadoKyc(ref != null ? ref : "KYC-" + s.cedula(), "aprobado", true, sancionesAprobado, null);
++            }
+             return String.valueOf(s.cedula()).endsWith("666")
+                     ? new ServiciosExternosIdentidad.ResultadoKyc(ref != null ? ref : "KYC-F", "rechazado", true, true, "Coincidencia en listas de sanciones")
+                     : new ServiciosExternosIdentidad.ResultadoKyc(ref != null ? ref : "KYC-" + s.cedula(), "aprobado", true, false, null);
+--- docker-compose.yml	2026-11-28 01:27:34.744556700 -0400
++++ docker-compose.yml	2026-11-28 01:34:25.730201300 -0400
+@@ -4,6 +4,8 @@
+ services:
+   postgres:
+     image: postgres:17
++    # R-02 (2026-11-27-r02 ronda 3, H-R2-01): el log del servidor omite DETAIL, que cita los valores de la fila
++    command: ["postgres", "-c", "log_error_verbosity=terse"]
+     environment:
+       POSTGRES_DB: ahorramas
+       POSTGRES_USER: ahorramas

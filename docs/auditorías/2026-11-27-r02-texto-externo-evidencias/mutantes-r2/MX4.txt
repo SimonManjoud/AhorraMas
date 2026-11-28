@@ -1,0 +1,30 @@
+# MX4 · MX4 de Auditor-Claude (repetido): log.warn con el motivo crudo en la rama de rechazo de la autorización
+# inicio 2026-11-28T00:52:29-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\MX4 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java
+# - '            transicion(p.idPago(), "suiche", x -> x.rechazado(motivo(r)));'
+# + '            log.warn("Rechazo del suiche: {}", r.motivo());\n            transicion(p.idPago(), "suiche", x -> x.rechazado(motivo(r)));'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\MX4\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan']
+# fallaron: ['elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 18.91 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan(CapturedOutput) -- Time elapsed: 0.506 s <<< FAILURE!
+java.lang.AssertionError: 
+[salida capturada (logs) � PAN ####-####-####-####] 
+Expecting no elements of:
+  ["",
+    "  .   ____          _            __ _ _",
+    " /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \",
+    "( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \",
+    " \\/  ___)| |_)| | | | | || (_| |  ) ) ) )",
+    "  '  |____| .__|_| |_|_| |_\__, | / / / /",
+    " =========|_|==============|___/=/_/_/_/",
+    "",
+    " :: Spring Boot ::                (v4.1.2)",
+    "",
+    (…)
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

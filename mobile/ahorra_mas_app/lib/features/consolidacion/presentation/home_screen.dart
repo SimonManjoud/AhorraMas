@@ -390,14 +390,18 @@ class _RutaDeHoy extends ConsumerWidget {
         padding: const EdgeInsets.only(top: 14),
         child: InkWell(
           onTap: () => context.go('/cofre/meta/${ruta.idMeta}'),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                Icon(Icons.check_rounded, size: 20, color: c.exito),
-                const SizedBox(width: 10),
-                Expanded(child: Text('¡Cumpliste tu Ruta de hoy!', style: t.titleSmall)),
-              ],
+          // Blanco de al menos 48 dp, como la lámina tocable de la base (E-19).
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  Icon(Icons.check_rounded, size: 20, color: c.exito),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text('¡Cumpliste tu Ruta de hoy!', style: t.titleSmall)),
+                ],
+              ),
             ),
           ),
         ),

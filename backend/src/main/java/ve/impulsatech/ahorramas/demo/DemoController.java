@@ -59,7 +59,9 @@ class DemoController {
                 cierre.put("conciliados", c.conciliados());
                 cierre.put("diferencias", c.diferencias());
             } catch (RuntimeException e) {
-                log.warn("Conciliación demo del {} no disponible: {}", ayer, e.getMessage());
+                // 2026-11-27-r02 ronda 2 (E-3.5): texto propio (ErrorNegocio) o solo la clase; nunca el mensaje de una excepción ajena
+                log.warn("Conciliación demo del {} no disponible: {}", ayer,
+                        e instanceof ErrorNegocio n ? n.codigo() + ": " + n.getMessage() : e.getClass().getSimpleName());
                 cierre.put("conciliacion", "no disponible");
             }
             cierres.add(cierre);

@@ -1,0 +1,122 @@
+"""Mutantes de la ronda 3 (2026-11-27-r02). Cada mutante: copia de backend/{src,pom.xml,mvnw*,.mvn} en el scratchpad (nunca en
+C:\\dev ni backend/data), aplica la edición EXACTA, corre las pruebas indicadas y exige que TODAS las esperadas fallen y que Maven
+salga con error. Uso: python -I mutantes_r3.py todos | <id> ..."""
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+REPO = r'C:\dev\Fintech\backend'
+BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mut')
+LOGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mutantes-r3')
+J = 'src/main/java/ve/impulsatech/ahorramas/'
+
+CONC = J + 'pagos/aplicacion/ServicioConciliacion.java'
+BO = J + 'backoffice/aplicacion/ServicioBackoffice.java'
+OY = J + 'backoffice/adaptador/entrada/eventos/OyentesBackoffice.java'
+PP = J + 'pagos/aplicacion/ProcesadorPago.java'
+BD = J + 'compartido/infraestructura/BaseDatosEmbebidaConfig.java'
+
+T = 'TextoExternoSinPanIntegracionTest'
+MUTANTES = {
+    'M3-1a': ('El verificador (:259) vuelve a registrar e.getMessage()', [(CONC, '''log.warn("No se pudo verificar el pago {}: {}", p.idPago(), e instanceof ErrorNegocio negocio
+                        ? negocio.codigo() + ": " + TextoNoConfiable.paraEvidencia(negocio.getMessage(), TextoNoConfiable.MAX_TEXTO_LIBRE)
+                        : e.getClass().getSimpleName());''', '''log.warn("No se pudo verificar el pago {}: {}", p.idPago(), e.getMessage());''')],
+              T + '#elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche', ['elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche']),
+    'M3-1b': ('La captura de huérfanos (:269) vuelve a registrar e.getMessage()', [(CONC, '''log.warn("No se pudo capturar el pago {}: {}", p.idPago(), e instanceof ErrorNegocio negocio
+                            ? negocio.codigo() + ": " + TextoNoConfiable.paraEvidencia(negocio.getMessage(), TextoNoConfiable.MAX_TEXTO_LIBRE)
+                            : e.getClass().getSimpleName());''', '''log.warn("No se pudo capturar el pago {}: {}", p.idPago(), e.getMessage());''')],
+              T + '#elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche', ['elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche']),
+    'M3-1c': ('Sin log_error_verbosity=terse en el PostgreSQL embebido', [(BD, '''                .setServerConfig("max_connections", "120")
+                // 2026-11-27-r02 ronda 3''', '''                .setServerConfig("max_connections", "120");
+                // 2026-11-27-r02 ronda 3'''), (BD, '''                .setServerConfig("log_error_verbosity", "terse");''', '''                ;''')],
+              T + '#elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche', ['elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche']),
+    'M3-2a': ('AML-04 vuelve a la ronda 2: TRUE o el texto (el false no decide)', [(BO,
+              '''boolean coincide = sanciones != null ? sanciones : motivo != null && motivo.toLowerCase().contains("sancion");''',
+              '''boolean coincide = Boolean.TRUE.equals(sanciones) || motivo != null && motivo.toLowerCase().contains("sancion");''')],
+              T + '#unNegativoExplicitoDelProveedorNoCreaLaAlertaAunqueElMotivoMencioneSanciones', ['unNegativoExplicitoDelProveedorNoCreaLaAlertaAunqueElMotivoMencioneSanciones']),
+    'M3-2b': ('AML-04 solo con el indicador (null ya no recurre al texto)', [(BO,
+              '''boolean coincide = sanciones != null ? sanciones : motivo != null && motivo.toLowerCase().contains("sancion");''',
+              '''boolean coincide = Boolean.TRUE.equals(sanciones);''')],
+              T + '#unKycResueltoViejoSinElIndicadorSigueCreandoLaAlertaPorElTexto', ['unKycResueltoViejoSinElIndicadorSigueCreandoLaAlertaPorElTexto']),
+    'M3-2c': ('AML-04: el texto manda sobre el indicador (true con el motivo depurado ya no alerta)', [(BO,
+              '''boolean coincide = sanciones != null ? sanciones : motivo != null && motivo.toLowerCase().contains("sancion");''',
+              '''boolean coincide = motivo != null && motivo.toLowerCase().contains("sancion");''')],
+              T + '#laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan+unKycAprobadoConCoincidenciaEnListasCreaLaAlertaAml04',
+              ['laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan', 'unKycAprobadoConCoincidenciaEnListasCreaLaAlertaAml04']),
+    'MX5': ('(de Auditor-Claude) El oyente vuelve a if (!e.aprobado())', [(OY,
+              '''if (!e.aprobado() || Boolean.TRUE.equals(e.coincideListaSanciones())) {''', '''if (!e.aprobado()) {''')],
+              T + '#unKycAprobadoConCoincidenciaEnListasCreaLaAlertaAml04', ['unKycAprobadoConCoincidenciaEnListasCreaLaAlertaAml04']),
+    'M3-3a': ('codigoParaMensaje vuelve al corte a 10 de la ronda 2 (sin detectar)', [(PP,
+              '''        return TextoNoConfiable.paraEvidencia(codigo, MAX_CODIGO_RESPUESTA);''',
+              '''        return codigo == null ? null : codigo.length() > MAX_CODIGO_RESPUESTA ? codigo.substring(0, MAX_CODIGO_RESPUESTA) : codigo;''')],
+              T + '#unEstadoDesconocidoDelSuicheNoLlegaAlLogNiAlMensaje,ProcesadorPagoCodigoMensajeTest',
+              ['unEstadoDesconocidoDelSuicheNoLlegaAlLogNiAlMensaje', 'unCodigoConFormaDePanQuedaComoMarcadorYLosDelContratoIntactos']),
+    'M3-3b': ('La consulta vuelve a guardar op.estado() crudo', [(PP,
+              '''"aprobado", codigoParaMensaje(op.estado()));''', '''"aprobado", op.estado());''')],
+              T + '#unEstadoDesconocidoDelSuicheNoLlegaAlLogNiAlMensaje', ['unEstadoDesconocidoDelSuicheNoLlegaAlLogNiAlMensaje']),
+}
+
+
+def borrar(d):
+    import stat, time
+    def forzar(func, path, exc):
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+    for _ in range(5):
+        try:
+            if os.path.exists(d):
+                shutil.rmtree(d, onexc=forzar)
+            return
+        except OSError:
+            time.sleep(3)
+
+
+def copiar(destino):
+    borrar(destino)
+    os.makedirs(destino)
+    shutil.copytree(os.path.join(REPO, 'src'), os.path.join(destino, 'src'))
+    shutil.copytree(os.path.join(REPO, '.mvn'), os.path.join(destino, '.mvn'))
+    for f in ('pom.xml', 'mvnw', 'mvnw.cmd'):
+        shutil.copy2(os.path.join(REPO, f), destino)
+
+
+def correr(mid):
+    desc, ediciones, pruebas, esperadas = MUTANTES[mid]
+    import time
+    d = os.path.join(BASE, mid + '-' + str(int(time.time())))
+    copiar(d)
+    for arch, viejo, nuevo in ediciones:
+        p = os.path.join(d, arch)
+        s = open(p, encoding='utf-8').read()
+        assert s.count(viejo) == 1, (mid, arch, viejo[:60])
+        open(p, 'w', encoding='utf-8', newline='').write(s.replace(viejo, nuevo))
+    os.makedirs(LOGS, exist_ok=True)
+    log = os.path.join(LOGS, mid + '.txt')
+    r = subprocess.run(['cmd', '/c', os.path.join(d, 'mvnw.cmd'), '-B', '-o', 'test', '-Dtest=' + pruebas, '-Dsurefire.failIfNoSpecifiedTests=false'],
+                       cwd=d, capture_output=True)
+    salida = r.stdout.decode('utf-8', 'replace') + r.stderr.decode('utf-8', 'replace')
+    # el log del mutante no lleva números de tarjeta: se enmascaran las secuencias de 4+ dígitos
+    salida_log = re.sub(r'\d{4,}', '#', salida)
+    fallidas = [e for e in esperadas if re.search(r'(FAIL|ERROR)[^\n]*' + re.escape(e) + '|' + re.escape(e) + r'[^\n]*(FAILURE|ERROR)', salida)]
+    muere = r.returncode != 0 and len(fallidas) == len(esperadas)
+    veredicto = 'MUERE' if muere else 'SOBREVIVE'
+    resumen = [l for l in salida_log.splitlines() if re.search(r'Tests run:|\[ERROR\]   |expected|Expecting|BUILD', l)][:40]
+    with open(log, 'w', encoding='utf-8') as f:
+        f.write(f'Mutante {mid}: {desc}\nEdiciones: {[(a, v, n) for a, v, n in ediciones]}\nPruebas: {pruebas}\n'
+                f'Esperadas que fallan: {esperadas}\nFallaron: {fallidas}\nSalida de Maven: {r.returncode}\nVEREDICTO: {veredicto}\n\n')
+        f.write(salida_log)
+    borrar(d)
+    linea = f'{mid}\t{veredicto}\texit={r.returncode}\tfallaron={len(fallidas)}/{len(esperadas)}\t{desc}'
+    print(linea, flush=True)
+    for l in resumen[:12]:
+        print('    ' + l[:220], flush=True)
+    return linea
+
+
+if __name__ == '__main__':
+    ids = list(MUTANTES) if sys.argv[1:] == ['todos'] else sys.argv[1:]
+    lineas = [correr(m) for m in ids]
+    with open(os.path.join(LOGS, 'resumen.txt'), 'a', encoding='utf-8') as f:
+        f.write('\n'.join(lineas) + '\n')

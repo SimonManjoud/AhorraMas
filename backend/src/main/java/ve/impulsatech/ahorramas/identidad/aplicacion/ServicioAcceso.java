@@ -13,6 +13,7 @@ import ve.impulsatech.ahorramas.compartido.auditoria.Auditoria.Actor;
 import ve.impulsatech.ahorramas.compartido.cifrado.ServicioCifrado;
 import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
 import ve.impulsatech.ahorramas.compartido.dominio.Reloj;
+import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
 import ve.impulsatech.ahorramas.compartido.seguridad.NivelStepUp;
 import ve.impulsatech.ahorramas.compartido.seguridad.ServicioTokens;
 import ve.impulsatech.ahorramas.compartido.seguridad.ServicioTokens.TokenEmitido;
@@ -36,6 +37,8 @@ class ServicioAcceso implements Acceso {
     static final long LIMITE_DIARIO_INICIAL_CTS = 50_000_000L;   // Bs 500.000,00
     static final int OPERACIONES_DIARIAS_INICIALES = 5;
     static final int MAX_FALLOS_PIN = 3;
+    /** Largo de {@code identidad.desafio_otp.proposito} (VARCHAR 20). */
+    static final int MAX_PROPOSITO_OTP = 20;
     private static final SecureRandom ALEATORIO = new SecureRandom();
 
     private final RepositorioIdentidad repo;
@@ -132,11 +135,15 @@ class ServicioAcceso implements Acceso {
     @Transactional
     public DesafioEmitido solicitarOtp(long idUsuario, String proposito) {
         Usuario usuario = repo.usuarioPorId(idUsuario).orElseThrow(() -> ErrorNegocio.noEncontrado("Usuario"));
-        String prop = proposito == null || proposito.isBlank() ? "general" : proposito.trim();
+        // 2026-11-27-r02 (B5, R-02): el propósito es texto libre de la app que llega a la fila (VARCHAR 20), a auditoria.evento
+        // (append-only, R-10), a OtpEnviado (outbox) y a la notificación: los tres reciben el MISMO valor acotado a 20, sin caracteres
+        // de control y, con forma de PAN, el marcador (cortado a 20, como define paraEvidencia)
+        String depurado = proposito == null ? null : TextoNoConfiable.paraEvidencia(proposito.trim(), MAX_PROPOSITO_OTP).trim();
+        String prop = depurado == null || depurado.isEmpty() ? "general" : depurado;
         String codigo = String.format("%06d", ALEATORIO.nextInt(1_000_000));
         UUID id = UUID.randomUUID();
         OffsetDateTime expira = reloj.ahora().plusMinutes(5);
-        repo.guardarDesafio(new DesafioOtp(id, idUsuario, prop.length() > 20 ? prop.substring(0, 20) : prop,
+        repo.guardarDesafio(new DesafioOtp(id, idUsuario, prop,
                 hashOtp(id, codigo), expira, false, 0));
         sms.enviar(usuario.telefonoMovil(), "Ahorra+ OTP", "Tu código Ahorra+ es " + codigo + ". No lo compartas con nadie. Vence en 5 minutos.");
         eventos.publishEvent(new OtpEnviado(idUsuario, prop));

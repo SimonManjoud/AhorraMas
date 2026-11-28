@@ -63,13 +63,12 @@ class PagarScreen extends ConsumerWidget {
             VistaAsync<List<Tarjeta>>(
               valor: tarjetas,
               alReintentar: () => ref.invalidate(tarjetasProvider),
+              // Vacío solo con texto e icono, como en la base (UI-14): sin acción propia.
               datos: (lista) => lista.isEmpty
-                  ? EstadoVacio(
+                  ? const EstadoVacio(
                       icono: Icons.credit_card_off_outlined,
                       titulo: 'No encontramos tarjetas',
                       texto: 'Vincula tu banco con permiso de débito para ver y pagar tus TDC.',
-                      accion: 'Gestionar vínculos',
-                      alAccionar: () => context.push('/inicio/consentimientos'),
                     )
                   : Column(
                       children: [

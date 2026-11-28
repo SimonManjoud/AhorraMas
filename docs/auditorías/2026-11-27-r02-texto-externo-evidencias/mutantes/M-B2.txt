@@ -1,0 +1,46 @@
+# M-B2 · Sin la guarda B2: el nombre de la meta se guarda tal cual (llega al ledger de puntos)
+# inicio 2026-11-27T23:41:35-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-B2 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/cofre/dominio/MetaAhorro.java
+# - String depurado = TextoNoConfiable.paraEvidencia(nombre.trim(), MAX_NOMBRE).trim();
+# + String depurado = nombre.trim();
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-B2\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest,TextoExternoSinPanDominioTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox', 'elNombreDeLaMetaNoGuardaUnPan']
+# fallaron: ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox', 'elNombreDeLaMetaNoGuardaUnPan']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos (5105…, 5500…, 4012…), no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.246 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.elNombreDeLaMetaNoGuardaUnPan -- Time elapsed: 0.205 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Tarjeta 4242424242424242"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.elNombreDeLaMetaNoGuardaUnPan(TextoExternoSinPanDominioTest.java:50)
+
+[INFO] Running ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+23:41:49.884 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest]: TextoExternoSinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+23:41:50.064 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+23:41:50.136 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest]: TextoExternoSinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+23:41:50.136 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+23:41:50.138 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+
+    (…)
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 15.86 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox -- Time elapsed: 1.327 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Tarjeta 4242424242424242"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox(TextoExternoSinPanIntegracionTest.java:496)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TextoExternoSinPanDominioTest.elNombreDeLaMetaNoGuardaUnPan:50 
+expected: "[omitido: forma de PAN]"
+ but was: "Tarjeta 4242424242424242"
+    (…)
+[ERROR] Tests run: 12, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

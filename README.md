@@ -100,7 +100,7 @@ docker compose up --build
 ```bash
 cd backend && ./mvnw test                                  # 270 pruebas (1 omitida): arquitectura, dominio, integración y OE4 (500 transacciones)
 cd mocks/simuladores && ./mvnw test                        # 31 pruebas de los simuladores
-cd mobile/ahorra_mas_app && flutter analyze && flutter test  # 190 pruebas de la app (1 omitida: capturas bajo demanda)
+cd mobile/ahorra_mas_app && flutter analyze && flutter test  # 219 pruebas de la app (1 omitida: capturas bajo demanda)
 python scripts/prueba_e2e.py                               # 35 pasos de punta a punta (servicios arriba, BD nueva)
 cd mobile/ahorra_mas_app && flutter test --tags capturas --run-skipped --update-goldens test/capturas   # capturas bajo demanda
 ```

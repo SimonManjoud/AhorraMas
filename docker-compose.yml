@@ -4,6 +4,8 @@
 services:
   postgres:
     image: postgres:17
+    # R-02 (2026-11-27-r02 ronda 3, H-R2-01): el log del servidor omite DETAIL, que cita los valores de la fila
+    command: ["postgres", "-c", "log_error_verbosity=terse"]
     environment:
       POSTGRES_DB: ahorramas
       POSTGRES_USER: ahorramas

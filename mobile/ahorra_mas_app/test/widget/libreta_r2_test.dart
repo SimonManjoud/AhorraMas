@@ -366,6 +366,15 @@ void main() {
     final decoContenedor = tester.widget<Container>(contenedor).decoration! as BoxDecoration;
     expect((decoContenedor.borderRadius! as BorderRadius).topLeft.x,
         greaterThanOrEqualTo(tester.getSize(contenedor).height / 2));
+    // Ronda 4 (E-20, CL-37): cada segmento conserva el blanco de `b36bd99` (40×46) y es píldora.
+    for (final n in ['V', 'E']) {
+      final s = find.ancestor(of: find.text(n), matching: find.byType(AnimatedContainer)).first;
+      final tam = tester.getSize(s);
+      expect(tam.width, greaterThanOrEqualTo(40), reason: n);
+      expect(tam.height, greaterThanOrEqualTo(46), reason: n);
+      final d = tester.widget<AnimatedContainer>(s).decoration! as BoxDecoration;
+      expect((d.borderRadius! as BorderRadius).topLeft.x, greaterThanOrEqualTo(tam.height / 2), reason: n);
+    }
 
     final v = find.bySemanticsLabel(RegExp('^Venezolano'));
     final e = find.bySemanticsLabel(RegExp('^Extranjero'));
@@ -392,6 +401,11 @@ void main() {
         expect(_lineas(tester, boton), 1);
         // A la derecha de la hoja (20 dp de margen).
         expect(tester.getRect(find.widgetWithText(TextButton, 'Gestionar vínculos')).right, closeTo(340, 1));
+        // Ronda 3 (H2-04): el `FittedBox` no encoge el texto (escala efectiva 1,0): su caja mide lo
+        // mismo que el ancho natural del párrafo. Con un tope menor, el texto se reduciría y esto falla.
+        final caja = find.ancestor(of: boton, matching: find.byType(FittedBox)).first;
+        final natural = tester.renderObject<RenderParagraph>(boton).size.width;
+        expect(tester.getSize(caja).width / natural, closeTo(1.0, 0.001));
       });
     }
   });

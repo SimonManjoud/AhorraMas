@@ -504,9 +504,9 @@ class _CampoCedula extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(2),
-                // Píldora (UI-10, E-9): el selector se anuncia como botón.
-                decoration: BoxDecoration(color: c.hojaHonda, borderRadius: BorderRadius.circular(24)),
+                padding: const EdgeInsets.all(3),
+                // Píldora (UI-10, E-9) con el blanco de la base: segmentos de 40×46 y relleno 3 (E-20).
+                decoration: BoxDecoration(color: c.hojaHonda, borderRadius: BorderRadius.circular(26)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -520,11 +520,11 @@ class _CampoCedula extends StatelessWidget {
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 180),
                             width: 40,
-                            height: 44,
+                            height: 46,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: n == nacionalidad ? c.tapa : Colors.transparent,
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: BorderRadius.circular(23),
                             ),
                             child: Text(
                               n,

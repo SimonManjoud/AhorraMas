@@ -1,0 +1,79 @@
+# M-B2+E1a · B2 y E-1 a la vez: sin la guarda de crear Y sin el constructor compacto
+# inicio 2026-11-28T00:55:24-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-B2_E1a (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/cofre/dominio/MetaAhorro.java
+# - 'String depurado = TextoNoConfiable.paraEvidencia(nombre.trim(), MAX_NOMBRE).trim();'
+# + 'String depurado = nombre.trim();'
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/cofre/dominio/MetaAhorro.java
+# - '        nombre = TextoNoConfiable.paraEvidencia(nombre, MAX_NOMBRE);\n'
+# + ''
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-B2_E1a\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest,TextoExternoSinPanDominioTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox', 'elNombreDeLaMetaNoGuardaUnPan']
+# fallaron: ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox', 'elNombreDeLaMetaNoGuardaUnPan']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 6, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.262 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.elNombreDeLaMetaNoGuardaUnPan -- Time elapsed: 0.209 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Tarjeta 4242424242424242"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.elNombreDeLaMetaNoGuardaUnPan(TextoExternoSinPanDominioTest.java:53)
+
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.laMetaHidratadaYElAsientoDePuntosNoLlevanUnPan -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Tarjeta 6331 1019 9999 0016"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.laMetaHidratadaYElAsientoDePuntosNoLlevanUnPan(TextoExternoSinPanDominioTest.java:106)
+
+    (…)
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.laMetaHidratadaYElAsientoDePuntosNoLlevanUnPan -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Tarjeta 6331 1019 9999 0016"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.laMetaHidratadaYElAsientoDePuntosNoLlevanUnPan(TextoExternoSinPanDominioTest.java:106)
+
+[INFO] Running ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+00:55:36.448 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest]: TextoExternoSinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:55:36.637 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+00:55:36.707 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest]: TextoExternoSinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:55:36.707 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:55:36.709 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+
+    (…)
+[ERROR] Tests run: 14, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 16.95 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox -- Time elapsed: 0.419 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Tarjeta 4242424242424242"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox(TextoExternoSinPanIntegracionTest.java:577)
+
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.unaMetaGuardadaAntesDelCambioNoLlevaSuNombreConFormaDePanAlLedger -- Time elapsed: 0.197 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+Expecting actual:
+  ["Tarjeta 2223 0031 2200 3222"]
+to contain exactly (and in same order):
+  ["[omitido: forma de PAN]"]
+    (…)
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.unaMetaGuardadaAntesDelCambioNoLlevaSuNombreConFormaDePanAlLedger -- Time elapsed: 0.197 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+Expecting actual:
+  ["Tarjeta 2223 0031 2200 3222"]
+to contain exactly (and in same order):
+  ["[omitido: forma de PAN]"]
+but some elements were not found:
+  ["[omitido: forma de PAN]"]
+and others were not expected:
+  ["Tarjeta 2223 0031 2200 3222"]
+
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.unaMetaGuardadaAntesDelCambioNoLlevaSuNombreConFormaDePanAlLedger(TextoExternoSinPanIntegracionTest.java:781)
+
+    (…)
+[ERROR] Tests run: 20, Failures: 4, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

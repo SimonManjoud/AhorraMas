@@ -13,6 +13,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import ve.impulsatech.ahorramas.compartido.cifrado.ServicioCifrado;
 import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
 import ve.impulsatech.ahorramas.identidad.aplicacion.puerto.salida.ServiciosExternosIdentidad.*;
@@ -69,9 +70,12 @@ public final class AdaptadoresExternosIdentidad {
                 http.post().uri("/notificaciones/sms")
                         .body(Map.of("destino", telefono, "titulo", titulo, "mensaje", mensaje, "tipo", "otp"))
                         .retrieve().toBodilessEntity();
-            } catch (RestClientException e) {
+            } catch (RestClientResponseException e) {
                 // El OTP queda registrado; en el MVP no se bloquea el flujo si el canal SMS no está disponible.
-                log.warn("No se pudo enviar el SMS: {}", e.getMessage());
+                // 2026-11-27-r02 ronda 2 (E-3, X-03; patrón C-14): solo el código HTTP, nunca el cuerpo remoto (getMessage())
+                log.warn("No se pudo enviar el SMS (HTTP {})", e.getStatusCode().value());
+            } catch (RestClientException e) {
+                log.warn("No se pudo enviar el SMS ({})", e.getClass().getSimpleName());
             }
         }
     }

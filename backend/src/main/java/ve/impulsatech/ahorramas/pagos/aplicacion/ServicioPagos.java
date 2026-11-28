@@ -26,6 +26,7 @@ import ve.impulsatech.ahorramas.pagos.dominio.ControlesPago;
 import ve.impulsatech.ahorramas.pagos.dominio.EstadoPago;
 import ve.impulsatech.ahorramas.pagos.dominio.PagoTdc;
 import ve.impulsatech.ahorramas.pagos.dominio.TarifaComision;
+import ve.impulsatech.ahorramas.pagos.dominio.TextoNoConfiable;
 
 /**
  * F2 · Pago de TDC interbancario. Idempotencia por {@code Idempotency-Key} (R-15): un reintento
@@ -158,8 +159,11 @@ class ServicioPagos implements PagarTarjeta {
                 ? repo.historial(p.idPago()).stream()
                 .map(h -> new HistorialVista(h.secuencia(), h.estadoAnterior(), h.estadoNuevo(), h.fechaHora(), h.actor())).toList()
                 : List.of();
-        return new VistaPago(p.idPago(), p.estado().name(), p.montoCts(), p.comisionCobrada(), p.referenciaSuiche(), p.codigoAutorizacion(),
-                p.esPuntual(), p.motivoRechazo(), p.fechaHoraCreacion(), mensaje(p, ultimos4), ultimos4, historial);
+        // 2026-11-27-r02 ronda 2 (E-5, X-06): el código de autorización es llave de protocolo (R-O, R02-03) y queda crudo en SU fila,
+        // que es lo que lee la captura; la respuesta HTTP lo devuelve depurado. La referencia del suiche sigue en R-O (A9)
+        return new VistaPago(p.idPago(), p.estado().name(), p.montoCts(), p.comisionCobrada(), p.referenciaSuiche(),
+                TextoNoConfiable.sinPan(p.codigoAutorizacion()), p.esPuntual(), p.motivoRechazo(), p.fechaHoraCreacion(),
+                mensaje(p, ultimos4), ultimos4, historial);
     }
 
     static String mensaje(PagoTdc p, String ultimos4) {

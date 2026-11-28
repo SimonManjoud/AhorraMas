@@ -1,0 +1,16 @@
+# M-B2 · Ronda 1 (repetido): sin la guarda B2 en MetaAhorro.crear (el constructor compacto de E-1 sigue)
+# inicio 2026-11-28T00:54:49-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-B2 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/cofre/dominio/MetaAhorro.java
+# - 'String depurado = TextoNoConfiable.paraEvidencia(nombre.trim(), MAX_NOMBRE).trim();'
+# + 'String depurado = nombre.trim();'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-B2\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest,TextoExternoSinPanDominioTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox', 'elNombreDeLaMetaNoGuardaUnPan']
+# fallaron: []
+# código de salida de Maven: 0
+# VEREDICTO: SOBREVIVE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.269 s -- in ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.48 s -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

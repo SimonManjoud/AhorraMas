@@ -1,0 +1,1509 @@
+diff -ruN src/main/java/ve/impulsatech/ahorramas/backoffice/adaptador/entrada/eventos/OyentesBackoffice.java src/main/java/ve/impulsatech/ahorramas/backoffice/adaptador/entrada/eventos/OyentesBackoffice.java
+--- src/main/java/ve/impulsatech/ahorramas/backoffice/adaptador/entrada/eventos/OyentesBackoffice.java	2026-11-28 00:25:10.352761700 -0400
++++ src/main/java/ve/impulsatech/ahorramas/backoffice/adaptador/entrada/eventos/OyentesBackoffice.java	2026-11-28 00:25:22.874595800 -0400
+@@ -38,8 +38,9 @@
+ 
+     @ApplicationModuleListener
+     void alResolverKyc(KycResuelto e) {
+-        if (!e.aprobado()) {
+-            backoffice.alertaPorKyc(e.idUsuario(), e.motivo());
++        // 2026-11-27-r02 ronda 2 (E-2): el indicador estructurado decide; un evento viejo (sin el campo) llega con null y vale el texto
++        if (!e.aprobado() || Boolean.TRUE.equals(e.coincideListaSanciones())) {
++            backoffice.alertaPorKyc(e.idUsuario(), e.coincideListaSanciones(), e.motivo());
+         }
+     }
+ 
+diff -ruN src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java
+--- src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java	2026-11-28 00:25:10.363424400 -0400
++++ src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java	2026-11-28 00:25:22.875095100 -0400
+@@ -108,9 +108,14 @@
+         }
+     }
+ 
++    /**
++     * AML-04-LISTAS. 2026-11-27-r02 ronda 2 (E-2, X-02): decide el indicador ESTRUCTURADO del proveedor ({@code sanciones}); el texto
++     * del motivo ("sancion") queda como vuelta compatible para los eventos en vuelo sin el indicador ({@code null}). Misma regla,
++     * mismo nivel y misma {@code clave_origen}: idempotente.
++     */
+     @Transactional
+-    public void alertaPorKyc(long idUsuario, String motivo) {
+-        if (motivo != null && motivo.toLowerCase().contains("sancion")) {
++    public void alertaPorKyc(long idUsuario, Boolean sanciones, String motivo) {
++        if (Boolean.TRUE.equals(sanciones) || motivo != null && motivo.toLowerCase().contains("sancion")) {
+             repo.crearAlerta(idUsuario, null, "AML-04-LISTAS", "alto", "aml:listas:" + idUsuario, reloj.ahora());
+         }
+     }
+diff -ruN src/main/java/ve/impulsatech/ahorramas/cofre/dominio/MetaAhorro.java src/main/java/ve/impulsatech/ahorramas/cofre/dominio/MetaAhorro.java
+--- src/main/java/ve/impulsatech/ahorramas/cofre/dominio/MetaAhorro.java	2026-11-28 00:25:10.402933200 -0400
++++ src/main/java/ve/impulsatech/ahorramas/cofre/dominio/MetaAhorro.java	2026-11-28 00:26:37.244105800 -0400
+@@ -25,6 +25,17 @@
+     /** Largo de {@code cofre.meta.nombre} (VARCHAR 60). */
+     public static final int MAX_NOMBRE = 60;
+ 
++    /**
++     * 2026-11-27-r02 ronda 2 (E-1, X-01): TODA instancia lleva el nombre depurado, también la que se hidrata desde una fila guardada
++     * antes de B2 ({@code PersistenciaCofreJdbc} usa este constructor). Así ni {@code AporteRegistrado}/{@code MetaCumplida}/
++     * {@code SelloRoto} (outbox), ni el ledger de puntos, ni las vistas y notificaciones reciben un nombre legado con forma de PAN.
++     * {@code paraEvidencia} es idempotente (el marcador no tiene dígitos): aplicarla otra vez sobre lo que ya depuró {@link #crear}
++     * no cambia nada. {@code null} se conserva; la fila vieja de {@code cofre.meta_ahorro} no se reescribe (residual X-08).
++     */
++    public MetaAhorro {
++        nombre = TextoNoConfiable.paraEvidencia(nombre, MAX_NOMBRE);
++    }
++
+     public static MetaAhorro crear(long idUsuario, String nombre, String categoria, long montoObjetivoUsdCts, LocalDate fechaObjetivo,
+                                    String frecuencia, OffsetDateTime ahora) {
+         if (nombre == null || nombre.isBlank() || nombre.trim().length() > MAX_NOMBRE) {
+diff -ruN src/main/java/ve/impulsatech/ahorramas/compartido/web/ManejadorErrores.java src/main/java/ve/impulsatech/ahorramas/compartido/web/ManejadorErrores.java
+--- src/main/java/ve/impulsatech/ahorramas/compartido/web/ManejadorErrores.java	2026-11-28 00:25:10.444132800 -0400
++++ src/main/java/ve/impulsatech/ahorramas/compartido/web/ManejadorErrores.java	2026-11-28 00:28:18.033913500 -0400
+@@ -1,5 +1,6 @@
+ package ve.impulsatech.ahorramas.compartido.web;
+ 
++import java.sql.SQLException;
+ import java.util.LinkedHashMap;
+ import java.util.Map;
+ import org.slf4j.Logger;
+@@ -17,6 +18,7 @@
+ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+ import org.springframework.web.servlet.resource.NoResourceFoundException;
+ import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
++import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
+ 
+ /** Traduce errores a la respuesta estándar {@code {codigo, mensaje, detalles}} del contrato. */
+ @RestControllerAdvice
+@@ -65,11 +67,30 @@
+ 
+     @ExceptionHandler(DataIntegrityViolationException.class)
+     ResponseEntity<RespuestaError> integridad(DataIntegrityViolationException e) {
+-        log.warn("Violación de integridad: {}", e.getMostSpecificCause().getMessage());
++        log.warn("Violación de integridad: {}", descripcionParaLog(e));
+         return ResponseEntity.status(HttpStatus.CONFLICT)
+                 .body(new RespuestaError("CONFLICTO", "La operación entra en conflicto con datos existentes", Map.of()));
+     }
+ 
++    /** Largo máximo de la primera línea del mensaje de la base de datos que va al log. */
++    static final int MAX_MENSAJE_BD_EN_LOG = 200;
++
++    /**
++     * 2026-11-27-r02 ronda 2 (E-3, X-03): PostgreSQL pone en la segunda línea del mensaje el {@code Detail} con los VALORES de la
++     * fila ({@code Key (col)=(valor)} o {@code Failing row contains (…)}), que pueden ser texto de terceros o llaves de protocolo con
++     * forma de PAN (R-O). Al log va solo el SQLState y la PRIMERA línea, acotada y sin forma de PAN; sin {@code SQLException} en la
++     * cadena, solo la clase.
++     */
++    static String descripcionParaLog(Throwable e) {
++        for (Throwable c = e; c != null; c = c.getCause() == c ? null : c.getCause()) {
++            if (c instanceof SQLException sql) {
++                String mensaje = sql.getMessage() == null ? "" : sql.getMessage().lines().findFirst().orElse("");
++                return "SQLState " + sql.getSQLState() + ": " + TextoNoConfiable.paraEvidencia(mensaje, MAX_MENSAJE_BD_EN_LOG);
++            }
++        }
++        return e.getClass().getSimpleName();
++    }
++
+     @ExceptionHandler(NoResourceFoundException.class)
+     ResponseEntity<RespuestaError> noExiste(NoResourceFoundException e) {
+         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new RespuestaError("NO_ENCONTRADO", "Recurso no encontrado", Map.of()));
+diff -ruN src/main/java/ve/impulsatech/ahorramas/consolidacion/adaptador/salida/externos/BcvHttp.java src/main/java/ve/impulsatech/ahorramas/consolidacion/adaptador/salida/externos/BcvHttp.java
+--- src/main/java/ve/impulsatech/ahorramas/consolidacion/adaptador/salida/externos/BcvHttp.java	2026-11-28 00:25:10.454131600 -0400
++++ src/main/java/ve/impulsatech/ahorramas/consolidacion/adaptador/salida/externos/BcvHttp.java	2026-11-28 00:28:32.882060900 -0400
+@@ -3,16 +3,26 @@
+ import java.time.LocalDate;
+ import java.util.List;
+ import java.util.Optional;
++import java.util.function.Supplier;
+ import org.springframework.beans.factory.annotation.Qualifier;
+ import org.springframework.core.ParameterizedTypeReference;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.stereotype.Component;
+-import org.springframework.web.client.HttpClientErrorException;
+ import org.springframework.web.client.RestClient;
++import org.springframework.web.client.RestClientException;
++import org.springframework.web.client.RestClientResponseException;
++import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
+ import ve.impulsatech.ahorramas.compartido.dominio.TasaBcv;
+ import ve.impulsatech.ahorramas.consolidacion.aplicacion.puerto.salida.PuertosConsolidacion.Bcv;
+ 
+-/** Adaptador BCV (tasa oficial e inflación). */
++/**
++ * Adaptador BCV (tasa oficial e inflación).
++ *
++ * <p>2026-11-27-r02 ronda 2 (E-3, X-03; patrón C-14 de {@code EmisorTarjetasHttp}): el manejador de estado de {@code RestClient} pone el
++ * CUERPO de la respuesta en el mensaje de la excepción, y {@code ServicioTasas} registra ese mensaje. Aquí los errores se traducen a
++ * {@link ErrorNegocio#servicioExterno} con texto propio (qué se consultaba y, si lo hay, el código HTTP); nunca el cuerpo ni el mensaje
++ * remoto. El 404 de la inflación sigue siendo "sin dato" ({@code Optional.empty()}).
++ */
+ @Component
+ class BcvHttp implements Bcv {
+ 
+@@ -30,14 +40,14 @@
+ 
+     @Override
+     public TasaBcv tasaHoy() {
+-        TasaDto t = http.get().uri("/bcv/tasas/hoy?moneda=USD").retrieve().body(TasaDto.class);
++        TasaDto t = llamar("la tasa del día", () -> http.get().uri("/bcv/tasas/hoy?moneda=USD").retrieve().body(TasaDto.class));
+         return new TasaBcv(t.fecha(), t.valorBsX10000());
+     }
+ 
+     @Override
+     public List<TasaBcv> tasas(LocalDate desde, LocalDate hasta) {
+-        List<TasaDto> l = http.get().uri("/bcv/tasas?moneda=USD&desde={d}&hasta={h}", desde, hasta).retrieve()
+-                .body(new ParameterizedTypeReference<List<TasaDto>>() { });
++        List<TasaDto> l = llamar("la serie de tasas", () -> http.get().uri("/bcv/tasas?moneda=USD&desde={d}&hasta={h}", desde, hasta)
++                .retrieve().body(new ParameterizedTypeReference<List<TasaDto>>() { }));
+         return l == null ? List.of() : l.stream().map(t -> new TasaBcv(t.fecha(), t.valorBsX10000())).toList();
+     }
+ 
+@@ -46,11 +56,31 @@
+         try {
+             InflacionDto i = http.get().uri("/bcv/inflacion?anio={a}&mes={m}", anio, mes).retrieve().body(InflacionDto.class);
+             return Optional.ofNullable(i).map(InflacionDto::variacionMensualPb);
+-        } catch (HttpClientErrorException e) {
+-            if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
++        } catch (RestClientResponseException e) {
++            if (e.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
+                 return Optional.empty();
+             }
+-            throw e;
++            throw errorHttp("la inflación", e);
++        } catch (RestClientException e) {
++            throw errorIlegible("la inflación");
+         }
+     }
++
++    private static <T> T llamar(String que, Supplier<T> llamada) {
++        try {
++            return llamada.get();
++        } catch (RestClientResponseException e) {
++            throw errorHttp(que, e);
++        } catch (RestClientException e) {
++            throw errorIlegible(que);
++        }
++    }
++
++    private static ErrorNegocio errorHttp(String que, RestClientResponseException e) {
++        return ErrorNegocio.servicioExterno("El BCV respondió HTTP " + e.getStatusCode().value() + " al consultar " + que);
++    }
++
++    private static ErrorNegocio errorIlegible(String que) {
++        return ErrorNegocio.servicioExterno("El BCV no respondió o su respuesta de " + que + " no se pudo leer");
++    }
+ }
+diff -ruN src/main/java/ve/impulsatech/ahorramas/consolidacion/aplicacion/ServicioSincronizacion.java src/main/java/ve/impulsatech/ahorramas/consolidacion/aplicacion/ServicioSincronizacion.java
+--- src/main/java/ve/impulsatech/ahorramas/consolidacion/aplicacion/ServicioSincronizacion.java	2026-11-28 00:25:10.469635900 -0400
++++ src/main/java/ve/impulsatech/ahorramas/consolidacion/aplicacion/ServicioSincronizacion.java	2026-11-28 00:28:18.034413300 -0400
+@@ -77,7 +77,9 @@
+                 log.warn("Sincronización fallida del consentimiento {}: {}", c.idConsentimiento(), e.getMessage());
+             }
+         } catch (RuntimeException e) {
+-            log.warn("Sincronización fallida del consentimiento {}: {}", c.idConsentimiento(), e.getMessage());
++            // 2026-11-27-r02 ronda 2 (E-3.5): una excepción que no es ErrorNegocio (p. ej. de la BD, cuyo mensaje cita la fila con
++            // datos del banco) no lleva su mensaje al log: solo la clase, como ServicioTarjetas.descripcionSegura (C-14)
++            log.warn("Sincronización fallida del consentimiento {}: {}", c.idConsentimiento(), e.getClass().getSimpleName());
+         }
+     }
+ 
+diff -ruN src/main/java/ve/impulsatech/ahorramas/demo/DemoController.java src/main/java/ve/impulsatech/ahorramas/demo/DemoController.java
+--- src/main/java/ve/impulsatech/ahorramas/demo/DemoController.java	2026-11-28 00:25:10.483180400 -0400
++++ src/main/java/ve/impulsatech/ahorramas/demo/DemoController.java	2026-11-28 00:28:18.034913100 -0400
+@@ -59,7 +59,9 @@
+                 cierre.put("conciliados", c.conciliados());
+                 cierre.put("diferencias", c.diferencias());
+             } catch (RuntimeException e) {
+-                log.warn("Conciliación demo del {} no disponible: {}", ayer, e.getMessage());
++                // 2026-11-27-r02 ronda 2 (E-3.5): texto propio (ErrorNegocio) o solo la clase; nunca el mensaje de una excepción ajena
++                log.warn("Conciliación demo del {} no disponible: {}", ayer,
++                        e instanceof ErrorNegocio n ? n.codigo() + ": " + n.getMessage() : e.getClass().getSimpleName());
+                 cierre.put("conciliacion", "no disponible");
+             }
+             cierres.add(cierre);
+diff -ruN src/main/java/ve/impulsatech/ahorramas/identidad/adaptador/salida/externos/AdaptadoresExternosIdentidad.java src/main/java/ve/impulsatech/ahorramas/identidad/adaptador/salida/externos/AdaptadoresExternosIdentidad.java
+--- src/main/java/ve/impulsatech/ahorramas/identidad/adaptador/salida/externos/AdaptadoresExternosIdentidad.java	2026-11-28 00:25:10.492180600 -0400
++++ src/main/java/ve/impulsatech/ahorramas/identidad/adaptador/salida/externos/AdaptadoresExternosIdentidad.java	2026-11-28 00:28:18.031913300 -0400
+@@ -13,6 +13,7 @@
+ import org.springframework.stereotype.Component;
+ import org.springframework.web.client.RestClient;
+ import org.springframework.web.client.RestClientException;
++import org.springframework.web.client.RestClientResponseException;
+ import ve.impulsatech.ahorramas.compartido.cifrado.ServicioCifrado;
+ import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
+ import ve.impulsatech.ahorramas.identidad.aplicacion.puerto.salida.ServiciosExternosIdentidad.*;
+@@ -69,9 +70,12 @@
+                 http.post().uri("/notificaciones/sms")
+                         .body(Map.of("destino", telefono, "titulo", titulo, "mensaje", mensaje, "tipo", "otp"))
+                         .retrieve().toBodilessEntity();
+-            } catch (RestClientException e) {
++            } catch (RestClientResponseException e) {
+                 // El OTP queda registrado; en el MVP no se bloquea el flujo si el canal SMS no está disponible.
+-                log.warn("No se pudo enviar el SMS: {}", e.getMessage());
++                // 2026-11-27-r02 ronda 2 (E-3, X-03; patrón C-14): solo el código HTTP, nunca el cuerpo remoto (getMessage())
++                log.warn("No se pudo enviar el SMS (HTTP {})", e.getStatusCode().value());
++            } catch (RestClientException e) {
++                log.warn("No se pudo enviar el SMS ({})", e.getClass().getSimpleName());
+             }
+         }
+     }
+diff -ruN src/main/java/ve/impulsatech/ahorramas/identidad/api/EventosIdentidad.java src/main/java/ve/impulsatech/ahorramas/identidad/api/EventosIdentidad.java
+--- src/main/java/ve/impulsatech/ahorramas/identidad/api/EventosIdentidad.java	2026-11-28 00:25:10.495679800 -0400
++++ src/main/java/ve/impulsatech/ahorramas/identidad/api/EventosIdentidad.java	2026-11-28 00:25:22.873589100 -0400
+@@ -11,7 +11,12 @@
+     public record UsuarioRegistrado(long idUsuario, OffsetDateTime fechaHora) {
+     }
+ 
+-    public record KycResuelto(long idUsuario, boolean aprobado, String motivo) {
++    /**
++     * 2026-11-27-r02 ronda 2 (E-2, X-02): {@code coincideListaSanciones} es el hecho ESTRUCTURADO del proveedor KYC y la fuente de la
++     * alerta AML-04-LISTAS (el {@code motivo} puede llegar como {@code [omitido: forma de PAN]}). Va al final y en tipo envuelto: un
++     * evento serializado antes de este campo (en vuelo en el outbox) se lee con {@code null}, y entonces la regla vuelve al texto.
++     */
++    public record KycResuelto(long idUsuario, boolean aprobado, String motivo, Boolean coincideListaSanciones) {
+     }
+ 
+     public record DispositivoRegistrado(long idUsuario, long idDispositivo, String modelo, boolean primerDispositivo) {
+diff -ruN src/main/java/ve/impulsatech/ahorramas/identidad/aplicacion/ServicioKyc.java src/main/java/ve/impulsatech/ahorramas/identidad/aplicacion/ServicioKyc.java
+--- src/main/java/ve/impulsatech/ahorramas/identidad/aplicacion/ServicioKyc.java	2026-11-28 00:25:10.503179400 -0400
++++ src/main/java/ve/impulsatech/ahorramas/identidad/aplicacion/ServicioKyc.java	2026-11-28 00:25:22.874095900 -0400
+@@ -86,7 +86,8 @@
+                 r.pruebaVidaSuperada(), r.coincideListaSanciones(), refProveedor, motivo, docs));
+         auditoria.registrar(Actor.usuario, idUsuario, "KYC_" + r.resultado().toUpperCase(), "VERIFICACION_KYC", v.idVerificacion(),
+                 Map.of("pruebaVida", String.valueOf(r.pruebaVidaSuperada()), "sanciones", String.valueOf(r.coincideListaSanciones())));
+-        eventos.publishEvent(new KycResuelto(idUsuario, v.aprobada(), motivo));
++        // ronda 2 (E-2, X-02): el indicador estructurado viaja en el evento; la alerta AML-04 ya no depende solo del texto del motivo
++        eventos.publishEvent(new KycResuelto(idUsuario, v.aprobada(), motivo, r.coincideListaSanciones()));
+         return new ResultadoVerificacion(v.idVerificacion(), v.resultado(), v.pruebaVidaSuperada(), v.coincideListaSanciones(), v.motivoRechazo());
+     }
+ }
+diff -ruN src/main/java/ve/impulsatech/ahorramas/identidad/dominio/Usuario.java src/main/java/ve/impulsatech/ahorramas/identidad/dominio/Usuario.java
+--- src/main/java/ve/impulsatech/ahorramas/identidad/dominio/Usuario.java	2026-11-28 00:25:10.516184200 -0400
++++ src/main/java/ve/impulsatech/ahorramas/identidad/dominio/Usuario.java	2026-11-28 00:43:59.848125300 -0400
+@@ -6,6 +6,7 @@
+ import java.util.Locale;
+ import java.util.regex.Pattern;
+ import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
++import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
+ 
+ /** Agregado USUARIO (R-06). La PII se cifra en el adaptador de persistencia, no aquí. */
+ public record Usuario(
+@@ -27,6 +28,8 @@
+     private static final Pattern TELEFONO = Pattern.compile("^04(12|14|16|24|26|22)\\d{7}$");
+     private static final Pattern PIN = Pattern.compile("^\\d{6}$");
+     public static final int EDAD_MINIMA = 18;
++    /** Largo de los cuatro nombres en {@code identidad.usuario} (V2: VARCHAR 60). */
++    public static final int MAX_NOMBRE = 60;
+ 
+     /** Crea un usuario nuevo validando las invariantes del registro. */
+     public static Usuario nuevo(String nacionalidadDoc, int cedula, String primerNombre, String segundoNombre,
+@@ -41,6 +44,14 @@
+         if (vacio(primerNombre) || vacio(primerApellido)) {
+             throw ErrorNegocio.validacion("Nombre y apellido son obligatorios");
+         }
++        // 2026-11-27-r02 ronda 2 (E-4, X-04; R-02, CP-SEG-05): los nombres son texto libre del titular que se guarda en claro, sale en
++        // /me y en la sesión y se envía al proveedor KYC (un tercero): acotados a la columna, sin caracteres de control y, con forma de
++        // PAN, reemplazados ENTEROS por el marcador. Un obligatorio que queda vacío al depurarlo recibe la misma validación de siempre
++        String primerNombreDepurado = depurarNombre(primerNombre);
++        String primerApellidoDepurado = depurarNombre(primerApellido);
++        if (primerNombreDepurado == null || primerApellidoDepurado == null) {
++            throw ErrorNegocio.validacion("Nombre y apellido son obligatorios");
++        }
+         if (fechaNacimiento == null || Period.between(fechaNacimiento, ahora.toLocalDate()).getYears() < EDAD_MINIMA) {
+             throw ErrorNegocio.regla("R-06", "Debes ser mayor de edad para registrarte");
+         }
+@@ -52,8 +63,8 @@
+         if (!TELEFONO.matcher(telNorm).matches()) {
+             throw ErrorNegocio.validacion("Teléfono móvil inválido (formato 04XX1234567)");
+         }
+-        return new Usuario(null, nacionalidadDoc, cedula, primerNombre.trim(), limpiar(segundoNombre), primerApellido.trim(),
+-                limpiar(segundoApellido), fechaNacimiento, correoNorm, telNorm, idSeudonimo, ahora, "activo");
++        return new Usuario(null, nacionalidadDoc, cedula, primerNombreDepurado, depurarNombre(segundoNombre), primerApellidoDepurado,
++                depurarNombre(segundoApellido), fechaNacimiento, correoNorm, telNorm, idSeudonimo, ahora, "activo");
+     }
+ 
+     /** PIN de registro: exactamente 6 dígitos. (Login y step-up no lo validan, para no bloquear PIN antiguos.) */
+@@ -92,7 +103,12 @@
+         return s == null || s.isBlank();
+     }
+ 
+-    private static String limpiar(String s) {
+-        return vacio(s) ? null : s.trim();
++    /** Vacío ⇒ {@code null} (como antes); si no, {@code paraEvidencia(trim, 60)}, y vacío tras quitar los caracteres de control ⇒ {@code null}. */
++    private static String depurarNombre(String s) {
++        if (vacio(s)) {
++            return null;
++        }
++        String d = TextoNoConfiable.paraEvidencia(s.trim(), MAX_NOMBRE).trim();
++        return d.isEmpty() ? null : d;
+     }
+ }
+diff -ruN src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java
+--- src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java	2026-11-28 00:25:10.553202300 -0400
++++ src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java	2026-11-28 00:28:18.029913700 -0400
+@@ -30,6 +30,8 @@
+ class ProcesadorPago {
+ 
+     private static final Logger log = LoggerFactory.getLogger(ProcesadorPago.class);
++    /** 2026-11-27-r02 ronda 2 (E-3): largo máximo del estado del suiche que se escribe en el log. */
++    static final int MAX_ESTADO_EN_LOG = 20;
+ 
+     private final Repositorio repo;
+     private final Suiche suiche;
+@@ -148,7 +150,9 @@
+             }
+             case "rechazado" -> transicion(p.idPago(), "suiche", x -> x.rechazado("Rechazado por el suiche"));
+             case "reversado" -> transicion(p.idPago(), "suiche", x -> x.pasarA(EstadoPago.REVERSADO));
+-            default -> log.warn("Estado desconocido del suiche para el pago {}: {}", p.idPago(), op.estado());
++            // 2026-11-27-r02 ronda 2 (E-3, X-03): el estado es texto del suiche; al log va acotado, sin CR/LF y sin forma de PAN
++            default -> log.warn("Estado desconocido del suiche para el pago {}: {}", p.idPago(),
++                    TextoNoConfiable.paraEvidencia(op.estado(), MAX_ESTADO_EN_LOG));
+         }
+     }
+ 
+diff -ruN src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioPagos.java src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioPagos.java
+--- src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioPagos.java	2026-11-28 00:25:10.559202200 -0400
++++ src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioPagos.java	2026-11-28 00:27:09.031107800 -0400
+@@ -26,6 +26,7 @@
+ import ve.impulsatech.ahorramas.pagos.dominio.EstadoPago;
+ import ve.impulsatech.ahorramas.pagos.dominio.PagoTdc;
+ import ve.impulsatech.ahorramas.pagos.dominio.TarifaComision;
++import ve.impulsatech.ahorramas.pagos.dominio.TextoNoConfiable;
+ 
+ /**
+  * F2 · Pago de TDC interbancario. Idempotencia por {@code Idempotency-Key} (R-15): un reintento
+@@ -158,8 +159,11 @@
+                 ? repo.historial(p.idPago()).stream()
+                 .map(h -> new HistorialVista(h.secuencia(), h.estadoAnterior(), h.estadoNuevo(), h.fechaHora(), h.actor())).toList()
+                 : List.of();
+-        return new VistaPago(p.idPago(), p.estado().name(), p.montoCts(), p.comisionCobrada(), p.referenciaSuiche(), p.codigoAutorizacion(),
+-                p.esPuntual(), p.motivoRechazo(), p.fechaHoraCreacion(), mensaje(p, ultimos4), ultimos4, historial);
++        // 2026-11-27-r02 ronda 2 (E-5, X-06): el código de autorización es llave de protocolo (R-O, R02-03) y queda crudo en SU fila,
++        // que es lo que lee la captura; la respuesta HTTP lo devuelve depurado. La referencia del suiche sigue en R-O (A9)
++        return new VistaPago(p.idPago(), p.estado().name(), p.montoCts(), p.comisionCobrada(), p.referenciaSuiche(),
++                TextoNoConfiable.sinPan(p.codigoAutorizacion()), p.esPuntual(), p.motivoRechazo(), p.fechaHoraCreacion(),
++                mensaje(p, ultimos4), ultimos4, historial);
+     }
+ 
+     static String mensaje(PagoTdc p, String ultimos4) {
+diff -ruN src/main/java/ve/impulsatech/ahorramas/perfilia/adaptador/salida/externos/RedactorLlmHttp.java src/main/java/ve/impulsatech/ahorramas/perfilia/adaptador/salida/externos/RedactorLlmHttp.java
+--- src/main/java/ve/impulsatech/ahorramas/perfilia/adaptador/salida/externos/RedactorLlmHttp.java	2026-11-28 00:25:10.582208300 -0400
++++ src/main/java/ve/impulsatech/ahorramas/perfilia/adaptador/salida/externos/RedactorLlmHttp.java	2026-11-28 00:28:18.030913400 -0400
+@@ -10,6 +10,7 @@
+ import org.springframework.stereotype.Component;
+ import org.springframework.web.client.RestClient;
+ import org.springframework.web.client.RestClientException;
++import org.springframework.web.client.RestClientResponseException;
+ import ve.impulsatech.ahorramas.perfilia.aplicacion.puerto.salida.PuertosPerfil.RedactorExplicaciones;
+ import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Clasificacion;
+ import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Rasgos;
+@@ -48,8 +49,13 @@
+                     .body(Map.of("idSeudonimo", idSeudonimo, "perfil", c.perfil(), "rasgos", rasgos, "distribucion", dist))
+                     .retrieve().body(Respuesta.class);
+             return Optional.ofNullable(resp).map(Respuesta::texto).filter(t -> !t.isBlank());
++        } catch (RestClientResponseException e) {
++            // 2026-11-27-r02 ronda 2 (E-3, X-03; patrón C-14): el mensaje de la excepción trae el CUERPO de la respuesta del
++            // proveedor; al log va solo el código HTTP. Nunca getMessage()
++            log.warn("Proveedor LLM no disponible (HTTP {}), se usa la explicación de respaldo", e.getStatusCode().value());
++            return Optional.empty();
+         } catch (RestClientException e) {
+-            log.warn("Proveedor LLM no disponible, se usa la explicación de respaldo: {}", e.getMessage());
++            log.warn("Proveedor LLM no disponible ({}), se usa la explicación de respaldo", e.getClass().getSimpleName());
+             return Optional.empty();
+         }
+     }
+diff -ruN src/main/java/ve/impulsatech/ahorramas/puntos/aplicacion/ServicioPuntos.java src/main/java/ve/impulsatech/ahorramas/puntos/aplicacion/ServicioPuntos.java
+--- src/main/java/ve/impulsatech/ahorramas/puntos/aplicacion/ServicioPuntos.java	2026-11-28 00:25:10.608831600 -0400
++++ src/main/java/ve/impulsatech/ahorramas/puntos/aplicacion/ServicioPuntos.java	2026-11-28 00:26:37.245606100 -0400
+@@ -68,8 +68,10 @@
+         OffsetDateTime ahora = reloj.ahora();
+         abrirCuenta(idUsuario);
+         long cuenta = repo.cuentaUsuario(idUsuario, ahora);
+-        repo.registrar(TransaccionPuntos.transferencia(origen, cuenta, puntos, concepto, descripcion, clave, ahora));
+-        eventos.publishEvent(new PuntosAcreditados(idUsuario, puntos, concepto, descripcion));
++        TransaccionPuntos tx = TransaccionPuntos.transferencia(origen, cuenta, puntos, concepto, descripcion, clave, ahora);
++        repo.registrar(tx);
++        // 2026-11-27-r02 ronda 2 (E-1): el evento lleva la descripción DEL ASIENTO (ya depurada), no el parámetro
++        eventos.publishEvent(new PuntosAcreditados(idUsuario, puntos, concepto, tx.descripcion()));
+         recalcularNivel(idUsuario, cuenta);
+     }
+ 
+diff -ruN src/main/java/ve/impulsatech/ahorramas/puntos/dominio/TransaccionPuntos.java src/main/java/ve/impulsatech/ahorramas/puntos/dominio/TransaccionPuntos.java
+--- src/main/java/ve/impulsatech/ahorramas/puntos/dominio/TransaccionPuntos.java	2026-11-28 00:25:10.615831300 -0400
++++ src/main/java/ve/impulsatech/ahorramas/puntos/dominio/TransaccionPuntos.java	2026-11-28 00:26:37.245108400 -0400
+@@ -4,6 +4,7 @@
+ import java.util.List;
+ import java.util.Set;
+ import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
++import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
+ 
+ /**
+  * TRANSACCION_PUNTOS con sus ASIENTO_PUNTOS (partida doble, R-21): al menos dos asientos y
+@@ -41,10 +42,20 @@
+         asientos = List.copyOf(asientos);
+     }
+ 
+-    /** Mueve puntos de una cuenta a otra: débito en el origen, crédito en el destino. */
++    /** Largo de {@code puntos.transaccion_puntos.descripcion} (V7: VARCHAR 200). */
++    public static final int MAX_DESCRIPCION = 200;
++
++    /**
++     * Mueve puntos de una cuenta a otra: débito en el origen, crédito en el destino.
++     *
++     * <p>2026-11-27-r02 ronda 2 (E-1, X-01): es la única fábrica del asiento que se inserta en el ledger append-only (R-10), así que
++     * aquí se guarda la descripción: acotada a la columna, sin caracteres de control y, con forma de PAN, reemplazada ENTERA por el
++     * marcador. Cubre los eventos en vuelo del outbox serializados antes del despliegue (un {@code AporteRegistrado} con el nombre
++     * crudo) y cualquier productor futuro.
++     */
+     public static TransaccionPuntos transferencia(long origen, long destino, long puntos, String concepto, String descripcion,
+                                                  String claveOrigen, OffsetDateTime ahora) {
+-        return new TransaccionPuntos(ahora, concepto, descripcion, claveOrigen,
++        return new TransaccionPuntos(ahora, concepto, TextoNoConfiable.paraEvidencia(descripcion, MAX_DESCRIPCION), claveOrigen,
+                 List.of(new Asiento(origen, "debito", puntos), new Asiento(destino, "credito", puntos)));
+     }
+ }
+diff -ruN src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanDominioTest.java src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanDominioTest.java
+--- src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanDominioTest.java	2026-11-28 00:25:10.700378900 -0400
++++ src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanDominioTest.java	2026-11-28 00:42:39.796674700 -0400
+@@ -6,15 +6,18 @@
+ import java.time.LocalDate;
+ import java.time.OffsetDateTime;
+ import java.time.ZoneOffset;
++import java.util.List;
+ import org.junit.jupiter.api.Test;
+ import ve.impulsatech.ahorramas.cofre.dominio.MetaAhorro;
+ import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
+ import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
+ import ve.impulsatech.ahorramas.identidad.dominio.Dispositivo;
++import ve.impulsatech.ahorramas.identidad.dominio.Usuario;
+ import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil;
+ import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Clasificacion;
+ import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Rasgos;
+ import ve.impulsatech.ahorramas.perfilia.dominio.VerificadorExplicacion;
++import ve.impulsatech.ahorramas.puntos.dominio.TransaccionPuntos;
+ 
+ /**
+  * 2026-11-27-r02 · pruebas unitarias de dominio (U-2, U-3, U-4) de la depuración de texto externo (R-02). Los PAN son de prueba
+@@ -75,4 +78,77 @@
+             assertThat(v.hallazgos()).as(pan).isNotEmpty();
+         }
+     }
++
++    // ------------------------------------------------------------------------------------------ ronda 2 (Fase E)
++
++    /** PAN de prueba públicos de la ronda 2 (distintos de los 14 de la ronda 1); Luhn propio de la prueba y visibles por el detector. */
++    static final String PAN_U6_META = "6331 1019 9999 0016";
++    static final String PAN_U6_ASIENTO = "3852 0000 0232 37";
++    static final String PAN_U7_NOMBRE = "3787 344936 71000";
++
++    @Test
++    void losEstimulosDeLaRonda2SonPanesQueElDetectorVe() {
++        assertThat(List.of(PAN_U6_META, PAN_U6_ASIENTO, PAN_U7_NOMBRE)).allSatisfy(p -> {
++            assertThat(SinPanIntegracionTest.pasaLuhn(p.replaceAll("[^0-9]", ""))).as("Luhn propio · %s", p).isTrue();
++            assertThat(ve.impulsatech.ahorramas.compartido.dominio.DetectorPan.contienePan(p)).as("detector · %s", p).isTrue();
++        });
++    }
++
++    /**
++     * U-6 (E-1, X-01): el constructor canónico de {@link MetaAhorro} (el que usa la hidratación desde la BD) depura el nombre, y la
++     * fábrica del asiento de puntos depura la descripción (la guarda del ledger append-only, R-10). Lo legítimo queda intacto.
++     */
++    @Test
++    void laMetaHidratadaYElAsientoDePuntosNoLlevanUnPan() {
++        LocalDate objetivo = AHORA.toLocalDate().plusDays(100);
++        // la forma de PersistenciaCofreJdbc.mapMeta: constructor canónico con el nombre tal cual viene de la fila
++        MetaAhorro legada = new MetaAhorro(7L, 1, "Tarjeta " + PAN_U6_META, "viaje", 30_000, objetivo, "diaria", AHORA, "activa", null);
++        assertThat(legada.nombre()).isEqualTo(MARCADOR);
++        assertThat(legada.cambiarEstatus("pausada", AHORA).nombre()).as("las copias también").isEqualTo(MARCADOR);
++        assertThat(legada.cerrar("cumplida", AHORA).nombre()).isEqualTo(MARCADOR);
++        assertThat(new MetaAhorro(7L, 1, "Viaje en marzo", "viaje", 30_000, objetivo, "diaria", AHORA, "activa", null).nombre())
++                .isEqualTo("Viaje en marzo");
++        assertThat(new MetaAhorro(7L, 1, null, "viaje", 30_000, objetivo, "diaria", AHORA, "activa", null).nombre()).isNull();
++        // idempotente: crear() ya depuró y el constructor no cambia nada
++        assertThat(MetaAhorro.crear(1, "Tarjeta " + PAN_U6_META, "viaje", 30_000, objetivo, "diaria", AHORA).nombre()).isEqualTo(MARCADOR);
++        assertThat(MetaAhorro.crear(1, " Viaje 2027 ", "viaje", 30_000, objetivo, "diaria", AHORA).nombre()).isEqualTo("Viaje 2027");
++
++        TransaccionPuntos conPan = TransaccionPuntos.transferencia(1, 2, 10, "meta", "Aporte de $3,00 a «Tarjeta " + PAN_U6_ASIENTO + "»",
++                "aporte:1", AHORA);
++        assertThat(conPan.descripcion()).isEqualTo(MARCADOR);
++        for (String legitima : new String[] {"Aporte de $999.999,99 a «Viaje 2027»", "Bono de racha x1,5", "Pago puntual de tu TDC",
++                "¡Meta cumplida! «Fondo de emergencia»", "Canje: Café en Valencia"}) {
++            assertThat(TransaccionPuntos.transferencia(1, 2, 10, "meta", legitima, "k", AHORA).descripcion()).as(legitima).isEqualTo(legitima);
++        }
++        assertThat(TransaccionPuntos.transferencia(1, 2, 10, "meta", null, "k", AHORA).descripcion()).isNull();
++        assertThat(TransaccionPuntos.transferencia(1, 2, 10, "meta", "x".repeat(250), "k", AHORA).descripcion())
++                .hasSize(TransaccionPuntos.MAX_DESCRIPCION);
++    }
++
++    /** U-7 (E-4, X-04): los cuatro nombres del titular con forma de PAN se reemplazan por el marcador; los nombres reales quedan intactos. */
++    @Test
++    void losNombresDelTitularNoGuardanUnPan() {
++        LocalDate nacimiento = LocalDate.of(1995, 4, 12);
++        Usuario conPan = Usuario.nuevo("V", 12_345_678, PAN_U7_NOMBRE, "Tarjeta " + PAN_U7_NOMBRE, "Pérez " + PAN_U7_NOMBRE, PAN_U7_NOMBRE,
++                nacimiento, "maria@correo.com", "04141234567", 123_456_789L, AHORA);
++        assertThat(List.of(conPan.primerNombre(), conPan.segundoNombre(), conPan.primerApellido(), conPan.segundoApellido()))
++                .containsOnly(MARCADOR);
++        Usuario real = Usuario.nuevo("V", 12_345_678, " María José ", "D'Angelo", "Pérez-Rojas", "Ñañez", nacimiento, "maria@correo.com",
++                "04141234567", 123_456_789L, AHORA);
++        assertThat(List.of(real.primerNombre(), real.segundoNombre(), real.primerApellido(), real.segundoApellido()))
++                .containsExactly("María José", "D'Angelo", "Pérez-Rojas", "Ñañez");
++        Usuario opcionales = Usuario.nuevo("V", 12_345_678, "María", "  ", "Pérez", "\u0000", nacimiento, "maria@correo.com",
++                "04141234567", 123_456_789L, AHORA);
++        assertThat(opcionales.segundoNombre()).as("vacío ⇒ null").isNull();
++        assertThat(opcionales.segundoApellido()).as("solo caracteres de control ⇒ null").isNull();
++        assertThat(Usuario.nuevo("V", 12_345_678, "M".repeat(80), null, "Pérez", null, nacimiento, "maria@correo.com", "04141234567",
++                123_456_789L, AHORA).primerNombre()).hasSize(Usuario.MAX_NOMBRE);
++        // los mensajes de validación no cambian; un obligatorio que solo trae caracteres de control recibe la misma validación
++        for (String[] invalido : new String[][] {{null, "Pérez"}, {"  ", "Pérez"}, {"María", ""}, {"\u0001\u0002", "Pérez"},
++                {"María", "\r\n"}}) {
++            assertThatThrownBy(() -> Usuario.nuevo("V", 12_345_678, invalido[0], null, invalido[1], null, nacimiento, "maria@correo.com",
++                    "04141234567", 123_456_789L, AHORA)).as("%s / %s", invalido[0], invalido[1])
++                    .isInstanceOf(ErrorNegocio.class).hasMessage("Nombre y apellido son obligatorios");
++        }
++    }
+ }
+diff -ruN src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java
+--- src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java	2026-11-28 00:25:10.693379100 -0400
++++ src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java	2026-11-28 00:56:29.867303600 -0400
+@@ -5,6 +5,7 @@
+ import java.time.LocalDate;
+ import java.time.OffsetDateTime;
+ import java.time.ZoneId;
++import java.util.Arrays;
+ import java.util.Base64;
+ import java.util.LinkedHashSet;
+ import java.util.List;
+@@ -13,7 +14,13 @@
+ import java.util.UUID;
+ import java.util.concurrent.ThreadLocalRandom;
+ import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.extension.ExtendWith;
+ import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.system.CapturedOutput;
++import org.springframework.boot.test.system.OutputCaptureExtension;
++import org.springframework.context.ApplicationEventPublisher;
++import org.springframework.modulith.events.core.EventSerializer;
++import org.springframework.transaction.support.TransactionTemplate;
+ import ve.impulsatech.ahorramas.SinPanIntegracionTest.Hallazgo;
+ import ve.impulsatech.ahorramas.compartido.dominio.DetectorPan;
+ import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
+@@ -23,6 +30,7 @@
+ import ve.impulsatech.ahorramas.cofre.api.EventosCofre;
+ import ve.impulsatech.ahorramas.identidad.api.EventosIdentidad;
+ import ve.impulsatech.ahorramas.pagos.api.EventosPagos;
++import ve.impulsatech.ahorramas.puntos.api.EventosPuntos;
+ import ve.impulsatech.ahorramas.soporte.ClienteApi;
+ import ve.impulsatech.ahorramas.soporte.PruebaIntegracion;
+ import ve.impulsatech.ahorramas.soporte.SistemasExternosFalsos.KycFalso;
+@@ -44,6 +52,7 @@
+  * depende de lo que otras clases dejaron en la BD compartida; los ganchos de los dobles y los valores permitidos se limpian en
+  * {@code finally} y la limpieza se verifica FUERA del {@code finally} (RK-4).
+  */
++@ExtendWith(OutputCaptureExtension.class)
+ class TextoExternoSinPanIntegracionTest extends PruebaIntegracion {
+ 
+     static final ZoneId VET = ZoneId.of("America/Caracas");
+@@ -68,11 +77,27 @@
+             PAN_T05_MOTIVO_KYC, PAN_T05_REF_KYC, PAN_T06_MODELO, PAN_T07_META, PAN_T07_ALIAS, PAN_T07_REVOCACION, PAN_T07_OTP,
+             PAN_T08_REF_CUENTA, PAN_T08_REF_MOVIMIENTO, PAN_T08_COD_AUTORIZACION);
+ 
++    // 2026-11-27-r02 ronda 2 (Fase E): un PAN de prueba público NUEVO por escenario, distinto de los 14 de la ronda 1
++    static final String PAN_T05C_SANCIONES = "3782 822463 10005";
++    static final String PAN_T05C_CONTROL = "5200 8282 8282 8210";
++    static final String PAN_T07_NOMBRE = "6555 9000 0060 4105";
++    static final String PAN_T09_META = "2223 0031 2200 3222";
++    static final String PAN_T09B_EVENTO = "6200 0000 0000 0005";
++    static final String PAN_T10_ESTADO = "4000002500003155";
++    static final List<String> PANES_R2 = List.of(PAN_T05C_SANCIONES, PAN_T05C_CONTROL, PAN_T07_NOMBRE, PAN_T09_META, PAN_T09B_EVENTO,
++            PAN_T10_ESTADO);
++
+     /** Fecha dedicada de T-01 (no la usa ninguna otra prueba): la conciliación del día de hoy es de OE4. */
+     static final LocalDate DIA_T01 = LocalDate.of(2025, 9, 17);
+ 
+     @Autowired
+     KycFalso kyc;
++    @Autowired
++    EventSerializer serializadorOutbox;
++    @Autowired
++    ApplicationEventPublisher publicador;
++    @Autowired
++    TransactionTemplate tx;
+ 
+     // ------------------------------------------------------------------------------------------ oráculo
+ 
+@@ -223,8 +248,33 @@
+         return new Pagador(u, idTarjeta, idCuenta);
+     }
+ 
++    /** Ninguna LÍNEA de la salida capturada contiene los dígitos del PAN, con cualquier separador (oráculo de dígitos sobre los logs, E-3). */
++    static void salidaSinDigitos(CapturedOutput salida, String pan) {
++        assertThat(Arrays.stream(salida.getAll().split("\\R"))).as("salida capturada (logs) · PAN %s", pan.replaceAll("[0-9]", "#"))
++                .noneMatch(l -> digitos(l).contains(digitos(pan)));
++    }
++
++    /** Espera a que TODOS los oyentes de los eventos de ese tipo cuyo campo vale {@code valor} hayan terminado (outbox completado). */
++    private void esperarOyentes(Class<?> tipo, String campo, Object valor) {
++        esperar(() -> assertThat(jdbc.sql("""
++                SELECT COUNT(*) FILTER (WHERE completion_date IS NULL) || '/' || COUNT(*) FROM public.event_publication
++                 WHERE event_type = :t AND serialized_event::jsonb ->> :c = :v
++                """).param("t", tipo.getName()).param("c", campo).param("v", String.valueOf(valor)).query(String.class).single())
++                .matches("0/[1-9][0-9]*"));
++    }
++
++    private long alertasAml04(long idUsuario) {
++        return jdbc.sql("SELECT COUNT(*) FROM backoffice.alerta_aml WHERE id_usuario = :u AND regla_disparada = 'AML-04-LISTAS'")
++                .param("u", idUsuario).query(Long.class).single();
++    }
++
+     /** Como {@code PruebaIntegracion.registrar()}, pero con el modelo del dispositivo dado (T-06). */
+     private UsuarioPrueba registrarConModelo(String modelo) {
++        return registrarCon("María", modelo);
++    }
++
++    /** Como {@code PruebaIntegracion.registrar()}, con el primer nombre y el modelo del dispositivo dados (T-06, T-07). */
++    private UsuarioPrueba registrarCon(String primerNombre, String modelo) {
+         int cedula;
+         do {
+             cedula = ThreadLocalRandom.current().nextInt(10_000_000, 29_999_999);
+@@ -232,14 +282,18 @@
+         String tel = "0414" + String.format("%07d", ThreadLocalRandom.current().nextInt(10_000_000));
+         String huella = "disp-" + cedula;
+         ClienteApi api = cliente();
+-        var r = api.post("/api/v1/auth/registro", Map.of("nacionalidadDoc", "V", "cedula", cedula, "primerNombre", "María",
++        var r = api.post("/api/v1/auth/registro", Map.of("nacionalidadDoc", "V", "cedula", cedula, "primerNombre", primerNombre,
+                 "primerApellido", "Pérez", "fechaNacimiento", "1995-04-12", "correo", "u" + cedula + "@correo.com", "telefonoMovil", tel,
+                 "pin", "123456", "dispositivo", Map.of("huella", huella, "plataforma", "Android", "modelo", modelo)));
+         assertThat(r.status()).as("registro: %s", r.cuerpo()).isEqualTo(201);
+         api.conToken(r.texto("accessToken"));
++        registroT07 = r;
+         return new UsuarioPrueba(r.largo("usuario.idUsuario"), cedula, "123456", huella, api);
+     }
+ 
++    /** La respuesta (sesión) del último registro hecho con {@link #registrarCon} (T-07 la revisa). */
++    private ClienteApi.Respuesta registroT07;
++
+     private ClienteApi.Respuesta enviarKyc(UsuarioPrueba u) {
+         String cedula = Base64.getEncoder().encodeToString(("foto-cedula-" + u.cedula()).getBytes());
+         String selfie = Base64.getEncoder().encodeToString(("foto-selfie-" + u.cedula()).getBytes());
+@@ -259,6 +313,15 @@
+             assertThat(SinPanIntegracionTest.tieneFormaDePan(p)).as("el barrido de forma lo ve · %s", p).isTrue();
+         });
+         assertThat(PAN_T08_COD_AUTORIZACION).hasSizeLessThanOrEqualTo(20);   // cabe en pagos.pago_tdc.codigo_autorizacion
++        // ronda 2: los estímulos nuevos son distintos entre sí y de los 14 de la ronda 1, y los ven el Luhn propio y los dos detectores
++        List<String> todos = new java.util.ArrayList<>(PANES);
++        todos.addAll(PANES_R2);
++        assertThat(todos.stream().map(TextoExternoSinPanIntegracionTest::digitos).distinct()).hasSameSizeAs(todos);
++        assertThat(PANES_R2).allSatisfy(p -> {
++            assertThat(SinPanIntegracionTest.pasaLuhn(digitos(p))).as("Luhn propio · %s", p).isTrue();
++            assertThat(DetectorPan.contienePan(p)).as("el detector lo ve · %s", p).isTrue();
++            assertThat(SinPanIntegracionTest.tieneFormaDePan(p)).as("el barrido de forma lo ve · %s", p).isTrue();
++        });
+     }
+ 
+     // ------------------------------------------------------------------------------------------ T-01 · A1 (E-17 ampliado)
+@@ -325,9 +388,12 @@
+ 
+     // ------------------------------------------------------------------------------------------ T-02, T-03 · A2
+ 
+-    /** T-02 (A2): el motivo de rechazo del suiche con forma de PAN llega con el marcador a la fila, al evento, a la notificación y a la API. */
++    /**
++     * T-02 (A2): el motivo de rechazo del suiche con forma de PAN llega con el marcador a la fila, al evento, a la notificación y a la API.
++     * Ronda 2 (E-3, MX4): tampoco llega a los logs (salida capturada durante toda la prueba).
++     */
+     @Test
+-    void elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan() {
++    void elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan(CapturedOutput salida) {
+         Antes antes = antes(PAN_T02_MOTIVO);
+         Pagador p = pagador();
+         // control: el motivo real queda intacto
+@@ -354,6 +420,7 @@
+         assertThat(digitos(p.u().api().get("/api/v1/pagos-tdc/" + idPago).cuerpo().toString())).doesNotContain(digitos(PAN_T02_MOTIVO));
+         assertThat(digitos(p.u().api().get("/api/v1/pagos-tdc").cuerpo().toString())).doesNotContain(digitos(PAN_T02_MOTIVO));
+         exigirLimpio(antes);
++        salidaSinDigitos(salida, PAN_T02_MOTIVO);
+     }
+ 
+     /** T-03 (A2, captura): captura rechazada (escenario 77) con un motivo con PAN: se conserva el prefijo propio y el resto es el marcador. */
+@@ -486,8 +553,22 @@
+      */
+     @Test
+     void losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox() {
+-        Antes antes = antes(PAN_T07_META, PAN_T07_ALIAS, PAN_T07_REVOCACION, PAN_T07_OTP);
+-        UsuarioPrueba u = usuarioConBancos();
++        Antes antes = antes(PAN_T07_META, PAN_T07_ALIAS, PAN_T07_REVOCACION, PAN_T07_OTP, PAN_T07_NOMBRE);
++        // ronda 2 (E-4, X-04) · primer nombre con forma de PAN → fila en claro, sesión, /me y la solicitud al proveedor KYC (un tercero)
++        UsuarioPrueba u = registrarCon(PAN_T07_NOMBRE, "Pixel 8");
++        assertThat(registroT07.texto("usuario.primerNombre")).as("sesión del registro").isEqualTo(MARCADOR);
++        verificarKyc(u);
++        vincularBancos(u, "0901", "0902", "C001");
++        assertThat(jdbc.sql("SELECT primer_nombre FROM identidad.usuario WHERE id_usuario = :u").param("u", u.idUsuario())
++                .query(String.class).single()).isEqualTo(MARCADOR);
++        assertThat(u.api().get("/api/v1/me").texto("primerNombre")).isEqualTo(MARCADOR);
++        var login = cliente().post("/api/v1/auth/login", Map.of("nacionalidadDoc", "V", "cedula", u.cedula(), "pin", u.pin(),
++                "huellaDispositivo", u.huella(), "plataforma", "Android", "modelo", "Pixel 8"));
++        assertThat(login.status()).as("login: %s", login.cuerpo()).isEqualTo(200);
++        assertThat(login.texto("usuario.primerNombre")).as("sesión del login").isEqualTo(MARCADOR);
++        int cedula = u.cedula();
++        assertThat(kyc.solicitudes.stream().filter(sk -> sk.cedula() == cedula)).as("lo que recibe el proveedor KYC")
++                .singleElement().satisfies(sk -> assertThat(sk.primerNombre()).isEqualTo(MARCADOR));
+         // B2 · nombre de la meta → AporteRegistrado → ledger de puntos
+         var meta = u.api().post("/api/v1/metas", Map.of("nombre", "Tarjeta " + PAN_T07_META, "categoria", "viaje", "montoObjetivoUsdCts", 30_000,
+                 "fechaObjetivo", LocalDate.now(VET).plusDays(100).toString(), "frecuenciaCuota", "diaria"));
+@@ -556,13 +637,30 @@
+                     .param("r", PAN_T08_REF_CUENTA).query(Long.class).single()).isEqualTo(1));
+             openBanking.cuentaExtraForzada = null;
+             suiche.codigoAutorizacionForzado = PAN_T08_COD_AUTORIZACION;
++            long idPago;
+             try {
+                 var pago = p.pagar(1_000_000, clave);
+                 assertThat(pago.status()).as("pago: %s", pago.cuerpo()).isEqualTo(201);
+-                assertThat(pago.texto("estado")).as("el flujo no cambia").isEqualTo("CAPTURADO");
++                assertThat(pago.texto("estado")).as("el flujo no cambia: la captura usó el código crudo de la fila").isEqualTo("CAPTURADO");
++                idPago = pago.largo("idPago");
++                // ronda 2 (E-5, X-06): la respuesta HTTP lleva el código depurado; la fila lo conserva (R-O)
++                assertThat(pago.texto("codigoAutorizacion")).as("POST /pagos-tdc").isEqualTo(MARCADOR);
++                assertThat(digitos(String.valueOf(pago.get("mensaje"))) + "|" + digitos(String.valueOf(pago.get("motivoRechazo"))))
++                        .doesNotContain(digitos(PAN_T08_COD_AUTORIZACION));
+             } finally {
+                 suiche.codigoAutorizacionForzado = null;
+             }
++            assertThat(suiche.ops.get(clave).estado()).as("captura completada en el suiche").isEqualTo("capturado");
++            assertThat(jdbc.sql("SELECT codigo_autorizacion FROM pagos.pago_tdc WHERE id_pago = :p").param("p", idPago).query(String.class)
++                    .single()).as("la fila conserva la llave (R-O)").isEqualTo(PAN_T08_COD_AUTORIZACION);
++            var detalle = p.u().api().get("/api/v1/pagos-tdc/" + idPago);
++            assertThat(detalle.texto("codigoAutorizacion")).as("GET /pagos-tdc/{id}").isEqualTo(MARCADOR);
++            long id = idPago;
++            assertThat(p.u().api().get("/api/v1/pagos-tdc").lista()).as("GET /pagos-tdc")
++                    .filteredOn(x -> ((Number) x.get("idPago")).longValue() == id).singleElement()
++                    .satisfies(x -> assertThat(x.get("codigoAutorizacion")).isEqualTo(MARCADOR));
++            assertThat(digitos(p.u().api().get("/api/v1/pagos-tdc").cuerpo().toString()) + digitos(detalle.cuerpo().toString()))
++                    .doesNotContain(digitos(PAN_T08_COD_AUTORIZACION));
+             long idMov = jdbc.sql("SELECT id_movimiento FROM consolidacion.movimiento WHERE ref_movimiento_externo = :r")
+                     .param("r", PAN_T08_REF_MOVIMIENTO).query(Long.class).single();
+             esperar(() -> assertThat(eventos(EventosConsolidacion.MovimientoRegistrado.class, "idMovimiento", idMov)).hasSize(1));
+@@ -584,4 +682,190 @@
+         }
+         exigirLimpio(antes);
+     }
++
++    // ------------------------------------------------------------------------------------------ ronda 2 · T-05c · E-2 (X-02)
++
++    /**
++     * T-05c (E-2, X-02): UN SOLO resultado del proveedor KYC con el indicador estructurado de sanciones y un motivo que habla de
++     * sanciones Y trae forma de PAN. En la misma corrida: el motivo llega con el marcador a la fila, al evento, a la notificación y a la
++     * respuesta; el indicador viaja en {@code KycResuelto}; y se crea EXACTAMENTE una alerta {@code AML-04-LISTAS} de nivel alto (en la
++     * ronda 1 se perdía: el predicado de texto veía el marcador). Control: indicador {@code false} y un motivo que no habla de
++     * sanciones ⇒ ninguna alerta.
++     */
++    @Test
++    void laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan() {
++        Antes antes = antes(PAN_T05C_SANCIONES, PAN_T05C_CONTROL);
++        UsuarioPrueba sancionado = registrar();
++        UsuarioPrueba control = registrar();
++        try {
++            kyc.motivoForzado = "Coincidencia en listas de sanciones ref " + PAN_T05C_SANCIONES;
++            kyc.sancionesForzado = true;
++            var r = enviarKyc(sancionado);
++            assertThat(r.status()).as("kyc: %s", r.cuerpo()).isEqualTo(200);
++            assertThat(r.texto("resultado")).isEqualTo("rechazado");
++            assertThat(r.texto("motivoRechazo")).isEqualTo(MARCADOR);
++            assertThat(r.get("coincideListaSanciones")).isEqualTo(true);
++            kyc.motivoForzado = "Documento " + PAN_T05C_CONTROL + " ilegible";
++            kyc.sancionesForzado = false;
++            var c = enviarKyc(control);
++            assertThat(c.status()).as("kyc: %s", c.cuerpo()).isEqualTo(200);
++            assertThat(c.texto("motivoRechazo")).isEqualTo(MARCADOR);
++        } finally {
++            kyc.motivoForzado = null;
++            kyc.sancionesForzado = null;
++        }
++        assertThat(jdbc.sql("SELECT motivo_rechazo || '|' || coincide_lista_sanciones FROM identidad.verificacion_kyc WHERE id_usuario = :u")
++                .param("u", sancionado.idUsuario()).query(String.class).single()).isEqualTo(MARCADOR + "|true");
++        assertThat(campoDeEventos(EventosIdentidad.KycResuelto.class, "idUsuario", sancionado.idUsuario(), "motivo")).containsExactly(MARCADOR);
++        assertThat(campoDeEventos(EventosIdentidad.KycResuelto.class, "idUsuario", sancionado.idUsuario(), "coincideListaSanciones"))
++                .containsExactly("true");
++        assertThat(campoDeEventos(EventosIdentidad.KycResuelto.class, "idUsuario", control.idUsuario(), "coincideListaSanciones"))
++                .containsExactly("false");
++        esperar(() -> assertThat(notificaciones(sancionado.idUsuario())).anySatisfy(m -> assertThat(m).isEqualTo("Motivo: " + MARCADOR + ". Contacta a soporte.")));
++        esperar(() -> assertThat(alertasAml04(sancionado.idUsuario())).isEqualTo(1));
++        assertThat(jdbc.sql("SELECT nivel_riesgo FROM backoffice.alerta_aml WHERE id_usuario = :u AND regla_disparada = 'AML-04-LISTAS'")
++                .param("u", sancionado.idUsuario()).query(String.class).single()).isEqualTo("alto");
++        // control: se espera a que TODOS los oyentes del evento terminen antes de afirmar la ausencia
++        esperarOyentes(EventosIdentidad.KycResuelto.class, "idUsuario", control.idUsuario());
++        assertThat(alertasAml04(control.idUsuario())).as("control: sin sanciones no hay alerta").isZero();
++        esperarOyentes(EventosIdentidad.KycResuelto.class, "idUsuario", sancionado.idUsuario());
++        assertThat(alertasAml04(sancionado.idUsuario())).as("exactamente una (idempotente por clave_origen)").isEqualTo(1);
++        exigirLimpio(antes);
++    }
++
++    /**
++     * E-2 · compatibilidad con los eventos en vuelo: el JSON de un {@code KycResuelto} serializado ANTES del campo nuevo (sin
++     * {@code coincideListaSanciones}) se deserializa con el serializador REAL del outbox sin excepción y con el indicador en
++     * {@code null}; publicado, la alerta AML-04 se sigue creando por la vuelta al texto del motivo (como en b36bd99).
++     */
++    @Test
++    void unKycResueltoViejoSinElIndicadorSigueCreandoLaAlertaPorElTexto() {
++        UsuarioPrueba u = registrar();
++        String viejo = "{\"idUsuario\":" + u.idUsuario() + ",\"aprobado\":false,\"motivo\":\"Coincidencia en lista de sanciones\"}";
++        var e = serializadorOutbox.deserialize(viejo, EventosIdentidad.KycResuelto.class);
++        assertThat(e.idUsuario()).isEqualTo(u.idUsuario());
++        assertThat(e.aprobado()).isFalse();
++        assertThat(e.motivo()).isEqualTo("Coincidencia en lista de sanciones");
++        assertThat(e.coincideListaSanciones()).as("el evento viejo no trae el indicador").isNull();
++        assertThat(alertasAml04(u.idUsuario())).isZero();
++        tx.executeWithoutResult(s -> publicador.publishEvent(e));
++        esperar(() -> assertThat(alertasAml04(u.idUsuario())).as("vuelta al texto").isEqualTo(1));
++    }
++
++    // ------------------------------------------------------------------------------------------ ronda 2 · T-09, T-09b · E-1 (X-01)
++
++    /**
++     * T-09 (E-1, X-01): una meta guardada ANTES de B2 (fila insertada con la forma de HEAD, nombre crudo con forma de PAN) se hidrata
++     * depurada: el aporte que la cumple lleva el marcador a {@code AporteRegistrado} y {@code MetaCumplida} (outbox), a los dos asientos
++     * del ledger append-only de puntos, a la notificación y a {@code GET /metas/{id}}. El PAN queda SOLO en la fila legada (mutable,
++     * residual X-08), que se limpia en {@code finally}.
++     */
++    @Test
++    void unaMetaGuardadaAntesDelCambioNoLlevaSuNombreConFormaDePanAlLedger() {
++        Antes antes = antes(PAN_T09_META);
++        UsuarioPrueba u = usuarioConBancos();
++        String nombreLegado = "Tarjeta " + PAN_T09_META;
++        OffsetDateTime ahora = OffsetDateTime.now(VET);
++        Long idMeta = null;
++        try {
++            idMeta = jdbc.sql("""
++                    INSERT INTO cofre.meta_ahorro (id_usuario, nombre, categoria, monto_objetivo_usd_cts, fecha_objetivo, frecuencia_cuota,
++                        fecha_creacion, estatus, fecha_cierre)
++                    VALUES (:u, :n, 'viaje', 300, :fo, 'diaria', :fc, 'activa', NULL) RETURNING id_meta
++                    """).param("u", u.idUsuario()).param("n", nombreLegado).param("fo", ahora.toLocalDate().plusDays(100))
++                    .param("fc", ahora).query(Long.class).single();
++            long id = idMeta;
++            var aporte = u.api().post("/api/v1/metas/" + id + "/aportes", Map.of("montoUsdCts", 300, "origen", "manual"));
++            assertThat(aporte.status()).as("aporte: %s", aporte.cuerpo()).isEqualTo(201);
++            long idAporte = jdbc.sql("SELECT id_aporte FROM cofre.aporte WHERE id_meta = :m").param("m", id).query(Long.class).single();
++            assertThat(campoDeEventos(EventosCofre.AporteRegistrado.class, "idMeta", id, "nombreMeta")).containsExactly(MARCADOR);
++            assertThat(campoDeEventos(EventosCofre.MetaCumplida.class, "idMeta", id, "nombreMeta")).containsExactly(MARCADOR);
++            esperar(() -> assertThat(jdbc.sql("SELECT descripcion FROM puntos.transaccion_puntos WHERE clave_origen = :k")
++                    .param("k", "aporte:" + idAporte).query(String.class).single()).isEqualTo("Aporte de $3,00 a «" + MARCADOR + "»"));
++            esperar(() -> assertThat(jdbc.sql("SELECT descripcion FROM puntos.transaccion_puntos WHERE clave_origen = :k")
++                    .param("k", "meta:" + id + ":cumplida").query(String.class).single()).isEqualTo("¡Meta cumplida! «" + MARCADOR + "»"));
++            esperar(() -> assertThat(notificaciones(u.idUsuario())).anySatisfy(m -> assertThat(m).contains("en «" + MARCADOR + "»")));
++            assertThat(u.api().get("/api/v1/metas/" + id).texto("nombre")).isEqualTo(MARCADOR);
++            assertThat(jdbc.sql("SELECT estatus FROM cofre.meta_ahorro WHERE id_meta = :m").param("m", id).query(String.class).single())
++                    .as("el flujo no cambia").isEqualTo("cumplida");
++            esperarOyentes(EventosCofre.MetaCumplida.class, "idMeta", id);
++            esperarOyentes(EventosCofre.AporteRegistrado.class, "idMeta", id);
++            // el PAN solo está en la fila legada (por los dos oráculos)
++            exigirSoloPermitidas(antes, Map.of(PAN_T09_META, Set.of(new Celda("cofre.meta_ahorro.nombre", nombreLegado))));
++        } finally {
++            if (idMeta != null) {
++                jdbc.sql("UPDATE cofre.meta_ahorro SET nombre = 'T09-LIMPIA' WHERE id_meta = :m").param("m", idMeta).update();
++            }
++        }
++        exigirLimpio(antes);
++    }
++
++    /**
++     * T-09b (E-1.2, X-01): un {@code AporteRegistrado} serializado ANTES del despliegue con el nombre crudo (evento en vuelo del outbox,
++     * {@code republish-outstanding-events-on-restart}) se publica tal cual: la guarda de {@code TransaccionPuntos.transferencia} deja el
++     * marcador en el asiento ({@code PuntosAcreditados}, que lleva la descripción del asiento, no tiene oyentes y no llega al outbox: lo
++     * fija {@code ServicioPuntosDescripcionDepuradaTest}). El PAN solo queda en el propio evento simulado, que se limpia en
++     * {@code finally} una vez completado.
++     */
++    @Test
++    void unAporteEnVueloConElNombreCrudoNoLlegaAlLedgerDePuntos() {
++        Antes antes = antes(PAN_T09B_EVENTO);
++        UsuarioPrueba u = registrar();
++        long idAporteFicticio = 9_000_000_000L + ThreadLocalRandom.current().nextLong(1_000_000_000L);
++        String nombreCrudo = "Tarjeta " + PAN_T09B_EVENTO;
++        try {
++            var enVuelo = new EventosCofre.AporteRegistrado(u.idUsuario(), 0, idAporteFicticio, nombreCrudo, 300, "manual", 30, 0, 100);
++            tx.executeWithoutResult(s -> publicador.publishEvent(enVuelo));
++            esperar(() -> assertThat(jdbc.sql("SELECT descripcion FROM puntos.transaccion_puntos WHERE clave_origen = :k")
++                    .param("k", "aporte:" + idAporteFicticio).query(String.class).single()).isEqualTo(MARCADOR));
++            esperarOyentes(EventosCofre.AporteRegistrado.class, "idAporte", idAporteFicticio);
++            // PuntosAcreditados no tiene oyentes: no se persiste en el outbox (su descripción, la del asiento, la fija
++            // ServicioPuntosDescripcionDepuradaTest sin BD)
++            assertThat(eventos(EventosPuntos.PuntosAcreditados.class, "idUsuario", u.idUsuario())).as("PuntosAcreditados fuera del outbox").isEmpty();
++            // permitido: SOLO el propio evento simulado (en vuelo) en el outbox
++            Set<Celda> evento = Set.copyOf(nuevos(celdasConDigitos(PAN_T09B_EVENTO), antes.celdas().get(PAN_T09B_EVENTO)));
++            assertThat(evento).as("el PAN solo está en el evento simulado").isNotEmpty()
++                    .allSatisfy(c -> assertThat(c.columna()).isEqualTo(SinPanIntegracionTest.COLUMNA_OUTBOX))
++                    .allSatisfy(c -> assertThat(c.valor()).contains(nombreCrudo).contains("\"idAporte\":" + idAporteFicticio));
++            exigirSoloPermitidas(antes, Map.of(PAN_T09B_EVENTO, evento));
++        } finally {
++            jdbc.sql("""
++                    UPDATE public.event_publication SET serialized_event = replace(serialized_event, :n, 'T09B-LIMPIO')
++                     WHERE event_type = :t AND serialized_event LIKE :p
++                    """).param("n", nombreCrudo).param("t", EventosCofre.AporteRegistrado.class.getName())
++                    .param("p", "%" + nombreCrudo + "%").update();
++        }
++        exigirLimpio(antes);
++    }
++
++    // ------------------------------------------------------------------------------------------ ronda 2 · T-10 · E-3 (X-03)
++
++    /**
++     * T-10 (E-3.1, X-03): la consulta al suiche devuelve un estado desconocido con forma de PAN. El pago queda {@code EN_VERIFICACION}
++     * (sin cambio de comportamiento) y ni la salida (el WARN de {@code ProcesadorPago}) ni {@code pagos.mensaje_suiche} llevan los dígitos
++     * del PAN. Nota: {@code mensaje_suiche.codigo_respuesta} sigue acotado a 10 caracteres, como antes.
++     */
++    @Test
++    void unEstadoDesconocidoDelSuicheNoLlegaAlLogNiAlMensaje(CapturedOutput salida) {
++        Antes antes = antes(PAN_T10_ESTADO);
++        Pagador p = pagador();
++        long idPago;
++        try {
++            suiche.estadoConsultaForzado = PAN_T10_ESTADO;
++            var pago = p.pagar(1_000_013, UUID.randomUUID().toString());   // escenario 13: la respuesta se pierde y se consulta
++            assertThat(pago.status()).as("pago: %s", pago.cuerpo()).isEqualTo(201);
++            idPago = pago.largo("idPago");
++            assertThat(pago.texto("estado")).as("sigue en verificación").isEqualTo("EN_VERIFICACION");
++        } finally {
++            suiche.estadoConsultaForzado = null;
++        }
++        salidaSinDigitos(salida, PAN_T10_ESTADO);
++        assertThat(salida.getAll()).as("el WARN existe").contains("Estado desconocido del suiche para el pago " + idPago + ": " + MARCADOR.substring(0, 20));
++        assertThat(jdbc.sql("SELECT codigo_respuesta FROM pagos.mensaje_suiche WHERE id_pago = :p AND tipo = 'consulta'").param("p", idPago)
++                .query(String.class).list()).isNotEmpty().allSatisfy(c -> {
++                    assertThat(c).hasSizeLessThanOrEqualTo(10);
++                    assertThat(digitos(c)).doesNotContain(digitos(PAN_T10_ESTADO));
++                });
++        exigirLimpio(antes);
++    }
+ }
+diff -ruN src/test/java/ve/impulsatech/ahorramas/compartido/dominio/TextoExternoFalsosPositivosTest.java src/test/java/ve/impulsatech/ahorramas/compartido/dominio/TextoExternoFalsosPositivosTest.java
+--- src/test/java/ve/impulsatech/ahorramas/compartido/dominio/TextoExternoFalsosPositivosTest.java	2026-11-28 00:25:10.657355000 -0400
++++ src/test/java/ve/impulsatech/ahorramas/compartido/dominio/TextoExternoFalsosPositivosTest.java	2026-11-28 00:29:45.602786800 -0400
+@@ -41,7 +41,10 @@
+     /** Modelos que manda la app ({@code providers.dart:128}) y los de las pruebas; nombres de meta y alias de la demo y del E2E. */
+     static final List<String> TEXTOS_DEL_TITULAR = List.of("Ahorra+ Android", "Ahorra+ iOS", "Pixel 8", "Samsung Galaxy S23",
+             "iPhone 15 Pro", "Redmi Note 13 Pro 5G", "Viaje en marzo", "Fondo de emergencia", "Laptop para la universidad",
+-            "Regalo de diciembre 2026", "Mi cuenta nómina", "Ahorros USD", "general", "pago", "step-up", "revocado_por_usuario");
++            "Regalo de diciembre 2026", "Mi cuenta nómina", "Ahorros USD", "general", "pago", "step-up", "revocado_por_usuario",
++            // 2026-11-27-r02 ronda 2 (E-4): nombres del titular de la demo (crear_cuenta_demo.ps1), del E2E (prueba_e2e.py), de las pruebas y
++            // los de U-7 (acentos, apóstrofo, guion y eñe)
++            "María", "Maria", "Gabriela", "Pérez", "Gonzalez", "Rivas", "María José", "D'Angelo", "Pérez-Rojas", "Ñañez");
+ 
+     @Test
+     void ningunFormatoDelSimuladorNiDeLaAppSeMarca() {
+@@ -141,4 +144,50 @@
+         }
+         return sb.append((char) ('0' + (10 - suma % 10) % 10)).toString();
+     }
++
++    /** Códigos de los bancos venezolanos (los 4 primeros dígitos de una cuenta de 20). */
++    static final List<String> CODIGOS_BANCO = List.of("0102", "0104", "0105", "0108", "0114", "0115", "0128", "0134", "0137", "0138",
++            "0146", "0151", "0156", "0157", "0163", "0166", "0168", "0169", "0171", "0172", "0173", "0174", "0175", "0177", "0191");
++
++    /**
++     * 2026-11-27-r02 ronda 2 (E-6, X-07; R-M): una descripción o un alias que trae una cuenta bancaria de 20 dígitos queda reemplazado
++     * ENTERO por el marcador cuando alguna ventana de 13-19 dígitos de la cuenta pasa Luhn. Es un falso positivo del lado seguro y
++     * cosmético (el movimiento se registra; las reglas del Cofre no leen la descripción). NO se exime la forma: un PAN de 16 con 4
++     * dígitos delante forma justo una "cuenta de 20" y pasaría entero (cierre §3.6). Se MIDE con semilla fija y se exige que el residual
++     * EXISTA: si algún día cae a 0, alguien cambió el detector y tiene que decidirlo (como C-13).
++     */
++    @Test
++    void residualRmUnaDescripcionOAliasConCuentaDe20DigitosQuedaConElMarcador() {
++        Random azar = new Random(20_261_130L);
++        int contigua = 0;
++        int conGuiones = 0;
++        int alias = 0;
++        for (int i = 0; i < N; i++) {
++            String cuenta = CODIGOS_BANCO.get(azar.nextInt(CODIGOS_BANCO.size())) + digitos(azar, 16);
++            contigua += marca("TRANSFERENCIA A " + cuenta);
++            String otra = CODIGOS_BANCO.get(azar.nextInt(CODIGOS_BANCO.size())) + digitos(azar, 16);
++            conGuiones += marca("TRANSF RECIBIDA DE " + otra.substring(0, 4) + "-" + otra.substring(4, 8) + "-" + otra.substring(8, 10) + "-"
++                    + otra.substring(10));
++            String deAlias = CODIGOS_BANCO.get(azar.nextInt(CODIGOS_BANCO.size())) + digitos(azar, 16);
++            // alias: ServicioConsolidado acota a 40 (consolidacion.cuenta_vinculada.alias_usuario)
++            alias += MARCADOR.equals(TextoNoConfiable.paraEvidencia("Cuenta " + deAlias, 40)) ? 1 : 0;
++        }
++        System.out.printf(Locale.ROOT, "RESIDUAL_RM_20 semilla=20261130 n=%d contigua=%d (%.2f%%) guiones_4-4-2-10=%d (%.2f%%) alias=%d (%.2f%%)%n",
++                N, contigua, contigua * 100.0 / N, conGuiones, conGuiones * 100.0 / N, alias, alias * 100.0 / N);
++        assertThat(contigua).as("cuenta de 20 contigua: el residual existe").isPositive();
++        assertThat(conGuiones).as("cuenta de 20 con guiones: el residual existe").isPositive();
++        assertThat(alias).as("alias con cuenta de 20: el residual existe").isPositive();
++        // controles: lo que NO es cuenta de 20 queda intacto (formas del simulador y cuenta enmascarada)
++        assertThat(TextoNoConfiable.paraEvidencia("TRANSFERENCIA A ****1234", TextoNoConfiable.MAX_TEXTO_LIBRE)).isEqualTo("TRANSFERENCIA A ****1234");
++        assertThat(TextoNoConfiable.paraEvidencia("TRANSFERENCIA A CUENTA PROPIA", TextoNoConfiable.MAX_TEXTO_LIBRE))
++                .isEqualTo("TRANSFERENCIA A CUENTA PROPIA");
++    }
++
++    private static String digitos(Random azar, int n) {
++        StringBuilder sb = new StringBuilder(n);
++        for (int i = 0; i < n; i++) {
++            sb.append((char) ('0' + azar.nextInt(10)));
++        }
++        return sb.toString();
++    }
+ }
+diff -ruN src/test/java/ve/impulsatech/ahorramas/compartido/web/ManejadorErroresSinPanEnLogTest.java src/test/java/ve/impulsatech/ahorramas/compartido/web/ManejadorErroresSinPanEnLogTest.java
+--- src/test/java/ve/impulsatech/ahorramas/compartido/web/ManejadorErroresSinPanEnLogTest.java	1969-12-31 20:00:00.000000000 -0400
++++ src/test/java/ve/impulsatech/ahorramas/compartido/web/ManejadorErroresSinPanEnLogTest.java	2026-11-28 00:36:33.196884200 -0400
+@@ -0,0 +1,65 @@
++package ve.impulsatech.ahorramas.compartido.web;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import java.util.Arrays;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.extension.ExtendWith;
++import org.postgresql.util.PSQLException;
++import org.postgresql.util.ServerErrorMessage;
++import org.springframework.boot.test.system.CapturedOutput;
++import org.springframework.boot.test.system.OutputCaptureExtension;
++import org.springframework.dao.DataIntegrityViolationException;
++import org.springframework.http.HttpStatus;
++import ve.impulsatech.ahorramas.compartido.dominio.DetectorPan;
++import ve.impulsatech.ahorramas.soporte.OraculoDigitos;
++
++/**
++ * 2026-11-27-r02 ronda 2 (E-3.4, X-03): una violación de integridad responde 409 {@code CONFLICTO} como siempre, pero el log ya no lleva
++ * el {@code Detail} de PostgreSQL ({@code Key (col)=(valor)}), que cita los valores de la fila: solo el SQLState y la primera línea,
++ * acotada y sin forma de PAN. La excepción es la REAL del driver (PgJDBC 42.7.14 pone el {@code Detail} en la segunda línea).
++ */
++@ExtendWith(OutputCaptureExtension.class)
++class ManejadorErroresSinPanEnLogTest {
++
++    /** PAN de prueba público (Dankort), distinto de los de la ronda 1. */
++    static final String PAN = "5019 7170 1010 3742";
++
++    static String digitos(String s) {
++        return OraculoDigitos.digitos(s);
++    }
++
++    /** Ninguna LÍNEA de la salida contiene los dígitos del PAN, con cualquier separador (oráculo por proyección de dígitos, por línea). */
++    static void sinDigitosDelPan(CapturedOutput salida, String pan) {
++        assertThat(Arrays.stream(salida.getAll().split("\\R"))).as("salida capturada").noneMatch(l -> digitos(l).contains(digitos(pan)));
++    }
++
++    @Test
++    void elDetailDePostgresqlNoLlegaAlLog(CapturedOutput salida) {
++        assertThat(OraculoDigitos.pasaLuhn(PAN)).isTrue();
++        assertThat(DetectorPan.contienePan(PAN)).isTrue();
++        PSQLException pg = new PSQLException(new ServerErrorMessage("SERROR\u0000C23505\u0000Mduplicate key value violates unique constraint"
++                + " \"pago_tdc_referencia_suiche_key\"\u0000DKey (referencia_suiche)=(" + PAN + ") already exists.\u0000"));
++        assertThat(pg.getMessage()).as("precondición: el driver pone el valor en el Detail").contains("Detail: Key (referencia_suiche)=(" + PAN);
++        var e = new DataIntegrityViolationException("PreparedStatementCallback; SQL [UPDATE pagos.pago_tdc SET …]; " + pg.getMessage(), pg);
++
++        var r = new ManejadorErrores().integridad(e);
++
++        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
++        assertThat(r.getBody().codigo()).isEqualTo("CONFLICTO");
++        assertThat(salida.getAll()).contains("Violación de integridad: SQLState 23505: ERROR: duplicate key value violates unique constraint")
++                .doesNotContain("Detail").doesNotContain(PAN);
++        sinDigitosDelPan(salida, PAN);
++    }
++
++    @Test
++    void sinSqlExceptionEnLaCadenaSoloVaLaClase(CapturedOutput salida) {
++        var r = new ManejadorErrores().integridad(new DataIntegrityViolationException("Failing row contains (7, " + PAN + ")"));
++        assertThat(r.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
++        assertThat(salida.getAll()).contains("Violación de integridad: DataIntegrityViolationException");
++        sinDigitosDelPan(salida, PAN);
++        // una primera línea con forma de PAN también se reemplaza (paraEvidencia)
++        assertThat(ManejadorErrores.descripcionParaLog(new DataIntegrityViolationException("x",
++                new java.sql.SQLException("ERROR: valor " + PAN + " inválido", "22000")))).isEqualTo("SQLState 22000: [omitido: forma de PAN]");
++    }
++}
+diff -ruN src/test/java/ve/impulsatech/ahorramas/consolidacion/adaptador/salida/externos/BcvHttpSinPanTest.java src/test/java/ve/impulsatech/ahorramas/consolidacion/adaptador/salida/externos/BcvHttpSinPanTest.java
+--- src/test/java/ve/impulsatech/ahorramas/consolidacion/adaptador/salida/externos/BcvHttpSinPanTest.java	1969-12-31 20:00:00.000000000 -0400
++++ src/test/java/ve/impulsatech/ahorramas/consolidacion/adaptador/salida/externos/BcvHttpSinPanTest.java	2026-11-28 00:36:33.197384000 -0400
+@@ -0,0 +1,122 @@
++package ve.impulsatech.ahorramas.consolidacion.adaptador.salida.externos;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.catchThrowableOfType;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.when;
++import static org.springframework.test.web.client.ExpectedCount.manyTimes;
++import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
++import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
++import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
++
++import java.time.LocalDate;
++import java.time.OffsetDateTime;
++import java.time.ZoneId;
++import java.util.Arrays;
++import java.util.List;
++import java.util.Optional;
++import java.util.function.Consumer;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.extension.ExtendWith;
++import org.springframework.boot.test.system.CapturedOutput;
++import org.springframework.boot.test.system.OutputCaptureExtension;
++import org.springframework.http.HttpStatus;
++import org.springframework.http.MediaType;
++import org.springframework.test.web.client.MockRestServiceServer;
++import org.springframework.test.web.client.ResponseCreator;
++import org.springframework.transaction.PlatformTransactionManager;
++import org.springframework.web.client.RestClient;
++import ve.impulsatech.ahorramas.compartido.dominio.DetectorPan;
++import ve.impulsatech.ahorramas.soporte.OraculoDigitos;
++import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
++import ve.impulsatech.ahorramas.compartido.dominio.Reloj;
++import ve.impulsatech.ahorramas.compartido.dominio.TasaBcv;
++import ve.impulsatech.ahorramas.consolidacion.api.TasasApi;
++import ve.impulsatech.ahorramas.consolidacion.aplicacion.puerto.salida.PuertosConsolidacion.Repositorio;
++
++/**
++ * 2026-11-27-r02 ronda 2 (E-3.3, X-03; patrón C-14): un error HTTP del BCV (500 o 400) o una respuesta ilegible cuyo cuerpo trae un PAN
++ * se traduce a {@code SERVICIO_EXTERNO} con texto propio: ni el mensaje ni la causa de la excepción llevan el cuerpo. Con el
++ * {@code ServicioTasas} REAL encima (construido por reflexión: es de paquete), el resultado funcional no cambia (se usa la última tasa
++ * guardada; la inflación queda sin dato) y el WARN que registra no tiene los dígitos del PAN.
++ */
++@ExtendWith(OutputCaptureExtension.class)
++class BcvHttpSinPanTest {
++
++    /** PAN de prueba público (Visa de Stripe), distinto de los de la ronda 1. */
++    static final String PAN = "4000 0007 6000 0002";
++    static final String CUERPO = "{\"error\":\"tarjeta " + PAN + "\",\"titular\":\"MARIA SECRETA\"}";
++    static final LocalDate DIA = LocalDate.of(2026, 11, 27);
++
++    static String digitos(String s) {
++        return OraculoDigitos.digitos(s);
++    }
++
++    private static BcvHttp bcv(ResponseCreator respuesta) {
++        RestClient.Builder builder = RestClient.builder().baseUrl("http://bcv.prueba");
++        MockRestServiceServer servidor = MockRestServiceServer.bindTo(builder).ignoreExpectOrder(true).build();
++        servidor.expect(manyTimes(), requestTo(org.hamcrest.Matchers.startsWith("http://bcv.prueba/bcv/"))).andRespond(respuesta);
++        return new BcvHttp(builder.build());
++    }
++
++    private static ErrorNegocio error(Runnable llamada) {
++        ErrorNegocio e = catchThrowableOfType(ErrorNegocio.class, llamada::run);
++        assertThat(e).as("debe lanzar ErrorNegocio").isNotNull();
++        assertThat(e.tipo()).isEqualTo(ErrorNegocio.Tipo.SERVICIO_EXTERNO);
++        assertThat(e.getMessage() + e.getCause()).doesNotContain(PAN).doesNotContain("MARIA SECRETA");
++        assertThat(digitos(e.getMessage() + e.getCause())).doesNotContain(digitos(PAN));
++        return e;
++    }
++
++    @Test
++    void unErrorDelBcvNoLlevaElCuerpoRemotoEnLaExcepcion() {
++        assertThat(OraculoDigitos.pasaLuhn(PAN)).isTrue();
++        assertThat(DetectorPan.contienePan(PAN)).isTrue();
++        for (HttpStatus estado : new HttpStatus[] {HttpStatus.INTERNAL_SERVER_ERROR, HttpStatus.BAD_REQUEST}) {
++            BcvHttp b = bcv(withStatus(estado).body(CUERPO).contentType(MediaType.APPLICATION_JSON));
++            assertThat(error(() -> b.tasas(DIA.minusDays(10), DIA)).getMessage()).contains("HTTP " + estado.value()).contains("serie de tasas");
++            assertThat(error(b::tasaHoy).getMessage()).contains("HTTP " + estado.value()).contains("tasa del día");
++            assertThat(error(() -> b.inflacionPb(2026, 10)).getMessage()).contains("HTTP " + estado.value()).contains("inflación");
++        }
++        BcvHttp ilegible = bcv(withSuccess("[{\"fecha\": " + PAN + "x", MediaType.APPLICATION_JSON));
++        assertThat(error(() -> ilegible.tasas(DIA.minusDays(10), DIA)).getMessage()).contains("no se pudo leer");
++        // el 404 de la inflación sigue siendo "sin dato"
++        assertThat(bcv(withStatus(HttpStatus.NOT_FOUND).body(CUERPO)).inflacionPb(2026, 10)).isEmpty();
++    }
++
++    @Test
++    void conElServicioDeTasasRealElResultadoNoCambiaYElLogNoLlevaElPan(CapturedOutput salida) throws Exception {
++        TasaBcv ultima = new TasaBcv(DIA.minusDays(1), 3_013_700);
++        Repositorio repo = mock(Repositorio.class);
++        when(repo.tasaGuardada(any())).thenReturn(Optional.empty());
++        when(repo.ultimaTasaHasta(any())).thenReturn(Optional.of(ultima));
++        when(repo.tasasGuardadas(any(), any())).thenReturn(List.of(ultima));
++        when(repo.inflacionGuardada(org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyInt())).thenReturn(Optional.empty());
++        Reloj reloj = mock(Reloj.class);
++        when(reloj.hoy()).thenReturn(DIA);
++        when(reloj.ahora()).thenReturn(OffsetDateTime.of(2026, 11, 27, 10, 0, 0, 0, java.time.ZoneOffset.ofHours(-4)));
++        when(reloj.zona()).thenReturn(ZoneId.of("America/Caracas"));
++        for (HttpStatus estado : new HttpStatus[] {HttpStatus.INTERNAL_SERVER_ERROR, HttpStatus.BAD_REQUEST}) {
++            TasasApi tasas = servicioTasas(repo, bcv(withStatus(estado).body(CUERPO).contentType(MediaType.APPLICATION_JSON)), reloj);
++            assertThat(tasas.tasaDe(DIA)).as("cae a la última tasa guardada").isEqualTo(ultima);
++            assertThat(tasas.serie(DIA.minusDays(3), DIA)).containsExactly(ultima);
++            assertThat(tasas.inflacionMensualPb(2026, 10)).isEmpty();
++        }
++        Consumer<String> contiene = t -> assertThat(salida.getAll()).contains(t);
++        contiene.accept("No se pudo consultar el BCV para 2026-11-27: El BCV respondió HTTP 500 al consultar la serie de tasas");
++        contiene.accept("No se pudo obtener la serie BCV: El BCV respondió HTTP 400");
++        contiene.accept("No se pudo consultar la inflación 2026-10: El BCV respondió HTTP 500 al consultar la inflación");
++        assertThat(salida.getAll()).doesNotContain(PAN).doesNotContain("MARIA SECRETA");
++        assertThat(Arrays.stream(salida.getAll().split("\\R"))).noneMatch(l -> digitos(l).contains(digitos(PAN)));
++    }
++
++    /** {@code ServicioTasas} es de paquete (consolidacion.aplicacion): se construye por reflexión con sus dependencias reales o dobles. */
++    private static TasasApi servicioTasas(Repositorio repo, BcvHttp bcv, Reloj reloj) throws Exception {
++        Class<?> c = Class.forName("ve.impulsatech.ahorramas.consolidacion.aplicacion.ServicioTasas");
++        var ctor = c.getDeclaredConstructor(Repositorio.class, ve.impulsatech.ahorramas.consolidacion.aplicacion.puerto.salida.PuertosConsolidacion.Bcv.class,
++                Reloj.class, PlatformTransactionManager.class);
++        ctor.setAccessible(true);
++        return (TasasApi) ctor.newInstance(repo, bcv, reloj, mock(PlatformTransactionManager.class));
++    }
++}
+diff -ruN src/test/java/ve/impulsatech/ahorramas/identidad/adaptador/salida/externos/EnvioSmsHttpSinPanEnLogTest.java src/test/java/ve/impulsatech/ahorramas/identidad/adaptador/salida/externos/EnvioSmsHttpSinPanEnLogTest.java
+--- src/test/java/ve/impulsatech/ahorramas/identidad/adaptador/salida/externos/EnvioSmsHttpSinPanEnLogTest.java	1969-12-31 20:00:00.000000000 -0400
++++ src/test/java/ve/impulsatech/ahorramas/identidad/adaptador/salida/externos/EnvioSmsHttpSinPanEnLogTest.java	2026-11-28 00:36:33.197884100 -0400
+@@ -0,0 +1,51 @@
++package ve.impulsatech.ahorramas.identidad.adaptador.salida.externos;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.assertj.core.api.Assertions.assertThatCode;
++import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
++import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
++
++import java.util.Arrays;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.extension.ExtendWith;
++import org.springframework.boot.test.system.CapturedOutput;
++import org.springframework.boot.test.system.OutputCaptureExtension;
++import org.springframework.http.HttpStatus;
++import org.springframework.http.MediaType;
++import org.springframework.test.web.client.MockRestServiceServer;
++import org.springframework.web.client.RestClient;
++import ve.impulsatech.ahorramas.compartido.dominio.DetectorPan;
++import ve.impulsatech.ahorramas.soporte.OraculoDigitos;
++
++/**
++ * 2026-11-27-r02 ronda 2 (E-3.2, X-03; patrón C-14): si el canal SMS responde un error cuyo cuerpo trae un PAN, el envío no corta el
++ * flujo (como siempre) y el WARN lleva solo el código HTTP, nunca el cuerpo remoto.
++ */
++@ExtendWith(OutputCaptureExtension.class)
++class EnvioSmsHttpSinPanEnLogTest {
++
++    /** PAN de prueba público (Diners de 14, agrupado 4-6-4), distinto de los de la ronda 1. */
++    static final String PAN = "3622 720627 1667";
++
++    static String digitos(String s) {
++        return OraculoDigitos.digitos(s);
++    }
++
++    @Test
++    void unErrorDelCanalSmsConUnPanEnElCuerpoNoLlegaAlLog(CapturedOutput salida) {
++        assertThat(OraculoDigitos.pasaLuhn(PAN)).isTrue();
++        assertThat(DetectorPan.contienePan(PAN)).isTrue();
++        for (HttpStatus estado : new HttpStatus[] {HttpStatus.INTERNAL_SERVER_ERROR, HttpStatus.BAD_REQUEST}) {
++            RestClient.Builder builder = RestClient.builder().baseUrl("http://sms.prueba");
++            MockRestServiceServer servidor = MockRestServiceServer.bindTo(builder).build();
++            servidor.expect(requestTo("http://sms.prueba/notificaciones/sms")).andRespond(withStatus(estado)
++                    .body("{\"error\":\"destino " + PAN + " invalido\"}").contentType(MediaType.APPLICATION_JSON));
++            var sms = new AdaptadoresExternosIdentidad.EnvioSmsHttp(builder.build());
++            assertThatCode(() -> sms.enviar("04141234567", "Tu código", "Código 123456")).as("no corta el flujo").doesNotThrowAnyException();
++            servidor.verify();
++            assertThat(salida.getAll()).contains("No se pudo enviar el SMS (HTTP " + estado.value() + ")");
++        }
++        assertThat(salida.getAll()).doesNotContain(PAN);
++        assertThat(Arrays.stream(salida.getAll().split("\\R"))).noneMatch(l -> digitos(l).contains(digitos(PAN)));
++    }
++}
+diff -ruN src/test/java/ve/impulsatech/ahorramas/perfilia/adaptador/salida/externos/RedactorLlmHttpSinPanEnLogTest.java src/test/java/ve/impulsatech/ahorramas/perfilia/adaptador/salida/externos/RedactorLlmHttpSinPanEnLogTest.java
+--- src/test/java/ve/impulsatech/ahorramas/perfilia/adaptador/salida/externos/RedactorLlmHttpSinPanEnLogTest.java	1969-12-31 20:00:00.000000000 -0400
++++ src/test/java/ve/impulsatech/ahorramas/perfilia/adaptador/salida/externos/RedactorLlmHttpSinPanEnLogTest.java	2026-11-28 00:36:33.198384300 -0400
+@@ -0,0 +1,62 @@
++package ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
++import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
++import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
++
++import java.util.Arrays;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.extension.ExtendWith;
++import org.springframework.boot.test.system.CapturedOutput;
++import org.springframework.boot.test.system.OutputCaptureExtension;
++import org.springframework.http.HttpStatus;
++import org.springframework.http.MediaType;
++import org.springframework.test.web.client.MockRestServiceServer;
++import org.springframework.test.web.client.ResponseCreator;
++import org.springframework.web.client.RestClient;
++import ve.impulsatech.ahorramas.compartido.dominio.DetectorPan;
++import ve.impulsatech.ahorramas.soporte.OraculoDigitos;
++import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil;
++import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Rasgos;
++
++/**
++ * 2026-11-27-r02 ronda 2 (E-3.2, X-03; patrón C-14): si el proveedor LLM responde un error cuyo cuerpo trae un PAN, el adaptador usa
++ * el respaldo como siempre ({@code Optional.empty()}) y el WARN lleva solo el código HTTP o la clase del fallo, nunca el cuerpo remoto.
++ */
++@ExtendWith(OutputCaptureExtension.class)
++class RedactorLlmHttpSinPanEnLogTest {
++
++    /** PAN de prueba público (Diners de Stripe), distinto de los de la ronda 1. */
++    static final String PAN = "3056 9300 0902 0004";
++
++    static String digitos(String s) {
++        return OraculoDigitos.digitos(s);
++    }
++
++    private static java.util.Optional<String> redactar(ResponseCreator respuesta) {
++        RestClient.Builder builder = RestClient.builder().baseUrl("http://llm.prueba");
++        MockRestServiceServer servidor = MockRestServiceServer.bindTo(builder).build();
++        servidor.expect(requestTo("http://llm.prueba/llm/v1/explicaciones")).andRespond(respuesta);
++        Rasgos r = new Rasgos("proteger", 6, "baja", "R3", 1_000, 1);
++        var resultado = new RedactorLlmHttp(builder.build()).redactar(834_201_517L, ClasificadorPerfil.clasificar(r), r);
++        servidor.verify();
++        return resultado;
++    }
++
++    @Test
++    void unErrorDelProveedorConUnPanEnElCuerpoNoLlegaAlLog(CapturedOutput salida) {
++        assertThat(OraculoDigitos.pasaLuhn(PAN)).isTrue();
++        assertThat(DetectorPan.contienePan(PAN)).isTrue();
++        String cuerpo = "{\"error\":\"tarjeta " + PAN + " rechazada\",\"titular\":\"MARIA SECRETA\"}";
++        for (HttpStatus estado : new HttpStatus[] {HttpStatus.INTERNAL_SERVER_ERROR, HttpStatus.BAD_REQUEST}) {
++            assertThat(redactar(withStatus(estado).body(cuerpo).contentType(MediaType.APPLICATION_JSON))).as("respaldo").isEmpty();
++            assertThat(salida.getAll()).contains("Proveedor LLM no disponible (HTTP " + estado.value() + "), se usa la explicación de respaldo");
++        }
++        // respuesta 200 ilegible que cita el PAN: solo la clase del fallo
++        assertThat(redactar(withSuccess("{\"texto\": " + PAN + "x", MediaType.APPLICATION_JSON))).isEmpty();
++        assertThat(salida.getAll()).containsPattern("Proveedor LLM no disponible \\([A-Za-z]+Exception\\)");
++        assertThat(salida.getAll()).doesNotContain("MARIA SECRETA").doesNotContain(PAN);
++        assertThat(Arrays.stream(salida.getAll().split("\\R"))).noneMatch(l -> digitos(l).contains(digitos(PAN)));
++    }
++}
+diff -ruN src/test/java/ve/impulsatech/ahorramas/puntos/aplicacion/ServicioPuntosDescripcionDepuradaTest.java src/test/java/ve/impulsatech/ahorramas/puntos/aplicacion/ServicioPuntosDescripcionDepuradaTest.java
+--- src/test/java/ve/impulsatech/ahorramas/puntos/aplicacion/ServicioPuntosDescripcionDepuradaTest.java	1969-12-31 20:00:00.000000000 -0400
++++ src/test/java/ve/impulsatech/ahorramas/puntos/aplicacion/ServicioPuntosDescripcionDepuradaTest.java	2026-11-28 00:38:34.247104500 -0400
+@@ -0,0 +1,67 @@
++package ve.impulsatech.ahorramas.puntos.aplicacion;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.anyLong;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.when;
++
++import java.time.OffsetDateTime;
++import java.time.ZoneOffset;
++import java.util.List;
++import java.util.Optional;
++import org.junit.jupiter.api.Test;
++import org.mockito.ArgumentCaptor;
++import org.springframework.context.ApplicationEventPublisher;
++import ve.impulsatech.ahorramas.compartido.auditoria.Auditoria;
++import ve.impulsatech.ahorramas.compartido.dominio.Reloj;
++import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
++import ve.impulsatech.ahorramas.puntos.api.EventosPuntos.PuntosAcreditados;
++import ve.impulsatech.ahorramas.puntos.aplicacion.puerto.salida.RepositorioPuntos;
++import ve.impulsatech.ahorramas.puntos.dominio.Niveles.Nivel;
++import ve.impulsatech.ahorramas.puntos.dominio.TransaccionPuntos;
++import ve.impulsatech.ahorramas.soporte.OraculoDigitos;
++
++/**
++ * 2026-11-27-r02 ronda 2 (E-1.2, X-01): {@code ServicioPuntos.acreditar} inserta el asiento construido por
++ * {@code TransaccionPuntos.transferencia} (la guarda del ledger) y publica {@link PuntosAcreditados} con la descripción DEL ASIENTO, no
++ * con el parámetro. {@code PuntosAcreditados} no tiene oyentes (no llega al outbox), así que esto se fija aquí, sin BD: un llamador con
++ * la descripción cruda (p. ej. un {@code AporteRegistrado} en vuelo) no lleva el PAN ni al asiento ni al evento.
++ */
++class ServicioPuntosDescripcionDepuradaTest {
++
++    /** PAN de prueba público (Visa de Stripe), distinto de los de la ronda 1. */
++    static final String PAN = "4000 0000 0000 3220";
++    static final OffsetDateTime AHORA = OffsetDateTime.of(2026, 11, 27, 10, 0, 0, 0, ZoneOffset.ofHours(-4));
++
++    @Test
++    void elEventoLlevaLaDescripcionDelAsientoYaDepurada() {
++        assertThat(OraculoDigitos.pasaLuhn(PAN)).isTrue();
++        RepositorioPuntos repo = mock(RepositorioPuntos.class);
++        Nivel bronce = new Nivel(1, "Bronce", 0, 1);
++        when(repo.existeClave(any())).thenReturn(false);
++        when(repo.cuentaSistema()).thenReturn(1L);
++        when(repo.cuentaUsuario(anyLong(), any())).thenReturn(2L);
++        when(repo.niveles()).thenReturn(List.of(bronce));
++        when(repo.nivelVigente(anyLong())).thenReturn(Optional.of(new RepositorioPuntos.NivelVigente(bronce, AHORA)));
++        Reloj reloj = mock(Reloj.class);
++        when(reloj.ahora()).thenReturn(AHORA);
++        ApplicationEventPublisher eventos = mock(ApplicationEventPublisher.class);
++        var servicio = new ServicioPuntos(repo, reloj, mock(Auditoria.class), eventos);
++
++        servicio.acreditarDesdeSistema(7, 30, "meta", "Aporte de $3,00 a «Tarjeta " + PAN + "»", "aporte:1");
++        servicio.acreditarDesdeSistema(7, 30, "meta", "Aporte de $3,00 a «Viaje en marzo»", "aporte:2");
++
++        ArgumentCaptor<TransaccionPuntos> asientos = ArgumentCaptor.forClass(TransaccionPuntos.class);
++        verify(repo, org.mockito.Mockito.times(2)).registrar(asientos.capture());
++        assertThat(asientos.getAllValues()).extracting(TransaccionPuntos::descripcion)
++                .containsExactly(TextoNoConfiable.MARCADOR_PAN, "Aporte de $3,00 a «Viaje en marzo»");
++        ArgumentCaptor<Object> publicados = ArgumentCaptor.forClass(Object.class);
++        verify(eventos, org.mockito.Mockito.times(2)).publishEvent(publicados.capture());
++        assertThat(publicados.getAllValues()).map(e -> ((PuntosAcreditados) e).descripcion())
++                .containsExactly(TextoNoConfiable.MARCADOR_PAN, "Aporte de $3,00 a «Viaje en marzo»");
++        assertThat(OraculoDigitos.digitos(publicados.getAllValues().toString() + asientos.getAllValues()))
++                .doesNotContain(OraculoDigitos.digitos(PAN));
++    }
++}
+diff -ruN src/test/java/ve/impulsatech/ahorramas/soporte/OraculoDigitos.java src/test/java/ve/impulsatech/ahorramas/soporte/OraculoDigitos.java
+--- src/test/java/ve/impulsatech/ahorramas/soporte/OraculoDigitos.java	1969-12-31 20:00:00.000000000 -0400
++++ src/test/java/ve/impulsatech/ahorramas/soporte/OraculoDigitos.java	2026-11-28 00:36:46.976503900 -0400
+@@ -0,0 +1,30 @@
++package ve.impulsatech.ahorramas.soporte;
++
++/**
++ * 2026-11-27-r02 ronda 2 (E-3): oráculo propio de las pruebas de adaptador, independiente de {@code DetectorPan}: Luhn propio para fijar
++ * los estímulos y la PROYECCIÓN DE DÍGITOS (un PAN "está" en un texto si sus dígitos aparecen en los dígitos del texto, con cualquier
++ * separador).
++ */
++public final class OraculoDigitos {
++
++    private OraculoDigitos() {
++    }
++
++    public static String digitos(String s) {
++        return s.replaceAll("[^0-9]", "");
++    }
++
++    /** Luhn sobre los dígitos del texto (independiente del de producción). */
++    public static boolean pasaLuhn(String texto) {
++        String d = digitos(texto);
++        int suma = 0;
++        for (int i = 0; i < d.length(); i++) {
++            int x = d.charAt(d.length() - 1 - i) - '0';
++            if (i % 2 == 1) {
++                x = x * 2 > 9 ? x * 2 - 9 : x * 2;
++            }
++            suma += x;
++        }
++        return !d.isEmpty() && suma % 10 == 0;
++    }
++}
+diff -ruN src/test/java/ve/impulsatech/ahorramas/soporte/SistemasExternosFalsos.java src/test/java/ve/impulsatech/ahorramas/soporte/SistemasExternosFalsos.java
+--- src/test/java/ve/impulsatech/ahorramas/soporte/SistemasExternosFalsos.java	2026-11-28 00:25:10.684373800 -0400
++++ src/test/java/ve/impulsatech/ahorramas/soporte/SistemasExternosFalsos.java	2026-11-28 00:35:13.233505500 -0400
+@@ -105,13 +105,23 @@
+     public static class KycFalso implements ServiciosExternosIdentidad.ProveedorKyc {
+         public volatile String motivoForzado;
+         public volatile String refForzada;
++        /**
++         * 2026-11-27-r02 ronda 2 (T-05c, E-2): con {@link #motivoForzado}, el indicador {@code coincideListaSanciones} que se devuelve
++         * ({@code null} = {@code false}, como en la ronda 1).
++         */
++        public volatile Boolean sancionesForzado;
++        /** 2026-11-27-r02 ronda 2 (T-07, E-4): cada solicitud recibida (lo que el núcleo envía al proveedor KYC, un tercero). */
++        public final List<ServiciosExternosIdentidad.SolicitudKyc> solicitudes = new CopyOnWriteArrayList<>();
+ 
+         @Override
+         public ServiciosExternosIdentidad.ResultadoKyc verificar(ServiciosExternosIdentidad.SolicitudKyc s) {
++            solicitudes.add(s);
+             String motivo = motivoForzado;
+             String ref = refForzada;
+             if (motivo != null) {
+-                return new ServiciosExternosIdentidad.ResultadoKyc(ref != null ? ref : "KYC-F", "rechazado", true, false, motivo);
++                Boolean sanciones = sancionesForzado;
++                return new ServiciosExternosIdentidad.ResultadoKyc(ref != null ? ref : "KYC-F", "rechazado", true,
++                        sanciones != null ? sanciones : false, motivo);
+             }
+             return String.valueOf(s.cedula()).endsWith("666")
+                     ? new ServiciosExternosIdentidad.ResultadoKyc(ref != null ? ref : "KYC-F", "rechazado", true, true, "Coincidencia en listas de sanciones")
+@@ -291,6 +301,12 @@
+         /** 2026-11-27-r02 (T-08): si no es null, la autorización devuelve este código de autorización (llave de protocolo, R-O). */
+         public volatile String codigoAutorizacionForzado;
+ 
++        /**
++         * 2026-11-27-r02 ronda 2 (T-10, E-3): si no es null, la consulta de estado de una operación EXISTENTE devuelve este estado (texto
++         * del suiche anómalo, p. ej. un estado desconocido con forma de PAN). La prueba que lo usa lo reinicia en {@code finally}.
++         */
++        public volatile String estadoConsultaForzado;
++
+         /** Seguridad ronda 3 (C-12): si no es null, la consulta de beneficiario devuelve esto tal cual (respuesta del suiche anómala). */
+         public volatile Beneficiario beneficiarioForzado;
+ 
+@@ -357,8 +373,9 @@
+         @Override
+         public OperacionSuiche consultar(String referencia) {
+             Op op = ops.get(referencia);
++            String forzado = estadoConsultaForzado;
+             return op == null ? new OperacionSuiche(referencia, "no_existe", null, null, null)
+-                    : new OperacionSuiche(referencia, op.estado(), op.refSuiche(), op.codAut(), op.monto());
++                    : new OperacionSuiche(referencia, forzado != null ? forzado : op.estado(), op.refSuiche(), op.codAut(), op.monto());
+         }
+ 
+         /**
