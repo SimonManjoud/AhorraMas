@@ -5,10 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/di/providers.dart';
 import '../../../core/money/dinero.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/comunes.dart';
 import '../../../core/widgets/dinero_widgets.dart';
+import '../../../core/widgets/libreta.dart';
 import '../../../core/widgets/step_up.dart';
 import '../../auth/domain/auth_models.dart';
+import '../../consolidacion/domain/consolidacion_models.dart';
 import '../../consolidacion/presentation/consolidacion_providers.dart';
 import '../../puntos/presentation/puntos_providers.dart';
 import '../domain/intento_pago.dart';
@@ -94,6 +97,17 @@ class _PagoTdcFlowScreenState extends ConsumerState<PagoTdcFlowScreen> {
     });
   }
 
+  /// Tasa BCV vigente: solo para mostrar la equivalencia en USD (referencial, rotulada con su
+  /// fecha). No interviene en el monto enviado, que sigue siendo [Cotizacion.montoCts] en Bs.
+  /// La suscripción (`watch`) se hace en [build]; aquí solo se lee (también se usa en [_pagar]).
+  Tasa? get _tasa => ref.read(tasaHoyProvider).value;
+
+  String _conUsd(int bsCts, {bool rotular = false}) {
+    final t = _tasa;
+    final eq = Equivalencia.usdDeBs(bsCts, t?.valorBsX10000, fechaTasa: t?.fecha, rotular: rotular);
+    return eq == null ? Dinero.bs(bsCts) : '${Dinero.bs(bsCts)} ($eq)';
+  }
+
   SolicitudPagoTdc get _solicitud => SolicitudPagoTdc(
         idTarjeta: _tarjeta!.idTarjeta,
         idCuentaOrigen: _cuenta!.idCuenta,
@@ -109,7 +123,7 @@ class _PagoTdcFlowScreenState extends ConsumerState<PagoTdcFlowScreen> {
       stepUp = await solicitarStepUp(
         context,
         conOtp: true,
-        motivo: 'Pagar ${Dinero.bs(_cotizacion!.totalCts)} a la TDC •••• ${_tarjeta!.ultimos4} '
+        motivo: 'Pagar ${_conUsd(_cotizacion!.totalCts, rotular: true)} a la TDC •••• ${_tarjeta!.ultimos4} '
             'desde ${_cuenta!.nombreVisible}.',
       );
       if (stepUp == null || !mounted) return;
@@ -146,6 +160,7 @@ class _PagoTdcFlowScreenState extends ConsumerState<PagoTdcFlowScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(tasaHoyProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Pagar TDC')),
       body: Stepper(
@@ -169,7 +184,8 @@ class _PagoTdcFlowScreenState extends ConsumerState<PagoTdcFlowScreen> {
           ),
           Step(
             title: const Text('Origen y monto'),
-            subtitle: _cotizacion == null ? null : Text(Dinero.bs(_cotizacion!.totalCts)),
+            // Encabezado persistente en los pasos 3 y 4: el «≈ $» lleva su fecha (Dos Monedas, R0-1).
+            subtitle: _cotizacion == null ? null : Text(_conUsd(_cotizacion!.totalCts, rotular: true)),
             isActive: _paso >= 1,
             state: _paso > 1 ? StepState.complete : StepState.indexed,
             content: _tarjeta == null ? const SizedBox.shrink() : _pasoMonto(context),
@@ -198,6 +214,7 @@ class _PagoTdcFlowScreenState extends ConsumerState<PagoTdcFlowScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const _RubricaEquivalencias(),
           VistaAsync<List<CuentaOrigen>>(
             valor: cuentas,
             alReintentar: () => ref.invalidate(cuentasOrigenProvider),
@@ -207,12 +224,29 @@ class _PagoTdcFlowScreenState extends ConsumerState<PagoTdcFlowScreen> {
                 : DropdownButtonFormField<int>(
                     initialValue: _cuenta?.idCuenta,
                     isExpanded: true,
+                    itemHeight: null,
                     decoration: const InputDecoration(labelText: 'Cuenta de origen (Bs)'),
+                    // Cerrado, el campo muestra solo la cuenta; el saldo con su par Bs/USD se ve en el menú.
+                    selectedItemBuilder: (_) => [
+                      for (final c in lista) Text(c.nombreVisible, overflow: TextOverflow.ellipsis),
+                    ],
                     items: [
                       for (final c in lista)
                         DropdownMenuItem(
                           value: c.idCuenta,
-                          child: Text('${c.nombreVisible} - ${Dinero.bs(c.saldoCts)}', overflow: TextOverflow.ellipsis),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(c.nombreVisible, overflow: TextOverflow.ellipsis),
+                              Text(
+                                'Saldo ${_conUsd(c.saldoCts)}',
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTheme.cifra(
+                                    tamano: 12, peso: FontWeight.w500, color: AhorraColores.of(context).tintaGris),
+                              ),
+                            ],
+                          ),
                         ),
                     ],
                     onChanged: (id) => setState(() {
@@ -227,14 +261,14 @@ class _PagoTdcFlowScreenState extends ConsumerState<PagoTdcFlowScreen> {
               spacing: 8,
               children: [
                 ActionChip(
-                  label: Text('Mínimo ${Dinero.bs(ec.pagoMinimoCts)}'),
+                  label: Text('Mínimo ${_conUsd(ec.pagoMinimoCts)}'),
                   onPressed: () => setState(() {
                     _monto.text = Dinero.paraEditar(ec.pagoMinimoCts);
                     _cotizacion = null;
                   }),
                 ),
                 ActionChip(
-                  label: Text('Total ${Dinero.bs(ec.saldoTotalCts)}'),
+                  label: Text('Total ${_conUsd(ec.saldoTotalCts)}'),
                   onPressed: () => setState(() {
                     _monto.text = Dinero.paraEditar(ec.saldoTotalCts);
                     _cotizacion = null;
@@ -247,23 +281,27 @@ class _PagoTdcFlowScreenState extends ConsumerState<PagoTdcFlowScreen> {
             controller: _monto,
             etiqueta: 'Monto a pagar',
             prefijo: 'Bs ',
+            // Equivalencia en vivo ("≈ $2,01 a tasa BCV 27 nov"); el monto enviado sigue siendo
+            // el de la cotización, en Bs.
+            tasaBsX10000: _tasa?.valorBsX10000,
+            fechaTasa: _tasa?.fecha,
             alCambiar: (_) {
               if (_cotizacion != null) setState(() => _cotizacion = null);
             },
           ),
           const SizedBox(height: 12),
           if (_cotizacion != null) ...[
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  children: [
-                    _Linea('Monto', Dinero.bs(_cotizacion!.montoCts)),
-                    _Linea('Comisión', Dinero.bs(_cotizacion!.comisionCts)),
-                    const Divider(),
-                    _Linea('Total a debitar', Dinero.bs(_cotizacion!.totalCts), fuerte: true),
-                  ],
-                ),
+            Lamina(
+              relleno: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Linea('Monto', bsCts: _cotizacion!.montoCts, tasa: _tasa),
+                  _Linea('Comisión', bsCts: _cotizacion!.comisionCts, tasa: _tasa),
+                  const Filete(),
+                  _Linea('Total a debitar', bsCts: _cotizacion!.totalCts, tasa: _tasa, fuerte: true),
+                  _RotuloEquivalencia(tasa: _tasa),
+                ],
               ),
             ),
             const SizedBox(height: 12),
@@ -289,7 +327,8 @@ class _PagoTdcFlowScreenState extends ConsumerState<PagoTdcFlowScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
+        Lamina(
+          relleno: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
           child: ListTile(
             leading: const Icon(Icons.person_outline),
             title: Text(b.titular, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -315,28 +354,50 @@ class _PagoTdcFlowScreenState extends ConsumerState<PagoTdcFlowScreen> {
     final c = _cotizacion;
     if (c == null || _cuenta == null || _tarjeta == null) return const SizedBox.shrink();
     final intento = _servicio.intentoActual;
+    final colores = AhorraColores.of(context);
+    final tasa = _tasa;
+    final usdTotal = Equivalencia.usdDeBs(c.totalCts, tasa?.valorBsX10000);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              children: [
-                _Linea('Tarjeta', '${_tarjeta!.banco} •••• ${_tarjeta!.ultimos4}'),
-                _Linea('Desde', _cuenta!.nombreVisible),
-                _Linea('Total a debitar', Dinero.bs(c.totalCts), fuerte: true),
-              ],
-            ),
+        Lamina(
+          relleno: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Linea('Tarjeta', texto: '${_tarjeta!.banco} •••• ${_tarjeta!.ultimos4}'),
+              _Linea('Desde', texto: _cuenta!.nombreVisible),
+              const Filete(),
+              _Linea('Total a debitar', bsCts: c.totalCts, tasa: tasa, fuerte: true),
+              _RotuloEquivalencia(tasa: tasa),
+            ],
           ),
         ),
         const SizedBox(height: 8),
         const Text('Te enviaremos un código por SMS. Confirma con tu PIN y ese código.'),
         if (_errorReintentable != null) ...[
           const SizedBox(height: 8),
-          Text(
-            '$_errorReintentable\nPuedes reintentar con seguridad: usamos el mismo intento y nunca se cobra dos veces.',
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          // Un error de red con el mismo intento es "en proceso", no un fallo: tono neutro, nunca rojo.
+          Semantics(
+            liveRegion: true,
+            child: Container(
+              key: const ValueKey('aviso-reintentable'),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: colores.hojaHonda, borderRadius: BorderRadius.circular(16)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.schedule, size: 20, color: colores.enProceso),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '$_errorReintentable\nPuedes reintentar con seguridad: usamos el mismo intento y nunca se cobra dos veces.',
+                      style: TextStyle(color: colores.tinta),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
         const SizedBox(height: 12),
@@ -346,14 +407,32 @@ class _PagoTdcFlowScreenState extends ConsumerState<PagoTdcFlowScreen> {
           icon: _ocupado
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
               : Icon(_errorReintentable == null ? Icons.lock_outline : Icons.refresh),
-          label: Text(_errorReintentable == null ? 'Pagar ${Dinero.bs(c.totalCts)}' : 'Reintentar pago'),
+          label: _errorReintentable != null
+              ? const Text('Reintentar pago')
+              // "Pagar Bs X" y su equivalente se reducen juntos; nunca se cortan (DESIGN.md, Buttons).
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('Pagar ${Dinero.bs(c.totalCts)}'),
+                      if (usdTotal != null) ...[
+                        const SizedBox(width: 10),
+                        Text(
+                          usdTotal,
+                          style: AppTheme.cifra(tamano: 13, color: colores.sobreTapa.withValues(alpha: 0.8)),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
         ),
         if (intento != null) ...[
           const SizedBox(height: 6),
           Text(
             'Intento ${intento.idempotencyKey.substring(0, 8)}… - envíos: ${intento.envios}',
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.labelSmall,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colores.tintaGris),
           ),
         ],
       ],
@@ -372,7 +451,9 @@ class _PasoTarjeta extends ConsumerWidget {
       valor: ref.watch(tarjetasProvider),
       alReintentar: () => ref.invalidate(tarjetasProvider),
       datos: (lista) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const _RubricaEquivalencias(),
           for (final t in lista)
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -380,7 +461,9 @@ class _PasoTarjeta extends ConsumerWidget {
               title: Text('${t.banco} •••• ${t.ultimos4}'),
               subtitle: t.estadoCuenta == null
                   ? null
-                  : Text('Mínimo ${Dinero.bs(t.estadoCuenta!.pagoMinimoCts)} - total ${Dinero.bs(t.estadoCuenta!.saldoTotalCts)}'),
+                  : Text('Mínimo ${_bsConUsd(ref, t.estadoCuenta!.pagoMinimoCts)}\n'
+                      'Total ${_bsConUsd(ref, t.estadoCuenta!.saldoTotalCts)}'),
+              isThreeLine: t.estadoCuenta != null,
               trailing: const Icon(Icons.chevron_right),
               onTap: () => alElegir(t),
             ),
@@ -390,22 +473,99 @@ class _PasoTarjeta extends ConsumerWidget {
   }
 }
 
+String _bsConUsd(WidgetRef ref, int bsCts) {
+  final t = ref.watch(tasaHoyProvider).value;
+  final eq = Equivalencia.usdDeBs(bsCts, t?.valorBsX10000);
+  return eq == null ? Dinero.bs(bsCts) : '${Dinero.bs(bsCts)} ($eq)';
+}
+
+/// Rúbrica al inicio de los pasos 1 y 2 (antes de cotizar), donde ya hay cifras "≈ $": con tasa,
+/// la fecha completa (envuelve, nunca se corta); con la tasa en error, el aviso de que la
+/// equivalencia no está disponible; mientras carga, nada (aún no se muestra ningún USD).
+class _RubricaEquivalencias extends ConsumerWidget {
+  const _RubricaEquivalencias();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tasa = ref.watch(tasaHoyProvider);
+    final String texto;
+    if (tasa.value case final t?) {
+      texto = 'Montos en Bs; equivalencia en USD ${Equivalencia.rotulo(t.fecha)}';
+    } else if (tasa.hasError) {
+      texto = Equivalencia.noDisponible;
+    } else {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      key: const ValueKey('pago-rubrica-tasa'),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Rubrica(texto),
+    );
+  }
+}
+
+/// Rótulo único de las equivalencias del resumen, bajo el total: "a tasa BCV 27 nov".
+class _RotuloEquivalencia extends StatelessWidget {
+  const _RotuloEquivalencia({required this.tasa});
+
+  final Tasa? tasa;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tasa;
+    return Rubrica(
+      t == null ? Equivalencia.noDisponible : Equivalencia.rotulo(t.fecha),
+      alineacion: TextAlign.end,
+    );
+  }
+}
+
+/// Fila del resumen: concepto a la izquierda y, a la derecha, un texto o un monto en Bs con su
+/// equivalencia en USD a la tasa BCV vigente (cifras tabulares).
 class _Linea extends StatelessWidget {
-  const _Linea(this.etiqueta, this.valor, {this.fuerte = false});
+  const _Linea(this.etiqueta, {this.texto, this.bsCts, this.tasa, this.fuerte = false});
 
   final String etiqueta;
-  final String valor;
+  final String? texto;
+  final int? bsCts;
+  final Tasa? tasa;
   final bool fuerte;
 
   @override
   Widget build(BuildContext context) {
-    final estilo = TextStyle(fontWeight: fuerte ? FontWeight.w800 : FontWeight.w500);
+    final c = AhorraColores.of(context);
+    final monto = bsCts;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(children: [
-        Expanded(child: Text(etiqueta)),
-        Flexible(child: Text(valor, textAlign: TextAlign.end, style: estilo)),
-      ]),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              etiqueta,
+              style: TextStyle(
+                  color: fuerte ? c.tinta : c.tintaGris, fontWeight: fuerte ? FontWeight.w700 : FontWeight.w500),
+            ),
+          ),
+          const SizedBox(width: 12),
+          // Cifras alineadas a la derecha en una columna fija, como `_Fila` del resultado.
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: monto != null
+                  ? MontoBsConUsd(
+                      bsCts: monto,
+                      tasaBsX10000: tasa?.valorBsX10000,
+                      fechaTasa: tasa?.fecha,
+                      fuerte: fuerte,
+                      tamano: fuerte ? 15 : 14,
+                    )
+                  : Text(texto ?? '',
+                      textAlign: TextAlign.end, style: TextStyle(color: c.tinta, fontWeight: FontWeight.w600)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

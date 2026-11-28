@@ -8,7 +8,6 @@ import '../../../core/widgets/comunes.dart';
 import '../../../core/widgets/libreta.dart';
 import '../domain/cofre_models.dart';
 import 'cofre_providers.dart';
-import 'widgets/cofre_widgets.dart';
 
 /// Espejo de Impacto: cuánto poder de compra salvó el cofre en divisas frente a la devaluación.
 /// Solo lee del ledger y de la tasa BCV; es una simulación informativa, no asesoría.
@@ -50,7 +49,7 @@ class _EspejoScreenState extends ConsumerState<EspejoScreen> {
         color: AhorraColores.of(context).tinta,
         onRefresh: () async => ref.invalidate(espejoProvider(clave)),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
           children: [
             Row(
               children: [
@@ -90,39 +89,116 @@ class _Contenido extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
     final c = AhorraColores.of(context);
     final e = espejo;
+    final inicio = e.tasaInicio;
+    final fin = e.tasaFin;
+    String valor(int x10000) => Dinero.numero(Dinero.dividirRedondeando(x10000, 100));
+    // El único Bs derivado de la vista: el saldo de los cofres a la tasa de cierre (entero, HALF_UP),
+    // rotulada en la escalera y en su asiento. La pérdida evitada viene tal cual del contrato.
+    final saldoBs = fin == null ? null : Dinero.bs(Dinero.usdABs(e.saldoCofresUsdCts, fin.valorBsX10000));
+    // La cifra del espejo es la protagonista; la escalera muestra el porqué (la tasa subió) con los
+    // dos puntos reales del contrato; los asientos dan el detalle para la defensa.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (e.provisional) ...[
-          Align(alignment: Alignment.centerRight, child: EtiquetaLibro('Provisional', color: c.tintaGris)),
-          const SizedBox(height: 8),
-        ],
-        Text(e.frase, key: const ValueKey('espejo-frase'), style: t.headlineMedium),
-        const SizedBox(height: 16),
-        const Filete(doble: true),
-        _Fila('Pérdida evitada en Bs', Dinero.bs(e.perdidaEvitadaBsCts), destacado: true),
-        _Fila('Equivale en USD', Dinero.usd(e.perdidaEvitadaUsdCts), destacado: true),
-        _Fila('Saldo de tus cofres', Dinero.usd(e.saldoCofresUsdCts)),
-        _Fila('Devaluación del Bs en el mes', '▼ ${Dinero.porcentajePb(e.devaluacionPb)}'),
-        const SizedBox(height: 22),
-        const Rubrica('Tasa oficial BCV'),
-        const SizedBox(height: 6),
-        const Filete(),
-        if (e.tasaInicio != null)
-          _Fila('Inicio (${Fechas.libretaAnio(e.tasaInicio!.fecha)})', Dinero.tasa(e.tasaInicio!.valorBsX10000)),
-        if (e.tasaFin != null)
-          _Fila('Cierre (${Fechas.libretaAnio(e.tasaFin!.fecha)})', Dinero.tasa(e.tasaFin!.valorBsX10000)),
-        _Fila(
-          'Inflación mensual',
-          e.inflacionMensualPb == null ? 'Aún no publicada' : Dinero.porcentajePb(e.inflacionMensualPb!),
+        Lamina(
+          estilo: EstiloLamina.folio,
+          relleno: const EdgeInsets.only(top: 6, bottom: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text('Lo que tu cofre salvó',
+                          style: t.titleSmall?.copyWith(color: c.tintaGris, fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                  if (e.provisional)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8, right: 4, top: 2),
+                      child: SelloEstampado(
+                        texto: 'Provisional',
+                        color: c.tintaGris,
+                        grados: 3,
+                        tamano: 13,
+                        semantica: 'Provisional: el mes aún no cierra',
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  Dinero.bs(e.perdidaEvitadaBsCts),
+                  maxLines: 1,
+                  style: AppTheme.cifraCondensada(tamano: 52, peso: FontWeight.w800, color: cs.primary, alto: 1.05, espaciado: -0.6),
+                ),
+              ),
+              Text('≈ ${Dinero.usd(e.perdidaEvitadaUsdCts)}',
+                  style: AppTheme.cifra(tamano: 18, peso: FontWeight.w600, color: c.tintaGris)),
+              const SizedBox(height: 12),
+              Text(
+                e.frase,
+                key: const ValueKey('espejo-frase'),
+                style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600, height: 1.35),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 2),
-        const Filete(doble: true),
-        _Fila('Tu dinero total en Bs', Dinero.bs(e.totalBsCts)),
-        _Fila('Tu dinero total en USD', Dinero.usd(e.totalUsdCts)),
-        const SizedBox(height: 14),
+        const EncabezadoFolio('La tasa en el mes'),
+        if (inicio != null && fin != null) ...[
+          const SizedBox(height: 14),
+          EscaleraTasa(
+            inicio: (valor: valor(inicio.valorBsX10000), fecha: Fechas.libreta(inicio.fecha)),
+            fin: (valor: valor(fin.valorBsX10000), fecha: Fechas.libreta(fin.fecha)),
+            sube: fin.valorBsX10000 == inicio.valorBsX10000 ? null : fin.valorBsX10000 > inicio.valorBsX10000,
+            semantica: 'La tasa BCV pasó de ${Dinero.tasa(inicio.valorBsX10000)} el ${Fechas.libreta(inicio.fecha)} '
+                'a ${Dinero.tasa(fin.valorBsX10000)} el ${Fechas.libreta(fin.fecha)}',
+          ),
+        ],
+        const SizedBox(height: 10),
+        Text(
+          'Devaluación del bolívar frente al dólar en el mes: ${Dinero.porcentajePb(e.devaluacionPb)}.',
+          style: t.bodyMedium?.copyWith(color: c.tinta),
+        ),
+        const EncabezadoFolio('Asientos del mes'),
+        const EncabezadoAsientos(monto: 'Valor'),
+        Asiento(
+          concepto: 'Saldo de tus cofres',
+          subconcepto: fin == null ? null : 'Bs a la tasa de cierre',
+          principal: Dinero.usd(e.saldoCofresUsdCts),
+          secundaria: saldoBs == null ? null : '≈ $saldoBs',
+        ),
+        if (inicio != null)
+          Asiento(
+            concepto: 'Tasa BCV al inicio',
+            subconcepto: Fechas.libretaAnio(inicio.fecha),
+            principal: Dinero.tasa(inicio.valorBsX10000),
+          ),
+        if (fin != null)
+          Asiento(
+            concepto: 'Tasa BCV al cierre',
+            subconcepto: Fechas.libretaAnio(fin.fecha),
+            principal: Dinero.tasa(fin.valorBsX10000),
+          ),
+        Asiento(
+          concepto: 'Inflación mensual',
+          principal: e.inflacionMensualPb == null ? 'Aún no publicada' : Dinero.porcentajePb(e.inflacionMensualPb!),
+        ),
+        Asiento(
+          concepto: 'Tu dinero total',
+          principal: Dinero.usd(e.totalUsdCts),
+          secundaria: Dinero.bs(e.totalBsCts),
+        ),
+        const SizedBox(height: 12),
         Text(
           'Calculado con cada aporte vivo de tu cofre: dólares × (tasa de cierre − tasa del día del '
           'aporte o del 1.º del mes).',
@@ -131,43 +207,6 @@ class _Contenido extends StatelessWidget {
         const SizedBox(height: 12),
         AvisoSimulacion(texto: e.disclaimer),
       ],
-    );
-  }
-}
-
-/// Fila del libro: concepto a la izquierda, cifra tabular a la derecha.
-class _Fila extends StatelessWidget {
-  const _Fila(this.etiqueta, this.valor, {this.destacado = false});
-
-  final String etiqueta;
-  final String valor;
-  final bool destacado;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = AhorraColores.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.reglaSuave))),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            Expanded(child: Text(etiqueta, style: Theme.of(context).textTheme.bodyMedium)),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Text(
-                valor,
-                textAlign: TextAlign.end,
-                style: AppTheme.cifra(
-                  tamano: destacado ? 15 : 13,
-                  peso: destacado ? FontWeight.w700 : FontWeight.w500,
-                  color: c.tinta,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -36,9 +36,10 @@ class _BotonApartarCuotaState extends ConsumerState<BotonApartarCuota> {
       refrescarPuntos(ref);
       if (!mounted) return;
       final racha = r.racha;
+      final bs = r.aporte.montoBsCts;
       mostrarMensaje(
         context,
-        '¡Apartaste ${Dinero.usd(r.aporte.montoUsdCts)}! +${r.puntosGanados} puntos'
+        '¡Apartaste ${Dinero.usd(r.aporte.montoUsdCts)}${bs == null ? '' : ' (${Dinero.bs(bs)})'}! +${r.puntosGanados} puntos'
         '${racha == null ? '' : ' - racha de ${racha.diasConsecutivos} días'}',
       );
     } catch (e) {

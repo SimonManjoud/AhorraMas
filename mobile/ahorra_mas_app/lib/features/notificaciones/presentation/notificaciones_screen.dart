@@ -15,7 +15,7 @@ class NotificacionesScreen extends ConsumerWidget {
 
   IconData _icono(String? tipo) => switch (tipo) {
         'cofre' || 'meta' => Icons.savings_outlined,
-        'racha' => Icons.local_fire_department_outlined,
+        'racha' => Icons.event_repeat_outlined,
         'seguridad' => Icons.security,
         'pago' => Icons.credit_card,
         'puntos' => Icons.stars_outlined,
@@ -33,7 +33,16 @@ class NotificacionesScreen extends ConsumerWidget {
           valor: ref.watch(notificacionesProvider),
           alReintentar: () => ref.invalidate(notificacionesProvider),
           datos: (lista) => lista.isEmpty
-              ? ListView(children: const [Padding(padding: EdgeInsets.all(32), child: Center(child: Text('No tienes notificaciones.')))])
+              ? ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: const [
+                    EstadoVacio(
+                      icono: Icons.notifications_none_rounded,
+                      titulo: 'Estás al día',
+                      texto: 'Aquí te avisaremos de tu Ruta del día, tus pagos y la seguridad de tu cuenta.',
+                    ),
+                  ],
+                )
               : ListView.separated(
                   itemCount: lista.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),

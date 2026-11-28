@@ -4,10 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/money/dinero.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/util/fechas.dart';
 import '../../../../core/widgets/libreta.dart';
 import '../../domain/consolidacion_models.dart';
 
-/// Una porción de la dona: una cuenta (o "Otras" cuando hay más de 8).
+/// Una porción de la dona: una cuenta (o "Otras" desde la 6.ª cuenta).
 class _Porcion {
   _Porcion({required this.cuentas, required this.institucion, required this.color, required this.usdCts, required this.bsCts});
 
@@ -30,14 +31,16 @@ String tipoCuentaLegible(String tipo) => switch (tipo) {
       _ => tipo.isEmpty ? 'Cuenta' : '${tipo[0].toUpperCase()}${tipo.substring(1)}',
     };
 
+/// Porcentaje para mostrar (geometría y lectura, no dinero: el monto viene de `Dinero`).
 String _porcentaje(double p) {
   final v = p < 10 ? (p * 10).round() / 10 : p.roundToDouble();
   final s = v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1).replaceAll('.', ',');
   return '$s %';
 }
 
-/// Lámina "¿Dónde está tu dinero?": dona interactiva de la posición global por cuenta (en USD a
-/// tasa BCV) y, debajo, la lista de cuentas por institución, que hace de leyenda con su muestra de color.
+/// Hoja de posición "¿Dónde está tu dinero?": encabezado de folio, la dona en "tintas de libreta"
+/// (resumen del folio) y un asiento numerado por cuenta, agrupado por institución, con el USD
+/// arriba y el Bs debajo (Dos Monedas por renglón). Cierra con el total en doble subrayado.
 class GraficoPosicion extends StatefulWidget {
   const GraficoPosicion({super.key, required this.consolidado});
 
@@ -111,80 +114,90 @@ class _GraficoPosicionState extends State<GraficoPosicion> {
     final total = porciones.fold<int>(0, (a, p) => a + p.usdCts);
     final sel = _sel != null && _sel! < porciones.length ? porciones[_sel!] : null;
     final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final actualizado = widget.consolidado.actualizadoEn;
+    var renglon = 0;
 
-    return Lamina(
-      relleno: const EdgeInsets.fromLTRB(18, 18, 18, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('¿Dónde está tu dinero?', style: t.titleMedium),
-          const SizedBox(height: 2),
-          Text('Toca una porción para ver de qué cuenta se trata.', style: t.bodySmall?.copyWith(color: c.tintaGris)),
-          if (total > 0) ...[
-            const SizedBox(height: 12),
-            Center(
-              child: SizedBox(
-                width: 236,
-                height: 236,
-                child: _Dona(
-                  porciones: porciones,
-                  total: total,
-                  seleccionada: _sel,
-                  reducir: reducir,
-                  alTocar: (i) => setState(() => _sel = (i == null || i == _sel) ? null : i),
-                  centro: _Centro(porcion: sel, total: total, cuentas: widget.consolidado.cuentas.length),
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        EncabezadoFolio(
+          '¿Dónde está tu dinero?',
+          detalle: actualizado == null ? null : 'al ${Fechas.libreta(actualizado)}',
+        ),
+        const SizedBox(height: 8),
+        Text('Toca una porción o un renglón para ver el detalle.', style: t.bodySmall?.copyWith(color: c.tintaGris)),
+        if (total > 0) ...[
+          const SizedBox(height: 14),
+          Center(
+            child: SizedBox(
+              width: 208,
+              height: 208,
+              child: _Dona(
+                porciones: porciones,
+                total: total,
+                seleccionada: _sel,
+                reducir: reducir,
+                alTocar: (i) => setState(() => _sel = (i == null || i == _sel) ? null : i),
+                centro: _Centro(porcion: sel, total: total, cuentas: widget.consolidado.cuentas.length),
               ),
-            ),
-            AnimatedSize(
-              duration: reducir ? Duration.zero : const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
-              child: sel == null
-                  ? const SizedBox(width: double.infinity, height: 8)
-                  : Padding(
-                      padding: const EdgeInsets.only(top: 8, bottom: 6),
-                      child: _Detalle(
-                        key: ValueKey(_sel),
-                        porcion: sel,
-                        total: total,
-                        alCerrar: () => setState(() => _sel = null),
-                      ),
-                    ),
-            ),
-          ],
-          const SizedBox(height: 4),
-          for (final inst in widget.consolidado.instituciones) ...[
-            _EncabezadoInstitucion(institucion: inst),
-            for (final cu in inst.cuentas)
-              _FilaCuenta(
-                cuenta: cu,
-                color: colores[cu.idCuenta]!,
-                porcentaje: total > 0 && cu.saldoUsdCts > 0 ? cu.saldoUsdCts * 100 / total : null,
-                destacada: sel != null && sel.cuentas.any((x) => x.idCuenta == cu.idCuenta),
-              ),
-          ],
-          const SizedBox(height: 6),
-          const Filete(),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              children: [
-                Expanded(child: Text('Total', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(Dinero.usd(widget.consolidado.totalUsdCts),
-                        style: AppTheme.cifra(tamano: 15, peso: FontWeight.w800, color: c.tinta)),
-                    Text(Dinero.bs(widget.consolidado.totalBsCts),
-                        style: AppTheme.cifra(tamano: 12, peso: FontWeight.w500, color: c.tintaGris)),
-                  ],
-                ),
-              ],
             ),
           ),
+          AnimatedSize(
+            duration: reducir ? Duration.zero : const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: sel == null
+                ? const SizedBox(width: double.infinity, height: 10)
+                : Padding(
+                    padding: const EdgeInsets.only(top: 12, bottom: 6),
+                    child: _Detalle(
+                      key: ValueKey(_sel),
+                      porcion: sel,
+                      total: total,
+                      alCerrar: () => setState(() => _sel = null),
+                    ),
+                  ),
+          ),
         ],
-      ),
+        const SizedBox(height: 6),
+        const EncabezadoAsientos(numero: true, monto: 'US\$ / Bs'),
+        for (final inst in widget.consolidado.instituciones) ...[
+          _EncabezadoInstitucion(institucion: inst),
+          for (final cu in inst.cuentas)
+            _FilaCuenta(
+              numero: (++renglon).toString().padLeft(2, '0'),
+              cuenta: cu,
+              color: colores[cu.idCuenta]!,
+              enGrafico: total > 0 && cu.saldoUsdCts > 0,
+              destacada: sel != null && sel.cuentas.any((x) => x.idCuenta == cu.idCuenta),
+            ),
+        ],
+        const SizedBox(height: 10),
+        const ReglaTotal(),
+        Asiento(
+          numero: '',
+          concepto: 'Total',
+          renglon: false,
+          estiloConcepto: t.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: c.tinta),
+          anchoMonto: 180,
+          monto: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(Dinero.usd(widget.consolidado.totalUsdCts),
+                    maxLines: 1, style: AppTheme.cifraCondensada(tamano: 26, peso: FontWeight.w700, color: c.tinta)),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(Dinero.bs(widget.consolidado.totalBsCts),
+                    maxLines: 1, style: AppTheme.cifra(tamano: 12.5, peso: FontWeight.w500, color: c.tintaGris)),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -193,6 +206,7 @@ class _GraficoPosicionState extends State<GraficoPosicion> {
 }
 
 /// La dona: barrido de entrada (900 ms), porción tocada que crece y las demás que se atenúan.
+/// Sin esquinas redondeadas y con 2 dp de separación (codificación secundaria a la del color).
 class _Dona extends StatelessWidget {
   const _Dona({
     required this.porciones,
@@ -230,14 +244,13 @@ class _Dona extends StatelessWidget {
                 color: seleccionada == null || seleccionada == i
                     ? porciones[i].color
                     : porciones[i].color.withValues(alpha: 0.28),
-                radius: seleccionada == i ? 46 : 36,
+                radius: seleccionada == i ? 34 : 26,
                 showTitle: false,
-                cornerRadius: 6,
-                borderSide: BorderSide(color: c.superficie, width: 0),
+                borderSide: BorderSide(color: c.hoja, width: 0),
               ),
             // Relleno transparente para el barrido de entrada; no se puede tocar.
             if (avance < 1)
-              PieChartSectionData(value: total * (1 - avance), color: Colors.transparent, radius: 36, showTitle: false),
+              PieChartSectionData(value: total * (1 - avance), color: Colors.transparent, radius: 26, showTitle: false),
           ];
           return Stack(
             alignment: Alignment.center,
@@ -246,7 +259,7 @@ class _Dona extends StatelessWidget {
                 PieChartData(
                   sections: secciones,
                   centerSpaceRadius: 66,
-                  sectionsSpace: 3,
+                  sectionsSpace: 2,
                   startDegreeOffset: -90,
                   pieTouchData: PieTouchData(
                     mouseCursorResolver: (e, r) =>
@@ -291,7 +304,8 @@ class _Centro extends StatelessWidget {
               Text('En USD', style: t.bodySmall?.copyWith(color: c.tintaGris)),
               FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(Dinero.usd(total), style: AppTheme.cifra(tamano: 20, peso: FontWeight.w800, color: c.tinta)),
+                child: Text(Dinero.usd(total),
+                    style: AppTheme.cifraCondensada(tamano: 26, peso: FontWeight.w700, color: c.tinta, alto: 1.15)),
               ),
               Text('$cuentas ${cuentas == 1 ? 'cuenta' : 'cuentas'}', style: t.bodySmall?.copyWith(color: c.tintaGris)),
             ],
@@ -301,7 +315,7 @@ class _Centro extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(_porcentaje(p.usdCts * 100 / total),
-                  style: AppTheme.cifra(tamano: 26, peso: FontWeight.w800, color: c.tinta)),
+                  style: AppTheme.cifraCondensada(tamano: 30, peso: FontWeight.w800, color: c.tinta, alto: 1.1)),
               Text(
                 p.esOtras ? 'Otras ${p.cuentas.length} cuentas' : p.cuentas.first.nombreVisible,
                 textAlign: TextAlign.center,
@@ -318,7 +332,8 @@ class _Centro extends StatelessWidget {
   }
 }
 
-/// Qué cuenta es la porción tocada: institución, banco o cripto, tipo de cuenta, moneda y montos.
+/// Ficha de la porción tocada (otro papel sobre la hoja): institución, banco o cripto, tipo de
+/// cuenta, moneda y montos, con una barra del color de la porción a la izquierda.
 class _Detalle extends StatelessWidget {
   const _Detalle({super.key, required this.porcion, required this.total, required this.alCerrar});
 
@@ -337,79 +352,90 @@ class _Detalle extends StatelessWidget {
     final padre = context.findAncestorStateOfType<_GraficoPosicionState>();
     return Container(
       key: const ValueKey('detalle-porcion'),
-      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: p.color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: p.color.withValues(alpha: 0.45)),
+        color: c.superficie,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: c.reglaSuave),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Container(width: 12, height: 12, decoration: BoxDecoration(color: p.color, shape: BoxShape.circle)),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  p.esOtras ? 'Otras ${p.cuentas.length} cuentas' : cuenta.nombreVisible,
-                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Cerrar detalle',
-                visualDensity: VisualDensity.compact,
-                onPressed: alCerrar,
-                icon: const Icon(Icons.close_rounded, size: 20),
-              ),
-            ],
-          ),
-          if (p.esOtras)
-            for (final cu in p.cuentas)
-              Padding(
-                padding: const EdgeInsets.only(left: 22, top: 2),
-                child: Text('${cu.nombreVisible} - ${padre?.nombreInstitucion(cu) ?? ''}',
-                    style: t.bodySmall?.copyWith(color: c.tintaGris)),
-              )
-          else ...[
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                _Etiqueta(icono: cripto ? Icons.currency_bitcoin_rounded : Icons.account_balance_rounded, texto: inst!.nombre),
-                _Etiqueta(icono: cripto ? Icons.lock_outline_rounded : Icons.verified_outlined, texto: cripto ? 'Cripto - solo lectura' : 'Banco'),
-                _Etiqueta(icono: Icons.wallet_rounded, texto: tipoCuentaLegible(cuenta.tipo)),
-                _Etiqueta(icono: Icons.payments_outlined, texto: '${cuenta.moneda} - ${cuenta.ultimos4}'),
-              ],
-            ),
-          ],
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 4, color: p.color),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(Dinero.usd(p.usdCts), style: AppTheme.cifra(tamano: 20, peso: FontWeight.w800, color: c.tinta)),
-                    Text('${Dinero.bs(p.bsCts)} - ${_porcentaje(p.usdCts * 100 / total)} del total',
-                        style: AppTheme.cifra(tamano: 12, peso: FontWeight.w500, color: c.tintaGris)),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            p.esOtras ? 'Otras ${p.cuentas.length} cuentas' : cuenta.nombreVisible,
+                            style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Cerrar detalle',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: alCerrar,
+                          icon: const Icon(Icons.close_rounded, size: 20),
+                        ),
+                      ],
+                    ),
+                    if (p.esOtras)
+                      for (final cu in p.cuentas)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text('${cu.nombreVisible} - ${padre?.nombreInstitucion(cu) ?? ''}',
+                              style: t.bodySmall?.copyWith(color: c.tintaGris)),
+                        )
+                    else
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          _Etiqueta(
+                              icono: cripto ? Icons.currency_bitcoin_rounded : Icons.account_balance_rounded,
+                              texto: inst!.nombre),
+                          _Etiqueta(
+                              icono: cripto ? Icons.lock_outline_rounded : Icons.verified_outlined,
+                              texto: cripto ? 'Cripto - solo lectura' : 'Banco'),
+                          _Etiqueta(icono: Icons.wallet_rounded, texto: tipoCuentaLegible(cuenta.tipo)),
+                          _Etiqueta(icono: Icons.payments_outlined, texto: '${cuenta.moneda} - ${cuenta.ultimos4}'),
+                        ],
+                      ),
+                    const SizedBox(height: 10),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(Dinero.usd(p.usdCts),
+                                  style: AppTheme.cifraCondensada(tamano: 24, peso: FontWeight.w700, color: c.tinta, alto: 1.15)),
+                              Text('${Dinero.bs(p.bsCts)} - ${_porcentaje(p.usdCts * 100 / total)} del total',
+                                  style: AppTheme.cifra(tamano: 12, peso: FontWeight.w500, color: c.tintaGris)),
+                            ],
+                          ),
+                        ),
+                        if (!p.esOtras)
+                          TextButton(
+                            onPressed: () => context.push('/inicio/cuenta/${cuenta.idCuenta}', extra: cuenta),
+                            child: const Text('Movimientos'),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
-              if (!p.esOtras)
-                TextButton(
-                  onPressed: () => context.push('/inicio/cuenta/${cuenta.idCuenta}', extra: cuenta),
-                  child: const Text('Movimientos'),
-                ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -425,8 +451,8 @@ class _Etiqueta extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AhorraColores.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 5, 10, 5),
-      decoration: BoxDecoration(color: c.superficie, borderRadius: BorderRadius.circular(20)),
+      padding: const EdgeInsets.fromLTRB(6, 4, 8, 4),
+      decoration: BoxDecoration(color: c.hoja, borderRadius: BorderRadius.circular(4)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -443,6 +469,7 @@ class _Etiqueta extends StatelessWidget {
   }
 }
 
+/// Institución como subtítulo de un grupo de asientos (aparece una sola vez).
 class _EncabezadoInstitucion extends StatelessWidget {
   const _EncabezadoInstitucion({required this.institucion});
 
@@ -454,22 +481,19 @@ class _EncabezadoInstitucion extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final cripto = institucion.tipo == 'plataforma_cripto';
     return Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 2),
+      padding: const EdgeInsets.only(top: 14, bottom: 0),
       child: Row(
         children: [
-          Icon(cripto ? Icons.currency_bitcoin_rounded : Icons.account_balance_rounded, size: 16, color: c.tintaGris),
+          Icon(cripto ? Icons.currency_bitcoin_rounded : Icons.account_balance_rounded, size: 15, color: c.tintaGris),
           const SizedBox(width: 6),
           Flexible(
             child: Text(institucion.nombre,
-                overflow: TextOverflow.ellipsis, style: t.labelLarge?.copyWith(color: c.tintaGris)),
+                overflow: TextOverflow.ellipsis,
+                style: t.labelLarge?.copyWith(color: c.tintaGris, fontWeight: FontWeight.w700, fontSize: 13)),
           ),
           if (cripto) ...[
             const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(color: c.hojaHonda, borderRadius: BorderRadius.circular(10)),
-              child: Text('Cripto', style: t.labelSmall?.copyWith(color: c.tintaGris)),
-            ),
+            Text('Solo lectura', style: t.labelSmall?.copyWith(color: c.tintaGris, fontWeight: FontWeight.w500)),
           ],
         ],
       ),
@@ -477,64 +501,42 @@ class _EncabezadoInstitucion extends StatelessWidget {
   }
 }
 
+/// Asiento de una cuenta: número de renglón, muestra de su tinta, nombre y tipo, y el saldo en
+/// USD con su Bs debajo. Tocarlo abre la cuenta.
 class _FilaCuenta extends StatelessWidget {
-  const _FilaCuenta({required this.cuenta, required this.color, required this.porcentaje, required this.destacada});
+  const _FilaCuenta({
+    required this.numero,
+    required this.cuenta,
+    required this.color,
+    required this.enGrafico,
+    required this.destacada,
+  });
 
+  final String numero;
   final Cuenta cuenta;
   final Color color;
-  final double? porcentaje;
+  final bool enGrafico;
   final bool destacada;
 
   @override
   Widget build(BuildContext context) {
     final c = AhorraColores.of(context);
-    final t = Theme.of(context).textTheme;
-    return Material(
-      color: destacada ? color.withValues(alpha: 0.10) : Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => context.push('/inicio/cuenta/${cuenta.idCuenta}', extra: cuenta),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
-          child: Row(
-            children: [
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: porcentaje == null ? null : color,
-                  shape: BoxShape.circle,
-                  border: porcentaje == null ? Border.all(color: c.regla, width: 1.5) : null,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(cuenta.nombreVisible, overflow: TextOverflow.ellipsis, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                    Text(
-                      '${tipoCuentaLegible(cuenta.tipo)} - ${cuenta.moneda} - ${cuenta.ultimos4}',
-                      overflow: TextOverflow.ellipsis,
-                      style: t.bodySmall?.copyWith(color: c.tintaGris),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(Dinero.usd(cuenta.saldoUsdCts), style: AppTheme.cifra(tamano: 14, peso: FontWeight.w700, color: c.tinta)),
-                  Text(porcentaje == null ? Dinero.bs(cuenta.saldoBsCts) : _porcentaje(porcentaje!),
-                      style: AppTheme.cifra(tamano: 11.5, peso: FontWeight.w500, color: c.tintaGris)),
-                ],
-              ),
-            ],
-          ),
+    return Asiento(
+      numero: numero,
+      marcador: Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          color: enGrafico ? color : null,
+          border: enGrafico ? null : Border.all(color: c.regla, width: 1.5),
         ),
       ),
+      concepto: cuenta.nombreVisible,
+      subconcepto: '${tipoCuentaLegible(cuenta.tipo)} - ${cuenta.moneda} - ${cuenta.ultimos4}',
+      principal: Dinero.usd(cuenta.saldoUsdCts),
+      secundaria: Dinero.bs(cuenta.saldoBsCts),
+      realce: destacada ? color.withValues(alpha: 0.10) : null,
+      onTap: () => context.push('/inicio/cuenta/${cuenta.idCuenta}', extra: cuenta),
     );
   }
 }

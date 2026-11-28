@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/theme/app_theme.dart';
@@ -54,9 +55,10 @@ class _Resumen extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final colores = AhorraColores.of(context);
     final s = resumen.siguienteNivel;
+    // Tokens del tema con contraste ≥ 4,5:1 sobre la lámina (antes Platinum era #8E9AAF, 2,8:1).
     final colorNivel = switch (resumen.nivel.toLowerCase()) {
-      'platinum' => const Color(0xFF8E9AAF),
-      'gold' => colores.cofre,
+      'platinum' => colores.nivelPlatinum,
+      'gold' => colores.nivelGold,
       _ => Theme.of(context).colorScheme.primary,
     };
     return Card(
@@ -121,7 +123,19 @@ class _Movimientos extends ConsumerWidget {
       valor: ref.watch(movimientosPuntosProvider),
       alReintentar: () => ref.invalidate(movimientosPuntosProvider),
       datos: (lista) => lista.isEmpty
-          ? const Center(child: Text('Aún no tienes movimientos.'))
+          ? ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                EstadoVacio(
+                  icono: Icons.stars_outlined,
+                  titulo: 'Aún no tienes movimientos',
+                  texto: 'Ganas puntos apartando en tus metas (con el multiplicador de tu racha) y '
+                      'pagando tus TDC a tiempo.',
+                  accion: 'Ir a mi Cofre',
+                  alAccionar: () => context.go('/cofre'),
+                ),
+              ],
+            )
           : ListView.builder(
               itemCount: lista.length,
               itemBuilder: (_, i) {
@@ -130,7 +144,7 @@ class _Movimientos extends ConsumerWidget {
                   leading: Icon(switch (m.concepto) {
                     'meta' => Icons.savings_outlined,
                     'pago_puntual' => Icons.event_available,
-                    'racha' => Icons.local_fire_department,
+                    'racha' => Icons.event_repeat_rounded,
                     'referido' => Icons.group_add_outlined,
                     'canje' => Icons.redeem,
                     _ => Icons.undo,
@@ -240,7 +254,18 @@ class _Canjes extends ConsumerWidget {
       valor: ref.watch(canjesProvider),
       alReintentar: () => ref.invalidate(canjesProvider),
       datos: (lista) => lista.isEmpty
-          ? const Center(child: Text('Aún no has canjeado recompensas.'))
+          ? ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                EstadoVacio(
+                  icono: Icons.redeem_outlined,
+                  titulo: 'Aún no has canjeado recompensas',
+                  texto: 'Cuando canjees, aquí verás el código para presentar en el comercio.',
+                  accion: 'Ver recompensas',
+                  alAccionar: () => DefaultTabController.of(context).animateTo(1),
+                ),
+              ],
+            )
           : ListView(
               children: [
                 for (final c in lista)

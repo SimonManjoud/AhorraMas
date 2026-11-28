@@ -4,17 +4,21 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/money/dinero.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/util/fechas.dart';
 import '../../../core/widgets/comunes.dart';
+import '../../../core/widgets/dinero_widgets.dart';
 import '../../../core/widgets/libreta.dart';
+import '../../consolidacion/domain/consolidacion_models.dart';
+import '../../consolidacion/presentation/consolidacion_providers.dart';
 import '../domain/cofre_models.dart';
 import 'cofre_providers.dart';
 import 'widgets/boton_apartar.dart';
 import 'widgets/cofre_widgets.dart';
 import '../../../core/widgets/texto_enfasis.dart';
 
-/// Pestaña "Cofre Protector" en la Libreta: la meta con la cuota de hoy primero (con su
-/// sello y su botón de un toque), luego la racha con sus días colchón, el Espejo de Impacto
-/// y el resto de las metas.
+/// Pestaña "Cofre Protector": la hoja del cofre. Primero la meta del día con su sello estampado
+/// y la cuota de hoy como cifra protagonista; luego la racha en marcas estampadas, el Espejo de
+/// Impacto, los asientos del cofre (lo último apartado) y el resto de las metas.
 class CofreScreen extends ConsumerWidget {
   const CofreScreen({super.key});
 
@@ -24,6 +28,8 @@ class CofreScreen extends ConsumerWidget {
     final racha = ref.watch(rachaProvider);
     final espejo = ref.watch(espejoProvider(null));
     final rutas = ref.watch(rutasDelDiaProvider).value ?? const <RutaDelDia>[];
+    // Una sola fuente de tasa para toda la vista (encabezado «Mis metas» y cada meta, R0-2).
+    final tasa = ref.watch(tasaHoyProvider).value;
     final c = AhorraColores.of(context);
     return Scaffold(
       appBar: AppBar(
@@ -45,10 +51,11 @@ class CofreScreen extends ConsumerWidget {
             ref.invalidate(rachaProvider);
             ref.invalidate(espejoProvider);
             ref.invalidate(rutasDelDiaProvider);
+            ref.invalidate(tasaHoyProvider);
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
             children: [
               VistaAsync<List<Meta>>(
                 valor: metas,
@@ -68,6 +75,7 @@ class CofreScreen extends ConsumerWidget {
                       ? destacada.idMeta
                       : resto.where((m) => m.selloActivo != null).firstOrNull?.idMeta;
                   final apartado = lista.fold<int>(0, (a, m) => a + m.acumuladoUsdCts);
+                  final apartadoBs = Equivalencia.bsDeUsd(apartado, tasa?.valorBsX10000, fechaTasa: tasa?.fecha, rotular: true);
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -75,20 +83,21 @@ class CofreScreen extends ConsumerWidget {
                         meta: destacada,
                         ruta: pendiente?.idMeta == destacada.idMeta ? pendiente : null,
                         conSello: idSello == destacada.idMeta,
+                        tasa: tasa,
                       ),
                       racha.when(
                         data: (r) => _BloqueRacha(racha: r),
                         loading: () => const SizedBox(height: 80),
                         error: (_, _) => const SizedBox.shrink(),
                       ),
+                      // El Espejo va antes de los asientos: es un engranaje del Cofre y debe verse
+                      // en la primera pantalla (recorrido_test lo toca sin desplazarse).
                       if (espejo.value case final e?) _BloqueEspejo(espejo: e),
-                      const SizedBox(height: 22),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4, bottom: 8),
-                        child: Text(
-                          'Mis metas - ${Dinero.usd(apartado)} apartados',
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(color: c.tintaGris),
-                        ),
+                      _AsientosCofre(meta: destacada, tasa: tasa),
+                      EncabezadoFolio(
+                        'Mis metas - ${Dinero.usd(apartado)} apartados${apartadoBs == null ? '' : ' ($apartadoBs)'}',
+                        arriba: 28,
+                        estilo: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: c.tinta),
                       ),
                       if (resto.isEmpty)
                         Padding(
@@ -98,17 +107,17 @@ class CofreScreen extends ConsumerWidget {
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.tintaGris),
                           ),
                         ),
-                      for (final m in resto) ...[
-                        Lamina(
-                          relleno: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                      for (final m in resto)
+                        DecoratedBox(
+                          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.regla))),
                           child: MetaCard(
                             meta: m,
                             conSello: m.idMeta == idSello,
+                            tasaBsX10000: tasa?.valorBsX10000,
+                            fechaTasa: tasa?.fecha,
                             onTap: () => context.push('/cofre/meta/${m.idMeta}'),
                           ),
                         ),
-                        const SizedBox(height: 12),
-                      ],
                     ],
                   );
                 },
@@ -121,58 +130,68 @@ class CofreScreen extends ConsumerWidget {
   }
 }
 
-/// La meta del día: bloque del libro con su sello y tira, y debajo la cuota de hoy a escala
-/// de titular con su botón de un toque.
+/// La meta del día: su bloque con el sello estampado y la tira, y debajo la cuota de hoy como
+/// la cifra protagonista de la pantalla, con su botón de un toque.
 class _Destacada extends StatelessWidget {
-  const _Destacada({required this.meta, required this.ruta, required this.conSello});
+  const _Destacada({required this.meta, required this.ruta, required this.conSello, required this.tasa});
 
   final Meta meta;
   final RutaDelDia? ruta;
   final bool conSello;
+  final Tasa? tasa;
 
   @override
   Widget build(BuildContext context) {
     final c = AhorraColores.of(context);
     final t = Theme.of(context).textTheme;
     final r = ruta;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Lamina(
-        relleno: const EdgeInsets.fromLTRB(16, 2, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            MetaCard(
-              meta: meta,
-              conSello: conSello,
-              mostrarCuota: ruta == null,
-              onTap: () => context.push('/cofre/meta/${meta.idMeta}'),
-            ),
-            if (r != null) ...[
-              const Filete(suave: true),
-              const SizedBox(height: 12),
-              Text(
-                '${r.estatus == 'colchon' ? 'Hoy (día colchón)' : 'Hoy toca apartar'} ${Dinero.usd(r.faltanteHoyUsdCts)}',
-                style: t.headlineSmall,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${Dinero.bs(Dinero.usdABs(r.faltanteHoyUsdCts, r.tasaValorBsX10000))} a tasa BCV '
-                '${Dinero.tasa(r.tasaValorBsX10000)} - ${r.periodosRestantes} '
-                '${r.periodosRestantes == 1 ? 'periodo restante' : 'periodos restantes'}',
-                style: t.bodySmall?.copyWith(color: c.tintaGris),
-              ),
-              const SizedBox(height: 12),
-              BotonApartarCuota(ruta: r),
-            ],
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MetaCard(
+          meta: meta,
+          conSello: conSello,
+          mostrarCuota: ruta == null,
+          destacada: true,
+          tasaBsX10000: tasa?.valorBsX10000,
+          fechaTasa: tasa?.fecha,
+          onTap: () => context.push('/cofre/meta/${meta.idMeta}'),
         ),
-      ),
+        if (r != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            r.estatus == 'colchon' ? 'Hoy (día colchón)' : 'Hoy toca apartar',
+            style: t.titleSmall?.copyWith(color: c.tintaGris, fontWeight: FontWeight.w600),
+          ),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              Dinero.usd(r.faltanteHoyUsdCts),
+              style: AppTheme.cifraCondensada(tamano: 52, peso: FontWeight.w800, color: c.tinta, alto: 1.05, espaciado: -0.8),
+            ),
+          ),
+          const SizedBox(height: 2),
+          // La tasa es la fijada para la cuota (no la de la vista) y la fecha es la del periodo, no la
+          // de la tasa: no va entre paréntesis tras el valor (R-07, E-4). El periodo va en su propia
+          // línea para que el valor de la tasa no se parta («Bs/ USD»).
+          Text(
+            '${Dinero.bs(Dinero.usdABs(r.faltanteHoyUsdCts, r.tasaValorBsX10000))} a tasa BCV fijada para la cuota '
+            '(${Dinero.tasa(r.tasaValorBsX10000)})\n'
+            '${r.fecha == null ? '' : 'Cuota del ${Fechas.libreta(r.fecha)} - '}'
+            '${r.periodosRestantes} ${r.periodosRestantes == 1 ? 'periodo restante' : 'periodos restantes'}',
+            style: t.bodySmall?.copyWith(color: c.tintaGris),
+          ),
+          const SizedBox(height: 14),
+          BotonApartarCuota(ruta: r),
+        ],
+      ],
     );
   }
 }
 
-/// Racha en marcas de día: lleno = aporte, punteado = día colchón (cubierto, no fallo).
+/// Racha: encabezado de folio que abre la Racha y las marcas estampadas de los últimos días
+/// (lleno = aporte, punteado = día colchón, cubierto y nunca rojo).
 class _BloqueRacha extends StatelessWidget {
   const _BloqueRacha({required this.racha});
 
@@ -182,23 +201,114 @@ class _BloqueRacha extends StatelessWidget {
   Widget build(BuildContext context) {
     final dias = [...racha.ultimosDias]..sort((a, b) => a.fecha.compareTo(b.fecha));
     final recientes = dias.length > 16 ? dias.sublist(dias.length - 16) : dias;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Lamina(
-        relleno: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            RachaResumen(racha: racha, onTap: () => context.push('/cofre/racha')),
-            if (recientes.isNotEmpty) ...[const SizedBox(height: 4), FranjaDias(dias: recientes)],
-          ],
-        ),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        RachaResumen(racha: racha, onTap: () => context.push('/cofre/racha')),
+        if (recientes.isNotEmpty) ...[const SizedBox(height: 12), FranjaDias(dias: recientes)],
+      ],
     );
   }
 }
 
-/// Espejo de Impacto en una línea del libro; el detalle vive en su pantalla.
+/// Asientos del cofre: los 5 aportes y retiros más recientes de la meta del día, con su fecha y
+/// su Bs del ledger (`montoBsCts`, a la tasa del día del aporte). Solo lee `aportesProvider`
+/// (`GET /metas/{id}/aportes`, UI-12). Si el ledger no trae el Bs, se usa la tasa de la vista con «≈».
+class _AsientosCofre extends ConsumerWidget {
+  const _AsientosCofre({required this.meta, required this.tasa});
+
+  final Meta meta;
+  final Tasa? tasa;
+
+  static const _maximo = 5;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = AhorraColores.of(context);
+    final t = Theme.of(context).textTheme;
+    final aportes = ref.watch(aportesProvider(meta.idMeta));
+    final Widget cuerpo = aportes.when(
+      skipLoadingOnRefresh: true,
+      skipLoadingOnReload: true,
+      loading: () => const LaminaEsqueleto(),
+      error: (_, _) => Row(
+        children: [
+          Expanded(child: Text('No pudimos cargar los asientos', style: t.bodySmall?.copyWith(color: c.tintaGris))),
+          TextButton(onPressed: () => ref.invalidate(aportesProvider(meta.idMeta)), child: const Text('Reintentar')),
+        ],
+      ),
+      data: (lista) {
+        if (lista.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text('Aún no hay asientos: aparta la cuota de hoy y aquí verás el primero.',
+                style: t.bodySmall?.copyWith(color: c.tintaGris)),
+          );
+        }
+        final recientes = lista.take(_maximo).toList();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const EncabezadoAsientos(fecha: true, monto: 'US\$ / Bs al aportar'),
+            for (final a in recientes) _AsientoAporte(aporte: a, tasa: tasa),
+            if (lista.length > _maximo)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => context.push('/cofre/meta/${meta.idMeta}'),
+                  child: Text('Ver los ${lista.length} asientos'),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const EncabezadoFolio('Asientos del cofre'),
+        const SizedBox(height: 4),
+        cuerpo,
+      ],
+    );
+  }
+}
+
+class _AsientoAporte extends StatelessWidget {
+  const _AsientoAporte({required this.aporte, required this.tasa});
+
+  final Aporte aporte;
+  final Tasa? tasa;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AhorraColores.of(context);
+    final a = aporte;
+    final concepto = switch (a.origen) {
+      _ when a.esRetiro => 'Retiro',
+      'cuota_del_dia' => 'Cuota del día',
+      'regla' => 'Regla automática',
+      _ => 'Aporte manual',
+    };
+    final signo = a.esRetiro ? '−' : '';
+    final bsLedger = a.montoBsCts;
+    final String? bs = bsLedger != null
+        ? '$signo${Dinero.bs(bsLedger)}'
+        : (tasa == null ? null : '$signo≈ ${Dinero.bs(Dinero.usdABs(a.montoUsdCts, tasa!.valorBsX10000))}');
+    return Asiento(
+      key: ValueKey('asiento-aporte-${a.idAporte}'),
+      fecha: Fechas.libreta(a.fechaHora),
+      concepto: concepto,
+      principal: '$signo${Dinero.usd(a.montoUsdCts)}',
+      secundaria: bs,
+      // Un retiro va en Tinta Gris con su signo: no es un error, nunca rojo.
+      colorPrincipal: a.esRetiro ? c.tintaGris : c.tinta,
+    );
+  }
+}
+
+/// Espejo de Impacto en la hoja: la pérdida evitada en vino, la frase del contrato y el aviso.
+/// Todo el bloque abre el detalle, como en la base (E-2); el encabezado conserva su chevron.
 class _BloqueEspejo extends StatelessWidget {
   const _BloqueEspejo({required this.espejo});
 
@@ -207,19 +317,36 @@ class _BloqueEspejo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AhorraColores.of(context);
+    final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
+    void abrir() => context.push('/cofre/espejo');
+    // El «≈ $» se calcula a la tasa de cierre del cálculo (`tasaFin`), no a la de la vista: se
+    // rotula con su propia fecha (E-6). Sin fecha, se dice de dónde viene, nunca «vigente».
+    final fechaFin = espejo.tasaFin?.fecha;
+    final rotuloUsd = fechaFin != null ? 'a tasa BCV ${Fechas.libreta(fechaFin)}' : 'a tasa BCV de cierre del mes';
     return Lamina(
-      onTap: () => context.push('/cofre/espejo'),
+      estilo: EstiloLamina.folio,
+      relleno: EdgeInsets.zero,
+      onTap: abrir,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          EncabezadoFolio('Espejo de Impacto', onTap: abrir),
+          const SizedBox(height: 10),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: 10,
             children: [
-              Expanded(child: Text('Espejo de Impacto', style: t.titleMedium)),
-              Icon(Icons.chevron_right, color: c.tintaGris),
+              Text(Dinero.bs(espejo.perdidaEvitadaBsCts),
+                  style: AppTheme.cifraCondensada(tamano: 30, peso: FontWeight.w800, color: cs.primary, alto: 1.05)),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 3),
+                child: Text('≈ ${Dinero.usd(espejo.perdidaEvitadaUsdCts)} $rotuloUsd',
+                    style: AppTheme.cifra(tamano: 13, peso: FontWeight.w600, color: c.tintaGris)),
+              ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(espejo.frase, style: t.bodyMedium),
           const SizedBox(height: 4),
           Text(
@@ -241,29 +368,22 @@ class _SinMetas extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = AhorraColores.of(context);
-    return Lamina(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('¿Para qué quieres ahorrar?', style: t.headlineSmall),
-                const SizedBox(height: 6),
-                Text(
-                  'Elige una meta con fecha y monto en dólares. Nosotros la convertimos en una pequeña '
-                  'cuota diaria a tasa BCV.',
-                  style: t.bodyMedium?.copyWith(color: c.tintaGris),
-                ),
-                const SizedBox(height: 14),
-                FilledButton(onPressed: alCrear, child: const Text('Crear mi primera meta')),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const EncabezadoFolio('¿Para qué quieres ahorrar?'),
+        const SizedBox(height: 10),
+        Text(
+          'Elige una meta con fecha y monto en dólares. Nosotros la convertimos en una pequeña '
+          'cuota diaria a tasa BCV.',
+          style: t.bodyMedium?.copyWith(color: c.tintaGris),
+        ),
+        const SizedBox(height: 14),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton(onPressed: alCrear, child: const Text('Crear mi primera meta')),
+        ),
+      ],
     );
   }
 }

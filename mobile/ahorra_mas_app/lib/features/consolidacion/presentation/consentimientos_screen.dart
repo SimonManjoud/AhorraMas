@@ -9,6 +9,17 @@ import '../domain/consolidacion_models.dart';
 import 'consolidacion_providers.dart';
 import 'vincular_bancos.dart';
 
+/// Estado del consentimiento en palabras ("activo" → "Activo").
+String _estadoLegible(String estatus) => switch (estatus) {
+      'activo' => 'Activo',
+      'pendiente' => 'Pendiente',
+      'revocado' => 'Revocado',
+      'vencido' => 'Vencido',
+      'rechazado' => 'Rechazado',
+      '' => '—',
+      _ => '${estatus[0].toUpperCase()}${estatus.substring(1)}',
+    };
+
 /// Gestión de consentimientos Open Banking: ver estado y revocar.
 class ConsentimientosScreen extends ConsumerWidget {
   const ConsentimientosScreen({super.key});
@@ -55,24 +66,40 @@ class ConsentimientosScreen extends ConsumerWidget {
             children: [
               const AvisoSinClaves(),
               const SizedBox(height: 12),
-              if (items.isEmpty) const Center(child: Text('No tienes vínculos todavía.')),
+              if (items.isEmpty)
+                EstadoVacio(
+                  icono: Icons.link,
+                  titulo: 'Aún no vinculas bancos',
+                  texto: 'Autoriza a tu banco desde su propia banca en línea: Ahorra+ nunca ve tus claves '
+                      'y puedes revocar el permiso cuando quieras.',
+                  accion: 'Vincular un banco',
+                  alAccionar: () => iniciarVinculacion(context, ref),
+                ),
               for (final c in items) ...[
                 Card(
                   child: ListTile(
                     title: Text(c.institucion, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text([
-                      'Lectura de saldos${c.permiteDebitoTdc ? ' - débito para TDC' : ''}',
-                      if (c.fechaVencimiento != null) 'Vence ${Fechas.corta(c.fechaVencimiento)}',
-                    ].join('\n')),
-                    isThreeLine: c.fechaVencimiento != null,
-                    leading: EtiquetaEstado(
-                      texto: c.estatus,
-                      color: switch (c.estatus) {
-                        'activo' => colores.exito,
-                        'pendiente' => colores.enProceso,
-                        _ => cs.outline,
-                      },
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 6),
+                        // Estado legible bajo el título (antes iba crudo, "activo", como leading).
+                        EtiquetaEstado(
+                          texto: _estadoLegible(c.estatus),
+                          color: switch (c.estatus) {
+                            'activo' => colores.exito,
+                            'pendiente' => colores.enProceso,
+                            _ => cs.outline,
+                          },
+                        ),
+                        const SizedBox(height: 6),
+                        Text([
+                          'Lectura de saldos${c.permiteDebitoTdc ? ' - débito para TDC' : ''}',
+                          if (c.fechaVencimiento != null) 'Vence ${Fechas.corta(c.fechaVencimiento)}',
+                        ].join('\n')),
+                      ],
                     ),
+                    isThreeLine: true,
                     trailing: c.estatus == 'activo' || c.estatus == 'pendiente'
                         ? IconButton(
                             tooltip: 'Revocar',

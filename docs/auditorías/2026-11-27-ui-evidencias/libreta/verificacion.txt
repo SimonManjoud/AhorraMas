@@ -1,0 +1,8 @@
+Flutter 3.47.9 • channel stable • https://github.com/flutter/flutter.git
+$ flutter analyze
+Analyzing ahorra_mas_app...                                     
+No issues found! (ran in 2.2s)
+$ flutter test
+00:06 +152 ~1: All tests passed!
+$ flutter test test/widget/libreta_ui_test.dart
+00:02 +26: All tests passed!

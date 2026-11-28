@@ -1,18 +1,17 @@
-// CONTRATO DE DIRECCIÓN · "La Libreta Viva", versión moderna (DESIGN.md)
-// THESIS: el dinero de la persona como su libreta de ahorros, hoy en una app cálida
-//   y táctil: tapa vino, hojas claras con esquinas suaves, cifras grandes y legibles.
-//   Rechaza el degradado neón de la fintech genérica y el verde dinero.
-// OWN-WORLD: vino tinto (#5C1726) para la tapa (tarjeta principal, botón primario,
-//   navegación); fondo verde pálido liso (#EEF2EE), sin tramas; láminas claras con
-//   radio 24; botones píldora; violeta (#5A3E9E) solo para el Sello de compromiso.
-//   Archivo para todo; Archivo Condensada solo en cifras de titular; cifras tabulares.
-// STORY: la persona ve su posición global en USD y Bs a tasa BCV, toca una porción del
-//   gráfico para saber qué cuenta es y aparta la cuota de hoy en un toque.
-// FIRST VIEWPORT: tapa vino con el total en USD, Bs y la tasa BCV del día en una
-//   píldora; debajo, la dona de distribución por cuenta con su leyenda-lista.
-// FINISH: unreviewed and undocumented is unfinished; this build ends with the
-//   finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+// CONTRATO DE DIRECCIÓN · "Libreta de ahorro", versión 3 (DESIGN.md; ciclo 2026-11-27-ui-libreta)
+// THESIS: Ahorra+ es la libreta de ahorro venezolana: una tapa vino cosida que se abre a
+//   hojas pautadas donde cada monto se asienta en su renglón numerado, en Bs y en US$, y
+//   donde cada logro y cada pago quedan estampados con un sello de tinta.
+// OWN-WORLD: tapa vino plana (#5C1726) con costura; la hoja (#EEF2EE) es el papel y el
+//   contenido vive encima, en encabezados de folio y asientos con renglones horizontales;
+//   la lámina (#FBFCFA) solo es "otro papel" (etiqueta del titular, talón, ficha); violeta
+//   (#5A3E9E) solo para el Sello de compromiso. Botones en píldora (decisión UI-10).
+//   Archivo para el texto; Archivo Condensada para la cifra protagonista y las estampas.
+// RECHAZA: tarjetas iguales sobre gris (v2), guilloché, reglas verticales y monoespaciada
+//   (v1), degradados de saldo, verde dinero, neón y arcoíris en los gráficos.
+// FINISH: sin revisar y sin documentar no está terminado: capturas en claro y oscuro y DESIGN.md.
 
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -43,6 +42,8 @@ class AhorraColores extends ThemeExtension<AhorraColores> {
     required this.enProceso,
     required this.peligro,
     required this.colchon,
+    required this.nivelGold,
+    required this.nivelPlatinum,
   });
 
   /// Tapa de vinilo: cabecera, botón primario, indicador de navegación. Solo regiones completas.
@@ -77,6 +78,11 @@ class AhorraColores extends ThemeExtension<AhorraColores> {
   final Color peligro;
   final Color colchon;
 
+  /// Niveles de Puntos Ahorra (texto e icono). Contraste ≥ 4,5:1 sobre la lámina en claro y
+  /// oscuro (medido en `test/widget/estados_ui_test.dart`). Base usa el `primary` del esquema.
+  final Color nivelGold;
+  final Color nivelPlatinum;
+
   static AhorraColores of(BuildContext context) =>
       Theme.of(context).extension<AhorraColores>() ?? AppTheme._coloresClaro;
 
@@ -102,6 +108,8 @@ class AhorraColores extends ThemeExtension<AhorraColores> {
         enProceso: enProceso,
         peligro: peligro,
         colchon: colchon,
+        nivelGold: nivelGold,
+        nivelPlatinum: nivelPlatinum,
       );
 
   @override
@@ -129,6 +137,8 @@ class AhorraColores extends ThemeExtension<AhorraColores> {
       enProceso: l(enProceso, other.enProceso),
       peligro: l(peligro, other.peligro),
       colchon: l(colchon, other.colchon),
+      nivelGold: l(nivelGold, other.nivelGold),
+      nivelPlatinum: l(nivelPlatinum, other.nivelPlatinum),
     );
   }
 }
@@ -160,6 +170,8 @@ class AppTheme {
     enProceso: Color(0xFF47524A),
     peligro: Color(0xFFA3271F),
     colchon: Color(0xFF47524A),
+    nivelGold: Color(0xFF8A6100), // 5,38:1 sobre #FBFCFA
+    nivelPlatinum: Color(0xFF56627A), // 5,96:1 sobre #FBFCFA
   );
 
   /// "Libreta de noche": esquema propio, no una inversión.
@@ -184,24 +196,28 @@ class AppTheme {
     enProceso: Color(0xFFA9B8AD),
     peligro: Color(0xFFFFB4A8),
     colchon: Color(0xFFA9B8AD),
+    nivelGold: Color(0xFFE3B85C), // 8,82:1 sobre #1A211C
+    nivelPlatinum: Color(0xFFB7C2D6), // 9,15:1 sobre #1A211C
   );
 
-  /// Colores categóricos de gráficos (orden fijo, nunca cíclico; validados para daltonismo
-  /// con el validador de dataviz contra la lámina clara #FBFCFA y la oscura #1A211C).
-  static const _serieClaro = [
-    Color(0xFF2A78D6), Color(0xFFEB6834), Color(0xFF1BAF7A), Color(0xFFEDA100),
-    Color(0xFFE87BA4), Color(0xFF008300), Color(0xFF6250D6), Color(0xFFE34948),
+  /// "Tintas de libreta" (UI-09): 6 colores categóricos en orden fijo: azul bolígrafo, vino
+  /// tinta, verde libreta (petróleo), ocre fechador, azul sello y rosa vino. Sin violeta
+  /// (reservado al Sello), sin rojo (reservado al error) y sin verde dinero. Validados con el
+  /// validador de dataviz (DESIGN.md › Paleta de gráficos).
+  static const serieClaro = [
+    Color(0xFF2F5BB7), Color(0xFF8A2A40), Color(0xFF00856F),
+    Color(0xFFA8740C), Color(0xFF3B9CC4), Color(0xFFC2577E),
   ];
-  static const _serieOscuro = [
-    Color(0xFF3987E5), Color(0xFFD95926), Color(0xFF199E70), Color(0xFFC98500),
-    Color(0xFFD55181), Color(0xFF008300), Color(0xFF9085E9), Color(0xFFE66767),
+  static const serieOscuro = [
+    Color(0xFF5A82D6), Color(0xFFBC4663), Color(0xFF25A386),
+    Color(0xFFB88520), Color(0xFF3E9FC8), Color(0xFFD07397),
   ];
 
-  /// Color de la serie [i] (0–7). Más allá de 8 series se agrupa en "Otras" con [serieOtras].
+  /// Color de la serie [i] (0–5). Desde la 6.ª cuenta se agrupa en "Otras" con [serieOtras].
   static Color serie(BuildContext context, int i) =>
-      (Theme.of(context).brightness == Brightness.dark ? _serieOscuro : _serieClaro)[i % 8];
+      (Theme.of(context).brightness == Brightness.dark ? serieOscuro : serieClaro)[i % maxSeries];
 
-  static const maxSeries = 8;
+  static const maxSeries = 6;
 
   static Color serieOtras(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? const Color(0xFF6B756E) : const Color(0xFF9AA59D);
@@ -289,6 +305,24 @@ class AppTheme {
         fontFeatures: const [FontFeature.tabularFigures()],
       );
 
+  /// Cifra protagonista en Archivo Condensada (tapa, cuota del día, Espejo, totales) y estampas.
+  static TextStyle cifraCondensada({
+    double tamano = 26,
+    FontWeight peso = FontWeight.w700,
+    Color? color,
+    double alto = 1.0,
+    double espaciado = 0,
+  }) =>
+      TextStyle(
+        fontFamily: familiaCondensada,
+        fontSize: tamano,
+        fontWeight: peso,
+        height: alto,
+        letterSpacing: espaciado,
+        color: color,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
   /// Etiqueta secundaria (tipo de cuenta, encabezado de bloque): pequeña y en tono gris.
   static TextStyle rubrica({Color? color, double tamano = 12}) => TextStyle(
         fontFamily: familia,
@@ -303,7 +337,7 @@ class AppTheme {
     final tipos = _tipos();
     const pildora = StadiumBorder();
     const tituloBoton = TextStyle(fontFamily: familia, fontWeight: FontWeight.w700, fontSize: 15, height: 1.2);
-    final campo = OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: c.reglaSuave));
+    final campo = OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: c.regla));
     return ThemeData(
       useMaterial3: true,
       brightness: brillo,
@@ -333,11 +367,15 @@ class AppTheme {
         iconTheme: IconThemeData(color: c.tinta),
         actionsIconTheme: IconThemeData(color: c.tinta),
       ),
+      // Lámina por defecto (UI-11): 14 px con borde de 1 px en Regla Suave, sin sombra.
       cardTheme: CardThemeData(
         elevation: 0,
         color: c.superficie,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: c.reglaSuave),
+        ),
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
       ),
@@ -345,7 +383,7 @@ class AppTheme {
       listTileTheme: ListTileThemeData(
         iconColor: c.tintaGris,
         textColor: c.tinta,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -411,7 +449,7 @@ class AppTheme {
         focusElevation: 0,
         hoverElevation: 0,
         highlightElevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: const StadiumBorder(),
         extendedTextStyle: tituloBoton,
       ),
       chipTheme: ChipThemeData(
@@ -420,6 +458,19 @@ class AppTheme {
         side: BorderSide.none,
         shape: pildora,
         labelStyle: TextStyle(fontFamily: familia, color: c.tinta, fontWeight: FontWeight.w600, fontSize: 13),
+      ),
+      // «Pasar página» solo en web/escritorio. En Android, iOS y macOS se conservan los builders
+      // del SDK: son los que llevan el atrás predictivo (Android 14+) y el gesto de volver desde el
+      // borde (Cupertino). Reemplazarlos quitaría comportamiento de navegación (UI-13, E-1).
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: PasarPagina(),
+          TargetPlatform.linux: PasarPagina(),
+          TargetPlatform.fuchsia: PasarPagina(),
+        },
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: c.tapa,
@@ -431,17 +482,17 @@ class AppTheme {
         contentTextStyle: TextStyle(fontFamily: familia, color: c.hoja, fontSize: 14),
         actionTextColor: c.hoja,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: c.superficie,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: c.superficie,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
       ),
       expansionTileTheme: ExpansionTileThemeData(
         shape: const RoundedRectangleBorder(side: BorderSide.none),
@@ -466,6 +517,49 @@ class AppTheme {
             fontSize: 12,
             fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
             color: s.contains(WidgetState.selected) ? c.tinta : c.tintaGris,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Pasar página" (DESIGN.md › Movimiento): la página nueva entra desde la derecha con un filo
+/// de 1 px en Regla en su borde izquierdo, como una hoja que se pasa, y la anterior se corre un
+/// poco. Con movimiento reducido no hay desplazamiento ni fundido. Solo se usa en web/escritorio
+/// (Windows, Linux, Fuchsia): no monta gestos, así que no sustituye a los builders de Android,
+/// iOS ni macOS.
+class PasarPagina extends PageTransitionsBuilder {
+  const PasarPagina();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
+    final regla = AhorraColores.of(context).regla;
+    final entra = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    final sale = CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOutCubic);
+    return SlideTransition(
+      position: Tween(begin: Offset.zero, end: const Offset(-0.04, 0)).animate(sale),
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0.12, 0), end: Offset.zero).animate(entra),
+        child: FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: const Interval(0, 0.6, curve: Curves.easeOut)),
+          child: AnimatedBuilder(
+            animation: animation,
+            builder: (context, hijo) => DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                border: animation.isCompleted ? null : Border(left: BorderSide(color: regla)),
+              ),
+              child: hijo,
+            ),
+            child: child,
           ),
         ),
       ),

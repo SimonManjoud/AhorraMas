@@ -32,6 +32,7 @@ class _CrearMetaScreenState extends ConsumerState<CrearMetaScreen> {
   DateTime? _fecha;
   int? _montoCts;
   bool _ocupado = false;
+  bool _faltaFecha = false;
 
   static const _sugerencias = {
     CategoriaMeta.viaje: 'Viaje en marzo',
@@ -68,15 +69,18 @@ class _CrearMetaScreenState extends ConsumerState<CrearMetaScreen> {
       lastDate: hoy.add(const Duration(days: 365 * 10)),
       helpText: '¿Para cuándo?',
     );
-    if (f != null) setState(() => _fecha = f);
+    if (f != null) {
+      setState(() {
+        _fecha = f;
+        _faltaFecha = false;
+      });
+    }
   }
 
   Future<void> _crear() async {
-    if (!_form.currentState!.validate()) return;
-    if (_fecha == null) {
-      mostrarMensaje(context, 'Elige la fecha de tu meta.');
-      return;
-    }
+    final valido = _form.currentState!.validate();
+    if (_fecha == null) setState(() => _faltaFecha = true);
+    if (!valido || _fecha == null) return;
     setState(() => _ocupado = true);
     try {
       final meta = await ref.read(cofreRepositoryProvider).crearMeta(SolicitudMeta(
@@ -145,7 +149,7 @@ class _CrearMetaScreenState extends ConsumerState<CrearMetaScreen> {
               etiqueta: '¿Cuánto necesitas? (USD)',
               ayuda: tasa == null || _montoCts == null
                   ? 'Monto en dólares'
-                  : '≈ ${Dinero.bs(Dinero.usdABs(_montoCts!, tasa.valorBsX10000))} a tasa BCV de hoy',
+                  : '≈ ${Dinero.bs(Dinero.usdABs(_montoCts!, tasa.valorBsX10000))} ${Equivalencia.rotulo(tasa.fecha)}',
               alCambiar: (v) => setState(() => _montoCts = v),
             ),
             const SizedBox(height: 16),
@@ -157,6 +161,17 @@ class _CrearMetaScreenState extends ConsumerState<CrearMetaScreen> {
               trailing: const Icon(Icons.chevron_right),
               onTap: _elegirFecha,
             ),
+            if (_faltaFecha)
+              Semantics(
+                liveRegion: true,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 40, bottom: 4),
+                  child: Text(
+                    'Elige la fecha de tu meta: con ella calculamos tu cuota.',
+                    style: t.bodySmall?.copyWith(color: colores.peligro),
+                  ),
+                ),
+              ),
             const SizedBox(height: 8),
             Text('¿Cada cuánto quieres apartar?', style: t.titleSmall),
             const SizedBox(height: 8),

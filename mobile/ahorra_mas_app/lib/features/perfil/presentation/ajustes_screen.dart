@@ -103,6 +103,7 @@ class _AjustesScreenState extends ConsumerState<AjustesScreen> {
       ref.invalidate(metasProvider);
       ref.invalidate(rutasDelDiaProvider);
       ref.invalidate(consolidadoProvider);
+      ref.invalidate(tasaHoyProvider);
       if (mounted) mostrarMensaje(context, 'Reloj demo: ahora es ${Fechas.corta(f)}.');
     } catch (e) {
       if (mounted) mostrarError(context, e);
