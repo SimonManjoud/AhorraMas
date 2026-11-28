@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/util/fechas.dart';
 import '../../../core/widgets/comunes.dart';
 import '../../../core/widgets/libreta.dart';
+import '../../../core/widgets/marca_ahorra.dart';
 import '../../auth/domain/recuerdo_equipo.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../cofre/domain/cofre_models.dart';
@@ -73,12 +74,7 @@ class HomeScreen extends ConsumerWidget {
         titleSpacing: 20,
         title: Row(
           children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(color: c.sobreTapa, borderRadius: BorderRadius.circular(6)),
-              child: Icon(Icons.savings_rounded, size: 20, color: c.tapa),
-            ),
+            const Image(image: MarcaAhorra.simbolo, width: 30, height: 34),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -166,7 +162,7 @@ class _TapaState extends State<_Tapa> {
     }
     final base = enDivisasUsdCts + enBolivaresUsdCts;
     final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final cifraTapa = AppTheme.cifraCondensada(tamano: 64, peso: FontWeight.w800, color: c.sobreTapa, alto: 0.95, espaciado: -1.2);
+    final cifraTapa = AppTheme.cifraDestacada(tamano: 64, peso: FontWeight.w800, color: c.sobreTapa, alto: 0.95, espaciado: -1.2);
 
     return TapaLibreta(
       costura: CosturaTapa.abajo,
@@ -304,7 +300,7 @@ class _Composicion extends StatelessWidget {
                 child: Text('Protegido en divisas',
                     style: t.labelMedium?.copyWith(color: c.sobreTapaTenue, fontWeight: FontWeight.w600)),
               ),
-              Text('$pct %', style: AppTheme.cifraCondensada(tamano: 18, peso: FontWeight.w800, color: c.sobreTapa)),
+              Text('$pct %', style: AppTheme.cifraDestacada(tamano: 18, peso: FontWeight.w800, color: c.sobreTapa)),
             ],
           ),
           const SizedBox(height: 8),
@@ -451,7 +447,7 @@ class _RutaDeHoy extends ConsumerWidget {
                             child: Padding(
                               padding: const EdgeInsets.only(left: 8),
                               child: Text(Dinero.usd(ruta.faltanteHoyUsdCts),
-                                  style: AppTheme.cifraCondensada(tamano: 24, peso: FontWeight.w800, color: c.tinta)),
+                                  style: AppTheme.cifraDestacada(tamano: 24, peso: FontWeight.w800, color: c.tinta)),
                             ),
                           ),
                         ],

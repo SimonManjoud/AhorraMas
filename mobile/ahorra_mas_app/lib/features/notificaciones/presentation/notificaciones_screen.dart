@@ -14,7 +14,7 @@ class NotificacionesScreen extends ConsumerWidget {
   const NotificacionesScreen({super.key});
 
   IconData _icono(String? tipo) => switch (tipo) {
-        'cofre' || 'meta' => Icons.savings_outlined,
+        'cofre' || 'meta' => Icons.account_balance_wallet_outlined,
         'racha' => Icons.event_repeat_outlined,
         'seguridad' => Icons.security,
         'pago' => Icons.credit_card,

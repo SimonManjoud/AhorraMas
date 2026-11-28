@@ -244,7 +244,7 @@ extension on ResultadoPagoView {
               Dinero.bs(bsCts),
               maxLines: 1,
               style: fuerte
-                  ? AppTheme.cifraCondensada(tamano: 26, peso: FontWeight.w700, color: c.tinta, alto: 1.15)
+                  ? AppTheme.cifraDestacada(tamano: 26, peso: FontWeight.w700, color: c.tinta, alto: 1.15)
                   : AppTheme.cifra(tamano: 14.5, peso: FontWeight.w600, color: c.tinta),
             ),
           ),

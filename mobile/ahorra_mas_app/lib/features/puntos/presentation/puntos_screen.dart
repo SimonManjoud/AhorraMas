@@ -140,7 +140,7 @@ class _Movimientos extends ConsumerWidget {
                 final m = lista[i];
                 return ListTile(
                   leading: Icon(switch (m.concepto) {
-                    'meta' => Icons.savings_outlined,
+                    'meta' => Icons.account_balance_wallet_outlined,
                     'pago_puntual' => Icons.event_available,
                     'racha' => Icons.event_repeat_rounded,
                     'referido' => Icons.group_add_outlined,

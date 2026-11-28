@@ -283,7 +283,7 @@ class TituloSeccion extends StatelessWidget {
   final String texto;
   final Widget? accion;
 
-  /// Mismo aspecto que un encabezado de folio de la libreta: título en Archivo 800 y regla de
+  /// Mismo aspecto que un encabezado de folio de la libreta: título en negrita y regla de
   /// 2 px en Tinta debajo.
   @override
   Widget build(BuildContext context) {

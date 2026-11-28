@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/widgets/marca_ahorra.dart';
 
 /// Navegación inferior: Inicio · Cofre · Pagar · Puntos · Más.
 /// Barra Material 3 sobre la lámina clara, con indicador píldora en rosa vino y regla superior.
@@ -31,8 +32,7 @@ class ShellPrincipal extends StatelessWidget {
               label: 'Inicio',
             ),
             NavigationDestination(
-              icon: Icon(Icons.savings_outlined),
-              selectedIcon: Icon(Icons.savings_rounded),
+              icon: ImageIcon(MarcaAhorra.simbolo),
               label: 'Cofre',
             ),
             NavigationDestination(

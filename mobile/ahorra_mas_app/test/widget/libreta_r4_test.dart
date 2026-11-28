@@ -104,7 +104,7 @@ List<Aporte> _aportes(int n) => [
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('es');
-    // Métrica real de Archivo (como `libreta_r2_test.dart`): el alto de la Ruta cumplida (E-19) depende
+    // Métrica real de Proxima Nova (como `libreta_r2_test.dart`): el alto de la Ruta cumplida (E-19) depende
     // de ella; con Ahem la fila ya mide 48 dp y la prueba no distinguiría.
     await cargarFuentesReales();
   });

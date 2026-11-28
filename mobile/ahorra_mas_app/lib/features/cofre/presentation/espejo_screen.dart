@@ -139,7 +139,7 @@ class _Contenido extends StatelessWidget {
                 child: Text(
                   Dinero.bs(e.perdidaEvitadaBsCts),
                   maxLines: 1,
-                  style: AppTheme.cifraCondensada(tamano: 52, peso: FontWeight.w800, color: cs.primary, alto: 1.05, espaciado: -0.6),
+                  style: AppTheme.cifraDestacada(tamano: 52, peso: FontWeight.w800, color: cs.primary, alto: 1.05, espaciado: -0.6),
                 ),
               ),
               Text('≈ ${Dinero.usd(e.perdidaEvitadaUsdCts)}',

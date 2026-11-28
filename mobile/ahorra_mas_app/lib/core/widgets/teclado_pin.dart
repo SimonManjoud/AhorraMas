@@ -63,7 +63,7 @@ class TecladoPin extends StatelessWidget {
     Widget tecla(String d) => _Tecla(
           key: ValueKey('pin-$d'),
           onTap: habilitado ? () => alDigito(d) : null,
-          child: Text(d, style: AppTheme.cifraCondensada(tamano: 28, peso: FontWeight.w600, color: c.tinta, alto: 1.1)),
+          child: Text(d, style: AppTheme.cifraDestacada(tamano: 28, peso: FontWeight.w600, color: c.tinta, alto: 1.1)),
         );
     Widget renglon() => Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),

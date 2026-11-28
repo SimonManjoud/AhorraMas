@@ -29,7 +29,7 @@ import 'helpers.dart';
 /// E-11 del cierre del Líder. Solo presentación (UI-13): ningún flujo, ruta ni dato cambia.
 ///
 /// Se cargan las fuentes reales de la app (las mismas del arnés de capturas): los criterios de
-/// «una sola línea» y de «sin desborde a 1,3×» dependen de la métrica real de Archivo, no de Ahem.
+/// «una sola línea» y de «sin desborde a 1,3×» dependen de la métrica real de Proxima Nova, no de Ahem.
 
 Widget _app(FakeApi fake, {List overrides = const []}) => ProviderScope(
       retry: (_, _) => null,

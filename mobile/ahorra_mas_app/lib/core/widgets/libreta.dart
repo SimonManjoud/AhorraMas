@@ -432,7 +432,7 @@ class Asiento extends StatelessWidget {
               width: anchoNumero * escala,
               child: Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text(numero!, style: AppTheme.cifraCondensada(tamano: 12.5, peso: FontWeight.w600, color: c.tintaGris, alto: 1.3)),
+                child: Text(numero!, style: AppTheme.cifraDestacada(tamano: 12.5, peso: FontWeight.w600, color: c.tintaGris, alto: 1.3)),
               ),
             ),
           if (fecha != null)
@@ -741,13 +741,13 @@ class SelloEstampado extends StatelessWidget {
             Text(
               texto.toUpperCase(),
               maxLines: 1,
-              style: AppTheme.cifraCondensada(tamano: tamano, peso: FontWeight.w800, color: color, alto: 1.05, espaciado: 1.5),
+              style: AppTheme.cifraDestacada(tamano: tamano, peso: FontWeight.w800, color: color, alto: 1.05, espaciado: 1.5),
             ),
             if (detalle != null)
               Text(
                 detalle!.toUpperCase(),
                 maxLines: 1,
-                style: AppTheme.cifraCondensada(
+                style: AppTheme.cifraDestacada(
                     tamano: tamano * 0.72, peso: FontWeight.w700, color: color, alto: 1.15, espaciado: 0.6),
               ),
           ],
@@ -841,7 +841,7 @@ class MarcaDia extends StatelessWidget {
     final c = AhorraColores.of(context);
     final texto = Text(
       etiqueta,
-      style: AppTheme.cifraCondensada(
+      style: AppTheme.cifraDestacada(
         tamano: 13,
         peso: FontWeight.w700,
         alto: 1.1,

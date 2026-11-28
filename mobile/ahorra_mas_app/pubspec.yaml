@@ -68,10 +68,8 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
+  assets:
+    - assets/brand/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -99,26 +97,10 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
-  # Mundo visual "La Libreta Viva" (ver DESIGN.md). Fuentes OFL empaquetadas:
-  # no dependen de red en el teléfono ni en las pruebas.
   fonts:
-    - family: Archivo
+    - family: Proxima Nova
       fonts:
-        - asset: assets/fonts/Archivo-Regular.ttf
+        - asset: assets/fonts/ProximaNova-Reg.ttf
           weight: 400
-        - asset: assets/fonts/Archivo-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Archivo-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Archivo-Bold.ttf
+        - asset: assets/fonts/ProximaNova-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Archivo-ExtraBold.ttf
-          weight: 800
-    - family: ArchivoCondensado
-      fonts:
-        - asset: assets/fonts/ArchivoCondensed-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/ArchivoCondensed-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/ArchivoCondensed-ExtraBold.ttf
-          weight: 800

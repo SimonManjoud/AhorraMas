@@ -6,7 +6,7 @@
 //   contenido vive encima, en encabezados de folio y asientos con renglones horizontales;
 //   la lámina (#FBFCFA) solo es "otro papel" (etiqueta del titular, talón, ficha); violeta
 //   (#5A3E9E) solo para el Sello de compromiso. Botones en píldora (decisión UI-10).
-//   Archivo para el texto; Archivo Condensada para la cifra protagonista y las estampas.
+//   Proxima Nova para el texto, las cifras y las estampas.
 // RECHAZA: tarjetas iguales sobre gris (v2), guilloché, reglas verticales y monoespaciada
 //   (v1), degradados de saldo, verde dinero, neón y arcoíris en los gráficos.
 // FINISH: sin revisar y sin documentar no está terminado: capturas en claro y oscuro y DESIGN.md.
@@ -146,8 +146,7 @@ class AhorraColores extends ThemeExtension<AhorraColores> {
 class AppTheme {
   AppTheme._();
 
-  static const familia = 'Archivo';
-  static const familiaCondensada = 'ArchivoCondensado';
+  static const familia = 'Proxima Nova';
 
   static const _coloresClaro = AhorraColores(
     tapa: Color(0xFF5C1726),
@@ -270,7 +269,7 @@ class AppTheme {
     TextStyle a(double size, FontWeight w, {double alto = 1.4, double espaciado = 0}) => TextStyle(
         fontFamily: familia, fontSize: size, fontWeight: w, height: alto, letterSpacing: espaciado);
     TextStyle c(double size, FontWeight w, {double alto = 1.05, double espaciado = 0}) => TextStyle(
-        fontFamily: familiaCondensada,
+        fontFamily: familia,
         fontSize: size,
         fontWeight: w,
         height: alto,
@@ -295,7 +294,7 @@ class AppTheme {
     );
   }
 
-  /// Cifras: montos, tasas, fechas y días (Archivo con números tabulares para que alineen).
+  /// Cifras: montos, tasas, fechas y días (con números tabulares para que alineen).
   static TextStyle cifra({double tamano = 13, FontWeight peso = FontWeight.w600, Color? color}) => TextStyle(
         fontFamily: familia,
         fontSize: tamano,
@@ -305,8 +304,8 @@ class AppTheme {
         fontFeatures: const [FontFeature.tabularFigures()],
       );
 
-  /// Cifra protagonista en Archivo Condensada (tapa, cuota del día, Espejo, totales) y estampas.
-  static TextStyle cifraCondensada({
+  /// Cifra destacada para la tapa, la cuota del día, el Espejo, los totales y las estampas.
+  static TextStyle cifraDestacada({
     double tamano = 26,
     FontWeight peso = FontWeight.w700,
     Color? color,
@@ -314,7 +313,7 @@ class AppTheme {
     double espaciado = 0,
   }) =>
       TextStyle(
-        fontFamily: familiaCondensada,
+        fontFamily: familia,
         fontSize: tamano,
         fontWeight: peso,
         height: alto,
@@ -343,6 +342,7 @@ class AppTheme {
       brightness: brillo,
       colorScheme: esquema,
       extensions: [c],
+      fontFamily: familia,
       textTheme: tipos,
       scaffoldBackgroundColor: c.hoja,
       canvasColor: c.hoja,

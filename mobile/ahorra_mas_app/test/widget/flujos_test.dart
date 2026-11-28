@@ -1,5 +1,7 @@
+import 'package:ahorra_mas_app/app/arranque_screen.dart';
 import 'package:ahorra_mas_app/core/money/dinero.dart';
 import 'package:ahorra_mas_app/core/storage/almacen_seguro.dart';
+import 'package:ahorra_mas_app/core/widgets/marca_ahorra.dart';
 import 'package:ahorra_mas_app/fake/fake_api.dart';
 import 'package:ahorra_mas_app/features/cofre/domain/cofre_models.dart';
 import 'package:ahorra_mas_app/features/cofre/presentation/widgets/cofre_widgets.dart';
@@ -26,6 +28,28 @@ Future<void> _login(WidgetTester tester) async {
 
 void main() {
   setUpAll(() => initializeDateFormatting('es'));
+
+  testWidgets('el arranque muestra los dos logos antes de pedir la cédula', (tester) async {
+    usarPantallaTelefono(tester);
+    await tester.pumpWidget(appDePrueba(fake: FakeApi(latencia: Duration.zero)));
+    await tester.pump(const Duration(milliseconds: 350));
+
+    final arranque = find.byType(ArranqueScreen);
+    final icono = find.image(MarcaAhorra.iconoApp);
+    final logo = find.image(MarcaAhorra.logo);
+    final cedula = find.byKey(const ValueKey('login-cedula'));
+    expect(arranque, findsOneWidget);
+    expect(cedula, findsNothing);
+    expect(tester.getRect(icono).bottom, lessThan(tester.getRect(logo).top));
+    expect(tester.getCenter(icono).dx, tester.getCenter(logo).dx);
+
+    await tester.pumpAndSettle();
+
+    expect(arranque, findsNothing);
+    expect(icono, findsNothing);
+    expect(logo, findsOneWidget);
+    expect(cedula, findsOneWidget);
+  });
 
   testWidgets('login con PIN → Home muestra la posición global en Bs y USD', (tester) async {
     usarPantallaTelefono(tester);

@@ -515,7 +515,7 @@ class _HistorialAportes extends ConsumerWidget {
       alReintentar: () => ref.invalidate(aportesProvider(idMeta)),
       datos: (lista) => lista.isEmpty
           ? const EstadoVacio(
-              icono: Icons.savings_outlined,
+              icono: Icons.account_balance_wallet_outlined,
               titulo: 'Aún no hay aportes',
               texto: 'Aparta la cuota de hoy, aunque sea el redondeo: así empieza tu racha.',
             )
@@ -527,7 +527,7 @@ class _HistorialAportes extends ConsumerWidget {
                     ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(a.esRetiro ? Icons.north_east : Icons.savings_outlined,
+                      leading: Icon(a.esRetiro ? Icons.north_east : Icons.account_balance_wallet_outlined,
                           color: a.esRetiro ? colores.tintaGris : colores.cofre),
                       title: Text(switch (a.origen) {
                         _ when a.esRetiro => 'Retiro',

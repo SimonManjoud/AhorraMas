@@ -28,41 +28,41 @@ colors:
   serie-otras: "#9AA59D"
 typography:
   display:
-    fontFamily: "Archivo Condensed, Roboto, sans-serif"
+    fontFamily: "Proxima Nova, sans-serif"
     fontSize: "64sp"
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1
     letterSpacing: "-0.018em"
     fontFeature: "'tnum' 1"
   headline:
-    fontFamily: "Archivo, Roboto, sans-serif"
+    fontFamily: "Proxima Nova, sans-serif"
     fontSize: "26sp"
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.15
     letterSpacing: "-0.02em"
   title:
-    fontFamily: "Archivo, Roboto, sans-serif"
+    fontFamily: "Proxima Nova, sans-serif"
     fontSize: "17sp"
     fontWeight: 700
     lineHeight: 1.25
   body:
-    fontFamily: "Archivo, Roboto, sans-serif"
+    fontFamily: "Proxima Nova, sans-serif"
     fontSize: "14sp"
     fontWeight: 400
     lineHeight: 1.4
   label:
-    fontFamily: "Archivo, Roboto, sans-serif"
+    fontFamily: "Proxima Nova, sans-serif"
     fontSize: "12sp"
-    fontWeight: 500
+    fontWeight: 400
     lineHeight: 1.3
   cifra:
-    fontFamily: "Archivo, Roboto, sans-serif"
+    fontFamily: "Proxima Nova, sans-serif"
     fontSize: "14sp"
-    fontWeight: 600
+    fontWeight: 700
     lineHeight: 1.3
     fontFeature: "'tnum' 1"
-  cifra-condensada:
-    fontFamily: "Archivo Condensed, Roboto, sans-serif"
+  cifra-destacada:
+    fontFamily: "Proxima Nova, sans-serif"
     fontSize: "13sp"
     fontWeight: 700
     lineHeight: 1.1
@@ -130,7 +130,7 @@ components:
   day-mark:
     backgroundColor: "{colors.vino-tapa}"
     textColor: "{colors.sobre-tapa}"
-    typography: "{typography.cifra-condensada}"
+    typography: "{typography.cifra-destacada}"
     rounded: "{rounded.estampa}"
     height: "28px"
   nav-indicator:
@@ -164,7 +164,7 @@ Se rechaza la estética cripto o de casino (neón, brillos, celebraciones estrid
 - Tapa vino plana, a sangre, con su costura de pespunte (Ingreso entero; franja en el PIN; tapa de Inicio con la barra superior del mismo vino).
 - El contenido vive **sobre la hoja**, ordenado por encabezados de folio (título y regla de 2 px) y asientos (renglones de 1 px). La lámina blanca solo es "otro papel": la etiqueta del titular, el talón y la ficha de una porción.
 - Cada asiento lleva la cifra principal arriba y la otra moneda debajo (Dos Monedas por renglón), y un número de renglón ("01") donde el contenido es una secuencia.
-- Una cifra protagonista por pantalla en Archivo Condensed (64 sp en la tapa, 52 sp para la cuota del día y el Espejo).
+- Una cifra protagonista por pantalla en Proxima Nova Bold (64 sp en la tapa, 52 sp para la cuota del día y el Espejo).
 - Una estampa grande por vista: el Sello violeta en el Cofre, el estado en el comprobante o "Provisional" en el Espejo.
 
 ## Colors
@@ -210,27 +210,27 @@ Es el mismo objeto de noche, no una inversión: hoja #111613, lámina #1A211C, h
 
 ## Typography
 
-**Display Font:** Archivo Condensed (familia `ArchivoCondensado`, estática 600/700/800): la cifra protagonista, los totales, los números de renglón, las teclas del PIN y las estampas.
-**Body Font:** Archivo (estática 400–800) para todo lo demás, incluidas las cifras de renglón con números tabulares.
-
-Las dos familias van empaquetadas como TTF estáticos en `mobile/ahorra_mas_app/assets/fonts/` (licencia OFL). Sin monoespaciada.
+Proxima Nova se usa en los títulos, el cuerpo, las etiquetas, los montos y las estampas.
+Regular (400) se usa para el texto de lectura y Bold (700) aporta énfasis a títulos y cifras.
+Las dos variantes se empaquetan como TTF en `mobile/ahorra_mas_app/assets/fonts/`.
 
 ### Hierarchy
-- **cifraTapa** (Condensed 800, 64 sp, −1,2): el total en USD de la tapa de Inicio. Una por pantalla; se encoge antes de cortarse.
-- **cifraHeroe** (Condensed 800, 52 sp): «Hoy toca apartar» en el Cofre y la pérdida evitada en el Espejo.
-- **cifraTotal** (Condensed 700, 26 sp): el total de un folio o del comprobante (bajo el doble subrayado); 28 sp en las teclas del PIN.
-- **Encabezado de folio** (Archivo 800, 18 sp): títulos de sección sobre la hoja, con su regla de 2 px.
-- **Concepto** (Archivo 600, 14,5 sp) y **cifra de asiento** (Archivo 700 / 500, tabular, 14,5 / 12 sp).
-- **Columna** (Archivo 600, 11,5 sp, Tinta Gris, en minúsculas con inicial mayúscula): «Nº», «Fecha», «Concepto», «US$ / Bs».
-- **Estampa** (Condensed 800, MAYÚSCULAS, +1,5 de espaciado): solo dentro de una estampa.
-- **Cuerpo** (Archivo 400, 14 sp): explicaciones y avisos, 65–75 caracteres por línea.
+- **cifraTapa** (Proxima Nova Bold, 64 sp, −1,2): el total en USD de la tapa de Inicio. Una por pantalla; se encoge antes de cortarse.
+- **cifraHeroe** (Proxima Nova Bold, 52 sp): «Hoy toca apartar» en el Cofre y la pérdida evitada en el Espejo.
+- **cifraTotal** (Proxima Nova Bold, 26 sp): el total de un folio o del comprobante (bajo el doble subrayado); 28 sp en las teclas del PIN.
+- **Encabezado de folio** (Proxima Nova Bold, 18 sp): títulos de sección sobre la hoja, con su regla de 2 px.
+- **Concepto** (Proxima Nova Bold, 14,5 sp) y **cifra de asiento** (Proxima Nova Bold / Regular, tabular, 14,5 / 12 sp).
+- **Columna** (Proxima Nova Bold, 11,5 sp, Tinta Gris, en minúsculas con inicial mayúscula): «Nº», «Fecha», «Concepto», «US$ / Bs».
+- **Estampa** (Proxima Nova Bold, MAYÚSCULAS, +1,5 de espaciado): solo dentro de una estampa.
+- **Cuerpo** (Proxima Nova Regular, 14 sp): explicaciones y avisos, 65–75 caracteres por línea.
 
 ## Layout
 
 Una columna en el teléfono, con **20 dp** de margen lateral (el margen de un papel). Las secciones se separan por encabezados de folio, no por tarjetas.
 
 Orden de las pantallas firma:
-- **Ingreso, paso 1 (tapa cerrada):** la pantalla entera es la tapa cosida: marca invertida y "Modo demo" como etiqueta; el grabado "Libreta de ahorro"; "Hola de nuevo" en Condensed 48 sp; la frase; la **etiqueta del titular** (lámina de 6 px con filete interior) con el selector V/E y la cédula escrita sobre su renglón; "Continuar" invertido; registro, regla de oro y datos de demo. Sin chips de beneficios.
+- **Arranque:** tapa vino cosida con el icono de la app centrado y el logo Ahorra+ debajo. El ingreso aparece automáticamente.
+- **Ingreso, paso 1 (tapa cerrada):** la pantalla entera es la tapa cosida: logo Ahorra+ y "Modo demo" como etiqueta; el grabado "Libreta de ahorro"; "Hola de nuevo" en Proxima Nova Bold 48 sp; la frase; la **etiqueta del titular** (lámina de 6 px con filete interior) con el selector V/E y la cédula escrita sobre su renglón; "Continuar" invertido; registro, regla de oro y datos de demo. Sin chips de beneficios.
 - **Ingreso, paso 2 (PIN):** franja de tapa con la costura inferior, volver y la cédula en una etiqueta; el saludo; **Mis bancos** como encabezado de folio desplegable con un asiento por banco («••••» sin saldo rápido); casillas del PIN; teclado plano; "Entrar".
 - **Inicio:** tapa (posición global, USD 64 sp, Bs, "Protegido en divisas" con barra de extremos rectos, etiqueta de tasa) → vínculos → Ruta de hoy sobre la hoja (con guía punteada) → folio "¿Dónde está tu dinero?" (dona de 208 dp, ficha de la porción, asientos numerados por institución, total con doble subrayado) → "Vincular bancos", regla de oro y sincronización.
 - **Cofre:** meta del día con su Sello estampado, tira y cifras en las dos monedas → "Hoy toca apartar" en 52 sp y su botón → folio de racha con las marcas estampadas → folio del Espejo (pérdida evitada en vino) → folio "Asientos del cofre" (los 5 aportes más recientes de la meta del día, `GET /metas/{id}/aportes`) → folio "Mis metas" con una meta por bloque.
@@ -260,7 +260,7 @@ La interfaz es plana como el papel: no lleva sombras. La barra de navegación se
 ## Components
 
 ### Buttons (píldora, UI-10)
-- **Primary:** píldora de 52 dp, Vino Tapa con texto Sobre Tapa (Archivo 700, 15 sp). Puede llevar el equivalente en Bs al 80 % ("Apartar $1,47 · Bs 733,14"). Uno por vista. Sobre la tapa se invierte (fondo Sobre Tapa, letra vino).
+- **Primary:** píldora de 52 dp, Vino Tapa con texto Sobre Tapa (Proxima Nova Bold, 15 sp). Puede llevar el equivalente en Bs al 80 % ("Apartar $1,47 · Bs 733,14"). Uno por vista. Sobre la tapa se invierte (fondo Sobre Tapa, letra vino).
 - **Secondary (outlined):** píldora de 48 dp, fondo Lámina, borde de 1,5 px de Regla Suave.
 - **Text:** píldora, texto en `primary` (vino en claro, rosa en oscuro).
 - Si "Apartar $x" y su equivalente en Bs no caben, se reducen juntos; nunca se cortan. El primario de pago lleva el total en Bs y su «≈ $» al 80 %.
@@ -269,9 +269,9 @@ La interfaz es plana como el papel: no lleva sombras. La barra de navegación se
 `TapaLibreta` es vino plano a sangre con un pespunte (`Costura`) de trazos de 6 dp y huecos de 4 dp, a 10 dp del borde: alrededor de toda la tapa en el ingreso y solo por el borde inferior en la franja del PIN y en la tapa de Inicio. Es decorativa.
 
 ### Encabezado de folio, asientos y total
-- **`EncabezadoFolio`:** título (Archivo 800, 18 sp), detalle opcional a la derecha (p. ej. «al 27 nov», «1,25x») y regla de 2 px en Tinta. Si se toca, lleva chevron y ≥ 44 dp de alto.
+- **`EncabezadoFolio`:** título (Proxima Nova Bold, 18 sp), detalle opcional a la derecha (p. ej. «al 27 nov», «1,25x») y regla de 2 px en Tinta. Si se toca, lleva chevron y ≥ 44 dp de alto.
 - **`EncabezadoAsientos`:** nombres de columna en minúsculas y una regla de 1 px.
-- **`Asiento`:** renglón de ≥ 52 dp con número de renglón (Condensed 600, 12,5 sp) o fecha, muestra de color opcional, concepto y subconcepto, y a la derecha la cifra principal con la otra moneda debajo. Cada cifra va en una sola línea que se encoge y nunca se parte. Las columnas de número y fecha crecen con el texto.
+- **`Asiento`:** renglón de ≥ 52 dp con número de renglón (Proxima Nova Bold, 12,5 sp) o fecha, muestra de color opcional, concepto y subconcepto, y a la derecha la cifra principal con la otra moneda debajo. Cada cifra va en una sola línea que se encoge y nunca se parte. Las columnas de número y fecha crecen con el texto.
 - **`ReglaTotal`:** doble subrayado contable (dos reglas de 1 px separadas por 2 dp, en Tinta) sobre el total. No se usa en el Espejo ni en la Racha.
 
 ### Etiqueta de tasa BCV
@@ -299,7 +299,7 @@ La interfaz es plana como el papel: no lleva sombras. La barra de navegación se
 La estampa del Sello y la de "Provisional" llevan semántica completa («Sellado: $50,00 - 15 mar»); la del comprobante es decorativa porque el título ya dice el estado. En el Cofre, si el texto es grande y la estampa no cabe junto al nombre de la meta, baja bajo el nombre (nunca lo parte palabra por palabra). Romper el sello se confirma con el botón en Vino Tapa, nunca en Tinta Roja.
 
 ### Marcas de racha
-- **Aporte:** cuadrado de 28 dp y 3 px de radio en Vino Tapa, con el día en Condensed y una rotación determinista de ±2,5°, como estampado a mano.
+- **Aporte:** cuadrado de 28 dp y 3 px de radio en Vino Tapa, con el día en Proxima Nova Bold y una rotación determinista de ±2,5°, como estampado a mano.
 - **Día colchón:** el mismo cuadrado con contorno punteado de Tinta: un día cubierto, no un fallo.
 - **Sin aporte:** cuadrado en Hoja Honda. **Nunca rojo.**
 
@@ -310,7 +310,7 @@ Tira de 8 dp con extremos rectos, en Vino Tapa sobre Hoja Honda, con marcas fina
 `EscaleraTasa` dibuja **solo** los dos puntos reales del contrato (tasa de inicio y de cierre con sus fechas), unidos por un tramo recto de 2 dp en `primary`, con guías punteadas hasta la línea base. No interpola ni calcula montos; sin tasa de inicio no se dibuja. Semántica: «La tasa BCV pasó de 475,39 Bs/USD el 01 nov a 498,73 Bs/USD el 27 nov».
 
 ### Talón del comprobante
-`Lamina(estilo: recibo)`: papel claro con borde dentado arriba y abajo y contorno en Regla. El total aparece una sola vez, bajo el doble subrayado, en Condensed 26 sp.
+`Lamina(estilo: recibo)`: papel claro con borde dentado arriba y abajo y contorno en Regla. El total aparece una sola vez, bajo el doble subrayado, en Proxima Nova Bold 26 sp.
 
 ### Tarjeta de crédito dibujada
 - Proporción 1,586 y esquinas de 20 px, con un degradado del tono del banco a casi negro y dos brillos circulares suaves.
@@ -324,10 +324,10 @@ Encabezado de folio desplegable: "Mis bancos (3)", un resumen y un chevron que g
 
 ### Inputs / Fields
 - **Estilo:** relleno de Lámina, borde de 1 px en Regla y esquinas de 8 px. **Enfoque:** borde de 2 px en `primary`. **Error:** borde y mensaje en Tinta Roja; el mensaje dice el problema y cómo resolverlo.
-- La cédula del ingreso se escribe sobre un renglón (raya inferior de 1,5 px en Tinta) en Condensed 28 sp.
+- La cédula del ingreso se escribe sobre un renglón (raya inferior de 1,5 px en Tinta) en Proxima Nova Bold 28 sp.
 
 ### PIN
-Seis casillas de papel con su raya inferior (vino y un punto cuando está llena; nunca el dígito), anunciadas como «PIN: 3 de 6 dígitos». Teclado plano de teclas de 64×56 dp (≥ 48 dp) con dígitos en Condensed 28 sp y renglones de 1 px entre filas.
+Seis casillas de papel con su raya inferior (vino y un punto cuando está llena; nunca el dígito), anunciadas como «PIN: 3 de 6 dígitos». Teclado plano de teclas de 64×56 dp (≥ 48 dp) con dígitos en Proxima Nova Bold 28 sp y renglones de 1 px entre filas.
 
 ### Estados de carga, vacío y error
 - **Carga:** renglones esqueleto planos en Hoja Honda (un título y tres asientos), sin brillo ni giro, anunciados como "Cargando…".

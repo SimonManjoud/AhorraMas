@@ -12,6 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/util/fechas.dart';
 import '../../../core/widgets/comunes.dart';
 import '../../../core/widgets/libreta.dart';
+import '../../../core/widgets/marca_ahorra.dart';
 import '../../../core/widgets/teclado_pin.dart';
 import '../domain/recuerdo_equipo.dart';
 import '../domain/saldo_rapido_service.dart';
@@ -393,19 +394,21 @@ class _PortadaLogin extends StatelessWidget {
       children: [
         Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(color: c.sobreTapa, borderRadius: BorderRadius.circular(6)),
-              child: Icon(Icons.savings_rounded, color: c.tapa, size: 24),
-            ),
-            const SizedBox(width: 12),
             Expanded(
-              child: Text('Ahorra+',
-                  overflow: TextOverflow.ellipsis,
-                  style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: c.sobreTapa)),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Image(
+                  image: MarcaAhorra.logo,
+                  width: 144,
+                  height: 40,
+                  fit: BoxFit.contain,
+                  alignment: Alignment.centerLeft,
+                  semanticLabel: 'Ahorra+',
+                ),
+              ),
             ),
-            if (demo)
+            if (demo) ...[
+              const SizedBox(width: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
@@ -414,6 +417,7 @@ class _PortadaLogin extends StatelessWidget {
                 ),
                 child: Text('Modo demo', style: t.labelMedium?.copyWith(color: c.sobreTapa)),
               ),
+            ],
           ],
         ),
         const SizedBox(height: 40),
@@ -429,7 +433,7 @@ class _PortadaLogin extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(saludo,
-            style: AppTheme.cifraCondensada(tamano: 48, peso: FontWeight.w800, color: c.sobreTapa, alto: 1.02, espaciado: -0.5)),
+            style: AppTheme.cifraDestacada(tamano: 48, peso: FontWeight.w800, color: c.sobreTapa, alto: 1.02, espaciado: -0.5)),
         const SizedBox(height: 10),
         Text(
           'Todo tu dinero en Bs y USD, a tasa BCV, en una sola libreta.',
@@ -553,7 +557,7 @@ class _CampoCedula extends StatelessWidget {
                     LengthLimitingTextInputFormatter(9),
                     _CedulaConPuntos(),
                   ],
-                  style: AppTheme.cifraCondensada(tamano: 28, peso: FontWeight.w700, color: c.tinta, alto: 1.1),
+                  style: AppTheme.cifraDestacada(tamano: 28, peso: FontWeight.w700, color: c.tinta, alto: 1.1),
                   cursorColor: c.tapa,
                   decoration: InputDecoration(
                     isDense: true,
@@ -564,7 +568,7 @@ class _CampoCedula extends StatelessWidget {
                     focusedBorder: InputBorder.none,
                     hintText: '12.345.678',
                     // Al 80 %: 4,70:1 en claro y 5,59:1 en oscuro sobre la etiqueta (A-5, E-7).
-                    hintStyle: AppTheme.cifraCondensada(
+                    hintStyle: AppTheme.cifraDestacada(
                         tamano: 28, peso: FontWeight.w600, color: c.tintaGris.withValues(alpha: 0.80), alto: 1.1),
                   ),
                 ),

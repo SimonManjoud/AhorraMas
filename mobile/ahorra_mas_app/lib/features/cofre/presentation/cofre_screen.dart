@@ -168,7 +168,7 @@ class _Destacada extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               Dinero.usd(r.faltanteHoyUsdCts),
-              style: AppTheme.cifraCondensada(tamano: 52, peso: FontWeight.w800, color: c.tinta, alto: 1.05, espaciado: -0.8),
+              style: AppTheme.cifraDestacada(tamano: 52, peso: FontWeight.w800, color: c.tinta, alto: 1.05, espaciado: -0.8),
             ),
           ),
           const SizedBox(height: 2),
@@ -347,7 +347,7 @@ class _BloqueEspejo extends StatelessWidget {
             spacing: 10,
             children: [
               Text(Dinero.bs(espejo.perdidaEvitadaBsCts),
-                  style: AppTheme.cifraCondensada(tamano: 30, peso: FontWeight.w800, color: cs.primary, alto: 1.05)),
+                  style: AppTheme.cifraDestacada(tamano: 30, peso: FontWeight.w800, color: cs.primary, alto: 1.05)),
               Padding(
                 padding: const EdgeInsets.only(bottom: 3),
                 child: Text('≈ ${Dinero.usd(espejo.perdidaEvitadaUsdCts)} $rotuloUsd',

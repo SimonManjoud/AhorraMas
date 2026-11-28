@@ -187,7 +187,7 @@ class _GraficoPosicionState extends State<GraficoPosicion> {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(Dinero.usd(widget.consolidado.totalUsdCts),
-                    maxLines: 1, style: AppTheme.cifraCondensada(tamano: 26, peso: FontWeight.w700, color: c.tinta)),
+                    maxLines: 1, style: AppTheme.cifraDestacada(tamano: 26, peso: FontWeight.w700, color: c.tinta)),
               ),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -305,7 +305,7 @@ class _Centro extends StatelessWidget {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(Dinero.usd(total),
-                    style: AppTheme.cifraCondensada(tamano: 26, peso: FontWeight.w700, color: c.tinta, alto: 1.15)),
+                    style: AppTheme.cifraDestacada(tamano: 26, peso: FontWeight.w700, color: c.tinta, alto: 1.15)),
               ),
               Text('$cuentas ${cuentas == 1 ? 'cuenta' : 'cuentas'}', style: t.bodySmall?.copyWith(color: c.tintaGris)),
             ],
@@ -315,7 +315,7 @@ class _Centro extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(_porcentaje(p.usdCts * 100 / total),
-                  style: AppTheme.cifraCondensada(tamano: 30, peso: FontWeight.w800, color: c.tinta, alto: 1.1)),
+                  style: AppTheme.cifraDestacada(tamano: 30, peso: FontWeight.w800, color: c.tinta, alto: 1.1)),
               Text(
                 p.esOtras ? 'Otras ${p.cuentas.length} cuentas' : p.cuentas.first.nombreVisible,
                 textAlign: TextAlign.center,
@@ -417,7 +417,7 @@ class _Detalle extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(Dinero.usd(p.usdCts),
-                                  style: AppTheme.cifraCondensada(tamano: 24, peso: FontWeight.w700, color: c.tinta, alto: 1.15)),
+                                  style: AppTheme.cifraDestacada(tamano: 24, peso: FontWeight.w700, color: c.tinta, alto: 1.15)),
                               Text('${Dinero.bs(p.bsCts)} - ${_porcentaje(p.usdCts * 100 / total)} del total',
                                   style: AppTheme.cifra(tamano: 12, peso: FontWeight.w500, color: c.tintaGris)),
                             ],

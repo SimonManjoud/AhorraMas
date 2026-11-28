@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:ahorra_mas_app/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// Arnés de capturas de evidencia (R0 del ciclo 2026-11-27-ui).
 ///
 /// Sin fuentes reales `flutter_test` dibuja todo con Ahem (cajas). Aquí se cargan con
-/// [FontLoader] las TTF empaquetadas de la app (Archivo y Archivo Condensada) y, desde el SDK
+/// [FontLoader] las TTF empaquetadas de la app (Proxima Nova) y, desde el SDK
 /// de Flutter, MaterialIcons y Roboto (respaldo de Material). Solo se usa en las capturas
 /// bajo demanda (`flutter test --tags capturas --run-skipped --update-goldens`): no es una
 /// puerta de CI, porque el rasterizado cambia entre Windows y Linux.
@@ -45,17 +46,9 @@ Future<void> _familia(String nombre, List<String> rutas) async {
 Future<void> cargarFuentesReales() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   const app = 'assets/fonts';
-  await _familia('Archivo', [
-    '$app/Archivo-Regular.ttf',
-    '$app/Archivo-Medium.ttf',
-    '$app/Archivo-SemiBold.ttf',
-    '$app/Archivo-Bold.ttf',
-    '$app/Archivo-ExtraBold.ttf',
-  ]);
-  await _familia('ArchivoCondensado', [
-    '$app/ArchivoCondensed-SemiBold.ttf',
-    '$app/ArchivoCondensed-Bold.ttf',
-    '$app/ArchivoCondensed-ExtraBold.ttf',
+  await _familia(AppTheme.familia, [
+    '$app/ProximaNova-Reg.ttf',
+    '$app/ProximaNova-Bold.ttf',
   ]);
   final raiz = _raizFlutter();
   if (raiz == null) {
