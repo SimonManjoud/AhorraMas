@@ -1,0 +1,30 @@
+# M-A1 · Sin la guarda A1: el evento DiferenciaConciliacion lleva la referencia cruda del pago
+# inicio 2026-11-27T23:38:34-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-A1 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioConciliacion.java
+# - String refSuiche = TextoNoConfiable.sinPan(pago != null ? pago.referenciaSuiche()
+# + String refSuiche = java.util.Objects.toString(pago != null ? pago.referenciaSuiche()
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-A1\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['laDiferenciaDeConciliacionYSuCasoNoLlevanLaReferenciaConFormaDePan']
+# fallaron: ['laDiferenciaDeConciliacionYSuCasoNoLlevanLaReferenciaConFormaDePan']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos (5105…, 5500…, 4012…), no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 15.86 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.laDiferenciaDeConciliacionYSuCasoNoLlevanLaReferenciaConFormaDePan -- Time elapsed: 0.458 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+Expecting actual:
+  ["5105 1051 0510 5100"]
+to contain exactly (and in same order):
+  ["[omitido: forma de PAN]"]
+but some elements were not found:
+  ["[omitido: forma de PAN]"]
+and others were not expected:
+  ["5105 1051 0510 5100"]
+
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.laDiferenciaDeConciliacionYSuCasoNoLlevanLaReferenciaConFormaDePan(TextoExternoSinPanIntegracionTest.java:303)
+
+    (…)
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

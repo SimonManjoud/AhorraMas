@@ -1,0 +1,57 @@
+"""Mutantes del Auditor-Claude (ronda 3 seg), sobre la copia desechable mut-backend. Restaura desde el snapshot r3 antes de cada uno.
+Uso: python -I mutar_auditor_r3.py <snap_r3_backend> <snap_r2_backend> <mut_backend> <M|restaurar>"""
+import hashlib
+import shutil
+import sys
+from pathlib import Path
+
+P = "src/main/java/ve/impulsatech/ahorramas/"
+TARJ = P + "pagos/aplicacion/ServicioTarjetas.java"
+DET = P + "pagos/dominio/DetectorPan.java"
+VAL = P + "compartido/seguridad/ValidadorSecretos.java"
+SEG = P + "compartido/seguridad/SeguridadConfig.java"
+SINPAN = "src/test/java/ve/impulsatech/ahorramas/SinPanIntegracionTest.java"
+ARCHIVOS = [TARJ, DET, VAL, SEG, SINPAN]
+
+BARRIDO_R2 = ('    static boolean tieneFormaDePan(String texto) {\n        if (true) { if (texto == null) { return false; } '
+              'java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?<![A-Za-z0-9])(\\\\d{13,19}|\\\\d{4}(?:[ -]\\\\d{4}){3}(?:[ -]?\\\\d{1,3})?)(?![A-Za-z0-9])").matcher(texto); '
+              'while (m.find()) { String d = m.group(1).replaceAll("[ -]", ""); if (d.length() >= 13 && d.length() <= 19 && pasaLuhn(d)) { return true; } } return false; } // MUT-AUD\n')
+
+MUTANTES = {
+    "M-C12": [(TARJ, "    static String motivoBeneficiarioInvalido(Beneficiario b, TarjetaGuardada t) {\n",
+               "    static String motivoBeneficiarioInvalido(Beneficiario b, TarjetaGuardada t) {\n        if (true) { return null; } // MUT-AUD\n")],
+    "M-C13b": [(SINPAN, "    static boolean tieneFormaDePan(String texto) {\n", BARRIDO_R2)],
+    "M-C14a": [(TARJ, 'return e instanceof ErrorNegocio n ? n.codigo() + ": " + n.getMessage() : e.getClass().getSimpleName();',
+                "return e.getMessage(); // MUT-AUD")],
+    "M-C15": [(VAL, "            h.add(sha256(llaveEfectivaHmac(bytes)));", "            // MUT-AUD sin llave efectiva")],
+    "M-C16a": [(SEG, "        for (String o : origenes) {", "        for (String o : java.util.List.<String>of()) { // MUT-AUD")],
+    "M-C16b": [(SEG, "        for (String o : origenes) {", "        for (String o : java.util.List.<String>of()) { // MUT-AUD"),
+               (SEG, "        if (c.getAllowedOrigins() == null || !c.getAllowedOrigins().equals(origenes)) {", "        if (false) { // MUT-AUD")],
+}
+
+
+def main():
+    snap, snap2, mut, accion = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]
+    for rel in ARCHIVOS:
+        shutil.copyfile(snap / rel, mut / rel)
+    if accion == "M-C13a":
+        shutil.copyfile(snap2 / DET, mut / DET)   # el DetectorPan de la ronda 2
+        print("aplicado: M-C13a (DetectorPan de la ronda 2)")
+    elif accion != "restaurar":
+        for rel, viejo, nuevo in MUTANTES[accion]:
+            raw = (mut / rel).read_bytes().decode("utf-8")
+            crlf = "\r\n" in raw
+            t = raw.replace("\r\n", "\n")
+            n = t.count(viejo)
+            if n != 1:
+                raise SystemExit(f"mutante {accion}: el texto aparece {n} veces en {rel}")
+            t = t.replace(viejo, nuevo)
+            (mut / rel).write_bytes((t.replace("\n", "\r\n") if crlf else t).encode("utf-8"))
+        print("aplicado:", accion)
+    for rel in ARCHIVOS:
+        a, b = (mut / rel).read_bytes(), (snap / rel).read_bytes()
+        print(Path(rel).name, hashlib.sha256(a).hexdigest()[:12], "ORIGINAL" if a == b else "MUTADO")
+
+
+if __name__ == "__main__":
+    main()

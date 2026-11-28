@@ -18,7 +18,8 @@ se replican línea a línea en `datos-demo.js`, de modo que el tablero mide exac
 ```bash
 # Opción A · servidor estático (recomendado)
 cd tablero-kpis && python -m http.server 8070      # → http://localhost:8070
-# Opción B · abrir index.html directamente en el navegador (también funciona)
+# Opción B · abrir index.html directamente en el navegador (solo modo Demo: el modo En vivo exige la opción A,
+#            porque el núcleo solo acepta CORS desde http://localhost:8070 y http://127.0.0.1:8070)
 ```
 
 ### Modo **Demo** (por defecto)
@@ -32,7 +33,8 @@ diaria a las 15:12 (36 pagos en 9 s) para que el pico de TPS sea visible.
 2. Pulsa **En vivo**, deja `http://localhost:8080` y entra con un operador semilla
    (`admin@ahorramas.test` / `demo`; también `conciliacion@…`, `soporte@…`).
 3. El tablero consume `GET /api/v1/backoffice/kpis?rango=24h&bucket=auto` (requiere JWT de operador; CORS
-   habilitado solo para `/api/v1/backoffice/**` y `/api/v1/demo/**`).
+   habilitado solo para `/api/v1/backoffice/**` y `/api/v1/demo/**` y solo para los orígenes de
+   `ahorra.seguridad.cors-origenes`: `http://localhost:8070` y `http://127.0.0.1:8070` en los perfiles `local`/`docker`).
 4. Genera tráfico con la app Flutter o con `scripts/prueba_e2e.py`, y usa **Avanzar 1 día** (modo demo del núcleo)
    para que corra la conciliación y aparezcan los reversos por diferencia.
 

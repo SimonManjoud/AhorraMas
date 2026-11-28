@@ -1,0 +1,15 @@
+== RESIDUAL (true = detectado) | DetectorPan | barrido
+8-8 solo                                                   | false | true 
+8-8 + ' 12/29'                                             | false | true 
+6-10 solo                                                  | false | true 
+5-5-6 solo                                                 | false | true 
+3-4-4-5 solo                                               | false | true 
+4-8-4 solo                                                 | true  | true 
+Amex 5-5-5                                                 | false | true 
+Amex 4-6-5 + ' 1234'                                       | true  | true 
+PAN 4x4 pegado a digitos previos '09' + 4111 ...           | false | true 
+fecha-PAN 20261127-4111-1111-1111-1111                     | true  | true 
+4x4 con salto de linea                                     | false | false
+4x4 con ':'                                                | false | false
+contiguo dentro de texto 'x4111111111111111y'              | true  | true 
+PAN dentro de SHA-256 de forma exacta (64 hex con letra)   | false | false

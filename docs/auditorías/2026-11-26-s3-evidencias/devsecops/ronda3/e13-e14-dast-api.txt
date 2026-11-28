@@ -1,0 +1,58 @@
+E-13/E-14 · 2026-11-27T11:46:54-0400 · r3 4d402756e967b28a… · r2 947d702d5adcf85f…
+== mixto · historial mixto de Codex: e2e 200 en las 2 rutas; sesión de ZAP 401 en las 2 y 200 en /me
+   ronda 3: exit=3 (esperado 3) · ronda 2: exit=0 (esperado 0, control negativo) · PASA
+   r3> Cobertura insuficiente: la sesión de ZAP no obtuvo 200 en todas las rutas exigidas
+   r3>   cobertura GET /api/v1/consolidado con 200 de la sesión de ZAP: NO (e2e, solo informativo: sí)
+   r3>   cobertura GET /api/v1/tarjetas con 200 de la sesión de ZAP: NO (e2e, solo informativo: sí)
+   r3> [arnés] removeRule llamado: sí (regla puesta: sí)
+   r2>   cobertura GET /api/v1/consolidado con 200: sí
+   r2>   cobertura GET /api/v1/tarjetas con 200: sí
+   r2> [arnés] removeRule llamado: sí (regla puesta: sí)
+== sesion_ok · control positivo: la sesión de ZAP obtiene 200 en las 2 rutas exigidas
+   ronda 3: exit=0 (esperado 0) · ronda 2: exit=0 (esperado 0, control negativo) · PASA
+   r3>   cobertura GET /api/v1/consolidado con 200 de la sesión de ZAP: sí (e2e, solo informativo: sí)
+   r3>   cobertura GET /api/v1/tarjetas con 200 de la sesión de ZAP: sí (e2e, solo informativo: sí)
+   r3> [arnés] removeRule llamado: sí (regla puesta: sí)
+   r2>   cobertura GET /api/v1/consolidado con 200: sí
+   r2>   cobertura GET /api/v1/tarjetas con 200: sí
+   r2> [arnés] removeRule llamado: sí (regla puesta: sí)
+== fail_10062 · alerta 10062 (FAIL en reglas.tsv) con cobertura cumplida: el único caso que debe dar 1
+   ronda 3: exit=1 (esperado 1) · ronda 2: exit=1 (esperado 1, control negativo) · PASA
+   r3>   cobertura GET /api/v1/consolidado con 200 de la sesión de ZAP: sí (e2e, solo informativo: sí)
+   r3>   cobertura GET /api/v1/tarjetas con 200 de la sesión de ZAP: sí (e2e, solo informativo: sí)
+   r3>   FAIL    10062 PII Disclosure (High) ×1
+   r3> [arnés] removeRule llamado: sí (regla puesta: sí)
+   r2>   cobertura GET /api/v1/consolidado con 200: sí
+   r2>   cobertura GET /api/v1/tarjetas con 200: sí
+   r2>   FAIL    10062 PII Disclosure (High) ×1
+   r2> [arnés] removeRule llamado: sí (regla puesta: sí)
+== addrule_503 · 503 en replacer/addRule
+   ronda 3: exit=3 (esperado 3) · ronda 2: exit=1 (esperado 1, control negativo) · PASA
+   r3> Fallo operativo del DAST (HTTPError): HTTP Error 503: inyectado
+   r3> [arnés] removeRule llamado: no (regla puesta: no)
+   r2> [arnés] removeRule llamado: no (regla puesta: no)
+   r2> Traceback (most recent call last):
+   r2> urllib.error.HTTPError: HTTP Error 503: inyectado
+== timeout · timeout en core/action/accessUrl
+   ronda 3: exit=3 (esperado 3) · ronda 2: exit=1 (esperado 1, control negativo) · PASA
+   r3> Fallo operativo del DAST (URLError): <urlopen error timed out>
+   r3> [arnés] removeRule llamado: sí (regla puesta: sí)
+   r2> [arnés] removeRule llamado: no (regla puesta: sí)
+   r2> Traceback (most recent call last):
+   r2>     raise urllib.error.URLError(TimeoutError("timed out"))
+   r2> urllib.error.URLError: <urlopen error timed out>
+== muere · la API cae tras el login: accessUrl responde 500 (caso 'muere' de Auditor-Claude)
+   ronda 3: exit=3 (esperado 3) · ronda 2: exit=1 (esperado 1, control negativo) · PASA
+   r3> Fallo operativo del DAST (HTTPError): HTTP Error 500: inyectado
+   r3> [arnés] removeRule llamado: sí (regla puesta: sí)
+   r2> [arnés] removeRule llamado: no (regla puesta: sí)
+   r2> Traceback (most recent call last):
+   r2> urllib.error.HTTPError: HTTP Error 500: inyectado
+== export_falla · falla la exportación de un reporte (htmlreport 500)
+   ronda 3: exit=3 (esperado 3) · ronda 2: exit=1 (esperado 1, control negativo) · PASA
+   r3> Fallo operativo del DAST (HTTPError): HTTP Error 500: inyectado
+   r3> [arnés] removeRule llamado: sí (regla puesta: sí)
+   r2> [arnés] removeRule llamado: sí (regla puesta: sí)
+   r2> Traceback (most recent call last):
+   r2> urllib.error.HTTPError: HTTP Error 500: inyectado
+Casos que no pasan: 0

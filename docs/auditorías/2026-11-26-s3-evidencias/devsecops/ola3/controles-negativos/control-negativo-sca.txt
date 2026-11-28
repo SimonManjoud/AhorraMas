@@ -1,0 +1,43 @@
+# Control negativo SCA (Ola 3): CycloneDX sintético con log4j-core 2.14.1, mismo corte que el script/CI
+sha256 sbom sintético: b59c9cd1ec8e58cd206b1bc1e08e21fc3512fbaf52920a456abed3483edfa088
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {"component": {"type": "application", "name": "control-negativo-sca", "version": "0"}},
+  "components": [
+    {"type": "library", "group": "org.apache.logging.log4j", "name": "log4j-core", "version": "2.14.1",
+     "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1"}
+  ]
+}
+$ trivy sbom --no-progress --severity CRITICAL --ignore-unfixed --exit-code 9 sbom-sintetico-log4j.cdx.json
+2026-11-27T19:07:13Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T19:07:13Z	INFO	Detected SBOM format	format="cyclonedx-json"
+2026-11-27T19:07:13Z	WARN	Third-party SBOM may lead to inaccurate vulnerability detection
+2026-11-27T19:07:13Z	WARN	Recommend using Trivy to generate SBOMs
+2026-11-27T19:07:13Z	INFO	Number of language-specific files	num=1
+2026-11-27T19:07:13Z	INFO	[jar] Detecting vulnerabilities...
+Report Summary
+┌────────┬──────┬─────────────────┐
+│ Target │ Type │ Vulnerabilities │
+├────────┼──────┼─────────────────┤
+│ Java   │ jar  │        2        │
+└────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+Java (jar)
+==========
+Total: 2 (CRITICAL: 2)
+┌─────────────────────────────────────┬────────────────┬──────────┬────────┬───────────────────┬───────────────────────┬──────────────────────────────────────────────────────────┐
+│               Library               │ Vulnerability  │ Severity │ Status │ Installed Version │     Fixed Version     │                          Title                           │
+├─────────────────────────────────────┼────────────────┼──────────┼────────┼───────────────────┼───────────────────────┼──────────────────────────────────────────────────────────┤
+│ org.apache.logging.log4j:log4j-core │ CVE-2021-44228 │ CRITICAL │ fixed  │ 2.14.1            │ 2.15.0, 2.3.1, 2.12.2 │ log4j-core: Remote code execution in Log4j 2.x when logs │
+│                                     │                │          │        │                   │                       │ contain an attacker-controlled...                        │
+│                                     │                │          │        │                   │                       │ https://avd.aquasec.com/nvd/cve-2021-44228               │
+│                                     ├────────────────┤          │        │                   ├───────────────────────┼──────────────────────────────────────────────────────────┤
+│                                     │ CVE-2021-45046 │          │        │                   │ 2.16.0, 2.12.2, 2.3.1 │ log4j-core: DoS in log4j 2.x with thread context message │
+│                                     │                │          │        │                   │                       │ pattern and context...                                   │
+│                                     │                │          │        │                   │                       │ https://avd.aquasec.com/nvd/cve-2021-45046               │
+└─────────────────────────────────────┴────────────────┴──────────┴────────┴───────────────────┴───────────────────────┴──────────────────────────────────────────────────────────┘
+exit=9

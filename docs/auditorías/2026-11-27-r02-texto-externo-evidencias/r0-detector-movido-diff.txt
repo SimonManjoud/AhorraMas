@@ -1,0 +1,67 @@
+# 2026-11-27-r02 · Rebanada 0 · el detector y el texto no confiable pasan al kernel SIN cambiar la lógica (CA-05)
+# Fecha: 2026-11-27 23:41:52 -0400 · base HEAD 34a940c
+# Comando: diff <(git show HEAD:backend/src/main/java/ve/impulsatech/ahorramas/pagos/dominio/X.java) backend/src/main/java/ve/impulsatech/ahorramas/compartido/dominio/X.java   (X = DetectorPan, TextoNoConfiable)
+# Esperado: solo el package, la visibilidad de MIN/MAX/luhn, un párrafo de Javadoc y la constante nueva MAX_TEXTO_LIBRE.
+======================== DetectorPan
+1c1
+< package ve.impulsatech.ahorramas.pagos.dominio;
+---
+> package ve.impulsatech.ahorramas.compartido.dominio;
+22a23,26
+>  *
+>  * <p>2026-11-27-r02 (Rebanada 0): vive en el kernel {@code compartido} para que identidad, consolidación y cofre depuren su texto
+>  * externo sin depender de {@code pagos}. Se movió sin cambiar la heurística (solo el paquete y la visibilidad de {@code MIN},
+>  * {@code MAX} y {@code luhn}); {@code pagos.dominio.DetectorPan} queda como fachada que delega.
+26,27c30,32
+<     static final int MIN = 13;
+<     static final int MAX = 19;
+---
+>     /** Largo mínimo y máximo de un PAN (ventanas de 13 a 19 dígitos). */
+>     public static final int MIN = 13;
+>     public static final int MAX = 19;
+127c132
+<     static boolean luhn(String digitos) {
+---
+>     public static boolean luhn(String digitos) {
+(código de salida de diff: 1)
+======================== TextoNoConfiable
+1c1
+< package ve.impulsatech.ahorramas.pagos.dominio;
+---
+> package ve.impulsatech.ahorramas.compartido.dominio;
+8a9,12
+>  *
+>  * <p>2026-11-27-r02 (Rebanada 0): vive en el kernel {@code compartido} (R-02: "todo texto externo se trata como no confiable", en
+>  * todos los módulos). Se movió sin cambiar su lógica; se agregó {@link #MAX_TEXTO_LIBRE}. {@code pagos.dominio.TextoNoConfiable}
+>  * queda como fachada que delega.
+15a20,24
+>     /**
+>      * 2026-11-27-r02: largo máximo del texto libre de un sistema externo que el núcleo guarda o publica (descripción del movimiento
+>      * bancario = {@code consolidacion.movimiento.descripcion VARCHAR(200)}, motivo del suiche, motivo del KYC, motivo de revocación).
+>      */
+>     public static final int MAX_TEXTO_LIBRE = 200;
+(código de salida de diff: 1)
+======================== Comprobación: cuerpo del código (sin comentarios ni líneas en blanco) idéntico salvo package y 'public'
+DetectorPan: IDÉNTICO (102 líneas de código)
+TextoNoConfiable: IDÉNTICO (37 líneas de código)
+======================== Fachadas en pagos.dominio (delegan; mismas firmas y constantes)
+warning: in the working copy of 'backend/src/main/java/ve/impulsatech/ahorramas/pagos/dominio/DetectorPan.java', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/src/main/java/ve/impulsatech/ahorramas/pagos/dominio/TextoNoConfiable.java', LF will be replaced by CRLF the next time Git touches it
+ .../ahorramas/pagos/dominio/DetectorPan.java       | 136 ++-------------------
+ .../ahorramas/pagos/dominio/TextoNoConfiable.java  |  63 +++-------
+ 2 files changed, 28 insertions(+), 171 deletions(-)
+======================== Pruebas del detector sin cambios (CA-05)
+(vacío = sin cambios)
+======================== Migraciones sin cambios y sin V13
+V10__marca_tarjeta.sql
+V11__version_modelo_honesta.sql
+V12__liquidacion_cuarentena.sql
+V1__esquemas_y_auditoria.sql
+V2__identidad.sql
+V3__consolidacion.sql
+V4__pagos.sql
+V5__perfil_ia.sql
+V6__cofre_protector.sql
+V7__puntos.sql
+V8__backoffice_y_notificaciones.sql
+V9__datos_semilla.sql

@@ -1,0 +1,16 @@
+== modo=terse · SHOW log_error_verbosity=terse
+   (1) tras el INSERT con parámetro ligado (como PgJDBC): líneas del log del servidor con los dígitos del PAN = 0
+   (1)+(2) tras el control con el valor literal: líneas con los dígitos = 1
+#-11-28 01:42:25.549 -04 [93] ERROR:  duplicate key value violates unique constraint "pago_referencia_suiche_key"
+#-11-28 01:42:25.549 -04 [93] STATEMENT:  INSERT INTO pago VALUES ($1) 
+#-11-28 01:42:27.056 -04 [100] ERROR:  duplicate key value violates unique constraint "pago_referencia_suiche_key"
+#-11-28 01:42:27.056 -04 [100] STATEMENT:  INSERT INTO pago VALUES ('# # # #')
+== modo=por-defecto · SHOW log_error_verbosity=default
+   (1) tras el INSERT con parámetro ligado (como PgJDBC): líneas del log del servidor con los dígitos del PAN = 1
+   (1)+(2) tras el control con el valor literal: líneas con los dígitos = 3
+#-11-28 01:42:39.726 -04 [92] ERROR:  duplicate key value violates unique constraint "pago_referencia_suiche_key"
+#-11-28 01:42:39.726 -04 [92] DETAIL:  Key (referencia_suiche)=(# # # #) already exists.
+#-11-28 01:42:39.726 -04 [92] STATEMENT:  INSERT INTO pago VALUES ($1) 
+#-11-28 01:42:41.212 -04 [99] ERROR:  duplicate key value violates unique constraint "pago_referencia_suiche_key"
+#-11-28 01:42:41.212 -04 [99] DETAIL:  Key (referencia_suiche)=(# # # #) already exists.
+#-11-28 01:42:41.212 -04 [99] STATEMENT:  INSERT INTO pago VALUES ('# # # #')

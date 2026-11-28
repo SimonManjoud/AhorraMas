@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/util/fechas.dart';
 import '../../../core/widgets/comunes.dart';
 import '../../../core/widgets/libreta.dart';
+import '../../../core/widgets/marca_ahorra.dart';
 import '../../auth/domain/recuerdo_equipo.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../cofre/domain/cofre_models.dart';
@@ -19,8 +21,9 @@ import 'consolidacion_providers.dart';
 import 'vincular_bancos.dart';
 import 'widgets/grafico_posicion.dart';
 
-/// "Mi dinero": tapa vino con la posición global en USD y Bs y la tasa BCV del día; debajo,
-/// la dona de distribución por cuenta (toca una porción para saber qué cuenta es) y la Ruta del día.
+/// Inicio: la libreta abierta. Arriba, la tapa vino a sangre con la posición global en USD y Bs,
+/// cuánto está protegido en divisas y la tasa BCV con su fecha; debajo, sobre la hoja, la Ruta
+/// de hoy y la hoja de posición (dona y un asiento por cuenta, en las dos monedas).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -43,6 +46,8 @@ class HomeScreen extends ConsumerWidget {
     instituciones: const [],
   );
 
+  static const _margen = EdgeInsets.symmetric(horizontal: 20);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final usuario = ref.watch(sessionProvider)?.usuario;
@@ -56,17 +61,20 @@ class HomeScreen extends ConsumerWidget {
       ]);
     });
     final c = AhorraColores.of(context);
+    final t = Theme.of(context).textTheme;
     return Scaffold(
+      // La barra superior es parte de la tapa: mismo vino, sin costura entre ambas.
       appBar: AppBar(
-        titleSpacing: 16,
+        backgroundColor: c.tapa,
+        foregroundColor: c.sobreTapa,
+        systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+        iconTheme: IconThemeData(color: c.sobreTapa),
+        actionsIconTheme: IconThemeData(color: c.sobreTapa),
+        titleTextStyle: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: c.sobreTapa),
+        titleSpacing: 20,
         title: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(color: c.tapa, borderRadius: BorderRadius.circular(12)),
-              child: Icon(Icons.savings_rounded, size: 20, color: c.sobreTapa),
-            ),
+            const Image(image: MarcaAhorra.simbolo, width: 30, height: 34),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -90,25 +98,24 @@ class HomeScreen extends ConsumerWidget {
         onRefresh: () => _refrescar(ref),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+          padding: const EdgeInsets.only(bottom: 28),
           children: [
             VistaAsync<Consolidado>(
               valor: consolidado,
               alReintentar: () => ref.invalidate(consolidadoProvider),
+              cargando: const Padding(padding: EdgeInsets.fromLTRB(20, 16, 20, 0), child: LaminaEsqueleto()),
               datos: (datos) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _Tapa(consolidado: datos),
-                  const SizedBox(height: 4),
-                  _Vinculos(instituciones: datos.instituciones.length),
-                  const SizedBox(height: 4),
-                  if (datos.instituciones.isEmpty)
-                    const _SinBancos()
-                  else
-                    GraficoPosicion(consolidado: datos),
-                  const _RutaDeHoy(),
-                  const SizedBox(height: 20),
-                  _Pie(consolidado: datos),
+                  Padding(padding: _margen, child: _Vinculos(instituciones: datos.instituciones.length)),
+                  const Padding(padding: _margen, child: _RutaDeHoy()),
+                  Padding(
+                    padding: _margen,
+                    child: datos.instituciones.isEmpty ? const _SinBancos() : GraficoPosicion(consolidado: datos),
+                  ),
+                  const SizedBox(height: 22),
+                  Padding(padding: _margen, child: _Pie(consolidado: datos)),
                 ],
               ),
             ),
@@ -119,9 +126,10 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// Tapa vino: "Posición global" con el total en USD a escala de titular y su equivalente en Bs,
-/// cuánto de ese dinero está protegido en divisas frente a lo que sigue en bolívares, y la
-/// tasa BCV del día. Un ojo permite ocultar los montos (p. ej. en lugares públicos).
+/// Tapa vino: "Posición global" con el total en USD como cifra protagonista y su equivalente en
+/// Bs, cuánto está protegido en divisas frente a lo que sigue en bolívares y la etiqueta de la
+/// tasa BCV. Plana, sin sombra ni anillos (UI-08), con la costura corriendo por el borde inferior.
+/// El ojo oculta los montos (p. ej. en lugares públicos).
 class _Tapa extends StatefulWidget {
   const _Tapa({required this.consolidado});
 
@@ -154,134 +162,109 @@ class _TapaState extends State<_Tapa> {
     }
     final base = enDivisasUsdCts + enBolivaresUsdCts;
     final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final cifraTapa = AppTheme.cifraDestacada(tamano: 64, peso: FontWeight.w800, color: c.sobreTapa, alto: 0.95, espaciado: -1.2);
 
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: c.tapa,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [BoxShadow(color: c.tapaHonda.withValues(alpha: 0.22), blurRadius: 24, offset: const Offset(0, 10))],
-      ),
-      child: Stack(
+    return TapaLibreta(
+      costura: CosturaTapa.abajo,
+      relleno: const EdgeInsets.fromLTRB(20, 2, 10, 30),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Positioned(
-            right: -80,
-            top: -90,
-            child: ExcludeSemantics(
-              child: CustomPaint(size: const Size(260, 260), painter: AnillosTapa(color: c.sobreTapa)),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 10, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Encabezado: rótulo, número de cuentas y ocultar montos.
-                Row(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Con texto grande, "en 5 cuentas" baja de línea en vez de cortar el rótulo.
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.end,
                   children: [
-                    Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), shape: BoxShape.circle),
-                      child: Icon(Icons.account_balance_wallet_outlined, size: 16, color: c.sobreTapa),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Posición global',
-                              overflow: TextOverflow.ellipsis,
-                              style: t.titleSmall?.copyWith(color: c.sobreTapa, fontWeight: FontWeight.w700)),
-                          if (cuentas.isNotEmpty)
-                            Text(
-                              'En ${cuentas.length} ${cuentas.length == 1 ? 'cuenta' : 'cuentas'}',
-                              style: t.labelSmall?.copyWith(color: c.sobreTapaTenue),
-                            ),
-                        ],
+                    Text('Posición global', style: t.titleSmall?.copyWith(color: c.sobreTapa, fontWeight: FontWeight.w700)),
+                    if (cuentas.isNotEmpty)
+                      Text(
+                        'en ${cuentas.length} ${cuentas.length == 1 ? 'cuenta' : 'cuentas'}',
+                        style: t.bodySmall?.copyWith(color: c.sobreTapaTenue),
                       ),
-                    ),
-                    IconButton(
-                      key: const ValueKey('tapa-ocultar'),
-                      tooltip: _oculto ? 'Mostrar montos' : 'Ocultar montos',
-                      onPressed: () => setState(() => _oculto = !_oculto),
-                      color: c.sobreTapa,
-                      icon: Icon(_oculto ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 22),
-                    ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: AnimatedSwitcher(
-                    duration: reducir ? Duration.zero : const Duration(milliseconds: 200),
-                    child: _oculto
-                        ? Column(
-                            key: const ValueKey('montos-ocultos'),
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('\$ $_velo', style: t.displayLarge?.copyWith(color: c.sobreTapa)),
-                              const SizedBox(height: 6),
-                              Text('Bs $_velo',
-                                  style: AppTheme.cifra(tamano: 16, peso: FontWeight.w600, color: c.sobreTapaTenue)),
-                            ],
-                          )
-                        : Column(
-                            key: const ValueKey('montos-visibles'),
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  Dinero.usd(consolidado.totalUsdCts),
-                                  key: const ValueKey('total-usd'),
-                                  style: t.displayLarge?.copyWith(color: c.sobreTapa),
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Row(
-                                children: [
-                                  Text('≈ ', style: AppTheme.cifra(tamano: 16, color: c.sobreTapaTenue)),
-                                  Flexible(
-                                    child: Text(
-                                      Dinero.bs(consolidado.totalBsCts),
-                                      key: const ValueKey('total-bs'),
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTheme.cifra(tamano: 16, peso: FontWeight.w600, color: c.sobreTapaTenue),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+              ),
+              IconButton(
+                key: const ValueKey('tapa-ocultar'),
+                tooltip: _oculto ? 'Mostrar montos' : 'Ocultar montos',
+                onPressed: () => setState(() => _oculto = !_oculto),
+                color: c.sobreTapa,
+                icon: Icon(_oculto ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 22),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: AnimatedSwitcher(
+              duration: reducir ? Duration.zero : const Duration(milliseconds: 200),
+              child: _oculto
+                  ? Column(
+                      key: const ValueKey('montos-ocultos'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('\$ $_velo', style: cifraTapa),
+                        const SizedBox(height: 6),
+                        Text('Bs $_velo',
+                            style: AppTheme.cifra(tamano: 18, peso: FontWeight.w600, color: c.sobreTapaTenue)),
+                      ],
+                    )
+                  : Column(
+                      key: const ValueKey('montos-visibles'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            Dinero.usd(consolidado.totalUsdCts),
+                            key: const ValueKey('total-usd'),
+                            style: cifraTapa,
                           ),
-                  ),
-                ),
-                if (base > 0) ...[
-                  const SizedBox(height: 20),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: _Composicion(
-                      enDivisasUsdCts: enDivisasUsdCts,
-                      enBolivaresUsdCts: enBolivaresUsdCts,
-                      oculto: _oculto,
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Text('≈ ', style: AppTheme.cifra(tamano: 18, color: c.sobreTapaTenue)),
+                            Flexible(
+                              child: Text(
+                                Dinero.bs(consolidado.totalBsCts),
+                                key: const ValueKey('total-bs'),
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTheme.cifra(tamano: 18, peso: FontWeight.w600, color: c.sobreTapaTenue),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-                if (tasa.valorBsX10000 > 0) ...[
-                  const SizedBox(height: 18),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: PildoraTasa(
-                      tasa: Dinero.numero(Dinero.dividirRedondeando(tasa.valorBsX10000, 100)),
-                      fecha: Fechas.libreta(tasa.fecha),
-                      sobreTapa: true,
-                    ),
-                  ),
-                ],
-              ],
             ),
           ),
+          if (base > 0) ...[
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: _Composicion(
+                enDivisasUsdCts: enDivisasUsdCts,
+                enBolivaresUsdCts: enBolivaresUsdCts,
+                oculto: _oculto,
+              ),
+            ),
+          ],
+          if (tasa.valorBsX10000 > 0) ...[
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: PildoraTasa(
+                tasa: Dinero.numero(Dinero.dividirRedondeando(tasa.valorBsX10000, 100)),
+                fecha: Fechas.libreta(tasa.fecha),
+                sobreTapa: true,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -289,7 +272,7 @@ class _TapaState extends State<_Tapa> {
 }
 
 /// Barra de composición de la tapa: qué parte del dinero está en divisas (USD, USDT),
-/// protegida de la devaluación, y qué parte sigue en bolívares.
+/// protegida de la devaluación, y qué parte sigue en bolívares. Extremos rectos.
 class _Composicion extends StatelessWidget {
   const _Composicion({required this.enDivisasUsdCts, required this.enBolivaresUsdCts, required this.oculto});
 
@@ -313,28 +296,23 @@ class _Composicion extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.shield_outlined, size: 15, color: c.sobreTapaTenue),
-              const SizedBox(width: 6),
               Expanded(
                 child: Text('Protegido en divisas',
                     style: t.labelMedium?.copyWith(color: c.sobreTapaTenue, fontWeight: FontWeight.w600)),
               ),
-              Text('$pct %', style: AppTheme.cifra(tamano: 15, peso: FontWeight.w800, color: c.sobreTapa)),
+              Text('$pct %', style: AppTheme.cifraDestacada(tamano: 18, peso: FontWeight.w800, color: c.sobreTapa)),
             ],
           ),
           const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: SizedBox(
-              height: 8,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (flexDivisas > 0) Expanded(flex: flexDivisas, child: ColoredBox(color: c.sobreTapa)),
-                  if (flexDivisas > 0 && flexBs > 0) const SizedBox(width: 3),
-                  if (flexBs > 0) Expanded(flex: flexBs, child: ColoredBox(color: suave)),
-                ],
-              ),
+          SizedBox(
+            height: 6,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (flexDivisas > 0) Expanded(flex: flexDivisas, child: ColoredBox(color: c.sobreTapa)),
+                if (flexDivisas > 0 && flexBs > 0) const SizedBox(width: 2),
+                if (flexBs > 0) Expanded(flex: flexBs, child: ColoredBox(color: suave)),
+              ],
             ),
           ),
           const SizedBox(height: 10),
@@ -374,7 +352,7 @@ class _Leyenda extends StatelessWidget {
     final c = AhorraColores.of(context);
     return Row(
       children: [
-        Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        Container(width: 9, height: 9, color: color),
         const SizedBox(width: 6),
         Flexible(
           child: Text.rich(
@@ -391,7 +369,7 @@ class _Leyenda extends StatelessWidget {
   }
 }
 
-/// La cuota de hoy de la meta pendiente, en una lámina con su botón de un toque.
+/// La cuota de hoy de la meta pendiente, escrita sobre la hoja con su botón de un toque.
 class _RutaDeHoy extends ConsumerWidget {
   const _RutaDeHoy();
 
@@ -401,63 +379,96 @@ class _RutaDeHoy extends ConsumerWidget {
     if (rutas.isEmpty) return const SizedBox.shrink();
     final pendientes = rutas.where((r) => !r.cumplida).toList();
     final c = AhorraColores.of(context);
-    final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     final ruta = pendientes.isEmpty ? rutas.first : pendientes.first;
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Lamina(
-        onTap: () => context.go('/cofre/meta/${ruta.idMeta}'),
-        child: pendientes.isEmpty
-            ? Row(
+    if (pendientes.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: InkWell(
+          onTap: () => context.go('/cofre/meta/${ruta.idMeta}'),
+          // Blanco de al menos 48 dp, como la lámina tocable de la base (E-19).
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 18,
-                    backgroundColor: c.exito.withValues(alpha: 0.14),
-                    child: Icon(Icons.check_rounded, size: 20, color: c.exito),
-                  ),
-                  const SizedBox(width: 12),
+                  Icon(Icons.check_rounded, size: 20, color: c.exito),
+                  const SizedBox(width: 10),
                   Expanded(child: Text('¡Cumpliste tu Ruta de hoy!', style: t.titleSmall)),
                 ],
-              )
-            : Column(
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    // Toda la lámina abre el detalle de la meta, como en la base (E-2). El botón y «y N más» son
+    // gestos anidados: ganan su propio toque y no navegan al detalle.
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Lamina(
+        estilo: EstiloLamina.folio,
+        relleno: EdgeInsets.zero,
+        onTap: () => context.go('/cofre/meta/${ruta.idMeta}'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
+                  Text('Ruta de hoy - ${Fechas.libreta(ruta.fecha ?? DateTime.now())}',
+                      style: t.bodySmall?.copyWith(color: c.tintaGris)),
+                  const SizedBox(height: 2),
+                  // Línea de guía de la libreta: los puntos corren por detrás, y el concepto y la
+                  // cifra los tapan con el color del papel (el concepto se acorta si no cabe).
+                  Stack(
                     children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor: cs.primaryContainer,
-                        child: Icon(Icons.flag_rounded, size: 18, color: cs.onPrimaryContainer),
+                      const Positioned(left: 0, right: 0, bottom: 7, child: GuiaPunteada()),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Flexible(
+                            child: ColoredBox(
+                              color: c.hoja,
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: Text('${ruta.nombreMeta}, hoy toca',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                              ),
+                            ),
+                          ),
+                          ColoredBox(
+                            color: c.hoja,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: Text(Dinero.usd(ruta.faltanteHoyUsdCts),
+                                  style: AppTheme.cifraDestacada(tamano: 24, peso: FontWeight.w800, color: c.tinta)),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Ruta de hoy - ${Fechas.libreta(ruta.fecha ?? DateTime.now())}',
-                                style: t.bodySmall?.copyWith(color: c.tintaGris)),
-                            Text('${ruta.nombreMeta}, hoy toca', overflow: TextOverflow.ellipsis, style: t.titleSmall),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(Dinero.usd(ruta.faltanteHoyUsdCts),
-                          style: AppTheme.cifra(tamano: 18, peso: FontWeight.w800, color: c.tinta)),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  BotonApartarCuota(ruta: ruta),
-                  if (pendientes.length > 1)
-                    Align(
-                      alignment: Alignment.center,
-                      child: TextButton(
-                        onPressed: () => context.go('/cofre'),
-                        child: Text('y ${pendientes.length - 1} más en tu Cofre'),
-                      ),
-                    ),
                 ],
               ),
+            ),
+            const SizedBox(height: 10),
+            BotonApartarCuota(ruta: ruta),
+            if (pendientes.length > 1)
+              Align(
+                alignment: Alignment.center,
+                child: TextButton(
+                  onPressed: () => context.go('/cofre'),
+                  child: Text('y ${pendientes.length - 1} más en tu Cofre'),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -477,19 +488,32 @@ class _Vinculos extends StatelessWidget {
       1 => '1 institución vinculada',
       _ => '$instituciones instituciones vinculadas',
     };
-    return Row(
-      children: [
-        const SizedBox(width: 4),
-        Icon(Icons.link_rounded, size: 18, color: c.tintaGris),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(texto, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.tintaGris)),
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      // El botón va en una sola línea y a la derecha, con su ancho natural (hasta el 60 % de la fila:
+      // si no cabe, se reduce entero y nunca se parte). Con texto grande es la cuenta de vínculos la
+      // que envuelve (E-10).
+      child: LayoutBuilder(
+        builder: (context, l) => Row(
+          children: [
+            Icon(Icons.link_rounded, size: 18, color: c.tintaGris),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(texto, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.tintaGris)),
+            ),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: l.maxWidth * 0.6),
+              child: TextButton(
+                onPressed: () => context.push('/inicio/consentimientos'),
+                child: const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('Gestionar vínculos', maxLines: 1),
+                ),
+              ),
+            ),
+          ],
         ),
-        TextButton(
-          onPressed: () => context.push('/inicio/consentimientos'),
-          child: const Text('Gestionar vínculos'),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -533,20 +557,17 @@ class _SinBancos extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = AhorraColores.of(context);
-    return Lamina(
-      relleno: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Tu libreta está en blanco', style: t.headlineSmall),
-          const SizedBox(height: 6),
-          Text(
-            'Vincula tus bancos y billeteras desde la página oficial de cada banco. Aquí verás '
-            'todo tu dinero en un solo lugar, en Bs y USD a tasa BCV.',
-            style: t.bodyMedium?.copyWith(color: c.tintaGris),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const EncabezadoFolio('Tu libreta está en blanco'),
+        const SizedBox(height: 10),
+        Text(
+          'Vincula tus bancos y billeteras desde la página oficial de cada banco. Aquí verás '
+          'todo tu dinero en un solo lugar, en Bs y USD a tasa BCV.',
+          style: t.bodyMedium?.copyWith(color: c.tintaGris),
+        ),
+      ],
     );
   }
 }

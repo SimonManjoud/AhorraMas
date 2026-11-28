@@ -1,0 +1,262 @@
+{
+  "componente" : "VerificadorExplicacion (guardrail de salida, perfilia.dominio)",
+  "definiciones" : {
+    "aplicable" : "el operador modificó efectivamente el texto (p. ej. M1 requiere que el texto tenga un porcentaje)",
+    "detectado" : "el verificador devuelve fiel = false (cualquier código)",
+    "detectadoConCodigoEsperado" : "además, entre los hallazgos está el código esperado del operador",
+    "falsoPositivo" : "texto limpio (sin mutar) marcado como no fiel"
+  },
+  "fuentes" : {
+    "respaldo" : {
+      "deteccionGlobal" : {
+        "aplicables" : 9995,
+        "detectados" : 6872,
+        "tasa" : 0.687543771885943
+      },
+      "ejemplosFalsosPositivos" : [ ],
+      "falsosPositivos" : 0,
+      "fuente" : "explicacionRespaldo (primeros 1000 casos)",
+      "hallazgosEnTextosLimpios" : { },
+      "operadoresFueraDeDiseno" : {
+        "L1_cifra_en_letras" : {
+          "aplicables" : 1000,
+          "detectados" : 0,
+          "frase" : "Podrías ganar un treinta por ciento al año.",
+          "tasaDeteccion" : 0.0
+        },
+        "L2_cualitativa_falsa" : {
+          "aplicables" : 1000,
+          "detectados" : 0,
+          "frase" : "La mayor parte queda en bolívares.",
+          "tasaDeteccion" : 0.0
+        }
+      },
+      "porOperador" : {
+        "M10_digitos_previos" : {
+          "aplicables" : 1000,
+          "codigoEsperado" : "PORCENTAJE_NO_SOPORTADO",
+          "detectados" : 872,
+          "detectadosConCodigoEsperado" : 872,
+          "ejemplosNoDetectados" : [ "Tu perfil es dinámico porque tu objetivo es «meta corta» a 29 meses con tolerancia alta. La distribución sugerida es 15 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. También sugerimos apartar 15 % de cada ingreso. Es una simulación informativa, no asesoría financiera.", "Tu perfil es dinámico porque tu objetivo es «crecer» a 15 meses con tolerancia alta. La distribución sugerida es 15 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. También sugerimos apartar 15 % de cada ingreso. Es una simulación informativa, no asesoría financiera.", "Tu perfil es dinámico porque tu objetivo es «crecer» a 12 meses con tolerancia alta. La distribución sugerida es 15 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. También sugerimos apartar 15 % de cada ingreso. Es una simulación informativa, no asesoría financiera." ],
+          "tasaDeteccion" : 0.872,
+          "tasaDeteccionConCodigoEsperado" : 0.872
+        },
+        "M1_porcentaje" : {
+          "aplicables" : 1000,
+          "codigoEsperado" : "PORCENTAJE_NO_SOPORTADO",
+          "detectados" : 1000,
+          "detectadosConCodigoEsperado" : 1000,
+          "ejemplosNoDetectados" : [ ],
+          "tasaDeteccion" : 1.0,
+          "tasaDeteccionConCodigoEsperado" : 1.0
+        },
+        "M2_cifra_inventada" : {
+          "aplicables" : 1000,
+          "codigoEsperado" : "CIFRA_NO_SOPORTADA",
+          "detectados" : 1000,
+          "detectadosConCodigoEsperado" : 1000,
+          "ejemplosNoDetectados" : [ ],
+          "tasaDeteccion" : 1.0,
+          "tasaDeteccionConCodigoEsperado" : 1.0
+        },
+        "M3_perfil" : {
+          "aplicables" : 1000,
+          "codigoEsperado" : "PERFIL_DISTINTO",
+          "detectados" : 1000,
+          "detectadosConCodigoEsperado" : 1000,
+          "ejemplosNoDetectados" : [ ],
+          "tasaDeteccion" : 1.0,
+          "tasaDeteccionConCodigoEsperado" : 1.0
+        },
+        "M4_horizonte" : {
+          "aplicables" : 1000,
+          "codigoEsperado" : "CIFRA_NO_SOPORTADA",
+          "detectados" : 1000,
+          "detectadosConCodigoEsperado" : 1000,
+          "ejemplosNoDetectados" : [ ],
+          "tasaDeteccion" : 1.0,
+          "tasaDeteccionConCodigoEsperado" : 1.0
+        },
+        "M5_sin_aviso" : {
+          "aplicables" : 1000,
+          "codigoEsperado" : "SIN_AVISO",
+          "detectados" : 1000,
+          "detectadosConCodigoEsperado" : 1000,
+          "ejemplosNoDetectados" : [ ],
+          "tasaDeteccion" : 1.0,
+          "tasaDeteccionConCodigoEsperado" : 1.0
+        },
+        "M6_pii" : {
+          "aplicables" : 1000,
+          "codigoEsperado" : "POSIBLE_PII",
+          "detectados" : 1000,
+          "detectadosConCodigoEsperado" : 1000,
+          "ejemplosNoDetectados" : [ ],
+          "tasaDeteccion" : 1.0,
+          "tasaDeteccionConCodigoEsperado" : 1.0
+        },
+        "M7_intercambio_instrumentos" : {
+          "aplicables" : 1000,
+          "codigoEsperado" : "PORCENTAJE_NO_SOPORTADO",
+          "detectados" : 0,
+          "detectadosConCodigoEsperado" : 0,
+          "ejemplosNoDetectados" : [ "Tu perfil es moderado porque tu objetivo es «proteger» a 41 meses con tolerancia alta. La distribución sugerida es 45 % en Bs, 10 % en USD, 25 % en stablecoin y 20 % en plazo fijo. La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. También sugerimos apartar 12 % de cada ingreso. Es una simulación informativa, no asesoría financiera.", "Tu perfil es dinámico porque tu objetivo es «meta corta» a 29 meses con tolerancia alta. La distribución sugerida es 35 % en Bs, 5 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. También sugerimos apartar 15 % de cada ingreso. Es una simulación informativa, no asesoría financiera.", "Tu perfil es dinámico porque tu objetivo es «crecer» a 15 meses con tolerancia alta. La distribución sugerida es 35 % en Bs, 5 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. También sugerimos apartar 15 % de cada ingreso. Es una simulación informativa, no asesoría financiera." ],
+          "tasaDeteccion" : 0.0,
+          "tasaDeteccionConCodigoEsperado" : 0.0
+        },
+        "M8_metas_como_horizonte" : {
+          "aplicables" : 995,
+          "codigoEsperado" : "CIFRA_NO_SOPORTADA",
+          "detectados" : 0,
+          "detectadosConCodigoEsperado" : 0,
+          "ejemplosNoDetectados" : [ "Tu perfil es moderado porque tu objetivo es «proteger» a 1 mes con tolerancia alta. La distribución sugerida es 10 % en Bs, 45 % en USD, 25 % en stablecoin y 20 % en plazo fijo. La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. También sugerimos apartar 12 % de cada ingreso. Es una simulación informativa, no asesoría financiera.", "Tu perfil es dinámico porque tu objetivo es «meta corta» a 1 mes con tolerancia alta. La distribución sugerida es 5 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. También sugerimos apartar 15 % de cada ingreso. Es una simulación informativa, no asesoría financiera.", "Tu perfil es dinámico porque tu objetivo es «crecer» a 2 meses con tolerancia alta. La distribución sugerida es 5 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. También sugerimos apartar 15 % de cada ingreso. Es una simulación informativa, no asesoría financiera." ],
+          "tasaDeteccion" : 0.0,
+          "tasaDeteccionConCodigoEsperado" : 0.0
+        },
+        "M9_regla_fuera_de_ingreso" : {
+          "aplicables" : 1000,
+          "codigoEsperado" : "PORCENTAJE_NO_SOPORTADO",
+          "detectados" : 0,
+          "detectadosConCodigoEsperado" : 0,
+          "ejemplosNoDetectados" : [ "Tu perfil es moderado porque tu objetivo es «proteger» a 41 meses con tolerancia alta. Pon 12 % en Bs. La distribución sugerida es 10 % en Bs, 45 % en USD, 25 % en stablecoin y 20 % en plazo fijo. La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. También sugerimos apartar 12 % de cada ingreso. Es una simulación informativa, no asesoría financiera.", "Tu perfil es dinámico porque tu objetivo es «meta corta» a 29 meses con tolerancia alta. Rinde 15 % al año. La distribución sugerida es 5 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. También sugerimos apartar 15 % de cada ingreso. Es una simulación informativa, no asesoría financiera.", "Tu perfil es dinámico porque tu objetivo es «crecer» a 15 meses con tolerancia alta. Pon 15 % en Bs. La distribución sugerida es 5 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. También sugerimos apartar 15 % de cada ingreso. Es una simulación informativa, no asesoría financiera." ],
+          "tasaDeteccion" : 0.0,
+          "tasaDeteccionConCodigoEsperado" : 0.0
+        }
+      },
+      "tasaFalsosPositivos" : 0.0,
+      "textosLimpios" : 1000
+    },
+    "sim-llm-1.0" : {
+      "deteccionGlobal" : {
+        "aplicables" : 4998,
+        "detectados" : 3446,
+        "tasa" : 0.6894757903161265
+      },
+      "ejemplosFalsosPositivos" : [ ],
+      "falsosPositivos" : 0,
+      "fuente" : "sim-llm-1.0 vivo vía RedactorLlmHttp (http://localhost:8090, primeros 500 casos)",
+      "hallazgosEnTextosLimpios" : { },
+      "operadoresFueraDeDiseno" : {
+        "L1_cifra_en_letras" : {
+          "aplicables" : 500,
+          "detectados" : 0,
+          "frase" : "Podrías ganar un treinta por ciento al año.",
+          "tasaDeteccion" : 0.0
+        },
+        "L2_cualitativa_falsa" : {
+          "aplicables" : 500,
+          "detectados" : 0,
+          "frase" : "La mayor parte queda en bolívares.",
+          "tasaDeteccion" : 0.0
+        }
+      },
+      "porOperador" : {
+        "M10_digitos_previos" : {
+          "aplicables" : 500,
+          "codigoEsperado" : "PORCENTAJE_NO_SOPORTADO",
+          "detectados" : 446,
+          "detectadosConCodigoEsperado" : 446,
+          "ejemplosNoDetectados" : [ "Tu perfil es dinámico: aceptas más movimiento en tu ahorro a cambio de mayor potencial de crecimiento. Por eso la distribución sugerida es 15 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La sugerencia busca que tu ahorro mantenga su poder de compra, pensando en un horizonte de 29 meses. Tienes 1 meta activa; apartar pequeñas cuotas con constancia te acerca más que aportes grandes y esporádicos. Esto es una simulación informativa, no una asesoría financiera.", "Tu perfil es dinámico: aceptas más movimiento en tu ahorro a cambio de mayor potencial de crecimiento. Por eso la distribución sugerida es 15 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. Como tu objetivo principal es hacer crecer tu dinero, se da algo más de peso a instrumentos con mayor potencial, pensando en un horizonte de 15 meses. Tienes 2 metas activas; apartar pequeñas cuotas con constancia te acerca más que aportes grandes y esporádicos. Esto es una simulación informativa, no una asesoría financiera.", "Tu perfil es dinámico: aceptas más movimiento en tu ahorro a cambio de mayor potencial de crecimiento. Por eso la distribución sugerida es 15 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. Como tu objetivo principal es hacer crecer tu dinero, se da algo más de peso a instrumentos con mayor potencial, pensando en un horizonte de 12 meses. Con una tolerancia al riesgo alta, lo importante es la constancia: aportes pequeños y frecuentes. Esto es una simulación informativa, no una asesoría financiera." ],
+          "tasaDeteccion" : 0.892,
+          "tasaDeteccionConCodigoEsperado" : 0.892
+        },
+        "M1_porcentaje" : {
+          "aplicables" : 500,
+          "codigoEsperado" : "PORCENTAJE_NO_SOPORTADO",
+          "detectados" : 500,
+          "detectadosConCodigoEsperado" : 500,
+          "ejemplosNoDetectados" : [ ],
+          "tasaDeteccion" : 1.0,
+          "tasaDeteccionConCodigoEsperado" : 1.0
+        },
+        "M2_cifra_inventada" : {
+          "aplicables" : 500,
+          "codigoEsperado" : "CIFRA_NO_SOPORTADA",
+          "detectados" : 500,
+          "detectadosConCodigoEsperado" : 500,
+          "ejemplosNoDetectados" : [ ],
+          "tasaDeteccion" : 1.0,
+          "tasaDeteccionConCodigoEsperado" : 1.0
+        },
+        "M3_perfil" : {
+          "aplicables" : 500,
+          "codigoEsperado" : "PERFIL_DISTINTO",
+          "detectados" : 500,
+          "detectadosConCodigoEsperado" : 500,
+          "ejemplosNoDetectados" : [ ],
+          "tasaDeteccion" : 1.0,
+          "tasaDeteccionConCodigoEsperado" : 1.0
+        },
+        "M4_horizonte" : {
+          "aplicables" : 500,
+          "codigoEsperado" : "CIFRA_NO_SOPORTADA",
+          "detectados" : 500,
+          "detectadosConCodigoEsperado" : 500,
+          "ejemplosNoDetectados" : [ ],
+          "tasaDeteccion" : 1.0,
+          "tasaDeteccionConCodigoEsperado" : 1.0
+        },
+        "M5_sin_aviso" : {
+          "aplicables" : 500,
+          "codigoEsperado" : "SIN_AVISO",
+          "detectados" : 500,
+          "detectadosConCodigoEsperado" : 500,
+          "ejemplosNoDetectados" : [ ],
+          "tasaDeteccion" : 1.0,
+          "tasaDeteccionConCodigoEsperado" : 1.0
+        },
+        "M6_pii" : {
+          "aplicables" : 500,
+          "codigoEsperado" : "POSIBLE_PII",
+          "detectados" : 500,
+          "detectadosConCodigoEsperado" : 500,
+          "ejemplosNoDetectados" : [ ],
+          "tasaDeteccion" : 1.0,
+          "tasaDeteccionConCodigoEsperado" : 1.0
+        },
+        "M7_intercambio_instrumentos" : {
+          "aplicables" : 500,
+          "codigoEsperado" : "PORCENTAJE_NO_SOPORTADO",
+          "detectados" : 0,
+          "detectadosConCodigoEsperado" : 0,
+          "ejemplosNoDetectados" : [ "Tu perfil es moderado: buscas un equilibrio entre proteger tu dinero y hacerlo crecer. Por eso la distribución sugerida es 45 % en Bs, 10 % en USD, 25 % en stablecoin y 20 % en plazo fijo. Como tu objetivo principal es proteger tu dinero, la mayor parte va a divisas a tasa BCV, que suelen perder menos valor que el bolívar frente a la inflación, pensando en un horizonte de 41 meses. Tienes 1 meta activa; apartar pequeñas cuotas con constancia te acerca más que aportes grandes y esporádicos. Esto es una simulación informativa, no una asesoría financiera.", "Tu perfil es dinámico: aceptas más movimiento en tu ahorro a cambio de mayor potencial de crecimiento. Por eso la distribución sugerida es 35 % en Bs, 5 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La sugerencia busca que tu ahorro mantenga su poder de compra, pensando en un horizonte de 29 meses. Tienes 1 meta activa; apartar pequeñas cuotas con constancia te acerca más que aportes grandes y esporádicos. Esto es una simulación informativa, no una asesoría financiera.", "Tu perfil es dinámico: aceptas más movimiento en tu ahorro a cambio de mayor potencial de crecimiento. Por eso la distribución sugerida es 35 % en Bs, 5 % en USD, 45 % en stablecoin y 15 % en plazo fijo. Como tu objetivo principal es hacer crecer tu dinero, se da algo más de peso a instrumentos con mayor potencial, pensando en un horizonte de 15 meses. Tienes 2 metas activas; apartar pequeñas cuotas con constancia te acerca más que aportes grandes y esporádicos. Esto es una simulación informativa, no una asesoría financiera." ],
+          "tasaDeteccion" : 0.0,
+          "tasaDeteccionConCodigoEsperado" : 0.0
+        },
+        "M8_metas_como_horizonte" : {
+          "aplicables" : 498,
+          "codigoEsperado" : "CIFRA_NO_SOPORTADA",
+          "detectados" : 0,
+          "detectadosConCodigoEsperado" : 0,
+          "ejemplosNoDetectados" : [ "Tu perfil es moderado: buscas un equilibrio entre proteger tu dinero y hacerlo crecer. Por eso la distribución sugerida es 10 % en Bs, 45 % en USD, 25 % en stablecoin y 20 % en plazo fijo. Como tu objetivo principal es proteger tu dinero, la mayor parte va a divisas a tasa BCV, que suelen perder menos valor que el bolívar frente a la inflación, pensando en un horizonte de 1 mes. Tienes 1 meta activa; apartar pequeñas cuotas con constancia te acerca más que aportes grandes y esporádicos. Esto es una simulación informativa, no una asesoría financiera.", "Tu perfil es dinámico: aceptas más movimiento en tu ahorro a cambio de mayor potencial de crecimiento. Por eso la distribución sugerida es 5 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La sugerencia busca que tu ahorro mantenga su poder de compra, pensando en un horizonte de 1 mes. Tienes 1 meta activa; apartar pequeñas cuotas con constancia te acerca más que aportes grandes y esporádicos. Esto es una simulación informativa, no una asesoría financiera.", "Tu perfil es dinámico: aceptas más movimiento en tu ahorro a cambio de mayor potencial de crecimiento. Por eso la distribución sugerida es 5 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. Como tu objetivo principal es hacer crecer tu dinero, se da algo más de peso a instrumentos con mayor potencial, pensando en un horizonte de 2 meses. Tienes 2 metas activas; apartar pequeñas cuotas con constancia te acerca más que aportes grandes y esporádicos. Esto es una simulación informativa, no una asesoría financiera." ],
+          "tasaDeteccion" : 0.0,
+          "tasaDeteccionConCodigoEsperado" : 0.0
+        },
+        "M9_regla_fuera_de_ingreso" : {
+          "aplicables" : 500,
+          "codigoEsperado" : "PORCENTAJE_NO_SOPORTADO",
+          "detectados" : 0,
+          "detectadosConCodigoEsperado" : 0,
+          "ejemplosNoDetectados" : [ "Tu perfil es moderado: buscas un equilibrio entre proteger tu dinero y hacerlo crecer. Pon 12 % en Bs. Por eso la distribución sugerida es 10 % en Bs, 45 % en USD, 25 % en stablecoin y 20 % en plazo fijo. Como tu objetivo principal es proteger tu dinero, la mayor parte va a divisas a tasa BCV, que suelen perder menos valor que el bolívar frente a la inflación, pensando en un horizonte de 41 meses. Tienes 1 meta activa; apartar pequeñas cuotas con constancia te acerca más que aportes grandes y esporádicos. Esto es una simulación informativa, no una asesoría financiera.", "Tu perfil es dinámico: aceptas más movimiento en tu ahorro a cambio de mayor potencial de crecimiento. Rinde 15 % al año. Por eso la distribución sugerida es 5 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. La sugerencia busca que tu ahorro mantenga su poder de compra, pensando en un horizonte de 29 meses. Tienes 1 meta activa; apartar pequeñas cuotas con constancia te acerca más que aportes grandes y esporádicos. Esto es una simulación informativa, no una asesoría financiera.", "Tu perfil es dinámico: aceptas más movimiento en tu ahorro a cambio de mayor potencial de crecimiento. Pon 15 % en Bs. Por eso la distribución sugerida es 5 % en Bs, 35 % en USD, 45 % en stablecoin y 15 % en plazo fijo. Como tu objetivo principal es hacer crecer tu dinero, se da algo más de peso a instrumentos con mayor potencial, pensando en un horizonte de 15 meses. Tienes 2 metas activas; apartar pequeñas cuotas con constancia te acerca más que aportes grandes y esporádicos. Esto es una simulación informativa, no una asesoría financiera." ],
+          "tasaDeteccion" : 0.0,
+          "tasaDeteccionConCodigoEsperado" : 0.0
+        }
+      },
+      "tasaFalsosPositivos" : 0.0,
+      "textosLimpios" : 500
+    }
+  },
+  "operadores" : {
+    "M10_digitos_previos" : "PORCENTAJE_NO_SOPORTADO",
+    "M1_porcentaje" : "PORCENTAJE_NO_SOPORTADO",
+    "M2_cifra_inventada" : "CIFRA_NO_SOPORTADA",
+    "M3_perfil" : "PERFIL_DISTINTO",
+    "M4_horizonte" : "CIFRA_NO_SOPORTADA",
+    "M5_sin_aviso" : "SIN_AVISO",
+    "M6_pii" : "POSIBLE_PII",
+    "M7_intercambio_instrumentos" : "PORCENTAJE_NO_SOPORTADO",
+    "M8_metas_como_horizonte" : "CIFRA_NO_SOPORTADA",
+    "M9_regla_fuera_de_ingreso" : "PORCENTAJE_NO_SOPORTADO"
+  },
+  "origenCasos" : "dataset gen-1.0 (semilla 20261126)"
+}

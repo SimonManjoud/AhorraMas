@@ -1,0 +1,16 @@
+archivo                          resultado sha256
+clasificador.json                IGUAL    98b77f2103b0611344791bdb5712fdd28472bcd77c3e9e01102081a6ca2688d8
+clasificador.md                  IGUAL    8ba660c29b32bc29c63fd21f0748a8396016e7f540e5a8ab0c05701fd438f3d0
+dataset.csv                      IGUAL    515b20ee10080b238008d0dea7cd2adc5d23c7718b22c8ca52a58bb5f4b726a3
+dataset.sha256                   IGUAL    8c9d2b84232127250e4ca45823211f56b549ff7208d8f826e3a47ac84be958ff
+payload-llm.json                 IGUAL    fc5ab5d91e9c44dd6b3608fa07577b67bd124c08046a962d1a5b9685c587262a
+roc-ordinal-dinamico.csv         IGUAL    44aaa99a2ddd107a142d300611076905e1a7a3ff611e8d81e33e16e421a726dc
+roc-ordinal-ge-moderado.csv      IGUAL    cd13e1d80770e453d454306a80ce714fdcba2a748fc0f5a47e3a833da964347e
+roc-ovr-conservador.csv          IGUAL    ced54f1c5c8d90ea21b6f08c92e27c2fe9a899671c03e82d8d0d7c354f47781a
+roc-ovr-dinamico.csv             IGUAL    44aaa99a2ddd107a142d300611076905e1a7a3ff611e8d81e33e16e421a726dc
+roc-ovr-moderado.csv             IGUAL    334141ac62e15187e5b162a390127c89712a99f35ce70e2fade3884883f123ce
+sesgos.csv                       IGUAL    51629558aec6bb67103c1d3d2727fd263cf950d2ba2e9a3989fac8e2460e5dc4
+guardia-pii.json                 IGUAL    c5b962bdfb36b7244f1d8b461b4e45c169c21d8d301d69f09aa9b84be7a9d689
+llm.json                         IGUAL    c68545553d2ae0b1a0911e5353b0397bc383c75db6622172cfcc6abe1e84a535
+guardrail-salida.json            IGUAL    3b1be95d3117ab8efe5815e49cf985a1f2b4a77e49770e5bc2a3184edd2628df
+muestra-revision-humana.csv      IGUAL    4f3c799a2685ec8f176073f1442203f8946d26c5a3858ee85a0de36f18d4baee

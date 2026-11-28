@@ -1,0 +1,12 @@
+E-15/E-18 · 2026-11-27T12:10:27-0400 · script r3 91edb66d2bbf7627… · r2 1e1e97489ad88e2f…
+[A18-r3] PASA · resumen dice 'sbom OMITIDO' (1) y se archivaron 0 archivos sbom-* (esperado 0), exit=0
+[A18-r2] PASA · CONTROL NEGATIVO ronda 2: se archivaron 4 archivos sbom-* de la corrida anterior (esperado > 0)
+[NOESCRIBIBLE-r3] PASA · exit=2 (esperado 2), anuncia 'copiados': 0 (esperado 0) · archivado                      FALLO_OPERATIVO: no se pudo crear o escribir /tmp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/cb-r3/e15/destino-es-archivo-r3
+[NOESCRIBIBLE-r2] PASA · CONTROL NEGATIVO ronda 2: exit=0 y anuncia 'Reportes copiados' (1) aunque la copia falló
+[DESTINO-USADO-r3] PASA · exit=2 (esperado 2) y el destino no se mezcla: archivado                      FALLO_OPERATIVO: /tmp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/cb-r3/e15/destino-usado ya tiene otra corrida (resumen.txt); usa una carpeta nueva
+[SALIDA-LIMPIA-r3] PASA · reporte viejo borrado; sin copia del árbol en target/devsecops ni en target/devsecops-arbol al terminar
+[E18-log-r3] PASA · log de ZAP guardado con redactar_clave: clave_en_log=0
+[E18-verificacion-r3] PASA · archivo sembrado con la clave: verificacion_operativos=1 sembrado_existe=no
+[E14-script-r3] PASA · ayudante con 3 ⇒ ayudante_3=FALLO_OPERATIVO operativos=1; con 1 ⇒ ayudante_1=HALLAZGO hallazgos=1
+[E18-log-r2] PASA · CONTROL NEGATIVO ronda 2: clave_en_log=1 (la clave quedaba en el log archivado)
+Casos que no pasan: 0

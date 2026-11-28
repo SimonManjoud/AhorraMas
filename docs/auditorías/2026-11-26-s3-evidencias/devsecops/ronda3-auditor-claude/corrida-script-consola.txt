@@ -1,0 +1,121 @@
+
+==> actionlint
+
+==> semgrep-test
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 1 file with 4 Code rules:
+  Scanning 1 file with 4 java rules.
+4/4: ✓ All tests passed
+No tests for fixes found.
+
+==> semgrep-scan
+                                                                                                            
+           36┆ "Bono de racha x" + (e.multiplicadorX100() / 100.0), "aporte:" + e.idAporte() + ":racha");
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 1 (1 blocking)
+ • Rules run: 324
+ • Targets scanned: 213
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 324 rules on 213 files: 1 finding.
+
+==> semgrep-corte
+                                                                                                            
+           36┆ "Bono de racha x" + (e.multiplicadorX100() / 100.0), "aporte:" + e.idAporte() + ":racha");
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 1 (1 blocking)
+ • Rules run: 3
+ • Targets scanned: 177
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 3 rules on 177 files: 1 finding.
+
+==> gitleaks
+[90m4:39PM[0m [32mINF[0m [1m5 commits scanned.[0m
+[90m4:39PM[0m [32mINF[0m [1mscanned ~1923667 bytes (1.92 MB) in 9.62s[0m
+[90m4:39PM[0m [32mINF[0m [1mno leaks found[0m
+
+==> arbol-publicable
+archivos en la copia: 837
+
+==> gitleaks-arbol
+[90m4:39PM[0m [32mINF[0m [1mscanned ~16750052 bytes (16.75 MB) in 3.84s[0m
+[90m4:39PM[0m [32mINF[0m [1mno leaks found[0m
+
+==> trivy-fs-nucleo
+2026-11-27T16:39:38Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T16:39:41Z	INFO	Number of language-specific files	num=1
+2026-11-27T16:39:41Z	INFO	[pom] Detecting vulnerabilities...
+
+==> trivy-fs-simuladores
+2026-11-27T16:39:42Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T16:39:43Z	INFO	Number of language-specific files	num=1
+2026-11-27T16:39:43Z	INFO	[pom] Detecting vulnerabilities...
+
+==> trivy-fs-app
+2026-11-27T16:39:43Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T16:39:45Z	INFO	Number of language-specific files	num=1
+2026-11-27T16:39:45Z	INFO	[pub] Detecting vulnerabilities...
+
+==> trivy-config
+2026-11-27T16:39:46Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-11-27T16:39:46Z	INFO	[checks-client] Using existing checks from cache	path="/root/.cache/trivy/policy/content"
+2026-11-27T16:42:01Z	INFO	Detected config files	num=2
+
+==> trivy-corte
+Report Summary
+
+┌────────────────────────────────────┬──────┬─────────────────┐
+│               Target               │ Type │ Vulnerabilities │
+├────────────────────────────────────┼──────┼─────────────────┤
+│ backend/pom.xml                    │ pom  │        0        │
+├────────────────────────────────────┼──────┼─────────────────┤
+│ mobile/ahorra_mas_app/pubspec.lock │ pub  │        0        │
+├────────────────────────────────────┼──────┼─────────────────┤
+│ mocks/simuladores/pom.xml          │ pom  │        0        │
+└────────────────────────────────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+Reportes de esta corrida copiados a /c/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/aud-devsecops-r3-out/archivado/
+
+==> Resumen (target/devsecops/resumen.txt)
+Ahorra+ · DevSecOps local · 2026-11-27T12:36:11-0400
+commit: 6a2a7c9e5406aebd667d04c27686524029f4a86b  ·  cambios sin confirmar: 97
+docker: 29.9.2
+pedido: sbom=no · dast=no
+actionlint                     exit=0   (corte)      OK
+semgrep-test                   exit=0   (corte)      OK
+semgrep-scan                   exit=0   (reporte)    OK
+semgrep-corte                  exit=1   (corte)      HALLAZGO
+gitleaks                       exit=0   (corte)      OK
+arbol-publicable               exit=0   (requisito)  OK
+gitleaks-arbol                 exit=0   (corte)      OK
+trivy-fs-nucleo                exit=0   (reporte)    OK
+trivy-fs-simuladores           exit=0   (reporte)    OK
+trivy-fs-app                   exit=0   (reporte)    OK
+trivy-config                   exit=0   (reporte)    OK
+trivy-corte                    exit=0   (corte)      OK
+sbom                           OMITIDO (--sin-maven)
+dast                           OMITIDO (--sin-dast)
+archivado                      OK: 20 archivo(s) + resumen.txt en /c/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/aud-devsecops-r3-out/archivado
+hallazgos bloqueantes: 1 · fallos operativos o de precondición: 0
+Política de corte: FALLÓ (1 corte(s) con hallazgos bloqueantes)
+EXIT=1

@@ -1,0 +1,127 @@
+"""2026-11-27-r02 · contrapruebas (mutantes). Cada mutante se aplica SOLO en una copia del backend en el scratchpad (sin backend/data
+ni target); el repositorio no se toca. Uso: python -I mutantes.py <id|todos>. Escribe un log por mutante en ./logs/<id>.txt."""
+import os, shutil, stat, subprocess, sys, pathlib, datetime
+
+
+def borrar(d):
+    def quitar_solo_lectura(f, ruta, _):
+        os.chmod(ruta, stat.S_IWRITE)
+        f(ruta)
+    if pathlib.Path(d).exists():
+        shutil.rmtree(d, onexc=quitar_solo_lectura)
+
+REPO = pathlib.Path(r"C:\dev\Fintech\backend")
+AQUI = pathlib.Path(__file__).resolve().parent
+LOGS = AQUI / "logs"
+J = "src/main/java/ve/impulsatech/ahorramas/"
+T = "src/test/java/ve/impulsatech/ahorramas/"
+PRUEBA = "TextoExternoSinPanIntegracionTest"
+
+# id -> (descripción, archivo, texto original, texto mutado, pruebas a correr, prueba(s) que deben fallar)
+MUTANTES = {
+    "M-A1": ("Sin la guarda A1: el evento DiferenciaConciliacion lleva la referencia cruda del pago",
+             J + "pagos/aplicacion/ServicioConciliacion.java",
+             "String refSuiche = TextoNoConfiable.sinPan(pago != null ? pago.referenciaSuiche()",
+             "String refSuiche = java.util.Objects.toString(pago != null ? pago.referenciaSuiche()",
+             PRUEBA, ["laDiferenciaDeConciliacionYSuCasoNoLlevanLaReferenciaConFormaDePan"]),
+    "M-A2": ("Sin la guarda A2: el motivo del suiche llega crudo",
+             J + "pagos/aplicacion/ProcesadorPago.java",
+             "return TextoNoConfiable.paraEvidencia(r.motivo() != null ? r.motivo() : \"Código \" + r.codigoRespuesta(), TextoNoConfiable.MAX_TEXTO_LIBRE);",
+             "return r.motivo() != null ? r.motivo() : \"Código \" + r.codigoRespuesta();",
+             PRUEBA, ["elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan", "elMotivoDeUnaCapturaRechazadaNoGuardaUnPan"]),
+    "M-A3": ("Sin la guarda A3: la descripción bancaria llega cruda a la fila y al evento",
+             J + "consolidacion/aplicacion/ServicioSincronizacion.java",
+             "MovimientoExterno m = conDescripcionDepurada(externo);",
+             "MovimientoExterno m = externo;",
+             PRUEBA, ["laDescripcionDelMovimientoBancarioNoGuardaNiPublicaUnPan"]),
+    "M-A4": ("Sin la guarda A4: el motivo del KYC llega crudo",
+             J + "identidad/aplicacion/ServicioKyc.java",
+             "String motivo = TextoNoConfiable.paraEvidencia(r.motivo(), TextoNoConfiable.MAX_TEXTO_LIBRE);",
+             "String motivo = r.motivo();",
+             PRUEBA, ["elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan"]),
+    "M-A5": ("Sin la guarda A5: la referencia del proveedor KYC llega cruda",
+             J + "identidad/aplicacion/ServicioKyc.java",
+             "String refProveedor = TextoNoConfiable.paraEvidencia(r.refProveedor(), MAX_REF_PROVEEDOR);",
+             "String refProveedor = r.refProveedor();",
+             PRUEBA, ["elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan"]),
+    "M-B1": ("Sin la guarda B1: el modelo del dispositivo solo se recorta (como b36bd99)",
+             J + "identidad/dominio/Dispositivo.java",
+             "String mod = modelo == null ? null : TextoNoConfiable.paraEvidencia(modelo.trim(), MAX_MODELO);",
+             "String mod = modelo == null ? null : TextoNoConfiable.acotar(modelo.trim(), MAX_MODELO);",
+             PRUEBA + ",TextoExternoSinPanDominioTest", ["elModeloDelDispositivoNoGuardaNiPublicaUnPan", "elModeloDelDispositivoNoGuardaUnPan"]),
+    "M-B2": ("Sin la guarda B2: el nombre de la meta se guarda tal cual (llega al ledger de puntos)",
+             J + "cofre/dominio/MetaAhorro.java",
+             "String depurado = TextoNoConfiable.paraEvidencia(nombre.trim(), MAX_NOMBRE).trim();",
+             "String depurado = nombre.trim();",
+             PRUEBA + ",TextoExternoSinPanDominioTest", ["losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox", "elNombreDeLaMetaNoGuardaUnPan"]),
+    "M-B3": ("Sin la guarda B3: el alias se recorta sin depurar",
+             J + "consolidacion/aplicacion/ServicioConsolidado.java",
+             "String a = alias == null ? null : TextoNoConfiable.paraEvidencia(alias.trim(), MAX_ALIAS).trim();",
+             "String a = alias == null ? null : TextoNoConfiable.acotar(alias.trim(), MAX_ALIAS).trim();",
+             PRUEBA, ["losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox"]),
+    "M-B4": ("Sin la guarda B4: el motivo de revocación llega crudo a la auditoría y al evento",
+             J + "consolidacion/aplicacion/ServicioConsentimientos.java",
+             "String depurado = motivo == null ? null : TextoNoConfiable.paraEvidencia(motivo.trim(), TextoNoConfiable.MAX_TEXTO_LIBRE);",
+             "String depurado = motivo == null ? null : motivo.trim();",
+             PRUEBA, ["losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox"]),
+    "M-B5": ("Sin la guarda B5: el propósito del OTP solo se recorta a 20 (como b36bd99, pero el mismo valor en los tres destinos)",
+             J + "identidad/aplicacion/ServicioAcceso.java",
+             "String depurado = proposito == null ? null : TextoNoConfiable.paraEvidencia(proposito.trim(), MAX_PROPOSITO_OTP).trim();",
+             "String depurado = proposito == null ? null : TextoNoConfiable.acotar(proposito.trim(), MAX_PROPOSITO_OTP).trim();",
+             PRUEBA, ["losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox"]),
+    "M-H05": ("CI ronda 4 (H-05): el barrido del outbox vuelve a tomar el VALOR del número (como la ronda 3) en vez de su literal",
+              T + "SinPanIntegracionTest.java",
+              "numerosSeguidos.append(numerosSeguidos.isEmpty() ? \"\" : \",\").append(p.getString());",
+              "numerosSeguidos.append(numerosSeguidos.isEmpty() ? \"\" : \",\").append(p.getDecimalValue());",
+              "SinPanIntegracionTest", ["elBarridoDelOutboxTomaLosDigitosDelLiteralDeCadaNumero",
+                                        "elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox"]),
+}
+
+
+def copia(destino: pathlib.Path):
+    borrar(destino)
+    destino.mkdir(parents=True)
+    for nombre in ("pom.xml", "mvnw", "mvnw.cmd"):
+        shutil.copy2(REPO / nombre, destino / nombre)
+    shutil.copytree(REPO / ".mvn", destino / ".mvn")
+    shutil.copytree(REPO / "src", destino / "src")   # NO backend/data ni target
+
+
+def correr(mid: str):
+    desc, archivo, original, mutado, pruebas, deben_fallar = MUTANTES[mid]
+    dest = AQUI / "m" / mid
+    copia(dest)
+    ruta = dest / archivo
+    texto = ruta.read_text(encoding="utf-8")
+    assert texto.count(original) == 1, (mid, "el texto original no aparece exactamente una vez")
+    ruta.write_text(texto.replace(original, mutado), encoding="utf-8", newline="")
+    cmd = ["cmd", "/c", str(dest / "mvnw.cmd"), "-B", "-o", "test", "-Dtest=" + pruebas, "-Dsurefire.failIfNoSpecifiedTests=false"]
+    inicio = datetime.datetime.now().astimezone()
+    r = subprocess.run(cmd, cwd=dest, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    salida = r.stdout + r.stderr
+    todas = salida.splitlines()
+    lineas = []
+    for i, l in enumerate(todas):
+        if l.startswith("[ERROR] ve.impulsatech") and ("<<< FAILURE!" in l or "<<< ERROR!" in l):
+            lineas += todas[i:i + 14] + ["    (…)"]
+        elif "Tests run:" in l or "BUILD" in l:
+            lineas.append(l)
+    fallaron = [p for p in deben_fallar if f".{p} -- " in salida and ("<<< FAILURE!" in salida.split(f".{p} -- ", 1)[1][:200]
+                                                                        or "<<< ERROR!" in salida.split(f".{p} -- ", 1)[1][:200])]
+    LOGS.mkdir(exist_ok=True)
+    with open(LOGS / f"{mid}.txt", "w", encoding="utf-8", newline="\n") as f:
+        f.write(f"# {mid} · {desc}\n# inicio {inicio.isoformat(timespec='seconds')} · copia {dest} (sin backend/data)\n")
+        f.write(f"# archivo mutado: {archivo}\n# - {original}\n# + {mutado}\n# comando: {' '.join(cmd)} (cwd = copia)\n")
+        f.write(f"# deben fallar: {deben_fallar}\n# fallaron: {fallaron}\n# código de salida de Maven: {r.returncode}\n")
+        f.write(f"# VEREDICTO: {'MUERE' if set(fallaron) == set(deben_fallar) and r.returncode != 0 else 'SOBREVIVE'}\n")
+        f.write("# Nota: los valores que imprime AssertJ son PAN de prueba públicos (5105…, 5500…, 4012…), no datos reales.\n")
+        f.write("# ---------------- salida (líneas relevantes) ----------------\n")
+        f.write("\n".join(lineas) + "\n")
+    print(mid, "MUERE" if set(fallaron) == set(deben_fallar) and r.returncode != 0 else "SOBREVIVE", fallaron, flush=True)
+    borrar(dest)
+
+
+if __name__ == "__main__":
+    ids = list(MUTANTES) if sys.argv[1] == "todos" else sys.argv[1:]
+    for m in ids:
+        correr(m)

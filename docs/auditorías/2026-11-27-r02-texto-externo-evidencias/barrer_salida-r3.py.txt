@@ -1,0 +1,38 @@
+"""2026-11-27-r02 ronda 2 (E-9) y ronda 3: cuenta, en la salida COMPLETA de una corrida de la suite, las líneas que contienen cada PAN de los
+estímulos de R-02 (rondas 1, 2 y 3), literal o por proyección de dígitos por línea. Uso: python -I barrer_salida.py <salida.txt>..."""
+import re
+import sys
+
+PANES = {
+    # ronda 1 (TextoExternoSinPanIntegracionTest)
+    "T01": "5105 1051 0510 5100", "T02": "5500-0000-0000-0004", "T03": "3530 1113 3330 0000", "T04": "4012 8888 8888 1881",
+    "T05m": "6011 1111 1111 1117", "T05r": "4222222222222", "T06": "3714 496353 98431", "T07m": "4242424242424242",
+    "T07a": "5555 5555 5555 4444", "T07r": "6011 0009 9013 9424", "T07o": "4000056655665556", "T08c": "6011 6011 6011 6611",
+    "T08m": "3056 9309 0259 04", "T08a": "3566 0020 2036 0505",
+    # ronda 2
+    "T05c": "3782 822463 10005", "T05cc": "5200 8282 8282 8210", "T07n": "6555 9000 0060 4105", "T09": "2223 0031 2200 3222",
+    "T09b": "6200 0000 0000 0005", "T10": "4000002500003155", "LLM": "3056 9300 0902 0004", "SMS": "3622 720627 1667",
+    "BCV": "4000 0007 6000 0002", "BD": "5019 7170 1010 3742", "PTS": "4000 0000 0000 3220", "U6m": "6331 1019 9999 0016",
+    "U6a": "3852 0000 0232 37", "U7": "3787 344936 71000",
+    # ronda 3
+    "T11": "5425 2334 3010 9903", "UCOD": "4263 9826 4026 9299",
+}
+
+
+def digitos(s):
+    return re.sub(r"[^0-9]", "", s)
+
+
+assert len({digitos(p) for p in PANES.values()}) == len(PANES), "estímulos repetidos"
+
+for ruta in sys.argv[1:]:
+    lineas = open(ruta, encoding="utf-8", errors="replace").read().splitlines()
+    total = 0
+    detalle = []
+    for k, p in PANES.items():
+        lit = sum(1 for l in lineas if p in l)
+        proy = sum(1 for l in lineas if digitos(p) in digitos(l))
+        total += proy
+        detalle.append(f"{k}={lit}/{proy}")
+    print(f"BARRIDO_SALIDA {ruta.split(chr(92))[-1].split('/')[-1]} lineas={len(lineas)} panes={len(PANES)} "
+          f"apariciones(literal/proyeccion): {' '.join(detalle)} TOTAL_PROYECCION={total}")

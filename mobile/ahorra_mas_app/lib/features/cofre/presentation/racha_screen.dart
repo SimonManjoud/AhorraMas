@@ -27,60 +27,88 @@ class RachaScreen extends ConsumerWidget {
           child: VistaAsync<Racha>(
             valor: racha,
             alReintentar: () => ref.invalidate(rachaProvider),
+            // Láminas de 24 px (DESIGN.md): cifra y tramo → datos → últimos días → explicación.
             datos: (r) => ListView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               children: [
-                _Cifra(racha: r),
-                const SizedBox(height: 16),
-                const Filete(),
-                _Dato(titulo: 'Días con aporte', valor: '${r.diasAporte}'),
-                _Dato(titulo: 'Colchones disponibles', valor: '${r.colchonesDisponibles}'),
-                _Dato(titulo: 'Colchones usados', valor: '${r.diasColchonUsados}'),
-                _Dato(titulo: 'Multiplicador de puntos', valor: Dinero.multiplicador(r.multiplicadorX100)),
-                if (r.siguienteTramo case final s?) ...[
-                  const SizedBox(height: 18),
-                  Text(
-                    'Siguiente tramo: ${Dinero.multiplicador(s.multiplicadorX100)} a los ${s.diasMinimos} días',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  TiraProgreso(
-                    fraccion: s.diasMinimos == 0 ? 1 : (r.diasConsecutivos / s.diasMinimos).clamp(0, 1).toDouble(),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Te faltan ${(s.diasMinimos - r.diasConsecutivos).clamp(0, 9999)} días.',
-                    style: AppTheme.cifra(tamano: 12, color: c.tintaGris),
-                  ),
-                ],
-                const SizedBox(height: 22),
-                const Rubrica('Últimos días'),
-                const SizedBox(height: 8),
-                if (r.ultimosDias.isEmpty)
-                  const Text('Aún no hay días registrados.')
-                else
-                  FranjaDias(dias: r.ultimosDias),
-                const SizedBox(height: 10),
-                const _Leyenda(),
-                const SizedBox(height: 22),
-                const Filete(doble: true),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  child: Text(
-                    '¿Qué es un día colchón? Si un día no puedes aportar, usamos un colchón y tu racha '
-                    'sigue viva. Sabemos que los ingresos no siempre son regulares: aquí no se castiga '
-                    'un mes malo. Ganas colchones manteniendo tu racha.',
-                    style: Theme.of(context).textTheme.bodyMedium,
+                Lamina(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Cifra(racha: r),
+                      if (r.siguienteTramo case final s?) ...[
+                        const SizedBox(height: 18),
+                        Text(
+                          'Siguiente tramo: ${Dinero.multiplicador(s.multiplicadorX100)} a los ${s.diasMinimos} días',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 8),
+                        TiraProgreso(
+                          fraccion:
+                              s.diasMinimos == 0 ? 1 : (r.diasConsecutivos / s.diasMinimos).clamp(0, 1).toDouble(),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Te faltan ${(s.diasMinimos - r.diasConsecutivos).clamp(0, 9999)} días.',
+                          style: AppTheme.cifra(tamano: 12, color: c.tintaGris),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                const Filete(),
-                if (r.fechaInicio != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    'Racha iniciada el ${Fechas.larga(r.fechaInicio)}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.tintaGris),
+                const SizedBox(height: 12),
+                Lamina(
+                  relleno: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+                  child: Column(
+                    children: [
+                      _Dato(titulo: 'Días con aporte', valor: '${r.diasAporte}'),
+                      _Dato(titulo: 'Colchones disponibles', valor: '${r.colchonesDisponibles}'),
+                      _Dato(titulo: 'Colchones usados', valor: '${r.diasColchonUsados}'),
+                      _Dato(
+                        titulo: 'Multiplicador de puntos',
+                        valor: Dinero.multiplicador(r.multiplicadorX100),
+                        ultima: true,
+                      ),
+                    ],
                   ),
-                ],
+                ),
+                const SizedBox(height: 12),
+                Lamina(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Rubrica('Últimos días'),
+                      const SizedBox(height: 8),
+                      if (r.ultimosDias.isEmpty)
+                        const Text('Aún no hay días registrados: tu primer aporte marca el primero.')
+                      else
+                        FranjaDias(dias: r.ultimosDias),
+                      const SizedBox(height: 12),
+                      const _Leyenda(),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Lamina(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        '¿Qué es un día colchón? Si un día no puedes aportar, usamos un colchón y tu racha '
+                        'sigue viva. Sabemos que los ingresos no siempre son regulares: aquí no se castiga '
+                        'un mes malo. Ganas colchones manteniendo tu racha.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      if (r.fechaInicio != null) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          'Racha iniciada el ${Fechas.larga(r.fechaInicio)}',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.tintaGris),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -129,16 +157,19 @@ class _Cifra extends StatelessWidget {
 }
 
 class _Dato extends StatelessWidget {
-  const _Dato({required this.titulo, required this.valor});
+  const _Dato({required this.titulo, required this.valor, this.ultima = false});
 
   final String titulo;
   final String valor;
+
+  /// La última fila de la lámina no lleva separador.
+  final bool ultima;
 
   @override
   Widget build(BuildContext context) {
     final c = AhorraColores.of(context);
     return DecoratedBox(
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.reglaSuave))),
+      decoration: BoxDecoration(border: ultima ? null : Border(bottom: BorderSide(color: c.reglaSuave))),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 11),
         child: Row(

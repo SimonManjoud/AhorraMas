@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# E-15 (evidencia de una sola corrida) y E-18 (clave de ZAP redactada) · scripts/devsecops_local.sh con `docker` y
+# `sh ./mvnw` FALSOS en una copia mínima del repo (no corre ninguna herramienta real ni toca el repo).
+# Control negativo: la versión de la ronda 2 del script.
+set -u
+REPO="$(cygpath -u "$1")"; BASE="$(cygpath -u "$2")"; R2="$(cygpath -u "$3")"
+FALLAS=0
+preparar() {   # preparar <dir> <script>
+  local C="$1"; rm -rf "$C"; mkdir -p "$C/scripts" "$C/backend" "$C/mocks/simuladores"
+  cp "$2" "$C/scripts/devsecops_local.sh"; cp "$REPO/scripts/prueba_e2e.py" "$C/scripts/"
+  cp -r "$REPO/.zap" "$C/"; cp "$REPO/.gitleaks.toml" "$REPO/docker-compose.yml" "$C/"
+  echo mvnw > "$C/backend/mvnw"; echo mvnw > "$C/mocks/simuladores/mvnw"; printf 'target/\n' > "$C/.gitignore"
+  (cd "$C" && git init -q && git add -A && git -c user.email=t@l -c user.name=t commit -qm copia)
+}
+FALSOS="$BASE/falsos"; mkdir -p "$FALSOS"
+cat > "$FALSOS/docker" <<'EOF'
+#!/usr/bin/bash
+[ "$1" = version ] && { echo falso-29; exit 0; }
+echo "ok (falso)"; exit 0
+EOF
+cat > "$FALSOS/sh" <<'EOF'
+#!/usr/bin/bash
+if [ "${1:-}" = "./mvnw" ]; then mkdir -p target && echo '{"bomFormat":"CycloneDX"}' > target/bom.json; exit 0; fi
+exec /usr/bin/sh "$@"
+EOF
+chmod +x "$FALSOS/docker" "$FALSOS/sh"
+correr() { (cd "$1" && PATH="$FALSOS:$PATH" bash scripts/devsecops_local.sh "${@:2}" > "$BASE/ultima.out" 2>&1); echo $?; }
+verifica() {   # verifica <id> <condición verdadera?> <descripción>
+  if [ "$2" = si ]; then echo "[$1] PASA · $3"; else echo "[$1] NO PASA · $3"; FALLAS=$((FALLAS + 1)); fi
+}
+echo "E-15/E-18 · $(date '+%Y-%m-%dT%H:%M:%S%z') · script r3 $(sha256sum "$REPO/scripts/devsecops_local.sh" | cut -c1-16)… · r2 $(sha256sum "$R2" | cut -c1-16)…"
+
+# --- E-15 · A18 de Auditor-Claude: corrida con SBOM sin archivar, luego --sin-maven archivando -----------------------
+for v in r3 r2; do
+  S="$REPO/scripts/devsecops_local.sh"; [ "$v" = r2 ] && S="$R2"
+  C="$BASE/copia-$v"; preparar "$C" "$S"
+  correr "$C" --sin-dast > /dev/null
+  X="$BASE/archivo-a18-$v"; rm -rf "$X"
+  rc=$(correr "$C" --sin-dast --sin-maven --archivar-en "$X")
+  n=$(find "$X" -name 'sbom-*' 2>/dev/null | wc -l | tr -d ' ')
+  dice=$(grep -c "OMITIDO (--sin-maven)" "$X/resumen.txt" 2>/dev/null)
+  if [ "$v" = r3 ]; then verifica "A18-$v" "$([ "$n" = 0 ] && [ "$rc" = 0 ] && echo si || echo no)" "resumen dice 'sbom OMITIDO' ($dice) y se archivaron $n archivos sbom-* (esperado 0), exit=$rc"
+  else verifica "A18-$v" "$([ "$n" -gt 0 ] && echo si || echo no)" "CONTROL NEGATIVO ronda 2: se archivaron $n archivos sbom-* de la corrida anterior (esperado > 0)"; fi
+done
+
+# --- E-15 · destino no escribible (una ruta que es un ARCHIVO) ---------------------------------------------------------
+for v in r3 r2; do
+  C="$BASE/copia-$v"; D="$BASE/destino-es-archivo-$v"; rm -rf "$D"; echo x > "$D"
+  rc=$(correr "$C" --sin-dast --sin-maven --archivar-en "$D")
+  anuncia=$(grep -c "copiados a" "$BASE/ultima.out")
+  if [ "$v" = r3 ]; then verifica "NOESCRIBIBLE-$v" "$([ "$rc" = 2 ] && [ "$anuncia" = 0 ] && echo si || echo no)" "exit=$rc (esperado 2), anuncia 'copiados': $anuncia (esperado 0) · $(grep '^archivado' "$C/target/devsecops/resumen.txt")"
+  else verifica "NOESCRIBIBLE-$v" "$([ "$rc" = 0 ] && [ "$anuncia" -gt 0 ] && echo si || echo no)" "CONTROL NEGATIVO ronda 2: exit=$rc y anuncia 'Reportes copiados' ($anuncia) aunque la copia falló"; fi
+done
+
+# --- E-15 · destino con otra corrida ya archivada --------------------------------------------------------------------
+C="$BASE/copia-r3"; D="$BASE/destino-usado"; rm -rf "$D"; mkdir -p "$D"; echo "corrida vieja" > "$D/resumen.txt"; echo viejo > "$D/sbom-nucleo.cdx.json"
+rc=$(correr "$C" --sin-dast --sin-maven --archivar-en "$D")
+verifica "DESTINO-USADO-r3" "$([ "$rc" = 2 ] && [ "$(cat "$D/resumen.txt")" = "corrida vieja" ] && echo si || echo no)" "exit=$rc (esperado 2) y el destino no se mezcla: $(grep '^archivado' "$C/target/devsecops/resumen.txt")"
+
+# --- E-15 · la carpeta de salida empieza vacía y el árbol no queda dentro -------------------------------------------
+C="$BASE/copia-r3"; mkdir -p "$C/target/devsecops"; echo viejo > "$C/target/devsecops/zap-api.json"
+correr "$C" --sin-dast --sin-maven > /dev/null
+verifica "SALIDA-LIMPIA-r3" "$([ ! -e "$C/target/devsecops/zap-api.json" ] && [ ! -e "$C/target/devsecops/arbol" ] && [ ! -e "$C/target/devsecops-arbol" ] && echo si || echo no)" "reporte viejo borrado; sin copia del árbol en target/devsecops ni en target/devsecops-arbol al terminar"
+
+# --- E-18 y E-14 en el script: funciones del bloque 'funciones-probables' del script real ----------------------------
+for v in r3 r2; do
+  S="$REPO/scripts/devsecops_local.sh"; [ "$v" = r2 ] && S="$R2"
+  T="$BASE/funciones-$v"; rm -rf "$T"; mkdir -p "$T/target/devsecops"
+  ( cd "$T"
+    SALIDA="target/devsecops"; RESUMEN="$SALIDA/resumen.txt"; : > "$RESUMEN"; HALLAZGOS=0; OPERATIVOS=0
+    ZAP_API_KEY="zapfalsazapfalsazapfalsa"; export ZAP_API_KEY
+    if [ "$v" = r3 ]; then
+      eval "$(sed -n '/^# >>> funciones-probables/,/^# <<< funciones-probables/p' "$S")"
+      printf 'INFO arranque\nINFO AbstractParam - Setting config api.key = %s was null\n' "$ZAP_API_KEY" | redactar_clave > "$SALIDA/zap-demonio.log.txt"
+    else
+      # ronda 2: la línea que guardaba el log de ZAP era `docker logs … > "$SALIDA/zap-demonio.log.txt" 2>&1`
+      printf 'INFO arranque\nINFO AbstractParam - Setting config api.key = %s was null\n' "$ZAP_API_KEY" > "$SALIDA/zap-demonio.log.txt"
+    fi
+    echo "clave_en_log=$(grep -c -- "$ZAP_API_KEY" "$SALIDA/zap-demonio.log.txt")"
+    if [ "$v" = r3 ]; then
+      echo "otro con $ZAP_API_KEY" > "$SALIDA/sembrado.txt"; verificar_sin_clave
+      echo "verificacion_operativos=$OPERATIVOS sembrado_existe=$([ -e "$SALIDA/sembrado.txt" ] && echo si || echo no)"
+      OPERATIVOS=0; paso zap-api-autenticada corte 1 sh -c 'exit 3' > /dev/null
+      echo "ayudante_3=$(grep zap-api-autenticada "$RESUMEN" | awk '{print $NF}') operativos=$OPERATIVOS"
+      OPERATIVOS=0; HALLAZGOS=0; paso zap-api-autenticada-fail corte 1 sh -c 'exit 1' > /dev/null
+      echo "ayudante_1=$(grep zap-api-autenticada-fail "$RESUMEN" | awk '{print $NF}') hallazgos=$HALLAZGOS"
+    fi ) > "$BASE/funciones-$v.out" 2>&1
+  o="$(cat "$BASE/funciones-$v.out")"
+  if [ "$v" = r3 ]; then
+    verifica "E18-log-r3" "$(echo "$o" | grep -q 'clave_en_log=0' && echo si || echo no)" "log de ZAP guardado con redactar_clave: $(echo "$o" | grep clave_en_log)"
+    verifica "E18-verificacion-r3" "$(echo "$o" | grep -q 'verificacion_operativos=1 sembrado_existe=no' && echo si || echo no)" "archivo sembrado con la clave: $(echo "$o" | grep verificacion_operativos)"
+    verifica "E14-script-r3" "$(echo "$o" | grep -q 'ayudante_3=FALLO_OPERATIVO operativos=1' && echo "$o" | grep -q 'ayudante_1=HALLAZGO hallazgos=1' && echo si || echo no)" "ayudante con 3 ⇒ $(echo "$o" | grep ayudante_3); con 1 ⇒ $(echo "$o" | grep ayudante_1)"
+  else
+    verifica "E18-log-r2" "$(echo "$o" | grep -q 'clave_en_log=1' && echo si || echo no)" "CONTROL NEGATIVO ronda 2: $(echo "$o" | grep clave_en_log) (la clave quedaba en el log archivado)"
+  fi
+done
+echo "Casos que no pasan: $FALLAS"
+exit "$FALLAS"

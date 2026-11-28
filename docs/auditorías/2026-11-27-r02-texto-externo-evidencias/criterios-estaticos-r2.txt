@@ -1,0 +1,59 @@
+# 2026-11-27-r02 ronda 2 · criterios estáticos (cierre E-9) · 2026-11-28 00:50:36 -0400 · HEAD 34a940c + diff sin commit
+# 'ronda 1' = foto de backend/src tomada ANTES de empezar la Fase E (scratchpad r02-e/base-r1)
+## 1. Migraciones: git status --short backend/src/main/resources/db/migration (vacío = sin cambios, sin V13)
+última migración: V12__liquidacion_cuarentena.sql
+## 2. Archivos congelados: comparación byte a byte con la ronda 1 (y conciliación también contra HEAD)
+IGUAL a la ronda 1: main/java/ve/impulsatech/ahorramas/compartido/dominio/DetectorPan.java
+IGUAL a la ronda 1: main/java/ve/impulsatech/ahorramas/compartido/dominio/TextoNoConfiable.java
+IGUAL a la ronda 1: main/java/ve/impulsatech/ahorramas/pagos/dominio/DetectorPan.java
+IGUAL a la ronda 1: main/java/ve/impulsatech/ahorramas/pagos/dominio/TextoNoConfiable.java
+IGUAL a la ronda 1: test/java/ve/impulsatech/ahorramas/pagos/dominio/DetectorPanTest.java
+IGUAL a la ronda 1: test/java/ve/impulsatech/ahorramas/pagos/dominio/TextoNoConfiableTest.java
+IGUAL a la ronda 1: test/java/ve/impulsatech/ahorramas/SinPanIntegracionTest.java
+IGUAL a la ronda 1: main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioConciliacion.java
+IGUAL a la ronda 1: main/java/ve/impulsatech/ahorramas/pagos/dominio/Conciliador.java
+IGUAL a la ronda 1: main/java/ve/impulsatech/ahorramas/pagos/adaptador/salida/externos/SuicheHttp.java
+Conciliador.java y SuicheHttp.java: sin diff contra HEAD
+## 3. Records de eventos (*/api/Eventos*.java) frente a la ronda 1
+IGUAL: src/main/java/ve/impulsatech/ahorramas/cofre/api/EventosCofre.java
+IGUAL: src/main/java/ve/impulsatech/ahorramas/consolidacion/api/EventosConsolidacion.java
+DIFIERE: src/main/java/ve/impulsatech/ahorramas/identidad/api/EventosIdentidad.java
+<     public record KycResuelto(long idUsuario, boolean aprobado, String motivo) {
+>     public record KycResuelto(long idUsuario, boolean aprobado, String motivo, Boolean coincideListaSanciones) {
+IGUAL: src/main/java/ve/impulsatech/ahorramas/pagos/api/EventosPagos.java
+IGUAL: src/main/java/ve/impulsatech/ahorramas/puntos/api/EventosPuntos.java
+## 4. Restos de sondas o mutantes en backend/src (grep -rniE 'mutante|sonda' en archivos tocados en la ronda 2)
+ninguno
+## 5. Archivos de backend/src que cambian en la ronda 2
+Files src/main/java/ve/impulsatech/ahorramas/backoffice/adaptador/entrada/eventos/OyentesBackoffice.java and backend/src/main/java/ve/impulsatech/ahorramas/backoffice/adaptador/entrada/eventos/OyentesBackoffice.java differ
+Files src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java and backend/src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java differ
+Files src/main/java/ve/impulsatech/ahorramas/cofre/dominio/MetaAhorro.java and backend/src/main/java/ve/impulsatech/ahorramas/cofre/dominio/MetaAhorro.java differ
+Files src/main/java/ve/impulsatech/ahorramas/compartido/web/ManejadorErrores.java and backend/src/main/java/ve/impulsatech/ahorramas/compartido/web/ManejadorErrores.java differ
+Files src/main/java/ve/impulsatech/ahorramas/consolidacion/adaptador/salida/externos/BcvHttp.java and backend/src/main/java/ve/impulsatech/ahorramas/consolidacion/adaptador/salida/externos/BcvHttp.java differ
+Files src/main/java/ve/impulsatech/ahorramas/consolidacion/aplicacion/ServicioSincronizacion.java and backend/src/main/java/ve/impulsatech/ahorramas/consolidacion/aplicacion/ServicioSincronizacion.java differ
+Files src/main/java/ve/impulsatech/ahorramas/demo/DemoController.java and backend/src/main/java/ve/impulsatech/ahorramas/demo/DemoController.java differ
+Files src/main/java/ve/impulsatech/ahorramas/identidad/adaptador/salida/externos/AdaptadoresExternosIdentidad.java and backend/src/main/java/ve/impulsatech/ahorramas/identidad/adaptador/salida/externos/AdaptadoresExternosIdentidad.java differ
+Files src/main/java/ve/impulsatech/ahorramas/identidad/api/EventosIdentidad.java and backend/src/main/java/ve/impulsatech/ahorramas/identidad/api/EventosIdentidad.java differ
+Files src/main/java/ve/impulsatech/ahorramas/identidad/aplicacion/ServicioKyc.java and backend/src/main/java/ve/impulsatech/ahorramas/identidad/aplicacion/ServicioKyc.java differ
+Files src/main/java/ve/impulsatech/ahorramas/identidad/dominio/Usuario.java and backend/src/main/java/ve/impulsatech/ahorramas/identidad/dominio/Usuario.java differ
+Files src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java and backend/src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java differ
+Files src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioPagos.java and backend/src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioPagos.java differ
+Files src/main/java/ve/impulsatech/ahorramas/perfilia/adaptador/salida/externos/RedactorLlmHttp.java and backend/src/main/java/ve/impulsatech/ahorramas/perfilia/adaptador/salida/externos/RedactorLlmHttp.java differ
+Files src/main/java/ve/impulsatech/ahorramas/puntos/aplicacion/ServicioPuntos.java and backend/src/main/java/ve/impulsatech/ahorramas/puntos/aplicacion/ServicioPuntos.java differ
+Files src/main/java/ve/impulsatech/ahorramas/puntos/dominio/TransaccionPuntos.java and backend/src/main/java/ve/impulsatech/ahorramas/puntos/dominio/TransaccionPuntos.java differ
+Files src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanDominioTest.java and backend/src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanDominioTest.java differ
+Files src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java and backend/src/test/java/ve/impulsatech/ahorramas/TextoExternoSinPanIntegracionTest.java differ
+Files src/test/java/ve/impulsatech/ahorramas/compartido/dominio/TextoExternoFalsosPositivosTest.java and backend/src/test/java/ve/impulsatech/ahorramas/compartido/dominio/TextoExternoFalsosPositivosTest.java differ
+Only in backend/src/test/java/ve/impulsatech/ahorramas/compartido: web
+Only in backend/src/test/java/ve/impulsatech/ahorramas: consolidacion
+Only in backend/src/test/java/ve/impulsatech/ahorramas: identidad
+Only in backend/src/test/java/ve/impulsatech/ahorramas/perfilia/adaptador/salida/externos: RedactorLlmHttpSinPanEnLogTest.java
+Only in backend/src/test/java/ve/impulsatech/ahorramas/puntos: aplicacion
+Only in backend/src/test/java/ve/impulsatech/ahorramas/soporte: OraculoDigitos.java
+Files src/test/java/ve/impulsatech/ahorramas/soporte/SistemasExternosFalsos.java and backend/src/test/java/ve/impulsatech/ahorramas/soporte/SistemasExternosFalsos.java differ
+## 4b. grep -rliE 'mutante|sonda' backend/src (global): solo archivos que NO cambian en la ronda 2 (menciones preexistentes en comentarios)
+sin diff contra HEAD: backend/src/test/java/ve/impulsatech/ahorramas/ConciliacionArchivoAjenoIntegracionTest.java
+sin diff contra HEAD: backend/src/test/java/ve/impulsatech/ahorramas/PersistenciaSqlLiteralIntegracionTest.java
+sin diff contra HEAD: backend/src/test/java/ve/impulsatech/ahorramas/compartido/ConfiguracionSeguraTest.java
+sin diff contra HEAD: backend/src/test/java/ve/impulsatech/ahorramas/pagos/adaptador/salida/externos/SuicheHttpConciliacionIntegracionTest.java
+sin diff contra HEAD: backend/src/test/java/ve/impulsatech/ahorramas/pagos/dominio/CalculadoraKpisTest.java

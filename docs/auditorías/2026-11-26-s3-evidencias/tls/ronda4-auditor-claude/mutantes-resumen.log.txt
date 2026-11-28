@@ -1,0 +1,27 @@
+== M-C17a (DetectorPanTest,SinPanIntegracionTest) exit=1
+[ERROR]   SinPanIntegracionTest.cadaFormatoNuevoQueMandeElEmisorSeDescartaSinGuardarNiDevolverElValor:440 
+[ERROR]   SinPanIntegracionTest.elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox:551 [revertido] 
+[ERROR]   SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria:593 
+[ERROR]   SinPanIntegracionTest.unaRespuestaDeBeneficiarioInvalidaEs502SinGuardarAuditarNiDevolverElValor:491 [Beneficiario[titular=MARIA 0902 4111 1111 1111 1111, ultimos4=7781, refTarjeta=TDC-0902-48a54f] ? {"titular":
+[ERROR]   DetectorPanTest.reconoceUnPanJuntoAOtrosGruposDeDigitos:177 
+[ERROR] Tests run: 23, Failures: 5, Errors: 0, Skipped: 0
+== M-C18 (ConfiguracionSeguraTest) exit=1
+[ERROR]   ConfiguracionSeguraTest.elArranqueRealConUnaLlaveEnCeroSeDetieneSinMostrarla:552 
+[ERROR]   ConfiguracionSeguraTest.unaLlaveDegeneradaSeRechazaEnTodosLosPerfilesSinMostrarla:507 [AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= en produccion (propósito 0)] 
+[ERROR]   ConfiguracionSeguraTest.unaLlaveHmacConPocoMaterialEfectivoSeRechaza:523 
+[ERROR] Tests run: 27, Failures: 3, Errors: 0, Skipped: 0
+== M-C16b (CorsOrigenesTest) exit=1
+[ERROR]   CorsOrigenesTest.unaAutoridadInvalidaOUnaFormaNoCanonicaDetienenElArranque:114 
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0
+== M-C19 (SuicheHttpBeneficiarioTest) exit=1
+[ERROR]   SuicheHttpBeneficiarioTest.unaRespuestaIlegibleOConOtroTipoEs502SinElCuerpo:39->errorCon:30 
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+== M-C20 (SinPanIntegracionTest) exit=1
+[ERROR]   SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria:581 
+[ERROR] Tests run: 15, Failures: 1, Errors: 0, Skipped: 0
+DetectorPan.java 91ac1019e5f1 ORIGINAL
+ValidadorSecretos.java bbd458eb9b36 ORIGINAL
+SeguridadConfig.java 34bb093b2653 ORIGINAL
+SuicheHttp.java a85a978ac7fc ORIGINAL
+ProcesadorPago.java 083b1aab5c78 ORIGINAL
+FIN

@@ -7,6 +7,7 @@ import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 import ve.impulsatech.ahorramas.backoffice.aplicacion.ServicioBackoffice;
 import ve.impulsatech.ahorramas.identidad.api.EventosIdentidad.KycResuelto;
+import ve.impulsatech.ahorramas.pagos.api.EventosPagos.ArchivoLiquidacionRechazado;
 import ve.impulsatech.ahorramas.pagos.api.EventosPagos.DiferenciaConciliacion;
 import ve.impulsatech.ahorramas.pagos.api.EventosPagos.PagoSolicitado;
 
@@ -26,14 +27,20 @@ class OyentesBackoffice {
     }
 
     @ApplicationModuleListener
+    void alRechazarArchivoDeLiquidacion(ArchivoLiquidacionRechazado e) {
+        backoffice.abrirCasoPorArchivoEnCuarentena(e);
+    }
+
+    @ApplicationModuleListener
     void alSolicitarPago(PagoSolicitado e) {
         backoffice.monitorearPago(e);
     }
 
     @ApplicationModuleListener
     void alResolverKyc(KycResuelto e) {
-        if (!e.aprobado()) {
-            backoffice.alertaPorKyc(e.idUsuario(), e.motivo());
+        // 2026-11-27-r02 ronda 2 (E-2): el indicador estructurado decide; un evento viejo (sin el campo) llega con null y vale el texto
+        if (!e.aprobado() || Boolean.TRUE.equals(e.coincideListaSanciones())) {
+            backoffice.alertaPorKyc(e.idUsuario(), e.coincideListaSanciones(), e.motivo());
         }
     }
 

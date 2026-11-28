@@ -1,0 +1,12 @@
+# Ahorra+ · fines de línea fijos para la evidencia verificable por hash (decisión U-07, ciclo 2026-11-26-s3).
+# Con core.autocrlf=true (Windows) Git convertiría LF→CRLF al clonar y el SHA-256 de un archivo dejaría de coincidir con el
+# registrado. Estas rutas se guardan y se extraen con sus bytes exactos.
+
+# Evidencias del ciclo (dataset.csv y su dataset.sha256, reportes JSON/CSV/TXT): sin conversión de fin de línea
+docs/auditor*as/2026-11-26-s3-evidencias/** -text
+
+# Corpus adversarial de PII: su SHA-256 se registra en guardia-pii.json
+mocks/simuladores/src/test/resources/evaluacion/*.jsonl -text
+
+# Fuente del generador pre-registrado (SHA-256 754549e0…): siempre LF en el árbol de trabajo
+backend/src/test/java/ve/impulsatech/ahorramas/perfilia/evaluacion/GeneradorDatasetSintetico.java text eol=lf

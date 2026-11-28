@@ -1,0 +1,25 @@
+# Mutaciones aplicadas temporalmente al codigo de produccion (2026-11-27) para comprobar que
+# PersistenciaSqlLiteralIntegracionTest discrimina. Codigo restaurado despues: sha256 identico al previo
+#   PersistenciaCofreJdbc.java  7b84f89fd92e66484333a1daa1c0b45606c8a0f22caa974ee33f7204c0867fba
+#   PersistenciaPuntosJdbc.java 4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46
+
+## Corrida AB (log: mutacion-AB.log.txt) -> 2/2 pruebas fallan
+# A · PersistenciaCofreJdbc, SQL_REGLAS_ACTIVAS_DE_USUARIO: se quita el filtro de estatus de la meta
+-             WHERE r.estatus = 'activa' AND m.estatus = 'activa' AND m.id_usuario = :v ORDER BY r.id_regla
++             WHERE r.estatus = 'activa' AND m.id_usuario = :v ORDER BY r.id_regla
+#   -> lasReglasActivasSeFiltranPorUsuarioYPorTipoComoAntes:57 (containsExactly) FALLA
+# B · PersistenciaPuntosJdbc, CUENTA_COMERCIO: se quita la idempotencia del alta
+-            "INSERT INTO puntos.cuenta_puntos (tipo, fecha_apertura, id_comercio) VALUES (:t, :f, :d) ON CONFLICT DO NOTHING",
++            "INSERT INTO puntos.cuenta_puntos (tipo, fecha_apertura, id_comercio) VALUES (:t, :f, :d)",
+#   -> lasCuentasDePuntosSeAbrenUnaVezPorDuenoComoAntes:91 DuplicateKeyException cuenta_puntos_comercio_uk FALLA
+
+## Corrida CD (log: mutacion-CD.log.txt) -> 2/2 pruebas fallan
+# C · PersistenciaCofreJdbc, SQL_REGLAS_ACTIVAS_POR_TIPO: se quita el filtro de estatus de la meta
+-             WHERE r.estatus = 'activa' AND m.estatus = 'activa' AND r.tipo = :v ORDER BY r.id_regla
++             WHERE r.estatus = 'activa' AND r.tipo = :v ORDER BY r.id_regla
+#   -> lasReglasActivasSeFiltranPorUsuarioYPorTipoComoAntes:63 (doesNotContain reglaDeMetaPausada) FALLA
+#      (solo lo detecta el caso "regla activa sobre meta pausada" agregado en esta ronda)
+# D · PersistenciaPuntosJdbc, CUENTA_FONDEO_BANCO: la lectura usa la columna de otro duenno
+-            "SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE id_institucion = :d");
++            "SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE id_usuario = :d");
+#   -> lasCuentasDePuntosSeAbrenUnaVezPorDuenoComoAntes:84 EmptyResultDataAccessException FALLA

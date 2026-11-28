@@ -1,0 +1,41 @@
+
+== mutantes A,B (corrida 1) exit=1
+aplicados: A,B
+PersistenciaCofreJdbc.java 90506bb58cc78fb30a40d732e1167d39952b2852c04e3084d0811da27461a8cf MUTADO
+PersistenciaPuntosJdbc.java 73ecf3f9c165ccdaf786471cecfdea5bdd8dca723d3aab98ddcbc2851b007a96 MUTADO
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasReglasActivasSeFiltranPorUsuarioYPorTipoComoAntes:69 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasCuentasDePuntosSeAbrenUnaVezPorDuenoComoAntes:135 � DuplicateKey PreparedStatementCallback; SQL [INSERT INTO puntos.cuenta_puntos (tipo, fecha_apertura, id_comercio) VALUES (?, ?,
+[ERROR] Tests run: 3, Failures: 1, Errors: 1, Skipped: 0
+== mutantes C,D (corrida 1) exit=1
+aplicados: C,D
+PersistenciaCofreJdbc.java 1ae9b1b843d2c7304db0bc79f27dc6e62021090cc4645a6bad2191523e74b13f MUTADO
+PersistenciaPuntosJdbc.java 6006c44adb34105d6a54a360356f50511ec9ca8405a1494437ad7650cab51143 MUTADO
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasReglasActivasSeFiltranPorUsuarioYPorTipoComoAntes:75 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasCuentasDePuntosSeAbrenUnaVezPorDuenoComoAntes:128 � EmptyResultDataAccess Incorrect result size: expected 1, actual 0
+[ERROR] Tests run: 3, Failures: 1, Errors: 1, Skipped: 0
+== mutantes E,G (corrida 1) exit=1
+aplicados: E,G
+PersistenciaCofreJdbc.java c63ab06629303ad41bb74a4721dfd46d54eab596531c67486d2867c990c092ef MUTADO
+PersistenciaPuntosJdbc.java e05600905a9b8b2b43010a5c03bb5b0f6d54481e5b8800555425c66ad2723cb9 MUTADO
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasReglasActivasSeFiltranPorUsuarioYPorTipoComoAntes:75 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.unaReglaQuincenalPausadaNoEscribeEnElLedgerDelCofre:104 [la regla pausada no escribe en el ledger] 
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasCuentasDePuntosSeAbrenUnaVezPorDuenoComoAntes:119->PruebaIntegracion.esperar:106 � ConditionTimeout Assertion condition defined as a Lambda expression in ve.impulsatech.ahorramas.
+[ERROR] Tests run: 3, Failures: 2, Errors: 1, Skipped: 0
+== mutantes F,H (corrida 1) exit=1
+aplicados: F,H
+PersistenciaCofreJdbc.java 5ba4eef1868a3ba70cf2de594219f1b553b9f7f8b884bb55c6506a42bee38476 MUTADO
+PersistenciaPuntosJdbc.java 14d8117ca10cfc582650728712d5ecf8e0657d81d393caf42b6b869344abe836 MUTADO
+[ERROR]   PersistenciaSqlLiteralIntegracionTest.lasCuentasDePuntosSeAbrenUnaVezPorDuenoComoAntes:134 � DataIntegrityViolation PreparedStatementCallback; SQL [INSERT INTO puntos.cuenta_puntos (tipo, fecha_apertura, id_comercio) VAL
+[ERROR] Tests run: 3, Failures: 0, Errors: 1, Skipped: 0
+== mutantes F (corrida 1) exit=0
+aplicados: F
+PersistenciaCofreJdbc.java 5ba4eef1868a3ba70cf2de594219f1b553b9f7f8b884bb55c6506a42bee38476 MUTADO
+PersistenciaPuntosJdbc.java 4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46 ORIGINAL
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+== mutantes F (corrida 2) exit=0
+aplicados: F
+PersistenciaCofreJdbc.java 5ba4eef1868a3ba70cf2de594219f1b553b9f7f8b884bb55c6506a42bee38476 MUTADO
+PersistenciaPuntosJdbc.java 4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46 ORIGINAL
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+PersistenciaCofreJdbc.java 7b84f89fd92e66484333a1daa1c0b45606c8a0f22caa974ee33f7204c0867fba ORIGINAL
+PersistenciaPuntosJdbc.java 4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46 ORIGINAL

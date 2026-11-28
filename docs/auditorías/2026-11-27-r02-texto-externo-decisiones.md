@@ -1,0 +1,14 @@
+# 2026-11-27-r02-texto-externo · Decisiones del usuario
+
+Registro de la mesa. Origen: CI-03 (`2026-11-27-ci-decisiones.md`). Plan: `2026-11-27-r02-texto-externo-plan.md` (Líder).
+
+| ID | Decisión | Fuente |
+|---|---|---|
+| R02-01 (D-1) | Marcador en lugar del texto con forma de PAN (el mismo de E-17), sin errores nuevos en el contrato ni migración V13, según el plan. | Plan del Líder; aceptado implícitamente al aprobar el alcance |
+| R02-02 (D-2) | **Se incluye R3** (textos del titular: nombre de meta, alias de cuenta, motivo de revocación, propósito del OTP). Si el domingo 2026-11-29 a las 14:00 no ha cerrado, R3 solo se recorta con aceptación escrita del usuario. | Usuario, pregunta de la mesa |
+| R02-03 (D-3) | Las llaves de protocolo `ref_cuenta_externa`, `ref_movimiento_externo` y `codigo_autorizacion` quedan como **residual R-O ampliado**, documentado en `docs/arquitectura.md` y en el R8, con su justificación (idempotencia; nunca llegan a outbox, ledgers ni casos). | Usuario, pregunta de la mesa |
+| R02-04 (D-4) | Orden: primero se aprueba la ronda 2 de CI y **el usuario hace commit y push** de CI en `s3-entrega` (para ver Actions); R-02 arranca encima de ese commit. | Usuario, pregunta de la mesa |
+| M-01 | Modo autónomo (UI-15). Las notas semánticas de `docs/contrato-api.md` y `docs/contrato-simuladores.md` que pide el plan §8 ("un texto externo puede llegar como `[omitido: forma de PAN]`") **sí se aplican** (CLAUDE.md §0.7: sincronizar contratos existentes que el cambio toca); se hacen en la Fase E junto con lo que pidan los auditores, sin cambiar la forma del contrato. | Mesa, 2026-11-28 |
+| M-02 | La ronda 4 del paquete CI (H-05) y R-02 se auditan juntas (mismo árbol, misma suite), cada auditor con veredicto separado por paquete. | Mesa, 2026-11-28 |
+| M-03 | Modo autónomo. Ronda 2: Auditor-Claude APROBADO CON OBSERVACIONES (2 MEDIO), Codex RECHAZADO (H-R2-01 ALTO). Ambos coinciden en los logs de `ServicioConciliacion:259/:269` con el `Detail` de PostgreSQL (Claude H2-01 MEDIO, Codex H-R2-01 ALTO) → prevalece ALTO (seguridad, §6) y se corrige, autorizando tocar solo esas líneas de log de `ServicioConciliacion` (OE4 debe seguir 500/500). AML-04 (Codex H-R2-02): se adopta la recomendación de Codex — `true`/`false` deciden y solo `null` recurre al motivo histórico — porque hoy `false` con «Sin coincidencia en listas de sanciones» crea una alerta espuria que además ocupa la clave única de un positivo posterior. La mesa despacha la **ronda 3** con la lista literal de ambos informes, sin plan nuevo del Líder; el Líder consolida rondas 2 y 3 en el cierre final. | Mesa, 2026-11-28 |
+| M-04 | RK-R2-2 (nombres > 60 caracteres ahora se recortan en vez del 409 accidental de la BD): se mantiene el recorte documentado y queda **PENDIENTE DE USUARIO** la alternativa `400 VALIDACION` (recomendación de Auditor-Claude). | Mesa, 2026-11-28 |

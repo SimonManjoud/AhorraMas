@@ -1,0 +1,11 @@
+# 2026-11-27-r02 · resumen de mutantes (cada uno en una copia del backend en el scratchpad, sin backend/data; generador: mutantes.py.txt)
+M-A1 MUERE ['laDiferenciaDeConciliacionYSuCasoNoLlevanLaReferenciaConFormaDePan']
+M-A2 MUERE ['elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan', 'elMotivoDeUnaCapturaRechazadaNoGuardaUnPan']
+M-A3 MUERE ['laDescripcionDelMovimientoBancarioNoGuardaNiPublicaUnPan']
+M-A4 MUERE ['elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan']
+M-A5 MUERE ['elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan']
+M-B1 MUERE ['elModeloDelDispositivoNoGuardaNiPublicaUnPan', 'elModeloDelDispositivoNoGuardaUnPan']
+M-B2 MUERE ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox', 'elNombreDeLaMetaNoGuardaUnPan']
+M-B3 MUERE ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox']
+M-B4 MUERE ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox']
+M-B5 MUERE ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox']

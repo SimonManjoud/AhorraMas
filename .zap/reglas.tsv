@@ -1,0 +1,35 @@
+# Ahorra+ · umbrales de OWASP ZAP baseline (DAST básico, pasivo + spider) — R5 del ciclo 2026-11-26-s3
+# Formato de zap-baseline.py (-c): <id de regla><TAB><IGNORE|WARN|FAIL><TAB>(nombre — justificación).
+# FAIL rompe el job; WARN se reporta y se triagea en -cambios.md; IGNORE solo con justificación.
+# Las reglas no listadas quedan en WARN (comportamiento por defecto de zap-baseline).
+# La misma tabla la aplican zap-baseline.py (backoffice) y .zap/dast_api.py (API autenticada con sesión de demo).
+# Revisión/vencimiento de los WARN conocidos: tras R7 (CORS/errores) y antes de la Sesión 4 (2026-12-20).
+3	FAIL	(Session ID in URL Rewrite — la API es stateless con Bearer; un id de sesión en la URL sería una regresión)
+10009	FAIL	(In Page Banner Information Leak — no debe filtrarse versión del servidor en el cuerpo)
+10010	WARN	(Cookie No HttpOnly Flag — el núcleo no emite cookies; si aparece una, se triagea)
+10011	WARN	(Cookie Without Secure Flag — sin cookies; HTTP solo en desarrollo; TLS opt-in en R6)
+10017	WARN	(Cross-Domain JavaScript Source File Inclusion — el backoffice no carga scripts de terceros; se vigila)
+10019	FAIL	(Content-Type Header Missing — toda respuesta del contrato declara su tipo)
+10020	FAIL	(Missing Anti-clickjacking Header — Spring Security envía X-Frame-Options: DENY por defecto)
+10021	FAIL	(X-Content-Type-Options Header Missing — Spring Security envía nosniff por defecto)
+10023	FAIL	(Information Disclosure - Debug Error Messages — ManejadorErrores devuelve {codigo, mensaje, detalles} sin trazas)
+10024	WARN	(Information Disclosure - Sensitive Information in URL — se triagea: el callback OAuth lleva code/state por diseño del estándar)
+10027	WARN	(Information Disclosure - Suspicious Comments — comentarios del SPA estático; se triagea)
+10035	WARN	(Strict-Transport-Security Header — el baseline corre por HTTP; HSTS aplica con el perfil tls de R6 / gateway)
+10036	FAIL	(Server Leaks Version Information via Server header — Tomcat embebido no anuncia versión)
+10037	FAIL	(Server Leaks Information via X-Powered-By — no debe existir)
+10038	WARN	(Content Security Policy Header Not Set — brecha conocida del backoffice; CSP opcional en R7)
+10049	IGNORE	(Storable and Cacheable Content — informativo; Spring Security envía Cache-Control no-store en respuestas autenticadas)
+10054	WARN	(Cookie without SameSite Attribute — sin cookies; se triagea si aparece)
+10055	WARN	(CSP — brecha conocida; ver 10038)
+10062	FAIL	(PII Disclosure — detecta números de tarjeta en respuestas; con E-5 analiza la API autenticada (.zap/dast_api.py). Verificado que dispara sobre JSON pedido con la sesión de demo (control negativo sintético, ronda 2); su valor como control de R-02 sobre el núcleo real queda PENDIENTE (Ola 3) hasta que la corrida muestre /tarjetas y /consolidado con 200)
+10063	WARN	(Permissions Policy Header Not Set — endurecimiento pendiente del gateway)
+10096	WARN	(Timestamp Disclosure - Unix — fechas ISO del contrato; se triagea)
+10098	WARN	(Cross-Domain Misconfiguration — desde R7 el núcleo solo admite orígenes EXACTOS en /api/v1/backoffice/** y /api/v1/demo/** y rechaza comodines y null al arrancar (SeguridadConfig, CorsOrigenesTest); WARN hasta que la Ola 3 confirme en el núcleo real que no aparece, luego FAIL)
+10109	IGNORE	(Modern Web Application — informativo: el backoffice es una SPA)
+10112	IGNORE	(Session Management Response Identified — informativo: la API emite JWT por diseño)
+10116	IGNORE	(ZAP is Out of Date — la versión de ZAP está fijada a propósito por reproducibilidad)
+10202	WARN	(Absence of Anti-CSRF Tokens — API stateless con Bearer y sin cookies: CSRF no aplica; se triagea el formulario del SPA)
+90004	WARN	(Insufficient Site Isolation Against Spectre — cabeceras COOP/COEP pendientes del gateway)
+90022	FAIL	(Application Error Disclosure — errores sin trazas internas, Tabla 24 regla 6 de la especificación de API)
+90033	WARN	(Loosely Scoped Cookie — sin cookies; se triagea si aparece)

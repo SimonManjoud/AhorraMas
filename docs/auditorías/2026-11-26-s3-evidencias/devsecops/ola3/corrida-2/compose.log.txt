@@ -1,0 +1,122 @@
+simuladores-1  | 
+simuladores-1  |   .   ____          _            __ _ _
+simuladores-1  |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+simuladores-1  | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+simuladores-1  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+simuladores-1  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+simuladores-1  |  =========|_|==============|___/=/_/_/_/
+simuladores-1  | 
+simuladores-1  |  :: Spring Boot ::                (v4.1.2)
+simuladores-1  | 
+simuladores-1  | 2026-11-27T15:04:57.940-04:00  INFO 1 --- [ahorramas-simuladores] [           main] v.i.a.s.SimuladoresApplication           : Starting SimuladoresApplication v0.1.0-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/simuladores.jar started by simuladores in /app)
+simuladores-1  | 2026-11-27T15:04:57.942-04:00  INFO 1 --- [ahorramas-simuladores] [           main] v.i.a.s.SimuladoresApplication           : No active profile set, falling back to 1 default profile: "default"
+simuladores-1  | 2026-11-27T15:04:58.519-04:00  INFO 1 --- [ahorramas-simuladores] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8090 (http)
+simuladores-1  | 2026-11-27T15:04:58.528-04:00  INFO 1 --- [ahorramas-simuladores] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+simuladores-1  | 2026-11-27T15:04:58.528-04:00  INFO 1 --- [ahorramas-simuladores] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+nucleo-1       | 
+nucleo-1       |   .   ____          _            __ _ _
+nucleo-1       |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+nucleo-1       | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+nucleo-1       |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+nucleo-1       |   '  |____| .__|_| |_|_| |_\__, | / / / /
+nucleo-1       |  =========|_|==============|___/=/_/_/_/
+nucleo-1       | 
+nucleo-1       |  :: Spring Boot ::                (v4.1.2)
+nucleo-1       | 
+nucleo-1       | 2026-11-27T15:05:03.908-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : Starting AhorraMasApplication v0.1.0-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/nucleo.jar started by ahorra in /app)
+nucleo-1       | 2026-11-27T15:05:03.910-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : The following 1 profile is active: "docker"
+nucleo-1       | 2026-11-27T15:05:05.041-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+nucleo-1       | 2026-11-27T15:05:05.053-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+nucleo-1       | 2026-11-27T15:05:05.054-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+nucleo-1       | 2026-11-27T15:05:05.076-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1124 ms
+nucleo-1       | 2026-11-27T15:05:05.414-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+nucleo-1       | 2026-11-27T15:05:05.539-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@3e9fb485
+simuladores-1  | 2026-11-27T15:04:58.545-04:00  INFO 1 --- [ahorramas-simuladores] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 561 ms
+simuladores-1  | 2026-11-27T15:04:58.811-04:00  INFO 1 --- [ahorramas-simuladores] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8090 (http) with context path '/'
+simuladores-1  | 2026-11-27T15:04:58.819-04:00  INFO 1 --- [ahorramas-simuladores] [           main] v.i.a.s.SimuladoresApplication           : Started SimuladoresApplication in 1.179 seconds (process running for 1.53)
+simuladores-1  | 2026-11-27T15:05:40.237-04:00  INFO 1 --- [ahorramas-simuladores] [nio-8090-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+simuladores-1  | 2026-11-27T15:05:40.237-04:00  INFO 1 --- [ahorramas-simuladores] [nio-8090-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+simuladores-1  | 2026-11-27T15:05:40.238-04:00  INFO 1 --- [ahorramas-simuladores] [nio-8090-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+nucleo-1       | 2026-11-27T15:05:05.540-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+nucleo-1       | 2026-11-27T15:05:05.557-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://postgres:5432/ahorramas (PostgreSQL 17.12)
+nucleo-1       | 2026-11-27T15:05:05.601-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+nucleo-1       | 2026-11-27T15:05:05.605-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.014s)
+nucleo-1       | 2026-11-27T15:05:05.612-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+nucleo-1       | 2026-11-27T15:05:05.657-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+nucleo-1       | 2026-11-27T15:05:05.673-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - esquemas y auditoria"
+nucleo-1       | 2026-11-27T15:05:05.703-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - identidad"
+nucleo-1       | 2026-11-27T15:05:05.728-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - consolidacion"
+nucleo-1       | 2026-11-27T15:05:05.760-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - pagos"
+postgres-1     | The files belonging to this database system will be owned by user "postgres".
+nucleo-1       | 2026-11-27T15:05:05.787-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - perfil ia"
+nucleo-1       | 2026-11-27T15:05:05.809-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - cofre protector"
+nucleo-1       | 2026-11-27T15:05:05.838-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - puntos"
+nucleo-1       | 2026-11-27T15:05:05.863-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - backoffice y notificaciones"
+nucleo-1       | 2026-11-27T15:05:05.881-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - datos semilla"
+nucleo-1       | 2026-11-27T15:05:05.896-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - marca tarjeta"
+nucleo-1       | 2026-11-27T15:05:05.904-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - version modelo honesta"
+nucleo-1       | 2026-11-27T15:05:05.913-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"
+nucleo-1       | 2026-11-27T15:05:05.923-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "public", now at version v12 (execution time 00:00.118s)
+nucleo-1       | 2026-11-27T15:05:06.855-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+nucleo-1       | 2026-11-27T15:05:06.908-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+nucleo-1       | 2026-11-27T15:05:06.923-04:00  INFO 1 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : Started AhorraMasApplication in 3.416 seconds (process running for 3.757)
+nucleo-1       | 2026-11-27T15:05:08.376-04:00  INFO 1 --- [ahorra-mas-nucleo] [omcat-handler-0] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+nucleo-1       | 2026-11-27T15:05:08.376-04:00  INFO 1 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+nucleo-1       | 2026-11-27T15:05:08.381-04:00  INFO 1 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+nucleo-1       | 2026-11-27T15:05:46.901-04:00  INFO 1 --- [ahorra-mas-nucleo] [mcat-handler-36] v.i.a.cofre.aplicacion.ServicioCofreApi  : Cierre del día 2026-11-27 completado
+postgres-1     | This user must also own the server process.
+postgres-1     | 
+postgres-1     | The database cluster will be initialized with locale "en_US.utf8".
+postgres-1     | The default database encoding has accordingly been set to "UTF8".
+postgres-1     | The default text search configuration will be set to "english".
+postgres-1     | 
+postgres-1     | Data page checksums are disabled.
+postgres-1     | 
+postgres-1     | fixing permissions on existing directory /var/lib/postgresql/data ... ok
+postgres-1     | creating subdirectories ... ok
+postgres-1     | selecting dynamic shared memory implementation ... posix
+postgres-1     | selecting default "max_connections" ... 100
+postgres-1     | selecting default "shared_buffers" ... 128MB
+postgres-1     | selecting default time zone ... America/Caracas
+postgres-1     | creating configuration files ... ok
+postgres-1     | running bootstrap script ... ok
+postgres-1     | performing post-bootstrap initialization ... ok
+postgres-1     | initdb: warning: enabling "trust" authentication for local connections
+postgres-1     | initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+postgres-1     | syncing data to disk ... ok
+postgres-1     | 
+postgres-1     | 
+postgres-1     | Success. You can now start the database server using:
+postgres-1     | 
+postgres-1     |     pg_ctl -D /var/lib/postgresql/data -l logfile start
+nucleo-1       | 2026-11-27T15:06:07.008-04:00  INFO 1 --- [ahorra-mas-nucleo] [   scheduling-2] v.i.a.c.a.e.p.SincronizacionProgramada   : Sincronización programada: 3 consentimientos activos
+postgres-1     | 
+postgres-1     | waiting for server to start....2026-11-27 15:04:58.143 -04 [48] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+postgres-1     | 2026-11-27 15:04:58.145 -04 [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+postgres-1     | 2026-11-27 15:04:58.153 -04 [51] LOG:  database system was shut down at 2026-11-27 15:04:57 -04
+postgres-1     | 2026-11-27 15:04:58.159 -04 [48] LOG:  database system is ready to accept connections
+postgres-1     |  done
+postgres-1     | server started
+postgres-1     | CREATE DATABASE
+postgres-1     | 
+postgres-1     | 
+postgres-1     | /usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+postgres-1     | 
+postgres-1     | waiting for server to shut down...2026-11-27 15:04:58.305 -04 [48] LOG:  received fast shutdown request
+postgres-1     | .2026-11-27 15:04:58.307 -04 [48] LOG:  aborting any active transactions
+postgres-1     | 2026-11-27 15:04:58.308 -04 [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+postgres-1     | 2026-11-27 15:04:58.309 -04 [49] LOG:  shutting down
+postgres-1     | 2026-11-27 15:04:58.311 -04 [49] LOG:  checkpoint starting: shutdown immediate
+postgres-1     | 2026-11-27 15:04:58.410 -04 [49] LOG:  checkpoint complete: wrote 934 buffers (5.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.022 s, sync=0.068 s, total=0.101 s; sync files=301, longest=0.004 s, average=0.001 s; distance=4329 kB, estimate=4329 kB; lsn=0/193BDE8, redo lsn=0/193BDE8
+postgres-1     | 2026-11-27 15:04:58.416 -04 [48] LOG:  database system is shut down
+postgres-1     |  done
+postgres-1     | server stopped
+postgres-1     | 
+postgres-1     | PostgreSQL init process complete; ready for start up.
+postgres-1     | 
+postgres-1     | 2026-11-27 15:04:58.523 -04 [1] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+postgres-1     | 2026-11-27 15:04:58.523 -04 [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+postgres-1     | 2026-11-27 15:04:58.523 -04 [1] LOG:  listening on IPv6 address "::", port 5432
+postgres-1     | 2026-11-27 15:04:58.529 -04 [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+postgres-1     | 2026-11-27 15:04:58.535 -04 [64] LOG:  database system was shut down at 2026-11-27 15:04:58 -04
+postgres-1     | 2026-11-27 15:04:58.540 -04 [1] LOG:  database system is ready to accept connections

@@ -22,6 +22,7 @@ import ve.impulsatech.ahorramas.compartido.dominio.Reloj;
 import ve.impulsatech.ahorramas.compartido.seguridad.ServicioTokens;
 import ve.impulsatech.ahorramas.consolidacion.api.TasasApi;
 import ve.impulsatech.ahorramas.identidad.api.UsuariosApi;
+import ve.impulsatech.ahorramas.pagos.api.EventosPagos.ArchivoLiquidacionRechazado;
 import ve.impulsatech.ahorramas.pagos.api.EventosPagos.DiferenciaConciliacion;
 import ve.impulsatech.ahorramas.pagos.api.EventosPagos.PagoSolicitado;
 import ve.impulsatech.ahorramas.pagos.api.PagosApi;
@@ -88,6 +89,14 @@ public class ServicioBackoffice {
                 "conc:" + e.fechaConciliacion() + ":" + (e.idPago() != null ? e.idPago() : e.referenciaSuiche()), reloj.ahora());
     }
 
+    /** Archivo de liquidación con hash inválido (en cuarentena, sin conciliar): caso de prioridad alta, uno por día (clave_origen). */
+    @Transactional
+    public void abrirCasoPorArchivoEnCuarentena(ArchivoLiquidacionRechazado e) {
+        String desc = "Archivo de liquidación " + e.nombreArchivo() + " del " + e.fechaLiquidacion() + " en cuarentena: " + e.motivo()
+                + ". No se concilió, no hubo cambios de estado ni reversos. Solicitar al suiche un archivo íntegro y revisar el canal.";
+        repo.abrirCaso(null, null, "diferencia", "alta", desc, "conc-hash:" + e.fechaLiquidacion(), reloj.ahora());
+    }
+
     @Transactional
     public void monitorearPago(PagoSolicitado e) {
         LocalDate dia = e.fechaHora().atZoneSameInstant(reloj.zona()).toLocalDate();
@@ -99,9 +108,17 @@ public class ServicioBackoffice {
         }
     }
 
+    /**
+     * AML-04-LISTAS. 2026-11-27-r02 ronda 2 (E-2, X-02): decide el indicador ESTRUCTURADO del proveedor ({@code sanciones}). Ronda 3
+     * (Codex H-R2-02, decisión M-03): {@code true} y {@code false} deciden SIEMPRE; solo {@code null} (un evento en vuelo serializado
+     * antes del campo) recurre al texto histórico del motivo ("sancion"). Así un negativo explícito con un motivo como «Sin
+     * coincidencia en listas de sanciones» no crea una alerta espuria que ocuparía la {@code clave_origen} de un positivo posterior.
+     * Misma regla, mismo nivel y misma {@code clave_origen}: idempotente.
+     */
     @Transactional
-    public void alertaPorKyc(long idUsuario, String motivo) {
-        if (motivo != null && motivo.toLowerCase().contains("sancion")) {
+    public void alertaPorKyc(long idUsuario, Boolean sanciones, String motivo) {
+        boolean coincide = sanciones != null ? sanciones : motivo != null && motivo.toLowerCase().contains("sancion");
+        if (coincide) {
             repo.crearAlerta(idUsuario, null, "AML-04-LISTAS", "alto", "aml:listas:" + idUsuario, reloj.ahora());
         }
     }

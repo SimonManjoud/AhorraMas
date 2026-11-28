@@ -1,0 +1,30 @@
+# M-A3 · Sin la guarda A3: la descripción bancaria llega cruda a la fila y al evento
+# inicio 2026-11-27T23:39:37-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-A3 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/consolidacion/aplicacion/ServicioSincronizacion.java
+# - MovimientoExterno m = conDescripcionDepurada(externo);
+# + MovimientoExterno m = externo;
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-A3\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['laDescripcionDelMovimientoBancarioNoGuardaNiPublicaUnPan']
+# fallaron: ['laDescripcionDelMovimientoBancarioNoGuardaNiPublicaUnPan']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos (5105…, 5500…, 4012…), no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 14.63 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.laDescripcionDelMovimientoBancarioNoGuardaNiPublicaUnPan -- Time elapsed: 0.380 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "PAGO TDC 4012 8888 8888 1881"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.laDescripcionDelMovimientoBancarioNoGuardaNiPublicaUnPan(TextoExternoSinPanIntegracionTest.java:407)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TextoExternoSinPanIntegracionTest.laDescripcionDelMovimientoBancarioNoGuardaNiPublicaUnPan:407 
+expected: "[omitido: forma de PAN]"
+ but was: "PAGO TDC 4012 8888 8888 1881"
+    (…)
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

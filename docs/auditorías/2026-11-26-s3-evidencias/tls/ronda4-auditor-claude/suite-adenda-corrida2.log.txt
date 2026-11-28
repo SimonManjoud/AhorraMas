@@ -1,0 +1,47 @@
+﻿[INFO] Building Ahorra+ � N�cleo (monolito modular) 0.1.0-SNAPSHOT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.689 s -- in ve.impulsatech.ahorramas.ArquitecturaTest
+releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: 
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.00 s -- in ve.impulsatech.ahorramas.AsistenteHonestidadIntegracionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$ReglasAutomaticasR13
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$RachaConDiasColchonR11
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$EspejoDeImpacto
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$SelloR12
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$RutaDelDiaR09
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$Metas
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.934 s -- in ve.impulsatech.ahorramas.CofreProtectorIntegracionTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.271 s -- in ve.impulsatech.ahorramas.compartido.ConfiguracionSeguraTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in ve.impulsatech.ahorramas.compartido.dominio.TasaBcvTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in ve.impulsatech.ahorramas.compartido.seguridad.CorsOrigenesTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.010 s -- in ve.impulsatech.ahorramas.ConciliacionArchivoAjenoIntegracionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.601 s -- in ve.impulsatech.ahorramas.ConciliacionHashInvalidoIntegracionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.338 s -- in ve.impulsatech.ahorramas.CorsYErroresIntegracionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.620 s -- in ve.impulsatech.ahorramas.CumplimientoEIaIntegracionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.490 s -- in ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.847 s -- in ve.impulsatech.ahorramas.IdentidadYConsolidacionIntegracionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.080 s -- in ve.impulsatech.ahorramas.Oe4ConciliacionIntegracionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in ve.impulsatech.ahorramas.otros.OtrosDominiosTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.220 s -- in ve.impulsatech.ahorramas.pagos.adaptador.salida.externos.EmisorTarjetasHttpSinPanTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in ve.impulsatech.ahorramas.pagos.adaptador.salida.externos.SuicheHttpBeneficiarioTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.268 s -- in ve.impulsatech.ahorramas.pagos.adaptador.salida.externos.SuicheHttpConciliacionIntegracionTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.151 s -- in ve.impulsatech.ahorramas.pagos.adaptador.salida.externos.SuicheHttpLiquidacionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.158 s -- in ve.impulsatech.ahorramas.pagos.aplicacion.ServicioTarjetasSinDatosRemotosEnLogTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.394 s -- in ve.impulsatech.ahorramas.pagos.dominio.CalculadoraKpisTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.528 s -- in ve.impulsatech.ahorramas.pagos.dominio.DetectorPanTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in ve.impulsatech.ahorramas.pagos.dominio.PagosDominioTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in ve.impulsatech.ahorramas.pagos.dominio.TextoNoConfiableTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.771 s -- in ve.impulsatech.ahorramas.PagosTdcIntegracionTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.023 s -- in ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos.EvaluacionLlmVivoTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.272 s -- in ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos.PayloadLlmSeudonimizadoTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.330 s -- in ve.impulsatech.ahorramas.perfilia.aplicacion.ServicioAsistenteDecisionTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.071 s -- in ve.impulsatech.ahorramas.perfilia.dominio.VerificadorExplicacionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.204 s -- in ve.impulsatech.ahorramas.perfilia.evaluacion.EvaluacionClasificadorTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.898 s -- in ve.impulsatech.ahorramas.perfilia.evaluacion.EvaluacionGuardrailSalidaTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in ve.impulsatech.ahorramas.perfilia.evaluacion.MetricasClasificacionTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in ve.impulsatech.ahorramas.perfilia.evaluacion.OraculoFidelidadTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in ve.impulsatech.ahorramas.perfilia.evaluacion.SalidaEvaluacionTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.828 s -- in ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.183 s -- in ve.impulsatech.ahorramas.SinPanIntegracionTest
+[INFO] Tests run: 254, Failures: 0, Errors: 0, Skipped: 1
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:34 min

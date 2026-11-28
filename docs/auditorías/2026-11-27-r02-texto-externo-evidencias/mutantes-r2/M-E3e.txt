@@ -1,0 +1,30 @@
+# M-E3e · E-3: ProcesadorPago:151 vuelve a registrar el estado crudo del suiche
+# inicio 2026-11-28T00:57:27-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E3e (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ProcesadorPago.java
+# - 'TextoNoConfiable.paraEvidencia(op.estado(), MAX_ESTADO_EN_LOG));'
+# + 'op.estado());'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E3e\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['unEstadoDesconocidoDelSuicheNoLlegaAlLogNiAlMensaje']
+# fallaron: ['unEstadoDesconocidoDelSuicheNoLlegaAlLogNiAlMensaje']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 18.94 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.unEstadoDesconocidoDelSuicheNoLlegaAlLogNiAlMensaje(CapturedOutput) -- Time elapsed: 0.248 s <<< FAILURE!
+java.lang.AssertionError: 
+[salida capturada (logs) � PAN ################] 
+Expecting no elements of:
+  ["",
+    "  .   ____          _            __ _ _",
+    " /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \",
+    "( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \",
+    " \\/  ___)| |_)| | | | | || (_| |  ) ) ) )",
+    "  '  |____| .__|_| |_|_| |_\__, | / / / /",
+    " =========|_|==============|___/=/_/_/_/",
+    "",
+    " :: Spring Boot ::                (v4.1.2)",
+    "",
+    (…)
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

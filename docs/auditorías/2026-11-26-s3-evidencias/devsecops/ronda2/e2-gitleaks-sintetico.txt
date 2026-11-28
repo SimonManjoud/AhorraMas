@@ -1,0 +1,110 @@
+# E-2 · Prueba negativa de la allowlist de Gitleaks por RUTA y VALOR — 2026-11-27T10:39:32-0400
+# Gitleaks ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+# Repositorio SINTÉTICO en el scratchpad (no es el repo): los valores aleatorios se generaron en el momento con
+# secrets.token_bytes(32); las llaves de desarrollo y de prueba son las públicas del repo. Salidas con --redact.
+# .gitleaks.toml usado = copia byte a byte del repo: sha256 bc7209e507de6322ced3717659e6a56c09401f117a1970a2cc16b2b000e34899
+#   (repo: bc7209e507de6322ced3717659e6a56c09401f117a1970a2cc16b2b000e34899)
+
+## Archivos del repositorio sintético (cada línea: clave_con_'secret': valor)
+  backend/src/main/resources/application-prod.yml: 1 línea(s)
+  backend/src/main/resources/application.yml: 5 línea(s)
+  backend/src/main/resources/application.yml.bak: 1 línea(s)
+  backend/src/test/java/ve/impulsatech/ahorramas/compartido/ConfiguracionSeguraTest.java: 1 línea(s)
+  backend/src/test/resources/application-test.yml: 6 línea(s)
+  prod/application-prod.yml: 2 línea(s)
+
+Esperado con .gitleaks.toml (ronda 2): 8 hallazgos = los 7 de abajo + el valor DECODIFICADO del Base64 de application.yml:2 (Gitleaks decodifica Base64 y "0123456789abcdef…" es otro valor: se reporta)
+  backend/src/main/resources/application.yml:5            otro_secret (aleatorio en ruta permitida)
+  backend/src/test/resources/application-test.yml:5       otro_secret (aleatorio en ruta permitida)
+  backend/src/test/resources/application-test.yml:6       llave de DESARROLLO en la ruta de PRUEBA (cruce de listas)
+  prod/application-prod.yml:1                             llave de desarrollo fuera de ruta
+  prod/application-prod.yml:2                             llave de prueba fuera de ruta
+  backend/src/main/resources/application-prod.yml:1       llave de desarrollo en ruta vecina
+  backend/src/main/resources/application.yml.bak:1        llave de desarrollo (ancla $ de la ruta)
+Suprimidos (9): las 4 de desarrollo en application.yml, la de ConfiguracionSeguraTest.java y las 4 de prueba en application-test.yml.
+Sin configuraci�n (solo reglas por defecto): 16 hallazgos.
+
+## config=default (solo reglas por defecto) · modo=git · exit=1
+  hallazgos: 16
+    backend/src/main/resources/application-prod.yml:1 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:1 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:2 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:2 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:3 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:4 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:5 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml.bak:1 generic-api-key secreto=REDACTED
+    backend/src/test/java/ve/impulsatech/ahorramas/compartido/ConfiguracionSeguraTest.java:1 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:1 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:2 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:4 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:5 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:6 generic-api-key secreto=REDACTED
+    prod/application-prod.yml:1 generic-api-key secreto=REDACTED
+    prod/application-prod.yml:2 generic-api-key secreto=REDACTED
+
+## config=default (solo reglas por defecto) · modo=dir · exit=1
+  hallazgos: 16
+    backend/src/main/resources/application-prod.yml:1 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:1 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:2 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:2 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:3 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:4 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:5 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml.bak:1 generic-api-key secreto=REDACTED
+    backend/src/test/java/ve/impulsatech/ahorramas/compartido/ConfiguracionSeguraTest.java:1 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:1 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:2 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:4 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:5 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:6 generic-api-key secreto=REDACTED
+    prod/application-prod.yml:1 generic-api-key secreto=REDACTED
+    prod/application-prod.yml:2 generic-api-key secreto=REDACTED
+
+## config=repo (.gitleaks.toml del repo) · modo=git · exit=1
+  hallazgos: 8
+    backend/src/main/resources/application-prod.yml:1 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:2 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:5 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml.bak:1 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:5 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:6 generic-api-key secreto=REDACTED
+    prod/application-prod.yml:1 generic-api-key secreto=REDACTED
+    prod/application-prod.yml:2 generic-api-key secreto=REDACTED
+
+## config=repo (.gitleaks.toml del repo) · modo=dir · exit=1
+  hallazgos: 8
+    backend/src/main/resources/application-prod.yml:1 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:2 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:5 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml.bak:1 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:5 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:6 generic-api-key secreto=REDACTED
+    prod/application-prod.yml:1 generic-api-key secreto=REDACTED
+    prod/application-prod.yml:2 generic-api-key secreto=REDACTED
+
+## config=sin-targetrules (.gitleaks.toml SIN targetRules: allowlist global con condition=AND) · modo=git · exit=1
+  hallazgos: 8
+    backend/src/main/resources/application-prod.yml:1 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:2 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml:5 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml.bak:1 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:5 generic-api-key secreto=REDACTED
+    backend/src/test/resources/application-test.yml:6 generic-api-key secreto=REDACTED
+    prod/application-prod.yml:1 generic-api-key secreto=REDACTED
+    prod/application-prod.yml:2 generic-api-key secreto=REDACTED
+
+## config=sin-targetrules (.gitleaks.toml SIN targetRules: allowlist global con condition=AND) · modo=dir · exit=1
+  hallazgos: 4
+    backend/src/main/resources/application-prod.yml:1 generic-api-key secreto=REDACTED
+    backend/src/main/resources/application.yml.bak:1 generic-api-key secreto=REDACTED
+    prod/application-prod.yml:1 generic-api-key secreto=REDACTED
+    prod/application-prod.yml:2 generic-api-key secreto=REDACTED
+
+## Conclusión
+- config=repo: git y dir coinciden (8). Se reportan: aleatorios en rutas permitidas, llave de desarrollo en la ruta de prueba,
+  llaves fuera de ruta (prod/), en ruta vecina (application-prod.yml) y con sufijo (.bak). Se suprimen solo los 9 pares ruta+valor.
+- config=sin-targetrules: en modo dir Gitleaks v8.30.1 salta el ARCHIVO entero si la ruta coincide (ignora condition=AND):
+  los aleatorios de application.yml:5 y application-test.yml:5 y la llave de desarrollo en application-test.yml:6 NO se reportan.
+  Por eso la excepción se ata a la regla con targetRules = ["generic-api-key"] (se evalúa por hallazgo en ambos modos).

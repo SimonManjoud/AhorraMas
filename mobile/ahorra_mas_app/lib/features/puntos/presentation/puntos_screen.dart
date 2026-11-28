@@ -54,9 +54,10 @@ class _Resumen extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final colores = AhorraColores.of(context);
     final s = resumen.siguienteNivel;
+    // Tokens del tema con contraste ≥ 4,5:1 sobre la lámina (antes Platinum era #8E9AAF, 2,8:1).
     final colorNivel = switch (resumen.nivel.toLowerCase()) {
-      'platinum' => const Color(0xFF8E9AAF),
-      'gold' => colores.cofre,
+      'platinum' => colores.nivelPlatinum,
+      'gold' => colores.nivelGold,
       _ => Theme.of(context).colorScheme.primary,
     };
     return Card(
@@ -121,16 +122,27 @@ class _Movimientos extends ConsumerWidget {
       valor: ref.watch(movimientosPuntosProvider),
       alReintentar: () => ref.invalidate(movimientosPuntosProvider),
       datos: (lista) => lista.isEmpty
-          ? const Center(child: Text('Aún no tienes movimientos.'))
+          // Vacío solo con texto e icono, como en la base (UI-14): sin acción propia.
+          ? ListView(
+              padding: const EdgeInsets.all(16),
+              children: const [
+                EstadoVacio(
+                  icono: Icons.stars_outlined,
+                  titulo: 'Aún no tienes movimientos',
+                  texto: 'Ganas puntos apartando en tus metas (con el multiplicador de tu racha) y '
+                      'pagando tus TDC a tiempo.',
+                ),
+              ],
+            )
           : ListView.builder(
               itemCount: lista.length,
               itemBuilder: (_, i) {
                 final m = lista[i];
                 return ListTile(
                   leading: Icon(switch (m.concepto) {
-                    'meta' => Icons.savings_outlined,
+                    'meta' => Icons.account_balance_wallet_outlined,
                     'pago_puntual' => Icons.event_available,
-                    'racha' => Icons.local_fire_department,
+                    'racha' => Icons.event_repeat_rounded,
                     'referido' => Icons.group_add_outlined,
                     'canje' => Icons.redeem,
                     _ => Icons.undo,
@@ -240,7 +252,17 @@ class _Canjes extends ConsumerWidget {
       valor: ref.watch(canjesProvider),
       alReintentar: () => ref.invalidate(canjesProvider),
       datos: (lista) => lista.isEmpty
-          ? const Center(child: Text('Aún no has canjeado recompensas.'))
+          // Vacío solo con texto e icono, como en la base (UI-14): sin acción propia.
+          ? ListView(
+              padding: const EdgeInsets.all(16),
+              children: const [
+                EstadoVacio(
+                  icono: Icons.redeem_outlined,
+                  titulo: 'Aún no has canjeado recompensas',
+                  texto: 'Cuando canjees, aquí verás el código para presentar en el comercio.',
+                ),
+              ],
+            )
           : ListView(
               children: [
                 for (final c in lista)

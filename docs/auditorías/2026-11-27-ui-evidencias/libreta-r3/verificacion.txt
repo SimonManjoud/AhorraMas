@@ -1,0 +1,45 @@
+# 2026-11-27-ui-libreta · Ronda 3 · verificación real (Carpintero, 2026-11-27 23:40)
+# Flutter 3.47.9 • channel stable • https://github.com/flutter/flutter.git
+
+$ flutter analyze
+No issues found! (ran in 2.4s)
+
+$ flutter test
+00:08 +195 ~1: All tests passed!
+
+$ flutter test test/widget/libreta_r3_test.dart
+00:02 +5: All tests passed!
+
+$ flutter test test/widget/libreta_r2_test.dart
+00:03 +34: All tests passed!
+
+$ flutter test test/widget/cofre_ui_test.dart
+00:03 +18: All tests passed!
+
+$ flutter test --tags capturas --run-skipped --update-goldens --dart-define=CAPTURAS_DIR=goldens-libreta-r3 test/capturas
+00:09 +17: All tests passed!
+líneas AVISO capturas: 0
+
+# cmp de las 55 capturas generadas contra libreta-r2/
+distinta 06-meta-detalle-claro.png
+distinta 06-meta-detalle-oscuro.png
+nueva 24-vinculos-vacio-claro.png
+nueva 25-pagar-vacio-claro.png
+nueva 26-puntos-vacio-claro.png
+nueva 27-puntos-canjes-vacio-claro.png
+nueva 28-asientos-sin-bs-claro.png
+idénticas a r2: 48
+
+$ git diff --name-only b36bd99 -- lib/fake lib/app/router.dart lib/core/money lib/core/di lib/features/*/data lib/features/*/domain lib/features/*/presentation/*_providers.dart pubspec.yaml pubspec.lock ../../docs/contrato-api.md ../../docs/contrato-simuladores.md ../../mocks
+(vacío)
+
+$ grep -rnwE "accion|alAccionar" lib --include=*.dart | grep -v "^lib/core/widgets/comunes.dart"   # UI-14: ninguna pantalla pasa acción a EstadoVacio
+lib/features/cofre/presentation/meta_detalle_screen.dart:257:                accion: TextButton.icon(
+# ↑ única coincidencia: acción «Nueva» de TituloSeccion('Reglas de ahorro automático'), ya en b36bd99 (:238). No es un EstadoVacio.
+
+$ grep -rnE "Fechas\.libreta\((fechaTasa|r\.fecha|ruta\.fecha)" lib   # H2-01
+lib/core/widgets/dinero_widgets.dart:67:      fechaTasa == null ? 'a tasa BCV vigente' : 'a tasa BCV ${Fechas.libreta(fechaTasa)}';
+lib/core/widgets/dinero_widgets.dart:153:        fecha: Fechas.libreta(fechaTasa),
+lib/features/cofre/presentation/cofre_screen.dart:181:            '${r.fecha == null ? '' : 'Cuota del ${Fechas.libreta(r.fecha)} - '}'
+lib/features/cofre/presentation/widgets/cofre_widgets.dart:88:                '${ruta.fecha == null ? 'Cuota' : 'Cuota del ${Fechas.libreta(ruta.fecha)}'}: '
+lib/features/consolidacion/presentation/home_screen.dart:422:                  Text('Ruta de hoy - ${Fechas.libreta(ruta.fecha ?? DateTime.now())}',

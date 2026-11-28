@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# uso: mutar.sh <nombre-corrida> <mutante>... ; aplica sed sobre copias limpias, corre la prueba, restaura y verifica sha
+SP="/c/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad"
+S="$SP/snap-sql-r2-auditor-claude"; B="$SP/audsql-r2-backup"; L="$SP/audsql-r2-logs"
+C="$S/backend/src/main/java/ve/impulsatech/ahorramas/cofre/adaptador/salida/persistencia/PersistenciaCofreJdbc.java"
+P="$S/backend/src/main/java/ve/impulsatech/ahorramas/puntos/adaptador/salida/persistencia/PersistenciaPuntosJdbc.java"
+mkdir -p "$B"; [ -f "$B/PersistenciaCofreJdbc.java" ] || cp "$C" "$P" "$B/"
+cp "$B/PersistenciaCofreJdbc.java" "$C"; cp "$B/PersistenciaPuntosJdbc.java" "$P"
+corrida="$1"; shift
+for m in "$@"; do case "$m" in
+ A) sed -i "s/AND m.estatus = 'activa' AND m.id_usuario = :v/AND m.id_usuario = :v/" "$C";;
+ B) sed -i 's/(tipo, fecha_apertura, id_comercio) VALUES (:t, :f, :d) ON CONFLICT DO NOTHING"/(tipo, fecha_apertura, id_comercio) VALUES (:t, :f, :d)"/' "$P";;
+ C) sed -i "s/AND m.estatus = 'activa' AND r.tipo = :v/AND r.tipo = :v/" "$C";;
+ D) sed -i 's/cuenta_puntos WHERE id_institucion = :d"/cuenta_puntos WHERE id_usuario = :d"/' "$P";;
+ E) sed -i "s/WHERE r.estatus = 'activa' AND m.estatus = 'activa' AND r.tipo = :v/WHERE m.estatus = 'activa' AND r.tipo = :v/" "$C";;
+ F) sed -i "s/ = :v ORDER BY r.id_regla/ = :v/" "$C";;
+ G) sed -i 's/cuenta_puntos WHERE id_usuario = :d"/cuenta_puntos WHERE id_comercio = :d"/' "$P";;
+ H) sed -i 's/new SentenciasCuenta("comercio",/new SentenciasCuenta("fondeo_banco",/' "$P";;
+esac; done
+{ echo "### corrida $corrida mutantes: $*"; diff "$B/PersistenciaCofreJdbc.java" "$C"; diff "$B/PersistenciaPuntosJdbc.java" "$P"; } > "$L/mutacion-$corrida.log"
+(cd "$S/backend" && ./mvnw.cmd -B test -Dtest=PersistenciaSqlLiteralIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false >> "$L/mutacion-$corrida.log" 2>&1; echo "exit=$?" >> "$L/mutacion-$corrida.log")
+cp "$B/PersistenciaCofreJdbc.java" "$C"; cp "$B/PersistenciaPuntosJdbc.java" "$P"
+echo "restaurado: $(sha256sum "$C" | cut -c1-16) $(sha256sum "$P" | cut -c1-16)" >> "$L/mutacion-$corrida.log"
+grep -E '^[<>]|Tests run: [0-9]+, F.*$|ERROR\]   |exit=|restaurado' "$L/mutacion-$corrida.log" | grep -v ' -- in ' | cut -c1-230

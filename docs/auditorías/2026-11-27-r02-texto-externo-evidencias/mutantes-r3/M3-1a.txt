@@ -1,0 +1,398 @@
+Mutante M3-1a: El verificador (:259) vuelve a registrar e.getMessage()
+Ediciones: [('src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioConciliacion.java', 'log.warn("No se pudo verificar el pago {}: {}", p.idPago(), e instanceof ErrorNegocio negocio\n                        ? negocio.codigo() + ": " + TextoNoConfiable.paraEvidencia(negocio.getMessage(), TextoNoConfiable.MAX_TEXTO_LIBRE)\n                        : e.getClass().getSimpleName());', 'log.warn("No se pudo verificar el pago {}: {}", p.idPago(), e.getMessage());')]
+Pruebas: TextoExternoSinPanIntegracionTest#elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche
+Esperadas que fallan: ['elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche']
+Fallaron: ['elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche']
+Salida de Maven: 1
+VEREDICTO: MUERE
+
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< ve.impulsatech.ahorramas:nucleo >-------------------
+[INFO] Building Ahorra+ � N�cleo (monolito modular) 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ nucleo ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 13 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ nucleo ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 153 source files with javac [debug parameters release 21] to target\classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] Extracting Javadoc into C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf#\5fb98da3-281d-#-9afe-a9c17d62f9da\scratchpad\r02-r3\mut\M3-1a-#\.\target\generated-spring-modulith\javadoc.json.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ nucleo ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ nucleo ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 58 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf#/5fb98da3-281d-#-9afe-a9c17d62f9da/scratchpad/r02-r3/mut/M3-1a-#/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf#/5fb98da3-281d-#-9afe-a9c17d62f9da/scratchpad/r02-r3/mut/M3-1a-#/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ nucleo ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+01:57:35.073 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest]: TextoExternoSinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+01:57:35.274 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+01:57:35.345 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest]: TextoExternoSinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+01:57:35.346 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+01:57:35.348 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+#-11-28T01:57:37.686-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+#-11-28T01:57:37.700-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+#-11-28T01:57:37.700-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+#-11-28T01:57:37.803-04:00  INFO # --- [ahorra-mas-nucleo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in # ms
+#-11-28T01:57:38.140-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Detected a Windows x86_64 system
+#-11-28T01:57:38.142-04:00  INFO # --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : Detected distribution: 'Unknown'
+#-11-28T01:57:38.143-04:00  INFO # --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : System specific postgres binaries found: 'postgres-windows-x86_64.txz'
+#-11-28T01:57:38.199-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Postgres binaries at C:\Users\sebas\AppData\Local\Temp\embedded-pg\PG-7b46dbb0e32fefa900a5cf6b05d7f9ad
+#-11-28T01:57:38.368-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : Los archivos de este cluster ser?n de propiedad del usuario ?sebas?.
+#-11-28T01:57:38.369-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : Este usuario tambi?n debe ser quien ejecute el proceso servidor.
+#-11-28T01:57:38.369-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : El cluster ser? inicializado con configuraci?n regional ?Spanish_Venezuela.#?.
+#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : La configuraci?n de b?squeda en texto ha sido definida a ?spanish?.
+#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : Las sumas de verificaci?n en p?ginas de datos han sido desactivadas.
+#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : corrigiendo permisos en el directorio existente C:/Users/sebas/AppData/Local/Temp/epg# ... hecho
+#-11-28T01:57:38.375-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando subdirectorios ... hecho
+#-11-28T01:57:38.375-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando implementaci?n de memoria compartida din?mica ... windows
+#-11-28T01:57:38.448-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?max_connections? ... 100
+#-11-28T01:57:38.521-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?shared_buffers? ... 128MB
+#-11-28T01:57:38.524-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el huso horario por omisi?n ... America/Caracas
+#-11-28T01:57:38.529-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando archivos de configuraci?n ... hecho
+#-11-28T01:57:39.088-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ejecutando script de inicio (bootstrap) ... hecho
+#-11-28T01:57:40.073-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : realizando inicializaci?n post-bootstrap ... hecho
+#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : sincronizando los datos a disco ... hecho
+#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : Completado. Ahora puede iniciar el servidor de bases de datos usando:
+#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      :     ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\embedded^-pg^\PG^-7b46dbb0e32fefa900a5cf6b05d7f9ad^\bin^\pg^_ctl^" -D ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\epg#^" -l archivo_de_registro start
+#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+#-11-28T01:57:40.977-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : ae#f-97ba-40f6-b864-871a535e40d0 initdb completed in 00:00:02.775
+#-11-28T01:57:40.988-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : ae#f-97ba-40f6-b864-871a535e40d0 postmaster started as Process[pid=#, exitValue="not exited"] on port #.  Waiting up to PT10S for server startup to finish.
+#-11-28T01:57:41.242-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : esperando que el servidor se inicie....#-11-28 01:57:41.242 -04 [#] LOG:  iniciando PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.#, 64-bit
+#-11-28T01:57:41.252-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:41.252 -04 [#] LOG:  escuchando en la direcci?n IPv6 ?::1?, port #
+#-11-28T01:57:41.252-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:41.252 -04 [#] LOG:  escuchando en la direcci?n IPv4 ?127.0.0.1?, port #
+#-11-28T01:57:41.322-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:41.322 -04 [#] LOG:  el sistema de bases de datos fue apagado en #-11-28 01:57:40 -04
+#-11-28T01:57:41.365-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:41.365 -04 [#] LOG:  el sistema de bases de datos est? listo para aceptar conexiones
+#-11-28T01:57:41.437-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      :  listo
+#-11-28T01:57:41.437-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : servidor iniciado
+#-11-28T01:57:41.473-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : ae#f-97ba-40f6-b864-871a535e40d0 postmaster startup finished in 00:00:00.492
+#-11-28T01:57:41.479-04:00  INFO # --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Starting...
+#-11-28T01:57:41.543-04:00  INFO # --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.pool.HikariPool        : ahorra-embebido - Added connection org.postgresql.jdbc.PgConnection@24d#b
+#-11-28T01:57:41.545-04:00  INFO # --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Start completed.
+#-11-28T01:57:41.697-04:00  INFO # --- [ahorra-mas-nucleo] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:#/postgres?user=postgres (PostgreSQL 17.6)
+#-11-28T01:57:41.763-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+#-11-28T01:57:41.765-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.027s)
+#-11-28T01:57:41.774-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+#-11-28T01:57:41.810-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+#-11-28T01:57:41.818-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - esquemas y auditoria"
+#-11-28T01:57:41.853-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - identidad"
+#-11-28T01:57:41.905-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - consolidacion"
+#-11-28T01:57:41.965-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - pagos"
+#-11-28T01:57:42.015-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - perfil ia"
+#-11-28T01:57:42.044-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - cofre protector"
+#-11-28T01:57:42.096-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - puntos"
+#-11-28T01:57:42.145-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - backoffice y notificaciones"
+#-11-28T01:57:42.184-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - datos semilla"
+#-11-28T01:57:42.207-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - marca tarjeta"
+#-11-28T01:57:42.212-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - version modelo honesta"
+#-11-28T01:57:42.218-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"
+#-11-28T01:57:42.224-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "public", now at version v12 (execution time 00:00.331s)
+#-11-28T01:57:43.698-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+#-11-28T01:57:43.752-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port # (http) with context path '/'
+#-11-28T01:57:44.925-04:00  INFO # --- [ahorra-mas-nucleo] [omcat-handler-0] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+#-11-28T01:57:44.925-04:00  INFO # --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+#-11-28T01:57:44.926-04:00  INFO # --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+#-11-28T01:57:45.628-04:00  WARN # --- [ahorra-mas-nucleo] [mcat-handler-13] v.i.a.pagos.aplicacion.ProcesadorPago    : Estado desconocido del suiche para el pago 2: t11-desconocido
+#-11-28T01:57:45.649-04:00  WARN # --- [ahorra-mas-nucleo] [mcat-handler-14] v.i.a.pagos.aplicacion.ProcesadorPago    : Estado desconocido del suiche para el pago 3: t11-desconocido
+#-11-28T01:57:45.656-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:45.656 -04 [#] ERROR:  llave duplicada viola restricci�n de unicidad �pago_tdc_referencia_suiche_key�
+#-11-28T01:57:45.657-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:45.656 -04 [#] SENTENCIA:  UPDATE pagos.pago_tdc SET estado_actual = $1, referencia_suiche = $2, codigo_autorizacion = $3, motivo_rechazo = $4,
+#-11-28T01:57:45.657-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	    es_puntual = $5, fecha_hora_captura = $6, fecha_hora_actualizacion = $7
+#-11-28T01:57:45.657-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	 WHERE id_pago = $8
+#-11-28T01:57:45.657-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	
+#-11-28T01:57:45.668-04:00  WARN # --- [ahorra-mas-nucleo] [           main] v.i.a.p.aplicacion.ServicioConciliacion  : No se pudo verificar el pago 2: PreparedStatementCallback; SQL [UPDATE pagos.pago_tdc SET estado_actual = ?, referencia_suiche = ?, codigo_autorizacion = ?, motivo_rechazo = ?,
+    es_puntual = ?, fecha_hora_captura = ?, fecha_hora_actualizacion = ?
+ WHERE id_pago = ?
+]; ERROR: llave duplicada viola restricci�n de unicidad �pago_tdc_referencia_suiche_key�
+  Detail: Ya existe la llave (referencia_suiche)=(# # # #).
+#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:45.671 -04 [#] ERROR:  llave duplicada viola restricci�n de unicidad �pago_tdc_referencia_suiche_key�
+#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:45.671 -04 [#] SENTENCIA:  UPDATE pagos.pago_tdc SET estado_actual = $1, referencia_suiche = $2, codigo_autorizacion = $3, motivo_rechazo = $4,
+#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	    es_puntual = $5, fecha_hora_captura = $6, fecha_hora_actualizacion = $7
+#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	 WHERE id_pago = $8
+#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	
+#-11-28T01:57:45.671-04:00  WARN # --- [ahorra-mas-nucleo] [           main] v.i.a.p.aplicacion.ServicioConciliacion  : No se pudo capturar el pago 3: DuplicateKeyException
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 10.97 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche(CapturedOutput) -- Time elapsed: 1.921 s <<< FAILURE!
+java.lang.AssertionError: 
+[salida capturada (logs) � PAN #### #### #### ####] 
+Expecting no elements of:
+  ["",
+    "  .   ____          _            __ _ _",
+    " /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \",
+    "( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \",
+    " \\/  ___)| |_)| | | | | || (_| |  ) ) ) )",
+    "  '  |____| .__|_| |_|_| |_\__, | / / / /",
+    " =========|_|==============|___/=/_/_/_/",
+    "",
+    " :: Spring Boot ::                (v4.1.2)",
+    "",
+    "#-11-28T01:57:37.686-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)",
+    "#-11-28T01:57:37.700-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]",
+    "#-11-28T01:57:37.700-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]",
+    "#-11-28T01:57:37.803-04:00  INFO # --- [ahorra-mas-nucleo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in # ms",
+    "#-11-28T01:57:38.140-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Detected a Windows x86_64 system",
+    "#-11-28T01:57:38.142-04:00  INFO # --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : Detected distribution: 'Unknown'",
+    "#-11-28T01:57:38.143-04:00  INFO # --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : System specific postgres binaries found: 'postgres-windows-x86_64.txz'",
+    "#-11-28T01:57:38.199-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Postgres binaries at C:\Users\sebas\AppData\Local\Temp\embedded-pg\PG-7b46dbb0e32fefa900a5cf6b05d7f9ad",
+    "#-11-28T01:57:38.368-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : Los archivos de este cluster ser?n de propiedad del usuario ?sebas?.",
+    "#-11-28T01:57:38.369-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : Este usuario tambi?n debe ser quien ejecute el proceso servidor.",
+    "#-11-28T01:57:38.369-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ",
+    "#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : El cluster ser? inicializado con configuraci?n regional ?Spanish_Venezuela.#?.",
+    "#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : La configuraci?n de b?squeda en texto ha sido definida a ?spanish?.",
+    "#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ",
+    "#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : Las sumas de verificaci?n en p?ginas de datos han sido desactivadas.",
+    "#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ",
+    "#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : corrigiendo permisos en el directorio existente C:/Users/sebas/AppData/Local/Temp/epg# ... hecho",
+    "#-11-28T01:57:38.375-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando subdirectorios ... hecho",
+    "#-11-28T01:57:38.375-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando implementaci?n de memoria compartida din?mica ... windows",
+    "#-11-28T01:57:38.448-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?max_connections? ... 100",
+    "#-11-28T01:57:38.521-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?shared_buffers? ... 128MB",
+    "#-11-28T01:57:38.524-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el huso horario por omisi?n ... America/Caracas",
+    "#-11-28T01:57:38.529-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando archivos de configuraci?n ... hecho",
+    "#-11-28T01:57:39.088-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ejecutando script de inicio (bootstrap) ... hecho",
+    "#-11-28T01:57:40.073-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : realizando inicializaci?n post-bootstrap ... hecho",
+    "#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : sincronizando los datos a disco ... hecho",
+    "#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ",
+    "#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : Completado. Ahora puede iniciar el servidor de bases de datos usando:",
+    "#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ",
+    "#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      :     ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\embedded^-pg^\PG^-7b46dbb0e32fefa900a5cf6b05d7f9ad^\bin^\pg^_ctl^" -D ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\epg#^" -l archivo_de_registro start",
+    "#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ",
+    "#-11-28T01:57:40.977-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : ae#f-97ba-40f6-b864-871a535e40d0 initdb completed in 00:00:02.775",
+    "#-11-28T01:57:40.988-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : ae#f-97ba-40f6-b864-871a535e40d0 postmaster started as Process[pid=#, exitValue="not exited"] on port #.  Waiting up to PT10S for server startup to finish.",
+    "#-11-28T01:57:41.242-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : esperando que el servidor se inicie....#-11-28 01:57:41.242 -04 [#] LOG:  iniciando PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.#, 64-bit",
+    "#-11-28T01:57:41.252-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:41.252 -04 [#] LOG:  escuchando en la direcci?n IPv6 ?::1?, port #",
+    "#-11-28T01:57:41.252-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:41.252 -04 [#] LOG:  escuchando en la direcci?n IPv4 ?127.0.0.1?, port #",
+    "#-11-28T01:57:41.322-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:41.322 -04 [#] LOG:  el sistema de bases de datos fue apagado en #-11-28 01:57:40 -04",
+    "#-11-28T01:57:41.365-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:41.365 -04 [#] LOG:  el sistema de bases de datos est? listo para aceptar conexiones",
+    "#-11-28T01:57:41.437-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      :  listo",
+    "#-11-28T01:57:41.437-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : servidor iniciado",
+    "#-11-28T01:57:41.473-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : ae#f-97ba-40f6-b864-871a535e40d0 postmaster startup finished in 00:00:00.492",
+    "#-11-28T01:57:41.479-04:00  INFO # --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Starting...",
+    "#-11-28T01:57:41.543-04:00  INFO # --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.pool.HikariPool        : ahorra-embebido - Added connection org.postgresql.jdbc.PgConnection@24d#b",
+    "#-11-28T01:57:41.545-04:00  INFO # --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Start completed.",
+    "#-11-28T01:57:41.697-04:00  INFO # --- [ahorra-mas-nucleo] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:#/postgres?user=postgres (PostgreSQL 17.6)",
+    "#-11-28T01:57:41.763-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet",
+    "#-11-28T01:57:41.765-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.027s)",
+    "#-11-28T01:57:41.774-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...",
+    "#-11-28T01:57:41.810-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>",
+    "#-11-28T01:57:41.818-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - esquemas y auditoria"",
+    "#-11-28T01:57:41.853-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - identidad"",
+    "#-11-28T01:57:41.905-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - consolidacion"",
+    "#-11-28T01:57:41.965-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - pagos"",
+    "#-11-28T01:57:42.015-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - perfil ia"",
+    "#-11-28T01:57:42.044-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - cofre protector"",
+    "#-11-28T01:57:42.096-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - puntos"",
+    "#-11-28T01:57:42.145-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - backoffice y notificaciones"",
+    "#-11-28T01:57:42.184-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - datos semilla"",
+    "#-11-28T01:57:42.207-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - marca tarjeta"",
+    "#-11-28T01:57:42.212-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - version modelo honesta"",
+    "#-11-28T01:57:42.218-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"",
+    "#-11-28T01:57:42.224-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "public", now at version v12 (execution time 00:00.331s)",
+    "#-11-28T01:57:43.698-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'",
+    "#-11-28T01:57:43.752-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port # (http) with context path '/'",
+    "Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3",
+    "WARNING: A Java agent has been loaded dynamically (C:\Users\sebas\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)",
+    "WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning",
+    "WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information",
+    "WARNING: Dynamic loading of agents will be disallowed by default in a future release",
+    "#-11-28T01:57:44.925-04:00  INFO # --- [ahorra-mas-nucleo] [omcat-handler-0] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'",
+    "#-11-28T01:57:44.925-04:00  INFO # --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'",
+    "#-11-28T01:57:44.926-04:00  INFO # --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms",
+    "#-11-28T01:57:45.628-04:00  WARN # --- [ahorra-mas-nucleo] [mcat-handler-13] v.i.a.pagos.aplicacion.ProcesadorPago    : Estado desconocido del suiche para el pago 2: t11-desconocido",
+    "#-11-28T01:57:45.649-04:00  WARN # --- [ahorra-mas-nucleo] [mcat-handler-14] v.i.a.pagos.aplicacion.ProcesadorPago    : Estado desconocido del suiche para el pago 3: t11-desconocido",
+    "#-11-28T01:57:45.656-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:45.656 -04 [#] ERROR:  llave duplicada viola restricci�n de unicidad �pago_tdc_referencia_suiche_key�",
+    "#-11-28T01:57:45.657-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:45.656 -04 [#] SENTENCIA:  UPDATE pagos.pago_tdc SET estado_actual = $1, referencia_suiche = $2, codigo_autorizacion = $3, motivo_rechazo = $4,",
+    "#-11-28T01:57:45.657-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	    es_puntual = $5, fecha_hora_captura = $6, fecha_hora_actualizacion = $7",
+    "#-11-28T01:57:45.657-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	 WHERE id_pago = $8",
+    "#-11-28T01:57:45.657-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	",
+    "#-11-28T01:57:45.668-04:00  WARN # --- [ahorra-mas-nucleo] [           main] v.i.a.p.aplicacion.ServicioConciliacion  : No se pudo verificar el pago 2: PreparedStatementCallback; SQL [UPDATE pagos.pago_tdc SET estado_actual = ?, referencia_suiche = ?, codigo_autorizacion = ?, motivo_rechazo = ?,",
+    "    es_puntual = ?, fecha_hora_captura = ?, fecha_hora_actualizacion = ?",
+    " WHERE id_pago = ?",
+    "]; ERROR: llave duplicada viola restricci�n de unicidad �pago_tdc_referencia_suiche_key�",
+    "  Detail: Ya existe la llave (referencia_suiche)=(# # # #).",
+    "#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:45.671 -04 [#] ERROR:  llave duplicada viola restricci�n de unicidad �pago_tdc_referencia_suiche_key�",
+    "#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:45.671 -04 [#] SENTENCIA:  UPDATE pagos.pago_tdc SET estado_actual = $1, referencia_suiche = $2, codigo_autorizacion = $3, motivo_rechazo = $4,",
+    "#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	    es_puntual = $5, fecha_hora_captura = $6, fecha_hora_actualizacion = $7",
+    "#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	 WHERE id_pago = $8",
+    "#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	",
+    "#-11-28T01:57:45.671-04:00  WARN # --- [ahorra-mas-nucleo] [           main] v.i.a.p.aplicacion.ServicioConciliacion  : No se pudo capturar el pago 3: DuplicateKeyException"]
+to match given predicate but this element did:
+  "  Detail: Ya existe la llave (referencia_suiche)=(# # # #)."
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.salidaSinDigitos(TextoExternoSinPanIntegracionTest.java:261)
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche(TextoExternoSinPanIntegracionTest.java:#)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TextoExternoSinPanIntegracionTest.elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche:#->salidaSinDigitos:261 [salida capturada (logs) � PAN #### #### #### ####] 
+Expecting no elements of:
+  ["",
+    "  .   ____          _            __ _ _",
+    " /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \",
+    "( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \",
+    " \\/  ___)| |_)| | | | | || (_| |  ) ) ) )",
+    "  '  |____| .__|_| |_|_| |_\__, | / / / /",
+    " =========|_|==============|___/=/_/_/_/",
+    "",
+    " :: Spring Boot ::                (v4.1.2)",
+    "",
+    "#-11-28T01:57:37.686-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)",
+    "#-11-28T01:57:37.700-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]",
+    "#-11-28T01:57:37.700-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]",
+    "#-11-28T01:57:37.803-04:00  INFO # --- [ahorra-mas-nucleo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in # ms",
+    "#-11-28T01:57:38.140-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Detected a Windows x86_64 system",
+    "#-11-28T01:57:38.142-04:00  INFO # --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : Detected distribution: 'Unknown'",
+    "#-11-28T01:57:38.143-04:00  INFO # --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : System specific postgres binaries found: 'postgres-windows-x86_64.txz'",
+    "#-11-28T01:57:38.199-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Postgres binaries at C:\Users\sebas\AppData\Local\Temp\embedded-pg\PG-7b46dbb0e32fefa900a5cf6b05d7f9ad",
+    "#-11-28T01:57:38.368-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : Los archivos de este cluster ser?n de propiedad del usuario ?sebas?.",
+    "#-11-28T01:57:38.369-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : Este usuario tambi?n debe ser quien ejecute el proceso servidor.",
+    "#-11-28T01:57:38.369-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ",
+    "#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : El cluster ser? inicializado con configuraci?n regional ?Spanish_Venezuela.#?.",
+    "#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : La configuraci?n de b?squeda en texto ha sido definida a ?spanish?.",
+    "#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ",
+    "#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : Las sumas de verificaci?n en p?ginas de datos han sido desactivadas.",
+    "#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ",
+    "#-11-28T01:57:38.370-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : corrigiendo permisos en el directorio existente C:/Users/sebas/AppData/Local/Temp/epg# ... hecho",
+    "#-11-28T01:57:38.375-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando subdirectorios ... hecho",
+    "#-11-28T01:57:38.375-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando implementaci?n de memoria compartida din?mica ... windows",
+    "#-11-28T01:57:38.448-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?max_connections? ... 100",
+    "#-11-28T01:57:38.521-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?shared_buffers? ... 128MB",
+    "#-11-28T01:57:38.524-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el huso horario por omisi?n ... America/Caracas",
+    "#-11-28T01:57:38.529-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando archivos de configuraci?n ... hecho",
+    "#-11-28T01:57:39.088-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ejecutando script de inicio (bootstrap) ... hecho",
+    "#-11-28T01:57:40.073-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : realizando inicializaci?n post-bootstrap ... hecho",
+    "#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : sincronizando los datos a disco ... hecho",
+    "#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ",
+    "#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : Completado. Ahora puede iniciar el servidor de bases de datos usando:",
+    "#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ",
+    "#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      :     ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\embedded^-pg^\PG^-7b46dbb0e32fefa900a5cf6b05d7f9ad^\bin^\pg^_ctl^" -D ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\epg#^" -l archivo_de_registro start",
+    "#-11-28T01:57:40.965-04:00  INFO # --- [ahorra-mas-nucleo] [itdb:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : ",
+    "#-11-28T01:57:40.977-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : ae#f-97ba-40f6-b864-871a535e40d0 initdb completed in 00:00:02.775",
+    "#-11-28T01:57:40.988-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : ae#f-97ba-40f6-b864-871a535e40d0 postmaster started as Process[pid=#, exitValue="not exited"] on port #.  Waiting up to PT10S for server startup to finish.",
+    "#-11-28T01:57:41.242-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : esperando que el servidor se inicie....#-11-28 01:57:41.242 -04 [#] LOG:  iniciando PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.#, 64-bit",
+    "#-11-28T01:57:41.252-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:41.252 -04 [#] LOG:  escuchando en la direcci?n IPv6 ?::1?, port #",
+    "#-11-28T01:57:41.252-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:41.252 -04 [#] LOG:  escuchando en la direcci?n IPv4 ?127.0.0.1?, port #",
+    "#-11-28T01:57:41.322-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:41.322 -04 [#] LOG:  el sistema de bases de datos fue apagado en #-11-28 01:57:40 -04",
+    "#-11-28T01:57:41.365-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:41.365 -04 [#] LOG:  el sistema de bases de datos est? listo para aceptar conexiones",
+    "#-11-28T01:57:41.437-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      :  listo",
+    "#-11-28T01:57:41.437-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : servidor iniciado",
+    "#-11-28T01:57:41.473-04:00  INFO # --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : ae#f-97ba-40f6-b864-871a535e40d0 postmaster startup finished in 00:00:00.492",
+    "#-11-28T01:57:41.479-04:00  INFO # --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Starting...",
+    "#-11-28T01:57:41.543-04:00  INFO # --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.pool.HikariPool        : ahorra-embebido - Added connection org.postgresql.jdbc.PgConnection@24d#b",
+    "#-11-28T01:57:41.545-04:00  INFO # --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Start completed.",
+    "#-11-28T01:57:41.697-04:00  INFO # --- [ahorra-mas-nucleo] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:#/postgres?user=postgres (PostgreSQL 17.6)",
+    "#-11-28T01:57:41.763-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet",
+    "#-11-28T01:57:41.765-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.027s)",
+    "#-11-28T01:57:41.774-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...",
+    "#-11-28T01:57:41.810-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>",
+    "#-11-28T01:57:41.818-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - esquemas y auditoria"",
+    "#-11-28T01:57:41.853-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - identidad"",
+    "#-11-28T01:57:41.905-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - consolidacion"",
+    "#-11-28T01:57:41.965-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - pagos"",
+    "#-11-28T01:57:42.015-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - perfil ia"",
+    "#-11-28T01:57:42.044-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - cofre protector"",
+    "#-11-28T01:57:42.096-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - puntos"",
+    "#-11-28T01:57:42.145-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - backoffice y notificaciones"",
+    "#-11-28T01:57:42.184-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - datos semilla"",
+    "#-11-28T01:57:42.207-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - marca tarjeta"",
+    "#-11-28T01:57:42.212-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - version modelo honesta"",
+    "#-11-28T01:57:42.218-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"",
+    "#-11-28T01:57:42.224-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "public", now at version v12 (execution time 00:00.331s)",
+    "#-11-28T01:57:43.698-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'",
+    "#-11-28T01:57:43.752-04:00  INFO # --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port # (http) with context path '/'",
+    "Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3",
+    "WARNING: A Java agent has been loaded dynamically (C:\Users\sebas\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)",
+    "WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning",
+    "WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information",
+    "WARNING: Dynamic loading of agents will be disallowed by default in a future release",
+    "#-11-28T01:57:44.925-04:00  INFO # --- [ahorra-mas-nucleo] [omcat-handler-0] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'",
+    "#-11-28T01:57:44.925-04:00  INFO # --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'",
+    "#-11-28T01:57:44.926-04:00  INFO # --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms",
+    "#-11-28T01:57:45.628-04:00  WARN # --- [ahorra-mas-nucleo] [mcat-handler-13] v.i.a.pagos.aplicacion.ProcesadorPago    : Estado desconocido del suiche para el pago 2: t11-desconocido",
+    "#-11-28T01:57:45.649-04:00  WARN # --- [ahorra-mas-nucleo] [mcat-handler-14] v.i.a.pagos.aplicacion.ProcesadorPago    : Estado desconocido del suiche para el pago 3: t11-desconocido",
+    "#-11-28T01:57:45.656-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:45.656 -04 [#] ERROR:  llave duplicada viola restricci�n de unicidad �pago_tdc_referencia_suiche_key�",
+    "#-11-28T01:57:45.657-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:45.656 -04 [#] SENTENCIA:  UPDATE pagos.pago_tdc SET estado_actual = $1, referencia_suiche = $2, codigo_autorizacion = $3, motivo_rechazo = $4,",
+    "#-11-28T01:57:45.657-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	    es_puntual = $5, fecha_hora_captura = $6, fecha_hora_actualizacion = $7",
+    "#-11-28T01:57:45.657-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	 WHERE id_pago = $8",
+    "#-11-28T01:57:45.657-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	",
+    "#-11-28T01:57:45.668-04:00  WARN # --- [ahorra-mas-nucleo] [           main] v.i.a.p.aplicacion.ServicioConciliacion  : No se pudo verificar el pago 2: PreparedStatementCallback; SQL [UPDATE pagos.pago_tdc SET estado_actual = ?, referencia_suiche = ?, codigo_autorizacion = ?, motivo_rechazo = ?,",
+    "    es_puntual = ?, fecha_hora_captura = ?, fecha_hora_actualizacion = ?",
+    " WHERE id_pago = ?",
+    "]; ERROR: llave duplicada viola restricci�n de unicidad �pago_tdc_referencia_suiche_key�",
+    "  Detail: Ya existe la llave (referencia_suiche)=(# # # #).",
+    "#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:45.671 -04 [#] ERROR:  llave duplicada viola restricci�n de unicidad �pago_tdc_referencia_suiche_key�",
+    "#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : #-11-28 01:57:45.671 -04 [#] SENTENCIA:  UPDATE pagos.pago_tdc SET estado_actual = $1, referencia_suiche = $2, codigo_autorizacion = $3, motivo_rechazo = $4,",
+    "#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	    es_puntual = $5, fecha_hora_captura = $6, fecha_hora_actualizacion = $7",
+    "#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	 WHERE id_pago = $8",
+    "#-11-28T01:57:45.671-04:00  INFO # --- [ahorra-mas-nucleo] [gres:pid(#)] i.z.t.d.p.embedded.EmbeddedPostgres      : 	",
+    "#-11-28T01:57:45.671-04:00  WARN # --- [ahorra-mas-nucleo] [           main] v.i.a.p.aplicacion.ServicioConciliacion  : No se pudo capturar el pago 3: DuplicateKeyException"]
+to match given predicate but this element did:
+  "  Detail: Ya existe la llave (referencia_suiche)=(# # # #)."
+[INFO] 
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  22.440 s
+[INFO] Finished at: #-11-28T01:57:47-04:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project nucleo: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf#\5fb98da3-281d-#-9afe-a9c17d62f9da\scratchpad\r02-r3\mut\M3-1a-#\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\sebas\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release

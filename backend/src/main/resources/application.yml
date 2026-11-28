@@ -1,18 +1,20 @@
 # =====================================================================================
 # Ahorra+ · Núcleo (monolito modular) — configuración
-# Perfiles:
-#   local  (por defecto) -> PostgreSQL embebido (no requiere instalar nada) + modo demo
-#   docker              -> PostgreSQL externo (docker-compose)
+# Perfiles (no hay perfil por defecto: sin perfil el arranque se detiene por falta de secretos):
+#   local   -> PostgreSQL embebido (no requiere instalar nada) + modo demo. `./mvnw spring-boot:run` lo activa
+#              (propiedad Maven spring-boot.run.profiles del pom.xml)
+#   docker  -> PostgreSQL externo (docker-compose)
+#   tls     -> HTTPS opt-in, combinado con local (local,tls)
 # =====================================================================================
 spring:
   application:
     name: ahorra-mas-nucleo
-  profiles:
-    default: local
   datasource:
-    url: ${AHORRA_DB_URL:jdbc:postgresql://localhost:5432/ahorramas}
-    username: ${AHORRA_DB_USER:ahorramas}
-    password: ${AHORRA_DB_PASSWORD:ahorramas}
+    # Sin valores por defecto (CLAUDE.md §4.10, U-20): fuera de desarrollo vienen de la bóveda como variables de entorno.
+    # Con la BD embebida no se usan (BaseDatosEmbebidaConfig crea su propio DataSource).
+    url: ${AHORRA_DB_URL}
+    username: ${AHORRA_DB_USER}
+    password: ${AHORRA_DB_PASSWORD}
   flyway:
     default-schema: public
   modulith:
@@ -26,11 +28,18 @@ spring:
   threads:
     virtual:
       enabled: true
+  web:
+    error:
+      # Nunca exponer detalles internos en /error (los errores de negocio salen por ManejadorErrores con
+      # {codigo, mensaje, detalles}). En Spring Boot 4 estas claves reemplazan a server.error.* (retiradas en 4.0.0:
+      # la antigua server.error.include-message: always ya no tenía efecto).
+      include-message: never
+      include-binding-errors: never
+      include-stacktrace: never
+      include-exception: false
 
 server:
   port: 8080
-  error:
-    include-message: always
 
 management:
   endpoints:
@@ -41,15 +50,19 @@ management:
 ahorra:
   zona-horaria: America/Caracas
   seguridad:
-    # SOLO DESARROLLO. En producción vienen de la bóveda de secretos (Vault/KMS).
-    jwt-secreto: ${AHORRA_JWT_SECRETO:ZGV2LXNvbG8tYWhvcnJhLW1hcy1zZWNyZXRvLWp3dC0yNTYtYml0cy0wMDAwMDAwMA==}
+    # Secretos SIN valor por defecto en el perfil base (CLAUDE.md §4.10, CP-ISO-02): fuera de los perfiles de
+    # desarrollo deben venir de la bóveda de secretos (Vault/KMS) vía variables de entorno. Si faltan, el arranque
+    # se detiene con un mensaje claro (compartido/seguridad/ValidadorSecretos).
+    jwt-secreto: ${AHORRA_JWT_SECRETO}
+    # Orígenes web permitidos por CORS (solo /api/v1/backoffice/** y /api/v1/demo/**). Vacío = sin CORS.
+    cors-origenes: []
     minutos-sesion: 30
     minutos-step-up: 5
     dias-saldo-rapido: 30
   cifrado:
-    clave-pii: ${AHORRA_CLAVE_PII:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
-    clave-indice: ${AHORRA_CLAVE_INDICE:aW5kaWNlLWNpZWdvLWRldi1haG9ycmEtbWFzLTAwMDA=}
-    clave-boveda: ${AHORRA_CLAVE_BOVEDA:Ym92ZWRhLWRldi1haG9ycmEtbWFzLTAwMDAwMDAwMDA=}
+    clave-pii: ${AHORRA_CLAVE_PII}
+    clave-indice: ${AHORRA_CLAVE_INDICE}
+    clave-boveda: ${AHORRA_CLAVE_BOVEDA}
   almacen-objetos:
     directorio: ${AHORRA_ALMACEN_DIR:./data/objetos-kyc}
   integraciones:
@@ -59,7 +72,8 @@ ahorra:
     url-publica-simuladores: ${AHORRA_SIMULADORES_URL_PUBLICA:http://localhost:8090}
     url-publica-nucleo: ${AHORRA_URL_PUBLICA:http://localhost:8080}
     client-id: ahorra-mas
-    huella-certificado-mtls: "SHA256:AHORRA-MAS-DEV-CLIENT-CERT"
+    # Huella del certificado cliente (mTLS simulado). Sin valor por defecto en el perfil base (U-20).
+    huella-certificado-mtls: ${AHORRA_HUELLA_MTLS}
     timeout-conexion-ms: 3000
     timeout-lectura-ms: 10000
     timeout-suiche-ms: 30000
@@ -75,6 +89,30 @@ ahorra:
 logging:
   level:
     ve.impulsatech.ahorramas: INFO
+---
+# Llaves y credenciales de DESARROLLO, solo para los perfiles de demo (local y docker). Están en el historial de Git: se
+# consideran comprometidas por definición y el arranque las rechaza en cualquier otro perfil (ValidadorSecretos).
+spring:
+  config:
+    activate:
+      on-profile: "local | docker"
+  datasource:
+    url: ${AHORRA_DB_URL:jdbc:postgresql://localhost:5432/ahorramas}
+    username: ${AHORRA_DB_USER:ahorramas}
+    password: ${AHORRA_DB_PASSWORD:ahorramas}
+ahorra:
+  integraciones:
+    huella-certificado-mtls: ${AHORRA_HUELLA_MTLS:SHA256:AHORRA-MAS-DEV-CLIENT-CERT}
+  seguridad:
+    # El tablero de KPIs servido con `python -m http.server 8070` (tablero-kpis/README.md)
+    cors-origenes:
+      - http://localhost:8070
+      - http://127.0.0.1:8070
+    jwt-secreto: ${AHORRA_JWT_SECRETO:ZGV2LXNvbG8tYWhvcnJhLW1hcy1zZWNyZXRvLWp3dC0yNTYtYml0cy0wMDAwMDAwMA==}
+  cifrado:
+    clave-pii: ${AHORRA_CLAVE_PII:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+    clave-indice: ${AHORRA_CLAVE_INDICE:aW5kaWNlLWNpZWdvLWRldi1haG9ycmEtbWFzLTAwMDA=}
+    clave-boveda: ${AHORRA_CLAVE_BOVEDA:Ym92ZWRhLWRldi1haG9ycmEtbWFzLTAwMDAwMDAwMDA=}
 ---
 spring:
   config:
@@ -105,3 +143,36 @@ ahorra:
     timeout-suiche-ms: 4000
   pagos:
     max-intentos-ventana: 30
+---
+# Perfil TLS opt-in (desarrollo): --spring.profiles.active=local,tls → https://localhost:8443
+# El certificado autofirmado y su clave los genera scripts/generar_certificado_dev.sh en backend/data/tls/
+# (ignorado por Git). En producción TLS termina en el API Gateway/WAF con certificado de una CA.
+spring:
+  config:
+    activate:
+      on-profile: tls
+    import: optional:file:${AHORRA_TLS_DIR:./data/tls}/tls-dev.properties
+server:
+  port: 8443
+  http2:
+    enabled: true
+  ssl:
+    enabled: true
+    key-store: ${AHORRA_TLS_KEYSTORE:file:${AHORRA_TLS_DIR:./data/tls}/nucleo-dev.p12}
+    key-store-type: PKCS12
+    key-store-password: ${AHORRA_TLS_CLAVE:${ahorra.tls.clave-almacen}}
+    key-alias: nucleo
+    # Solo TLS 1.3 y 1.2; para 1.2 solo suites AEAD con ECDHE (secreto perfecto hacia adelante)
+    enabled-protocols: TLSv1.3,TLSv1.2
+    ciphers:
+      - TLS_AES_256_GCM_SHA384
+      - TLS_AES_128_GCM_SHA256
+      - TLS_CHACHA20_POLY1305_SHA256
+      - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+      - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+      - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256
+      - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+      - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+ahorra:
+  integraciones:
+    url-publica-nucleo: ${AHORRA_URL_PUBLICA:https://localhost:8443}

@@ -1,0 +1,30 @@
+# M-B4 · Sin la guarda B4: el motivo de revocación llega crudo a la auditoría y al evento
+# inicio 2026-11-27T23:42:39-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-B4 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/consolidacion/aplicacion/ServicioConsentimientos.java
+# - String depurado = motivo == null ? null : TextoNoConfiable.paraEvidencia(motivo.trim(), TextoNoConfiable.MAX_TEXTO_LIBRE);
+# + String depurado = motivo == null ? null : motivo.trim();
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-B4\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox']
+# fallaron: ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos (5105…, 5500…, 4012…), no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 16.32 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox -- Time elapsed: 1.839 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "robo 6011 0009 9013 9424"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox(TextoExternoSinPanIntegracionTest.java:526)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TextoExternoSinPanIntegracionTest.losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox:526 
+expected: "[omitido: forma de PAN]"
+ but was: "robo 6011 0009 9013 9424"
+    (…)
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

@@ -1,0 +1,4 @@
+[INFO] Recompiling the module because of changed source code.
+[INFO] Recompiling the module because of changed dependency.
+[ERROR]   DetectorPanTest.lasReferenciasDelSimuladorDelSuicheNoSonFalsosPositivos:269 
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0

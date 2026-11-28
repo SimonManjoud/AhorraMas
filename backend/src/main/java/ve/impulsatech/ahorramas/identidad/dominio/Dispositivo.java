@@ -2,6 +2,7 @@ package ve.impulsatech.ahorramas.identidad.dominio;
 
 import java.time.OffsetDateTime;
 import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
+import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
 
 /** DISPOSITIVO: ligado al usuario; soporta saldo rápido (F3) y revocación automática. */
 public record Dispositivo(
@@ -42,9 +43,20 @@ public record Dispositivo(
             case "Android", "android" -> "Android";
             default -> "Otro";
         };
-        String mod = modelo == null || modelo.isBlank() ? "desconocido" : modelo.trim();
-        return new Dispositivo(null, idUsuario, huellaHash, plat, mod.length() > 80 ? mod.substring(0, 80) : mod, ahora,
-                false, false, null, "activo", null, null);
+        return new Dispositivo(null, idUsuario, huellaHash, plat, modeloDepurado(modelo), ahora, false, false, null, "activo", null, null);
+    }
+
+    /** Largo de {@code identidad.dispositivo.modelo} (VARCHAR 80). */
+    public static final int MAX_MODELO = 80;
+
+    /**
+     * 2026-11-27-r02 (B1, R-02): el modelo lo manda la app (texto libre) y llega a la fila, al evento {@code DispositivoRegistrado}
+     * (outbox) y a la notificación de nuevo dispositivo: se acota a {@link #MAX_MODELO} sin caracteres de control y, si tiene forma de
+     * PAN, se reemplaza entero por el marcador. Vacío (o solo caracteres de control) ⇒ {@code "desconocido"}, como antes.
+     */
+    static String modeloDepurado(String modelo) {
+        String mod = modelo == null ? null : TextoNoConfiable.paraEvidencia(modelo.trim(), MAX_MODELO);
+        return mod == null || mod.isBlank() ? "desconocido" : mod.trim();
     }
 
     public boolean activo() {

@@ -1,0 +1,138 @@
+== M-R5-1 · H-18: sin el Semantics(container) del selector
+   archivo: lib/features/cofre/presentation/meta_detalle_screen.dart
+   pruebas: test/widget/libreta_r5_test.dart test/widget/inventario_interacciones_test.dart
+   exit=1 · +10 -2: Some tests failed.
+   falla: C:/dev/Fintech/mobile/ahorra_mas_app/test/widget/inventario_interacciones_test.dart: recorrido de la demo: ingreso, Inicio, Cofre y engranajes, Pagar y flujo TDC, Puntos, Vínculos, Más y Ajustes [E]
+   falla: C:/dev/Fintech/mobile/ahorra_mas_app/test/widget/libreta_r5_test.dart: H-18 / H4-01 · el selector de cuenta del Detalle tiene su propio nombre accesible el nodo del selector empieza por su rótulo y no lleva la Ruta; la Ruta es otro nodo [E]
+   motivo: Expected: a string starting with 'Cuenta de origen del apartado'
+   motivo: Actual: 'Pendiente\n'
+   motivo: Expected: true
+   motivo: Actual: <false>
+   motivo: Acciones nuevas: [Pendiente|tap+focus|button]
+   motivo: Acciones perdidas: [Cuenta de origen del apartado|tap+focus|button]
+   restaurado byte a byte: True
+
+== M-R5-2 · H-17 a: GestureDetector(excludeFromSemantics) con acción en el vacío de canjes (UI-14)
+   archivo: lib/features/puntos/presentation/puntos_screen.dart
+   pruebas: test/widget/inventario_interacciones_test.dart
+   exit=1 · +9 -1: Some tests failed.
+   falla: los 4 vacíos de UI-14, a pantalla completa [E]
+   motivo: Expected: true
+   motivo: Actual: <false>
+   motivo: Gestos nuevos: [GestureDetector[onTap]@puntos_screen.dart|excludeFromSemantics]
+   motivo: Gestos perdidos: []
+   restaurado byte a byte: True
+
+== M-R5-3 · H-17 a (MA-6): GestureDetector(excludeFromSemantics, go(/cofre)) sobre «Posición global»
+   archivo: lib/features/consolidacion/presentation/home_screen.dart
+   pruebas: test/widget/inventario_interacciones_test.dart
+   exit=1 · +6 -4: Some tests failed.
+   falla: Cofre con 6 aportes y Cofre con los asientos en error [E]
+   falla: Inicio con la Ruta de hoy cumplida [E]
+   falla: los 4 vacíos de UI-14, a pantalla completa [E]
+   falla: recorrido de la demo: ingreso, Inicio, Cofre y engranajes, Pagar y flujo TDC, Puntos, Vínculos, Más y Ajustes [E]
+   motivo: Expected: true
+   motivo: Actual: <false>
+   motivo: Gestos nuevos: [GestureDetector[onTap]@home_screen.dart|excludeFromSemantics]
+   motivo: Gestos perdidos: []
+   motivo: Expected: true
+   motivo: Actual: <false>
+   motivo: Gestos nuevos: [GestureDetector[onTap]@home_screen.dart|excludeFromSemantics]
+   motivo: Gestos perdidos: []
+   restaurado byte a byte: True
+
+== M-R5-4 · H-17 a: Listener(onPointerUp) en el vacío de movimientos (UI-14)
+   archivo: lib/features/puntos/presentation/puntos_screen.dart
+   pruebas: test/widget/inventario_interacciones_test.dart
+   exit=1 · +9 -1: Some tests failed.
+   falla: los 4 vacíos de UI-14, a pantalla completa [E]
+   motivo: Expected: true
+   motivo: Actual: <false>
+   motivo: Gestos nuevos: [Listener[onPointerUp]@puntos_screen.dart|listener]
+   motivo: Gestos perdidos: []
+   restaurado byte a byte: True
+
+== M-R5-5 · H-17 a: GestureDetector(onDoubleTap) (sin acción semántica) sobre «Posición global»
+   archivo: lib/features/consolidacion/presentation/home_screen.dart
+   pruebas: test/widget/inventario_interacciones_test.dart
+   exit=1 · +6 -4: Some tests failed.
+   falla: Cofre con 6 aportes y Cofre con los asientos en error [E]
+   falla: Inicio con la Ruta de hoy cumplida [E]
+   falla: los 4 vacíos de UI-14, a pantalla completa [E]
+   falla: recorrido de la demo: ingreso, Inicio, Cofre y engranajes, Pagar y flujo TDC, Puntos, Vínculos, Más y Ajustes [E]
+   motivo: Expected: true
+   motivo: Actual: <false>
+   motivo: Gestos nuevos: [GestureDetector[onDoubleTap]@home_screen.dart|sinAccionSemantica]
+   motivo: Gestos perdidos: []
+   motivo: Expected: true
+   motivo: Actual: <false>
+   motivo: Gestos nuevos: [GestureDetector[onDoubleTap]@home_screen.dart|sinAccionSemantica]
+   motivo: Gestos perdidos: []
+   restaurado byte a byte: True
+
+== M-R5-6 · H-17 b: teclas del PIN sin button: true (ROL-1 deja de cumplirse)
+   archivo: lib/core/widgets/teclado_pin.dart
+   pruebas: test/widget/inventario_interacciones_test.dart
+   exit=1 · +8 -2: Some tests failed.
+   falla: recorrido de la demo: ingreso, Inicio, Cofre y engranajes, Pagar y flujo TDC, Puntos, Vínculos, Más y Ajustes [E]
+   falla: teclado del PIN habilitado y ocupado (rol de cada tecla, H-17 b) [E]
+   motivo: Expected: true
+   motivo: Actual: <false>
+   motivo: Acciones nuevas: [#|tap+focus|, #|tap+focus|, #|tap+focus|, #|tap+focus|, #|tap+focus|,
+   motivo: Acciones perdidas: [#|tap+focus|button, #|tap+focus|button, #|tap+focus|button,
+   motivo: Expected: true
+   motivo: Actual: <false>
+   motivo: Acciones nuevas: [#|tap+focus|, #|tap+focus|, #|tap+focus|, #|tap+focus|, #|tap+focus|,
+   motivo: Acciones perdidas: [#|tap+focus|button, #|tap+focus|button, #|tap+focus|button,
+   restaurado byte a byte: True
+
+== M-R5-7 · H-17 b: teclas del PIN sin enabled (ocupado deja de anunciarse inhabilitado)
+   archivo: lib/core/widgets/teclado_pin.dart
+   pruebas: test/widget/inventario_interacciones_test.dart
+   exit=1 · +9 -1: Some tests failed.
+   falla: teclado del PIN habilitado y ocupado (rol de cada tecla, H-17 b) [E]
+   motivo: Expected: true
+   motivo: Actual: <false>
+   motivo: Acciones nuevas: [#||button, #||button, #||button, #||button, #||button, #||button, #||button,
+   motivo: Acciones perdidas: [#||button+inhabilitado, #||button+inhabilitado, #||button+inhabilitado,
+   restaurado byte a byte: True
+
+== M-R5-8 · H-17 b: rol de enlace en el Espejo (misma acción, otro rol)
+   archivo: lib/features/cofre/presentation/cofre_screen.dart
+   pruebas: test/widget/inventario_interacciones_test.dart
+   exit=1 · +8 -2: Some tests failed.
+   falla: Cofre con 6 aportes y Cofre con los asientos en error [E]
+   falla: recorrido de la demo: ingreso, Inicio, Cofre y engranajes, Pagar y flujo TDC, Puntos, Vínculos, Más y Ajustes [E]
+   motivo: Expected: true
+   motivo: Actual: <false>
+   motivo: Acciones nuevas: [Espejo de Impacto|tap+focus|link]
+   motivo: Acciones perdidas: [Espejo de Impacto|tap+focus|]
+   motivo: Expected: true
+   motivo: Actual: <false>
+   motivo: Acciones nuevas: [Espejo de Impacto|tap+focus|link]
+   motivo: Acciones perdidas: [Espejo de Impacto|tap+focus|]
+   restaurado byte a byte: True
+
+== M-R5-9 · H-17 c: la fila de cuenta abre otra cuenta válida (id + 1)
+   archivo: lib/features/consolidacion/presentation/widgets/grafico_posicion.dart
+   pruebas: test/widget/inventario_interacciones_test.dart
+   exit=1 · +9 -1: Some tests failed.
+   falla: (b) sonda de áreas: cada texto e icono de un bloque tocable de la base abre su destino una vez Inicio: Ruta de hoy pendiente y filas de cuenta [E]
+   motivo: Expected: '/inicio/cuenta/1002'
+   motivo: Actual: '/inicio/cuenta/1003'
+   motivo: Expected: ... cuenta/1002
+   motivo: Actual: ... cuenta/1003
+   motivo: Fila de cuenta 0 › «01» debe abrir exactamente /inicio/cuenta/1002
+   restaurado byte a byte: True
+
+== M-R5-10 · H-17 c: las MetaCard de «Mis metas» abren la otra meta válida (1 <-> 2)
+   archivo: lib/features/cofre/presentation/cofre_screen.dart
+   pruebas: test/widget/inventario_interacciones_test.dart
+   exit=1 · +9 -1: Some tests failed.
+   falla: (b) sonda de áreas: cada texto e icono de un bloque tocable de la base abre su destino una vez Cofre: Espejo, Racha (sin la franja), meta destacada y «Mis metas» [E]
+   motivo: Expected: '/cofre/meta/2'
+   motivo: Actual: '/cofre/meta/1'
+   motivo: Expected: ... ofre/meta/2
+   motivo: Actual: ... ofre/meta/1
+   motivo: MetaCard 1 › «Fondo de emergencia» debe abrir exactamente /cofre/meta/2
+   restaurado byte a byte: True

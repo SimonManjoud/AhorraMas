@@ -1,0 +1,4 @@
+2026-11-27T10:19:33.693-04:00  INFO 51096 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"
+2026-11-27T10:19:33.700-04:00  INFO 51096 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "public", now at version v12 (execution time 00:00.360s)
+2026-11-27T10:19:34.867-04:00  INFO 51096 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : Started AhorraMasApplication in 8.062 seconds (process running for 8.517)
+2026-11-27T10:20:06.129-04:00  WARN 51096 --- [ahorra-mas-nucleo] [mcat-handler-37] v.i.a.p.aplicacion.ServicioConciliacion  : Archivo de liquidación LIQ_S7B_20261125.json del 2026-11-25 en cuarentena: su SHA-256 no coincide con el contenido

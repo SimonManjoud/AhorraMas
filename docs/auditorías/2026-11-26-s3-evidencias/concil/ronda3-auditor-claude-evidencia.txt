@@ -1,0 +1,67 @@
+# Auditor-Claude ronda 3 (E-5) · copia snap-concil-r3-auditor-claude
+## suite completa
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 200, Failures: 0, Errors: 0, Skipped: 1
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.583 s -- in ve.impulsatech.ahorramas.ArquitecturaTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.453 s -- in ve.impulsatech.ahorramas.ConciliacionHashInvalidoIntegracionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.722 s -- in ve.impulsatech.ahorramas.Oe4ConciliacionIntegracionTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.113 s -- in ve.impulsatech.ahorramas.pagos.adaptador.salida.externos.SuicheHttpLiquidacionTest
+## mutantes
+mutado SuicheHttp.java
+mutado SuicheHttp.java
+### M-E5a
+[ERROR]   SuicheHttpLiquidacionTest.caso10_montoQueDesbordaUnLongSeRechaza:200->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR]   SuicheHttpLiquidacionTest.caso13_lineaFraccionariaCeroORepetidaSeRechaza:217->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR]   SuicheHttpLiquidacionTest.caso9_montoFraccionarioNoSeTruncaSeRechaza:193->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 15, Failures: 3, Errors: 0, Skipped: 0
+restaurado
+mutado SuicheHttp.java
+### M-E5b
+[ERROR]   SuicheHttpLiquidacionTest.caso13_lineaFraccionariaCeroORepetidaSeRechaza:219->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 15, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado SuicheHttp.java
+### M-E5c
+[ERROR]   SuicheHttpLiquidacionTest.caso13_lineaFraccionariaCeroORepetidaSeRechaza:217->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR]   SuicheHttpLiquidacionTest.caso9_montoFraccionarioNoSeTruncaSeRechaza:193->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 15, Failures: 2, Errors: 0, Skipped: 0
+restaurado
+mutado SuicheHttp.java
+### M-E5d
+[ERROR]   SuicheHttpLiquidacionTest.caso10_montoQueDesbordaUnLongSeRechaza:200->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 15, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado SuicheHttp.java
+### M-E5e
+[ERROR]   SuicheHttpLiquidacionTest.caso11_estadoFueraDeDominioSeRechaza:205->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 15, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado SuicheHttp.java
+### M-E5f
+[ERROR]   SuicheHttpLiquidacionTest.caso13_lineaFraccionariaCeroORepetidaSeRechaza:218->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR]   SuicheHttpLiquidacionTest.caso14_montoNoPositivoOComoTextoSeRechaza:224->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 15, Failures: 2, Errors: 0, Skipped: 0
+restaurado
+mutado SuicheHttp.java
+### M-E5g
+[ERROR]   SuicheHttpLiquidacionTest.caso12_referenciaSuicheMasLargaQueElEsquemaOAusenteSeRechaza:210->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 15, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado SuicheHttp.java
+### M-E1-r3
+[ERROR]   SuicheHttpLiquidacionTest.caso10_montoQueDesbordaUnLongSeRechaza:199->conHashValidoSobre:183->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso11_estadoFueraDeDominioSeRechaza:205->conHashValidoSobre:183->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso12_referenciaSuicheMasLargaQueElEsquemaOAusenteSeRechaza:210->conHashValidoSobre:183->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso13_lineaFraccionariaCeroORepetidaSeRechaza:217->conHashValidoSobre:183->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso14_montoNoPositivoOComoTextoSeRechaza:224->conHashValidoSobre:183->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso4_registroSinLineaConHashSinRecalcularNoLanzaYQuedaInvalido:132 
+[ERROR]   SuicheHttpLiquidacionTest.caso5_fechaIlegibleConHashSinRecalcularNoLanzaYQuedaInvalido:139 
+[ERROR]   SuicheHttpLiquidacionTest.caso6_elementoNullEnRegistrosNoProvocaNpeYQuedaInvalido:146 
+[ERROR]   SuicheHttpLiquidacionTest.caso7_hashValidoSobreUnRegistroSinLineaEsFalloDelSuicheNoCuarentena:157->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso9_montoFraccionarioNoSeTruncaSeRechaza:193->conHashValidoSobre:183->errorDe:92 
+[ERROR] Tests run: 15, Failures: 10, Errors: 0, Skipped: 0
+restaurado
+## E2E simulador real (18180/18190, BD nueva 15599, perfil local)
+  [OK ] archivo del suiche con hash SHA-256 verificado  → 3 conciliados · 0 diferencias · procesado
+TODO OK ✅
+34

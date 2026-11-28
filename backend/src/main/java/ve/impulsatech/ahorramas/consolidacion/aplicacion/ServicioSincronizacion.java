@@ -12,6 +12,7 @@ import ve.impulsatech.ahorramas.compartido.auditoria.Auditoria.Actor;
 import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
 import ve.impulsatech.ahorramas.compartido.dominio.Moneda;
 import ve.impulsatech.ahorramas.compartido.dominio.Reloj;
+import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
 import ve.impulsatech.ahorramas.consolidacion.api.EventosConsolidacion.MovimientoRegistrado;
 import ve.impulsatech.ahorramas.consolidacion.aplicacion.puerto.entrada.CasosDeUsoConsolidacion.SincronizarCuentas;
 import ve.impulsatech.ahorramas.consolidacion.aplicacion.puerto.salida.PuertosConsolidacion.*;
@@ -76,7 +77,9 @@ class ServicioSincronizacion implements SincronizarCuentas {
                 log.warn("Sincronización fallida del consentimiento {}: {}", c.idConsentimiento(), e.getMessage());
             }
         } catch (RuntimeException e) {
-            log.warn("Sincronización fallida del consentimiento {}: {}", c.idConsentimiento(), e.getMessage());
+            // 2026-11-27-r02 ronda 2 (E-3.5): una excepción que no es ErrorNegocio (p. ej. de la BD, cuyo mensaje cita la fila con
+            // datos del banco) no lleva su mensaje al log: solo la clase, como ServicioTarjetas.descripcionSegura (C-14)
+            log.warn("Sincronización fallida del consentimiento {}: {}", c.idConsentimiento(), e.getClass().getSimpleName());
         }
     }
 
@@ -90,7 +93,8 @@ class ServicioSincronizacion implements SincronizarCuentas {
             SaldoExterno saldo = openBanking.saldo(inst.codigo(), token, ce.refCuenta());
             repo.registrarSaldo(idCuenta, saldo.saldoCts(), saldo.saldoDisponibleCts(), ahora);
             Moneda moneda = Moneda.de(ce.moneda());
-            for (MovimientoExterno m : openBanking.movimientos(inst.codigo(), token, ce.refCuenta(), reloj.hoy().minusDays(DIAS_HISTORIA))) {
+            for (MovimientoExterno externo : openBanking.movimientos(inst.codigo(), token, ce.refCuenta(), reloj.hoy().minusDays(DIAS_HISTORIA))) {
+                MovimientoExterno m = conDescripcionDepurada(externo);   // la fila y el evento llevan la MISMA descripción depurada
                 var id = repo.registrarMovimiento(idCuenta, m);
                 if (id.isPresent()) {
                     nuevos++;
@@ -102,6 +106,17 @@ class ServicioSincronizacion implements SincronizarCuentas {
         if (nuevos > 0) {
             log.debug("Consentimiento {}: {} movimientos nuevos", c.idConsentimiento(), nuevos);
         }
+    }
+
+    /**
+     * 2026-11-27-r02 (A3, R-02): la descripción del movimiento es texto libre del banco que llega a la fila, al evento
+     * {@code MovimientoRegistrado} (outbox), a la notificación y a la respuesta: se acota a {@link TextoNoConfiable#MAX_TEXTO_LIBRE}
+     * (el largo de la columna) y, si tiene forma de PAN, se reemplaza entera por el marcador. {@code refMovimiento} NO se toca: es la
+     * llave de idempotencia del movimiento (R-15; residual R-O ampliado).
+     */
+    static MovimientoExterno conDescripcionDepurada(MovimientoExterno m) {
+        return new MovimientoExterno(m.refMovimiento(), m.fechaHora(), m.naturaleza(), m.montoCts(),
+                TextoNoConfiable.paraEvidencia(m.descripcion(), TextoNoConfiable.MAX_TEXTO_LIBRE), m.clasificacionSugerida());
     }
 
     static String clasificacion(MovimientoExterno m) {

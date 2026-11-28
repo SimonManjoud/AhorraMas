@@ -1,0 +1,4 @@
+2026-11-27T15:57:00Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-11-27T15:57:00Z	INFO	[checks-client] Using existing checks from cache	path="/root/.cache/trivy/policy/content"
+2026-11-27T16:02:06Z	WARN	Provide a higher timeout value, see https://trivy.dev/docs/v0.76/guide/references/troubleshooting#timeout
+2026-11-27T16:02:06Z	FATAL	Fatal error	run error: fs scan error: scan error: scan failed: failed analysis: post analysis error: post analysis error: helm scan error: scan config error: context deadline exceeded

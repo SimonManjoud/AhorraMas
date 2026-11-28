@@ -4,6 +4,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Set;
 import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
+import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
 
 /**
  * TRANSACCION_PUNTOS con sus ASIENTO_PUNTOS (partida doble, R-21): al menos dos asientos y
@@ -41,10 +42,20 @@ public record TransaccionPuntos(OffsetDateTime fechaHora, String concepto, Strin
         asientos = List.copyOf(asientos);
     }
 
-    /** Mueve puntos de una cuenta a otra: débito en el origen, crédito en el destino. */
+    /** Largo de {@code puntos.transaccion_puntos.descripcion} (V7: VARCHAR 200). */
+    public static final int MAX_DESCRIPCION = 200;
+
+    /**
+     * Mueve puntos de una cuenta a otra: débito en el origen, crédito en el destino.
+     *
+     * <p>2026-11-27-r02 ronda 2 (E-1, X-01): es la única fábrica del asiento que se inserta en el ledger append-only (R-10), así que
+     * aquí se guarda la descripción: acotada a la columna, sin caracteres de control y, con forma de PAN, reemplazada ENTERA por el
+     * marcador. Cubre los eventos en vuelo del outbox serializados antes del despliegue (un {@code AporteRegistrado} con el nombre
+     * crudo) y cualquier productor futuro.
+     */
     public static TransaccionPuntos transferencia(long origen, long destino, long puntos, String concepto, String descripcion,
                                                  String claveOrigen, OffsetDateTime ahora) {
-        return new TransaccionPuntos(ahora, concepto, descripcion, claveOrigen,
+        return new TransaccionPuntos(ahora, concepto, TextoNoConfiable.paraEvidencia(descripcion, MAX_DESCRIPCION), claveOrigen,
                 List.of(new Asiento(origen, "debito", puntos), new Asiento(destino, "credito", puntos)));
     }
 }

@@ -1,0 +1,51 @@
+# Control negativo DAST (Ola 3): zap-baseline 2.17.0 contra el núcleo real (JAR del árbol final, perfil local, BD embebida nueva en el scratchpad; corrida H-17 e2e1) en http://host.docker.internal:8080/backoffice/
+# Única diferencia entre las dos corridas: en una COPIA de .zap/reglas.tsv la regla 10038 pasa de WARN a FAIL (diff abajo). El repo no cambia.
+21c21
+< 10038	WARN	(Content Security Policy Header Not Set — brecha conocida del backoffice; CSP opcional en R7)
+---
+> 10038	FAIL	(Content Security Policy Header Not Set — brecha conocida del backoffice; CSP opcional en R7)
+
+## (A) reglas.tsv forzado (10038=FAIL)
+Using the Automation Framework
+Total of 6 URLs
+IGNORE: Non-Storable Content [10049] x 4 
+	http://host.docker.internal:8080/ (404 Not Found)
+	http://host.docker.internal:8080/backoffice (302 Found)
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+	http://host.docker.internal:8080/robots.txt (401 Unauthorized)
+IGNORE: Modern Web Application [10109] x 1 
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+WARN-NEW: Permissions Policy Header Not Set [10063] x 1 
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+WARN-NEW: Cross-Origin-Embedder-Policy Header Missing or Invalid [90004] x 3 
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+FAIL-NEW: Content Security Policy (CSP) Header Not Set [10038] x 1 
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+FAIL-NEW: 1	FAIL-INPROG: 0	WARN-NEW: 2	WARN-INPROG: 0	INFO: 0	IGNORE: 2	PASS: 63
+Automation plan warnings:
+	Job spider error accessing URL http://host.docker.internal:8080/ status code returned : 404 expected 200
+forzado exit=1
+
+## (B) reglas.tsv original (control)
+Using the Automation Framework
+Total of 6 URLs
+IGNORE: Non-Storable Content [10049] x 3 
+	http://host.docker.internal:8080/backoffice (302 Found)
+	http://host.docker.internal:8080/robots.txt (401 Unauthorized)
+	http://host.docker.internal:8080/sitemap.xml (401 Unauthorized)
+IGNORE: Modern Web Application [10109] x 1 
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+WARN-NEW: Content Security Policy (CSP) Header Not Set [10038] x 1 
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+WARN-NEW: Permissions Policy Header Not Set [10063] x 1 
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+WARN-NEW: Cross-Origin-Embedder-Policy Header Missing or Invalid [90004] x 3 
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+	http://host.docker.internal:8080/backoffice/ (200 OK)
+FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 3	WARN-INPROG: 0	INFO: 0	IGNORE: 2	PASS: 63
+Automation plan warnings:
+	Job spider error accessing URL http://host.docker.internal:8080/ status code returned : 404 expected 200
+original exit=0

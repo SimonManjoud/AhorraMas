@@ -1,0 +1,140 @@
+
+==> actionlint
+
+==> semgrep-test
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 1 file with 4 Code rules:
+  Scanning 1 file with 4 java rules.
+4/4: ✓ All tests passed
+No tests for fixes found.
+
+==> semgrep-scan
+                                                                                                             
+          194┆ echo "::add-mask::$ZAP_API_KEY"
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 1 (1 blocking)
+ • Rules run: 324
+ • Targets scanned: 213
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 324 rules on 213 files: 1 finding.
+
+==> semgrep-corte
+└─────────────┘
+  Scanning 194 files with 3 Code rules:
+  Scanning 177 files with 3 java rules.
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 0 (0 blocking)
+ • Rules run: 3
+ • Targets scanned: 177
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 3 rules on 177 files: 0 findings.
+
+==> gitleaks
+2:48PM INF 5 commits scanned.
+2:48PM INF scanned ~1923667 bytes (1.92 MB) in 7.61s
+2:48PM INF no leaks found
+
+==> arbol-publicable
+archivos en la copia: 635
+
+==> gitleaks-arbol
+2:48PM INF scanned ~6977638 bytes (6.98 MB) in 3.35s
+2:48PM INF no leaks found
+
+==> trivy-fs-nucleo
+2026-11-27T14:48:52Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T14:48:54Z	INFO	Number of language-specific files	num=1
+2026-11-27T14:48:54Z	INFO	[pom] Detecting vulnerabilities...
+
+==> trivy-fs-simuladores
+2026-11-27T14:48:55Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T14:48:56Z	INFO	Number of language-specific files	num=1
+2026-11-27T14:48:56Z	INFO	[pom] Detecting vulnerabilities...
+
+==> trivy-fs-app
+2026-11-27T14:48:57Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T14:48:58Z	INFO	Number of language-specific files	num=1
+2026-11-27T14:48:58Z	INFO	[pub] Detecting vulnerabilities...
+
+==> trivy-config
+2026-11-27T14:48:59Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-11-27T14:48:59Z	INFO	[checks-client] Using existing checks from cache	path="/root/.cache/trivy/policy/content"
+2026-11-27T14:53:42Z	INFO	Detected config files	num=2
+
+==> trivy-corte
+Report Summary
+
+┌────────────────────────────────────┬──────┬─────────────────┐
+│               Target               │ Type │ Vulnerabilities │
+├────────────────────────────────────┼──────┼─────────────────┤
+│ backend/pom.xml                    │ pom  │        0        │
+├────────────────────────────────────┼──────┼─────────────────┤
+│ mobile/ahorra_mas_app/pubspec.lock │ pub  │        0        │
+├────────────────────────────────────┼──────┼─────────────────┤
+│ mocks/simuladores/pom.xml          │ pom  │        0        │
+└────────────────────────────────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+target/devsecops/actionlint.log.txt
+target/devsecops/arbol-publicable.log.txt
+target/devsecops/gitleaks-arbol.log.txt
+target/devsecops/gitleaks-arbol.sarif
+target/devsecops/gitleaks.log.txt
+target/devsecops/gitleaks.sarif
+target/devsecops/resumen.txt
+target/devsecops/semgrep-corte.log.txt
+target/devsecops/semgrep-scan.log.txt
+target/devsecops/semgrep-test.log.txt
+target/devsecops/semgrep.json
+target/devsecops/semgrep.sarif
+target/devsecops/trivy-config.json
+target/devsecops/trivy-config.log.txt
+target/devsecops/trivy-corte.log.txt
+target/devsecops/trivy-fs-app.json
+target/devsecops/trivy-fs-app.log.txt
+target/devsecops/trivy-fs-nucleo.json
+target/devsecops/trivy-fs-nucleo.log.txt
+target/devsecops/trivy-fs-simuladores.json
+target/devsecops/trivy-fs-simuladores.log.txt
+Reportes copiados a docs/auditorías/2026-11-26-s3-evidencias/devsecops/ronda2/
+
+==> Resumen (target/devsecops/resumen.txt)
+Ahorra+ · DevSecOps local · 2026-11-27T10:39:05-0400
+commit: 6a2a7c9e5406aebd667d04c27686524029f4a86b  ·  cambios sin confirmar: 55
+docker: 29.9.2
+pedido: sbom=no · dast=no
+actionlint                     exit=0   (corte)      OK
+semgrep-test                   exit=0   (corte)      OK
+semgrep-scan                   exit=0   (reporte)    OK
+semgrep-corte                  exit=0   (corte)      OK
+gitleaks                       exit=0   (corte)      OK
+arbol-publicable               exit=0   (requisito)  OK
+gitleaks-arbol                 exit=0   (corte)      OK
+trivy-fs-nucleo                exit=0   (reporte)    OK
+trivy-fs-simuladores           exit=0   (reporte)    OK
+trivy-fs-app                   exit=0   (reporte)    OK
+trivy-config                   exit=0   (reporte)    OK
+trivy-corte                    exit=0   (corte)      OK
+sbom                           OMITIDO (--sin-maven)
+dast                           OMITIDO (--sin-dast)
+hallazgos bloqueantes: 0 · fallos operativos o de precondición: 0
+Política de corte: OK

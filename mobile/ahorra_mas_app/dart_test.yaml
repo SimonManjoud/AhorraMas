@@ -1,0 +1,7 @@
+# Etiquetas de pruebas de la app.
+# `capturas`: capturas de evidencia visual (goldens) del ciclo de UI. Dependen del rasterizado de
+# la plataforma (Windows ≠ Linux), así que no corren con `flutter test`. Bajo demanda:
+#   flutter test --tags capturas --run-skipped --update-goldens
+tags:
+  capturas:
+    skip: "Capturas bajo demanda: flutter test --tags capturas --run-skipped --update-goldens"

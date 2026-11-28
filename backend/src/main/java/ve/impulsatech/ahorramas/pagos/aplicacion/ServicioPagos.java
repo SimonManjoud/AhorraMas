@@ -21,10 +21,12 @@ import ve.impulsatech.ahorramas.pagos.api.EventosPagos.PagoSolicitado;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.entrada.CasosDeUsoPagos.*;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.Repositorio;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.TarjetaGuardada;
+import ve.impulsatech.ahorramas.pagos.dominio.ClaveIdempotencia;
 import ve.impulsatech.ahorramas.pagos.dominio.ControlesPago;
 import ve.impulsatech.ahorramas.pagos.dominio.EstadoPago;
 import ve.impulsatech.ahorramas.pagos.dominio.PagoTdc;
 import ve.impulsatech.ahorramas.pagos.dominio.TarifaComision;
+import ve.impulsatech.ahorramas.pagos.dominio.TextoNoConfiable;
 
 /**
  * F2 · Pago de TDC interbancario. Idempotencia por {@code Idempotency-Key} (R-15): un reintento
@@ -75,10 +77,8 @@ class ServicioPagos implements PagarTarjeta {
 
     @Override
     public ResultadoPago pagar(long idUsuario, String idempotencyKey, ComandoPago c) {
-        String clave = idempotencyKey == null ? null : idempotencyKey.trim();
-        if (clave == null || clave.isEmpty()) {
-            throw new ErrorNegocio(ErrorNegocio.Tipo.IDEMPOTENCY_KEY_REQUERIDA, "Todo pago requiere la cabecera Idempotency-Key");
-        }
+        // U-31: la gramática va ANTES de buscar y de cualquier control; una clave inválida no crea, no audita y no llega al suiche
+        String clave = ClaveIdempotencia.exigir(idempotencyKey);
         var existente = repo.pagoPorClave(clave);
         if (existente.isPresent()) {
             return repetido(idUsuario, existente.get());
@@ -159,8 +159,11 @@ class ServicioPagos implements PagarTarjeta {
                 ? repo.historial(p.idPago()).stream()
                 .map(h -> new HistorialVista(h.secuencia(), h.estadoAnterior(), h.estadoNuevo(), h.fechaHora(), h.actor())).toList()
                 : List.of();
-        return new VistaPago(p.idPago(), p.estado().name(), p.montoCts(), p.comisionCobrada(), p.referenciaSuiche(), p.codigoAutorizacion(),
-                p.esPuntual(), p.motivoRechazo(), p.fechaHoraCreacion(), mensaje(p, ultimos4), ultimos4, historial);
+        // 2026-11-27-r02 ronda 2 (E-5, X-06): el código de autorización es llave de protocolo (R-O, R02-03) y queda crudo en SU fila,
+        // que es lo que lee la captura; la respuesta HTTP lo devuelve depurado. La referencia del suiche sigue en R-O (A9)
+        return new VistaPago(p.idPago(), p.estado().name(), p.montoCts(), p.comisionCobrada(), p.referenciaSuiche(),
+                TextoNoConfiable.sinPan(p.codigoAutorizacion()), p.esPuntual(), p.motivoRechazo(), p.fechaHoraCreacion(),
+                mensaje(p, ultimos4), ultimos4, historial);
     }
 
     static String mensaje(PagoTdc p, String ultimos4) {

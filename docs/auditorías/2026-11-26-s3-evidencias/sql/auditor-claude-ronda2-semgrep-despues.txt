@@ -1,0 +1,20 @@
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 193 files with 1 Code rule:
+  Scanning 176 files.
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 0 (0 blocking)
+ • Rules run: 1
+ • Targets scanned: 176
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 1 rule on 176 files: 0 findings.
+exit=0

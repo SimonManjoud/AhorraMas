@@ -1,0 +1,580 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< ve.impulsatech.ahorramas:nucleo >-------------------
+[INFO] Building Ahorra+ · Núcleo (monolito modular) 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ nucleo ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 13 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ nucleo ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 148 source files with javac [debug parameters release 21] to target\classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] Extracting Javadoc into C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\snap-sql-auditor-claude\backend\.\target\generated-spring-modulith\javadoc.json.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ nucleo ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ nucleo ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 36 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/snap-sql-auditor-claude/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/snap-sql-auditor-claude/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ nucleo ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ve.impulsatech.ahorramas.ArquitecturaTest
+10:12:21.067 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.8
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.375 s -- in ve.impulsatech.ahorramas.ArquitecturaTest
+[INFO] Running ve.impulsatech.ahorramas.AsistenteHonestidadIntegracionTest
+10:12:25.046 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.AsistenteHonestidadIntegracionTest]: AsistenteHonestidadIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:12:25.191 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.AsistenteHonestidadIntegracionTest
+10:12:25.199 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.AsistenteHonestidadIntegracionTest]: AsistenteHonestidadIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:12:25.199 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:12:25.201 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.AsistenteHonestidadIntegracionTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-27T10:12:27.512-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-27T10:12:27.523-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-27T10:12:27.524-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-27T10:12:27.603-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2122 ms
+2026-11-27T10:12:27.772-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Detected a Windows x86_64 system
+2026-11-27T10:12:27.773-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : Detected distribution: 'Unknown'
+2026-11-27T10:12:27.775-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : System specific postgres binaries found: 'postgres-windows-x86_64.txz'
+2026-11-27T10:12:27.825-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Postgres binaries at C:\Users\sebas\AppData\Local\Temp\embedded-pg\PG-7b46dbb0e32fefa900a5cf6b05d7f9ad
+2026-11-27T10:12:27.915-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : Los archivos de este cluster ser?n de propiedad del usuario ?sebas?.
+2026-11-27T10:12:27.915-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : Este usuario tambi?n debe ser quien ejecute el proceso servidor.
+2026-11-27T10:12:27.915-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:12:27.916-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : El cluster ser? inicializado con configuraci?n regional ?Spanish_Venezuela.1252?.
+2026-11-27T10:12:27.917-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : La configuraci?n de b?squeda en texto ha sido definida a ?spanish?.
+2026-11-27T10:12:27.917-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:12:27.917-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : Las sumas de verificaci?n en p?ginas de datos han sido desactivadas.
+2026-11-27T10:12:27.917-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:12:27.917-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : corrigiendo permisos en el directorio existente C:/Users/sebas/AppData/Local/Temp/epg17254936625797760940 ... hecho
+2026-11-27T10:12:27.922-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando subdirectorios ... hecho
+2026-11-27T10:12:27.923-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando implementaci?n de memoria compartida din?mica ... windows
+2026-11-27T10:12:27.967-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?max_connections? ... 100
+2026-11-27T10:12:28.017-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?shared_buffers? ... 128MB
+2026-11-27T10:12:28.020-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el huso horario por omisi?n ... America/Caracas
+2026-11-27T10:12:28.024-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando archivos de configuraci?n ... hecho
+2026-11-27T10:12:28.531-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : ejecutando script de inicio (bootstrap) ... hecho
+2026-11-27T10:12:29.437-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : realizando inicializaci?n post-bootstrap ... hecho
+2026-11-27T10:12:30.417-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : sincronizando los datos a disco ... hecho
+2026-11-27T10:12:30.417-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:12:30.417-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : Completado. Ahora puede iniciar el servidor de bases de datos usando:
+2026-11-27T10:12:30.417-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:12:30.417-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      :     ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\embedded^-pg^\PG^-7b46dbb0e32fefa900a5cf6b05d7f9ad^\bin^\pg^_ctl^" -D ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\epg17254936625797760940^" -l archivo_de_registro start
+2026-11-27T10:12:30.417-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(76840)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:12:30.421-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : b78f70a6-fd5a-4f8b-a5d7-585b5693ab59 initdb completed in 00:00:02.593
+2026-11-27T10:12:30.430-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : b78f70a6-fd5a-4f8b-a5d7-585b5693ab59 postmaster started as Process[pid=59344, exitValue="not exited"] on port 53853.  Waiting up to PT10S for server startup to finish.
+2026-11-27T10:12:30.572-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : esperando que el servidor se inicie....2026-11-27 10:12:30.572 -04 [53804] LOG:  iniciando PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2026-11-27T10:12:30.578-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:30.578 -04 [53804] LOG:  escuchando en la direcci?n IPv6 ?::1?, port 53853
+2026-11-27T10:12:30.578-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:30.578 -04 [53804] LOG:  escuchando en la direcci?n IPv4 ?127.0.0.1?, port 53853
+2026-11-27T10:12:30.620-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:30.620 -04 [25440] LOG:  el sistema de bases de datos fue apagado en 2026-11-27 10:12:29 -04
+2026-11-27T10:12:30.643-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:30.643 -04 [53804] LOG:  el sistema de bases de datos est? listo para aceptar conexiones
+2026-11-27T10:12:30.714-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      :  listo
+2026-11-27T10:12:30.714-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : servidor iniciado
+2026-11-27T10:12:30.778-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : b78f70a6-fd5a-4f8b-a5d7-585b5693ab59 postmaster startup finished in 00:00:00.353
+2026-11-27T10:12:30.783-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Starting...
+2026-11-27T10:12:30.825-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.pool.HikariPool        : ahorra-embebido - Added connection org.postgresql.jdbc.PgConnection@485fc24f
+2026-11-27T10:12:30.827-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Start completed.
+2026-11-27T10:12:30.968-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:53853/postgres?user=postgres (PostgreSQL 17.6)
+2026-11-27T10:12:31.028-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-11-27T10:12:31.029-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.025s)
+2026-11-27T10:12:31.039-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-11-27T10:12:31.069-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-11-27T10:12:31.077-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - esquemas y auditoria"
+2026-11-27T10:12:31.108-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - identidad"
+2026-11-27T10:12:31.149-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - consolidacion"
+2026-11-27T10:12:31.207-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - pagos"
+2026-11-27T10:12:31.254-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - perfil ia"
+2026-11-27T10:12:31.283-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - cofre protector"
+2026-11-27T10:12:31.329-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - puntos"
+2026-11-27T10:12:31.372-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - backoffice y notificaciones"
+2026-11-27T10:12:31.407-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - datos semilla"
+2026-11-27T10:12:31.430-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - marca tarjeta"
+2026-11-27T10:12:31.435-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - version modelo honesta"
+2026-11-27T10:12:31.441-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"
+2026-11-27T10:12:31.446-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "public", now at version v12 (execution time 00:00.303s)
+2026-11-27T10:12:32.734-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-27T10:12:32.783-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 53887 (http) with context path '/'
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\sebas\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-11-27T10:12:33.599-04:00  INFO 58360 --- [ahorra-mas-nucleo] [omcat-handler-0] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-27T10:12:33.599-04:00  INFO 58360 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-27T10:12:33.600-04:00  INFO 58360 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.056 s -- in ve.impulsatech.ahorramas.AsistenteHonestidadIntegracionTest
+[INFO] Running ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest
+[INFO] Running ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$ReglasAutomaticasR13
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$ReglasAutomaticasR13
+[INFO] Running ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$RachaConDiasColchonR11
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$RachaConDiasColchonR11
+[INFO] Running ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$EspejoDeImpacto
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$EspejoDeImpacto
+[INFO] Running ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$SelloR12
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$SelloR12
+[INFO] Running ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$RutaDelDiaR09
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$RutaDelDiaR09
+[INFO] Running ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$Metas
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest$Metas
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in ve.impulsatech.ahorramas.cofre.dominio.CofreProtectorDominioTest
+[INFO] Running ve.impulsatech.ahorramas.CofreProtectorIntegracionTest
+2026-11-27T10:12:34.092-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.CofreProtectorIntegracionTest]: CofreProtectorIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:34.094-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.CofreProtectorIntegracionTest
+2026-11-27T10:12:34.095-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.CofreProtectorIntegracionTest]: CofreProtectorIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:34.095-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:34.096-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.CofreProtectorIntegracionTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.714 s -- in ve.impulsatech.ahorramas.CofreProtectorIntegracionTest
+[INFO] Running ve.impulsatech.ahorramas.compartido.ConfiguracionSeguraTest
+2026-11-27T10:12:35.868-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 21.0.8 with PID 58360 (started by sebas in C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\snap-sql-auditor-claude\backend)
+2026-11-27T10:12:35.868-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.a.maven.surefire.booter.ForkedBooter   : The following 1 profile is active: "produccion"
+2026-11-27T10:12:36.383-04:00  WARN 58360 --- [ahorra-mas-nucleo] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Arranque detenido por la configuración de secretos:
+  - falta AHORRA_JWT_SECRETO (ahorra.seguridad.jwt-secreto)
+  - falta AHORRA_CLAVE_PII (ahorra.cifrado.clave-pii)
+  - falta AHORRA_CLAVE_INDICE (ahorra.cifrado.clave-indice)
+  - falta AHORRA_CLAVE_BOVEDA (ahorra.cifrado.clave-boveda)
+En producción las llaves vienen de la bóveda de secretos (Vault/KMS) como variables de entorno; los valores de desarrollo solo existen en los perfiles local, docker y test.
+2026-11-27T10:12:36.387-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-11-27T10:12:36.420-04:00 ERROR 58360 --- [ahorra-mas-nucleo] [           main] o.s.boot.SpringApplication               : Application run failed
+
+java.lang.IllegalStateException: Arranque detenido por la configuración de secretos:
+  - falta AHORRA_JWT_SECRETO (ahorra.seguridad.jwt-secreto)
+  - falta AHORRA_CLAVE_PII (ahorra.cifrado.clave-pii)
+  - falta AHORRA_CLAVE_INDICE (ahorra.cifrado.clave-indice)
+  - falta AHORRA_CLAVE_BOVEDA (ahorra.cifrado.clave-boveda)
+En producción las llaves vienen de la bóveda de secretos (Vault/KMS) como variables de entorno; los valores de desarrollo solo existen en los perfiles local, docker y test.
+	at ve.impulsatech.ahorramas.compartido.seguridad.ValidadorSecretos.postProcessBeanFactory(ValidadorSecretos.java:66) ~[classes/:na]
+	at org.springframework.context.support.PostProcessorRegistrationDelegate.invokeBeanFactoryPostProcessors(PostProcessorRegistrationDelegate.java:363) ~[spring-context-7.0.10.jar:7.0.10]
+	at org.springframework.context.support.PostProcessorRegistrationDelegate.invokeBeanFactoryPostProcessors(PostProcessorRegistrationDelegate.java:204) ~[spring-context-7.0.10.jar:7.0.10]
+	at org.springframework.context.support.AbstractApplicationContext.invokeBeanFactoryPostProcessors(AbstractApplicationContext.java:795) ~[spring-context-7.0.10.jar:7.0.10]
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:603) ~[spring-context-7.0.10.jar:7.0.10]
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:131) ~[spring-boot-web-server-4.1.2.jar:4.1.2]
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:744) ~[spring-boot-4.1.2.jar:4.1.2]
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:433) ~[spring-boot-4.1.2.jar:4.1.2]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:309) ~[spring-boot-4.1.2.jar:4.1.2]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1353) ~[spring-boot-4.1.2.jar:4.1.2]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1342) ~[spring-boot-4.1.2.jar:4.1.2]
+	at ve.impulsatech.ahorramas.compartido.ConfiguracionSeguraTest.lambda$elArranqueRealFallaRapidoFueraDeLosPerfilesDeDesarrolloSinLlaves$10(ConfiguracionSeguraTest.java:186) ~[test-classes/:na]
+	at org.assertj.core.api.ThrowableAssert.catchThrowable(ThrowableAssert.java:66) ~[assertj-core-3.27.7.jar:na]
+	at org.assertj.core.api.AssertionsForClassTypes.catchThrowable(AssertionsForClassTypes.java:908) ~[assertj-core-3.27.7.jar:na]
+	at org.assertj.core.api.Assertions.catchThrowable(Assertions.java:1476) ~[assertj-core-3.27.7.jar:na]
+	at org.assertj.core.api.Assertions.assertThatThrownBy(Assertions.java:1319) ~[assertj-core-3.27.7.jar:na]
+	at ve.impulsatech.ahorramas.compartido.ConfiguracionSeguraTest.elArranqueRealFallaRapidoFueraDeLosPerfilesDeDesarrolloSinLlaves(ConfiguracionSeguraTest.java:186) ~[test-classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701) ~[junit-platform-commons-6.0.3.jar:6.0.3]
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502) ~[junit-platform-commons-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:61) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:124) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:163) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:148) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:123) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:105) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:99) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:66) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:47) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:39) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:104) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:98) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invokeVoid(InterceptingExecutableInvoker.java:71) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$0(TestMethodTestDescriptor.java:219) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:215) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:157) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:70) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:176) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:36) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:52) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:58) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.executeEngine(EngineExecutionOrchestrator.java:246) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.failOrExecuteEngine(EngineExecutionOrchestrator.java:218) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:179) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:108) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:66) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:157) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:65) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:125) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$2(InterceptingLauncher.java:57) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:56) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray(ReflectionUtils.java:125) ~[surefire-api-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithCancellationToken(LauncherAdapter.java:68) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:54) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.6.jar:3.5.6]
+
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.630 s -- in ve.impulsatech.ahorramas.compartido.ConfiguracionSeguraTest
+[INFO] Running ve.impulsatech.ahorramas.compartido.dominio.TasaBcvTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in ve.impulsatech.ahorramas.compartido.dominio.TasaBcvTest
+[INFO] Running ve.impulsatech.ahorramas.ConciliacionHashInvalidoIntegracionTest
+2026-11-27T10:12:36.441-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.ConciliacionHashInvalidoIntegracionTest]: ConciliacionHashInvalidoIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:36.443-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.ConciliacionHashInvalidoIntegracionTest
+2026-11-27T10:12:36.444-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.ConciliacionHashInvalidoIntegracionTest]: ConciliacionHashInvalidoIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:36.444-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:36.445-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.ConciliacionHashInvalidoIntegracionTest
+2026-11-27T10:12:36.763-04:00  WARN 58360 --- [ahorra-mas-nucleo] [cat-handler-104] v.i.a.p.aplicacion.ServicioConciliacion  : Archivo de liquidación LIQ_TEST_2025-06-10_ALTERADO.json del 2025-06-10 en cuarentena: su SHA-256 no coincide con el contenido
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.589 s -- in ve.impulsatech.ahorramas.ConciliacionHashInvalidoIntegracionTest
+[INFO] Running ve.impulsatech.ahorramas.CorsYErroresIntegracionTest
+2026-11-27T10:12:37.031-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.CorsYErroresIntegracionTest
+2026-11-27T10:12:37.032-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:37.032-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.CorsYErroresIntegracionTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-27T10:12:37.535-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-27T10:12:37.535-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-27T10:12:37.535-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-27T10:12:37.595-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 536 ms
+2026-11-27T10:12:37.698-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : Los archivos de este cluster ser?n de propiedad del usuario ?sebas?.
+2026-11-27T10:12:37.698-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : Este usuario tambi?n debe ser quien ejecute el proceso servidor.
+2026-11-27T10:12:37.698-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:12:37.699-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : El cluster ser? inicializado con configuraci?n regional ?Spanish_Venezuela.1252?.
+2026-11-27T10:12:37.699-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : La configuraci?n de b?squeda en texto ha sido definida a ?spanish?.
+2026-11-27T10:12:37.699-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:12:37.699-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : Las sumas de verificaci?n en p?ginas de datos han sido desactivadas.
+2026-11-27T10:12:37.699-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:12:37.699-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : corrigiendo permisos en el directorio existente C:/Users/sebas/AppData/Local/Temp/epg11628189386833268226 ... hecho
+2026-11-27T10:12:37.704-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando subdirectorios ... hecho
+2026-11-27T10:12:37.705-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando implementaci?n de memoria compartida din?mica ... windows
+2026-11-27T10:12:37.749-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?max_connections? ... 100
+2026-11-27T10:12:37.794-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?shared_buffers? ... 128MB
+2026-11-27T10:12:37.797-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el huso horario por omisi?n ... America/Caracas
+2026-11-27T10:12:37.801-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando archivos de configuraci?n ... hecho
+2026-11-27T10:12:38.327-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : ejecutando script de inicio (bootstrap) ... hecho
+2026-11-27T10:12:39.258-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : realizando inicializaci?n post-bootstrap ... hecho
+2026-11-27T10:12:40.334-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : sincronizando los datos a disco ... hecho
+2026-11-27T10:12:40.335-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:12:40.335-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : Completado. Ahora puede iniciar el servidor de bases de datos usando:
+2026-11-27T10:12:40.335-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:12:40.335-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      :     ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\embedded^-pg^\PG^-7b46dbb0e32fefa900a5cf6b05d7f9ad^\bin^\pg^_ctl^" -D ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\epg11628189386833268226^" -l archivo_de_registro start
+2026-11-27T10:12:40.335-04:00  INFO 58360 --- [ahorra-mas-nucleo] [itdb:pid(18544)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T10:12:40.339-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : ebd88e17-b01f-4b0a-bc70-0465bda4c381 initdb completed in 00:00:02.718
+2026-11-27T10:12:40.344-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : ebd88e17-b01f-4b0a-bc70-0465bda4c381 postmaster started as Process[pid=55540, exitValue="not exited"] on port 53925.  Waiting up to PT10S for server startup to finish.
+2026-11-27T10:12:40.479-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : esperando que el servidor se inicie....2026-11-27 10:12:40.480 -04 [49836] LOG:  iniciando PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2026-11-27T10:12:40.485-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:40.485 -04 [49836] LOG:  escuchando en la direcci?n IPv6 ?::1?, port 53925
+2026-11-27T10:12:40.485-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:40.485 -04 [49836] LOG:  escuchando en la direcci?n IPv4 ?127.0.0.1?, port 53925
+2026-11-27T10:12:40.529-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:40.530 -04 [76060] LOG:  el sistema de bases de datos fue apagado en 2026-11-27 10:12:39 -04
+2026-11-27T10:12:40.556-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:40.556 -04 [49836] LOG:  el sistema de bases de datos est? listo para aceptar conexiones
+2026-11-27T10:12:40.618-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : ebd88e17-b01f-4b0a-bc70-0465bda4c381 postmaster startup finished in 00:00:00.279
+2026-11-27T10:12:40.619-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Starting...
+2026-11-27T10:12:40.624-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      :  listo
+2026-11-27T10:12:40.625-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : servidor iniciado
+2026-11-27T10:12:40.654-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.pool.HikariPool        : ahorra-embebido - Added connection org.postgresql.jdbc.PgConnection@43055761
+2026-11-27T10:12:40.655-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Start completed.
+2026-11-27T10:12:40.664-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:53925/postgres?user=postgres (PostgreSQL 17.6)
+2026-11-27T10:12:40.687-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-11-27T10:12:40.687-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.010s)
+2026-11-27T10:12:40.692-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-11-27T10:12:40.742-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-11-27T10:12:40.745-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - esquemas y auditoria"
+2026-11-27T10:12:40.767-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - identidad"
+2026-11-27T10:12:40.811-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - consolidacion"
+2026-11-27T10:12:40.871-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - pagos"
+2026-11-27T10:12:40.925-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - perfil ia"
+2026-11-27T10:12:40.952-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - cofre protector"
+2026-11-27T10:12:40.995-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - puntos"
+2026-11-27T10:12:41.042-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - backoffice y notificaciones"
+2026-11-27T10:12:41.079-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - datos semilla"
+2026-11-27T10:12:41.102-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - marca tarjeta"
+2026-11-27T10:12:41.107-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - version modelo honesta"
+2026-11-27T10:12:41.112-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"
+2026-11-27T10:12:41.115-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "public", now at version v12 (execution time 00:00.322s)
+2026-11-27T10:12:41.333-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-27T10:12:41.341-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 53946 (http) with context path '/'
+2026-11-27T10:12:41.516-04:00  INFO 58360 --- [ahorra-mas-nucleo] [omcat-handler-0] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-27T10:12:41.516-04:00  INFO 58360 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-27T10:12:41.517-04:00  INFO 58360 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-11-27T10:12:41.587-04:00 ERROR 58360 --- [ahorra-mas-nucleo] [omcat-handler-5] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception
+
+java.lang.IllegalStateException: DETALLE-INTERNO jdbc:postgresql://bd-interna:5432 usuario=ahorramas
+	at ve.impulsatech.ahorramas.CorsYErroresIntegracionTest$FiltroQueFalla$1.doFilterInternal(CorsYErroresIntegracionTest.java:49) ~[test-classes/:na]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.10.jar:7.0.10]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:164) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:77) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:540) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:86) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:71) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:347) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:411) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:71) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1308) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:2202) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:74) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329) ~[na:na]
+
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.567 s -- in ve.impulsatech.ahorramas.CorsYErroresIntegracionTest
+[INFO] Running ve.impulsatech.ahorramas.CumplimientoEIaIntegracionTest
+2026-11-27T10:12:41.597-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.CumplimientoEIaIntegracionTest]: CumplimientoEIaIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:41.598-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.CumplimientoEIaIntegracionTest
+2026-11-27T10:12:41.599-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.CumplimientoEIaIntegracionTest]: CumplimientoEIaIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:41.599-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:41.600-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.CumplimientoEIaIntegracionTest
+2026-11-27T10:12:42.615-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:42.615 -04 [21932] ERROR:  La tabla cofre.aporte es inmutable (append-only): UPDATE no permitido
+2026-11-27T10:12:42.616-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:42.615 -04 [21932] CONTEXTO:  función PL/pgSQL auditoria.impedir_modificacion() en la línea 3 en RAISE
+2026-11-27T10:12:42.616-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:42.615 -04 [21932] SENTENCIA:  UPDATE cofre.aporte SET monto_usd_cts = 1 WHERE id_meta = $1
+2026-11-27T10:12:42.624-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:42.625 -04 [21932] ERROR:  La tabla auditoria.evento es inmutable (append-only): DELETE no permitido
+2026-11-27T10:12:42.624-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:42.625 -04 [21932] CONTEXTO:  función PL/pgSQL auditoria.impedir_modificacion() en la línea 3 en RAISE
+2026-11-27T10:12:42.624-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:42.625 -04 [21932] SENTENCIA:  DELETE FROM auditoria.evento
+2026-11-27T10:12:42.625-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:42.625 -04 [21932] ERROR:  R-21: transacción de puntos 11 descuadrada (débitos 10, créditos 0, asientos 1)
+2026-11-27T10:12:42.625-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:42.625 -04 [21932] CONTEXTO:  función PL/pgSQL puntos.verificar_partida_doble() en la línea 13 en RAISE
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.407 s -- in ve.impulsatech.ahorramas.CumplimientoEIaIntegracionTest
+[INFO] Running ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest
+2026-11-27T10:12:43.005-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest]: DecisionRecomendacionConcurrenteIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:43.006-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest
+2026-11-27T10:12:43.006-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest]: DecisionRecomendacionConcurrenteIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:43.007-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:43.007-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest
+C-02 aceptar?rechazar: 20 repeticiones, ganó aceptar 10, ganó rechazar 10
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.343 s -- in ve.impulsatech.ahorramas.DecisionRecomendacionConcurrenteIntegracionTest
+[INFO] Running ve.impulsatech.ahorramas.IdentidadYConsolidacionIntegracionTest
+2026-11-27T10:12:44.348-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.IdentidadYConsolidacionIntegracionTest]: IdentidadYConsolidacionIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:44.349-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.IdentidadYConsolidacionIntegracionTest
+2026-11-27T10:12:44.350-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.IdentidadYConsolidacionIntegracionTest]: IdentidadYConsolidacionIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:44.350-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:44.351-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.IdentidadYConsolidacionIntegracionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.732 s -- in ve.impulsatech.ahorramas.IdentidadYConsolidacionIntegracionTest
+[INFO] Running ve.impulsatech.ahorramas.Oe4ConciliacionIntegracionTest
+2026-11-27T10:12:45.081-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.Oe4ConciliacionIntegracionTest]: Oe4ConciliacionIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:45.082-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.Oe4ConciliacionIntegracionTest
+2026-11-27T10:12:45.082-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.Oe4ConciliacionIntegracionTest]: Oe4ConciliacionIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:45.083-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:45.083-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.Oe4ConciliacionIntegracionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.442 s -- in ve.impulsatech.ahorramas.Oe4ConciliacionIntegracionTest
+[INFO] Running ve.impulsatech.ahorramas.otros.OtrosDominiosTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in ve.impulsatech.ahorramas.otros.OtrosDominiosTest
+[INFO] Running ve.impulsatech.ahorramas.pagos.dominio.CalculadoraKpisTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in ve.impulsatech.ahorramas.pagos.dominio.CalculadoraKpisTest
+[INFO] Running ve.impulsatech.ahorramas.pagos.dominio.PagosDominioTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in ve.impulsatech.ahorramas.pagos.dominio.PagosDominioTest
+[INFO] Running ve.impulsatech.ahorramas.PagosTdcIntegracionTest
+2026-11-27T10:12:51.550-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.PagosTdcIntegracionTest]: PagosTdcIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:51.552-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.PagosTdcIntegracionTest
+2026-11-27T10:12:51.552-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.PagosTdcIntegracionTest]: PagosTdcIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:51.553-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:51.553-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.PagosTdcIntegracionTest
+2026-11-27T10:12:52.477-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:52.477 -04 [21932] ERROR:  La tabla pagos.historial_estado_pago es inmutable (append-only): UPDATE no permitido
+2026-11-27T10:12:52.477-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:52.477 -04 [21932] CONTEXTO:  función PL/pgSQL auditoria.impedir_modificacion() en la línea 3 en RAISE
+2026-11-27T10:12:52.477-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:52.477 -04 [21932] SENTENCIA:  UPDATE pagos.historial_estado_pago SET actor = 'operador' WHERE id_pago = $1
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.086 s -- in ve.impulsatech.ahorramas.PagosTdcIntegracionTest
+[INFO] Running ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos.EvaluacionLlmVivoTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.005 s -- in ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos.EvaluacionLlmVivoTest
+[INFO] Running ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos.PayloadLlmSeudonimizadoTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.120 s -- in ve.impulsatech.ahorramas.perfilia.adaptador.salida.externos.PayloadLlmSeudonimizadoTest
+[INFO] Running ve.impulsatech.ahorramas.perfilia.aplicacion.ServicioAsistenteDecisionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.851 s -- in ve.impulsatech.ahorramas.perfilia.aplicacion.ServicioAsistenteDecisionTest
+[INFO] Running ve.impulsatech.ahorramas.perfilia.dominio.VerificadorExplicacionTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.749 s -- in ve.impulsatech.ahorramas.perfilia.dominio.VerificadorExplicacionTest
+[INFO] Running ve.impulsatech.ahorramas.perfilia.evaluacion.EvaluacionClasificadorTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.934 s -- in ve.impulsatech.ahorramas.perfilia.evaluacion.EvaluacionClasificadorTest
+[INFO] Running ve.impulsatech.ahorramas.perfilia.evaluacion.EvaluacionGuardrailSalidaTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.439 s -- in ve.impulsatech.ahorramas.perfilia.evaluacion.EvaluacionGuardrailSalidaTest
+[INFO] Running ve.impulsatech.ahorramas.perfilia.evaluacion.MetricasClasificacionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in ve.impulsatech.ahorramas.perfilia.evaluacion.MetricasClasificacionTest
+[INFO] Running ve.impulsatech.ahorramas.perfilia.evaluacion.OraculoFidelidadTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in ve.impulsatech.ahorramas.perfilia.evaluacion.OraculoFidelidadTest
+[INFO] Running ve.impulsatech.ahorramas.perfilia.evaluacion.SalidaEvaluacionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in ve.impulsatech.ahorramas.perfilia.evaluacion.SalidaEvaluacionTest
+[INFO] Running ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest
+2026-11-27T10:12:58.846-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest]: PersistenciaSqlLiteralIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:58.849-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest
+2026-11-27T10:12:58.850-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest]: PersistenciaSqlLiteralIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:58.851-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:58.852-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.825 s -- in ve.impulsatech.ahorramas.PersistenciaSqlLiteralIntegracionTest
+[INFO] Running ve.impulsatech.ahorramas.SinPanIntegracionTest
+2026-11-27T10:12:59.675-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.SinPanIntegracionTest]: SinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:59.676-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.SinPanIntegracionTest
+2026-11-27T10:12:59.678-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.SinPanIntegracionTest]: SinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:59.678-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T10:12:59.679-04:00  INFO 58360 --- [ahorra-mas-nucleo] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.SinPanIntegracionTest
+2026-11-27T10:12:59.948-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:59.946 -04 [21932] ERROR:  el nuevo registro para la relación «tarjeta_credito» viola la restricción «check» «tarjeta_credito_ultimos_4_check»
+2026-11-27T10:12:59.948-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:59.946 -04 [21932] DETALLE:  La fila que falla contiene (9, 36, 2, banco, TDC-0902-d19c91, 12a4, MARIA PEREZ, t, null, 2026-11-27 10:12:59.942106-04, activa, visa).
+2026-11-27T10:12:59.948-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:59.946 -04 [21932] SENTENCIA:  UPDATE pagos.tarjeta_credito SET ultimos_4 = '12a4' WHERE id_tarjeta = $1
+2026-11-27T10:12:59.948-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:59.947 -04 [21932] ERROR:  el nuevo registro para la relación «cuenta_vinculada» viola la restricción «check» «cuenta_vinculada_ultimos_4_check»
+2026-11-27T10:12:59.948-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:59.947 -04 [21932] DETALLE:  La fila que falla contiene (125, 88, 36, 1, 1, 0901-CC-d5a1de, 12a4, corriente, null, f, activa, 2026-11-27 10:12:59.917086-04).
+2026-11-27T10:12:59.949-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:59.947 -04 [21932] SENTENCIA:  UPDATE consolidacion.cuenta_vinculada SET ultimos_4 = '12a4' WHERE id_cuenta = $1
+2026-11-27T10:12:59.949-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:59.949 -04 [21932] ERROR:  el valor es demasiado largo para el tipo character(4)
+2026-11-27T10:12:59.949-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:12:59.949 -04 [21932] SENTENCIA:  UPDATE pagos.tarjeta_credito SET ultimos_4 = '4111111111111111' WHERE id_tarjeta = $1
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.281 s -- in ve.impulsatech.ahorramas.SinPanIntegracionTest
+2026-11-27T10:12:59.978-04:00  INFO 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-27T10:13:00.001-04:00  INFO 58360 --- [ahorra-mas-nucleo] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-27T10:13:00.006-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.003 -04 [49836] LOG:  se recibi? petici?n de apagado r?pido
+2026-11-27T10:13:00.006-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.004 -04 [49836] LOG:  abortando transacciones activas
+2026-11-27T10:13:00.012-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.012 -04 [52692] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.015-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.015 -04 [42156] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.016-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.017 -04 [53804] LOG:  se recibi? petici?n de apagado r?pido
+2026-11-27T10:13:00.016-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.016 -04 [49836] LOG:  proceso ayudante ?logical replication launcher? (PID 41972) termin? con c?digo de salida 1
+2026-11-27T10:13:00.017-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.017 -04 [53804] LOG:  abortando transacciones activas
+2026-11-27T10:13:00.017-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.017 -04 [67732] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.018-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.018 -04 [42312] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.018-04:00  INFO 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Shutdown initiated...
+2026-11-27T10:13:00.019-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.019 -04 [21932] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.019-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.019 -04 [44192] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.021-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.021 -04 [55940] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.022-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.023 -04 [25852] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.023-04:00  INFO 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Shutdown completed.
+2026-11-27T10:13:00.024-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.024 -04 [73688] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.025-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.025 -04 [71204] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.025-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.026 -04 [12572] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.026-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.026 -04 [46744] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.026-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.026 -04 [22756] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.027-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.027 -04 [23064] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.027-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.027 -04 [26780] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.027-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.027 -04 [46632] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.027-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.028 -04 [74308] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.028-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.028 -04 [844] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.028-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.029 -04 [44904] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.029-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.029 -04 [40932] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.029-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.029 -04 [62024] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.037-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.037 -04 [53804] LOG:  proceso ayudante ?logical replication launcher? (PID 18520) termin? con c?digo de salida 1
+2026-11-27T10:13:00.045-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.045 -04 [65476] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.046-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.045 -04 [77396] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.046-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.046 -04 [37228] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.046-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.046 -04 [47864] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.046-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.046 -04 [64656] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.046-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.046 -04 [1396] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.046-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.047 -04 [6304] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.047-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.047 -04 [17964] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.047-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.047 -04 [6052] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.048-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.048 -04 [73932] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.048-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.049 -04 [46412] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.049-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.049 -04 [8340] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.049-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.050 -04 [4288] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.050-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.050 -04 [47836] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.050-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.050 -04 [63716] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.050-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.050 -04 [39772] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.050-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.050 -04 [58540] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.050-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.050 -04 [36580] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.050-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.050 -04 [75816] FATAL:  terminando la conexión debido a una orden del administrador
+2026-11-27T10:13:00.050-04:00  INFO 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-27T10:13:00.056-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.057 -04 [39496] LOG:  apagando
+2026-11-27T10:13:00.057-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.057 -04 [39496] LOG:  empezando checkpoint: shutdown immediate
+2026-11-27T10:13:00.069-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.069 -04 [32292] LOG:  apagando
+2026-11-27T10:13:00.069-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.069 -04 [32292] LOG:  empezando checkpoint: shutdown immediate
+2026-11-27T10:13:00.091-04:00  INFO 58360 --- [ahorra-mas-nucleo] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-27T10:13:00.092-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.092 -04 [39496] LOG:  checkpoint completo: escritos 363 b?fers (2.2%); 0 archivos WAL a?adidos, 0 eliminados, 0 reciclados; write=0.030 s, sync=0.001 s, total=0.035 s; archivos sincronizados=0, m?s largo=0.000 s, promedio=0.000 s; distancia=2000 kB, estimaci?n=2000 kB; lsn=0/17665F8, lsn de redo=0/17665F8
+2026-11-27T10:13:00.094-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@43055761 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.096-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@45815775 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.097-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@3b107d93 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.098-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@9afe074 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.098-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@438353b3 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.099-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@c769e49 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.100-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@343296b1 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.100-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@42e87c03 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.101-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@1bafa126 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.102-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@2313f0cc (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.103-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@3346d01 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.104-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@23d1100 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.104-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@64fd36f0 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.105-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@58d42f33 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.106-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@78a81d4d (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.107-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@1277b649 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.108-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@1f304841 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.108-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@66645123 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.108-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@5e1e7ad7 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.110-04:00  WARN 58360 --- [ahorra-mas-nucleo] [ionShutdownHook] com.zaxxer.hikari.pool.PoolBase          : ahorra-embebido - Failed to validate connection org.postgresql.jdbc.PgConnection@71745aa3 (This connection has been closed.). Possibly consider using a shorter maxLifetime value.
+2026-11-27T10:13:00.136-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.136 -04 [9980] FATAL:  el sistema de base de datos est? apag?ndose
+2026-11-27T10:13:00.137-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.137 -04 [32292] LOG:  checkpoint completo: escritos 1164 b?fers (7.1%); 0 archivos WAL a?adidos, 0 eliminados, 1 reciclados; write=0.062 s, sync=0.001 s, total=0.069 s; archivos sincronizados=0, m?s largo=0.000 s, promedio=0.000 s; distancia=11240 kB, estimaci?n=11240 kB; lsn=0/206C628, lsn de redo=0/206C628
+2026-11-27T10:13:00.142-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(55540)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.142 -04 [49836] LOG:  el sistema de bases de datos est? apagado
+2026-11-27T10:13:00.153-04:00  INFO 58360 --- [ahorra-mas-nucleo] [gres:pid(59344)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 10:13:00.153 -04 [53804] LOG:  el sistema de bases de datos est? apagado
+2026-11-27T10:13:00.160-04:00  INFO 58360 --- [ahorra-mas-nucleo] [_ctl:pid(72648)] i.z.t.d.p.embedded.EmbeddedPostgres      : esperando que el servidor se detenga.... listo
+2026-11-27T10:13:00.160-04:00  INFO 58360 --- [ahorra-mas-nucleo] [_ctl:pid(72648)] i.z.t.d.p.embedded.EmbeddedPostgres      : servidor detenido
+2026-11-27T10:13:00.162-04:00  INFO 58360 --- [ahorra-mas-nucleo] [5693ab59-closer] i.z.t.d.p.embedded.EmbeddedPostgres      : b78f70a6-fd5a-4f8b-a5d7-585b5693ab59 shut down postmaster in 00:00:00.191
+2026-11-27T10:13:00.222-04:00  INFO 58360 --- [ahorra-mas-nucleo] [g_ctl:pid(7924)] i.z.t.d.p.embedded.EmbeddedPostgres      : esperando que el servidor se detenga.... listo
+2026-11-27T10:13:00.222-04:00  INFO 58360 --- [ahorra-mas-nucleo] [g_ctl:pid(7924)] i.z.t.d.p.embedded.EmbeddedPostgres      : servidor detenido
+2026-11-27T10:13:00.224-04:00  INFO 58360 --- [ahorra-mas-nucleo] [bda4c381-closer] i.z.t.d.p.embedded.EmbeddedPostgres      : ebd88e17-b01f-4b0a-bc70-0465bda4c381 shut down postmaster in 00:00:00.254
+[ERROR] Surefire is going to kill self fork JVM. The exit has elapsed 30 seconds after System.exit(0).
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 154, Failures: 0, Errors: 0, Skipped: 1
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:18 min
+[INFO] Finished at: 2026-11-27T10:13:30-04:00
+[INFO] ------------------------------------------------------------------------
+exit=0

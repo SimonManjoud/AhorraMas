@@ -1,0 +1,50 @@
+"""Arnés de Auditor-Claude para E-12: ejecuta el `run:` REAL del paso de Gitleaks sobre el árbol (job `secretos`)
+con `bash -e` (como Actions) y un `docker` falso, y expande el `path:` REAL de la subida.
+Uso: python -I e12_aud.py <devsecops.yml> <carpeta-trabajo> <etiqueta>"""
+import glob, os, shutil, subprocess, sys, yaml
+
+yml, base, etiqueta = sys.argv[1], sys.argv[2], sys.argv[3]
+wf = yaml.safe_load(open(yml, encoding="utf-8"))
+pasos = wf["jobs"]["secretos"]["steps"]
+run = next(p["run"] for p in pasos if "árbol del commit" in p.get("name", ""))
+subida = next(p for p in pasos if p.get("uses", "").startswith("actions/upload-artifact"))
+patron = subida["with"]["path"].strip()
+cond_arbol = next(p.get("if", "(sin if)") for p in pasos if "árbol del commit" in p.get("name", ""))
+
+for caso, cod in (("secreto", 1), ("error", 2), ("limpio", 0)):
+    w = os.path.join(base, f"{etiqueta}-{caso}")
+    shutil.rmtree(w, ignore_errors=True)
+    ws, tmp, fal = os.path.join(w, "ws"), os.path.join(w, "runner_temp"), os.path.join(w, "falsos")
+    for d in (ws, tmp, fal):
+        os.makedirs(d)
+    # repositorio de juguete con un "secreto" sintético de baja entropía
+    os.makedirs(os.path.join(ws, "cfg"))
+    open(os.path.join(ws, "cfg", "app.yml"), "w").write("clave: SINTETICO-AUDITOR-NO-ES-SECRETO\n")
+    open(os.path.join(ws, ".gitleaks.toml"), "w").write("[extend]\nuseDefault = true\n")
+    subprocess.run(["git", "init", "-q"], cwd=ws, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=ws, check=True)
+    docker = os.path.join(fal, "docker")
+    open(docker, "w", newline="\n").write(f"""#!/usr/bin/env bash
+# docker falso: registra el árbol montado (prueba de que existió), escribe un SARIF y sale con {cod}
+for a in "$@"; do case "$a" in *:/arbol:ro) d="${{a%:/arbol:ro}}"; echo "arbol montado: $d ($(find "$d" -type f | wc -l) archivos)" >> "{w}/docker.txt";; esac; done
+mkdir -p target/devsecops && echo '{{"runs":[]}}' > target/devsecops/gitleaks-arbol.sarif
+exit {cod}
+""")
+    os.chmod(docker, 0o755)
+    script = os.path.join(w, "paso.sh")
+    open(script, "w", newline="\n").write(run)
+    env = dict(os.environ, RUNNER_TEMP=tmp.replace("\\", "/"), SALIDA="target/devsecops",
+               IMG_GITLEAKS="gitleaks-falso", PATH=fal + os.pathsep + os.environ["PATH"])
+    r = subprocess.run(["bash", "-e", "-o", "pipefail", script], cwd=ws, env=env, capture_output=True, text=True)
+    subiria = sorted(os.path.relpath(p, ws).replace("\\", "/")
+                     for p in glob.glob(os.path.join(ws, patron), recursive=True))
+    if os.path.isdir(os.path.join(ws, patron.rstrip("/"))):
+        subiria = sorted(os.path.relpath(os.path.join(dp, f), ws).replace("\\", "/")
+                         for dp, _, fs in os.walk(os.path.join(ws, patron.rstrip("/"))) for f in fs)
+    copias = [dp for dp, _, fs in os.walk(w) if any(f == "app.yml" for f in fs) and os.path.join("ws", "cfg") not in dp]
+    montado = open(os.path.join(w, "docker.txt")).read().strip() if os.path.exists(os.path.join(w, "docker.txt")) else "(no)"
+    print(f"[{etiqueta}] caso={caso} gitleaks_falso_exit={cod} paso_exit={r.returncode} if={cond_arbol!r} path={patron!r}")
+    print(f"    {montado}")
+    print(f"    copias del árbol que quedan en disco tras el paso: {len(copias)} {[os.path.relpath(c, w) for c in copias]}")
+    print(f"    el artefacto subiría: {subiria}")
+    print(f"    ¿algún archivo del árbol en el artefacto?: {'SÍ' if any('app.yml' in s for s in subiria) else 'no'}")

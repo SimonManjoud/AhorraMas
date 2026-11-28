@@ -12,6 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/util/fechas.dart';
 import '../../../core/widgets/comunes.dart';
 import '../../../core/widgets/libreta.dart';
+import '../../../core/widgets/marca_ahorra.dart';
 import '../../../core/widgets/teclado_pin.dart';
 import '../domain/recuerdo_equipo.dart';
 import '../domain/saldo_rapido_service.dart';
@@ -156,29 +157,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final reducir = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final c = AhorraColores.of(context);
     return PopScope(
       canPop: _paso == 0,
       onPopInvokedWithResult: (hecho, _) {
         if (!hecho && _paso == 1) _volver();
       },
       child: Scaffold(
-        body: SafeArea(
-          // La portada del paso de cédula pinta su propio fondo bajo la barra de estado.
-          top: _paso == 1,
+        // Paso 1: la pantalla entera es la tapa de la libreta (a sangre bajo la barra de estado).
+        backgroundColor: _paso == 0 ? c.tapa : c.hoja,
+        body: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
+              // Entre pasos, un fundido corto (sin deslizamiento).
               child: AnimatedSwitcher(
-                duration: reducir ? Duration.zero : const Duration(milliseconds: 260),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (hijo, anim) => FadeTransition(
-                  opacity: anim,
-                  child: SlideTransition(
-                    position: Tween(begin: const Offset(0.06, 0), end: Offset.zero).animate(anim),
-                    child: hijo,
-                  ),
-                ),
+                duration: reducir ? Duration.zero : const Duration(milliseconds: 180),
                 child: _paso == 0 ? _pasoCedula(context) : _pasoPin(context),
               ),
             ),
@@ -188,8 +183,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  /// Paso 1: portada vino a sangre (marca, saludo y lo que ofrece la app) y, montada sobre
-  /// ella, la lámina con el campo de cédula. El pie (registro, regla de oro) queda abajo.
+  /// Paso 1: la tapa cerrada. Tapa vino cosida con la marca, el grabado "Libreta de ahorro", el
+  /// saludo y la etiqueta del titular (la única superficie clara), donde se escribe la cédula.
   Widget _pasoCedula(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
@@ -197,123 +192,102 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final config = ref.watch(appConfigProvider);
     final expirada = ref.read(sessionProvider.notifier).expiradaPorServidor;
     final nombre = _recuerdo?.primerNombre ?? '';
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    final arriba = MediaQuery.paddingOf(context).top;
+    // La tapa sigue a sangre, pero el contenido no queda bajo la barra de navegación (E-8).
+    final abajo = MediaQuery.paddingOf(context).bottom;
+    return TapaLibreta(
       key: const ValueKey('paso-cedula'),
-      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: LayoutBuilder(
         builder: (context, limites) => SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: limites.maxHeight),
             child: IntrinsicHeight(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _PortadaLogin(
-                    saludo: nombre.isEmpty ? 'Hola de nuevo' : 'Hola de nuevo, $nombre',
-                    demo: config.fakeApi,
-                  ),
-                  Transform.translate(
-                    offset: const Offset(0, -36),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: Container(
-                          padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-                          decoration: BoxDecoration(
-                            color: c.superficie,
-                            borderRadius: BorderRadius.circular(28),
-                            border: Border.all(color: c.reglaSuave),
-                            boxShadow: [
-                              BoxShadow(
-                                color: c.tapaHonda.withValues(alpha: 0.10),
-                                blurRadius: 28,
-                                offset: const Offset(0, 12),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (expirada)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 14),
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.schedule_rounded, size: 18, color: cs.error),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text('Tu sesión expiró. Vuelve a ingresar.',
-                                            style: t.bodyMedium?.copyWith(color: cs.error)),
-                                      ),
-                                    ],
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(28, arriba + 26, 28, 26 + abajo),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _PortadaLogin(
+                      saludo: nombre.isEmpty ? 'Hola de nuevo' : 'Hola de nuevo, $nombre',
+                      demo: config.fakeApi,
+                    ),
+                    const SizedBox(height: 26),
+                    _EtiquetaTitular(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (expirada)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.schedule_rounded, size: 18, color: cs.error),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text('Tu sesión expiró. Vuelve a ingresar.',
+                                        style: t.bodyMedium?.copyWith(color: cs.error)),
                                   ),
-                                ),
-                              Text('Ingresa con tu cédula', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                              const SizedBox(height: 4),
-                              Text('Luego te pediremos tu PIN de Ahorra+.',
-                                  style: t.bodyMedium?.copyWith(color: c.tintaGris)),
-                              const SizedBox(height: 18),
-                              _CampoCedula(
-                                controlador: _cedula,
-                                nacionalidad: _nacionalidad,
-                                error: _error,
-                                alCambiarNacionalidad: (n) => setState(() => _nacionalidad = n),
-                                alEscribir: () {
-                                  if (_error != null) setState(() => _error = null);
-                                },
-                                alEnviar: _continuar,
+                                ],
                               ),
-                              const SizedBox(height: 18),
-                              FilledButton(
-                                key: const ValueKey('login-continuar'),
-                                onPressed: _continuar,
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text('Continuar'),
-                                    SizedBox(width: 8),
-                                    Icon(Icons.arrow_forward_rounded, size: 20),
-                                  ],
-                                ),
-                              ),
-                            ],
+                            ),
+                          Text('Ingresa con tu cédula', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 2),
+                          Text('Luego te pediremos tu PIN de Ahorra+.', style: t.bodySmall?.copyWith(color: c.tintaGris)),
+                          const SizedBox(height: 14),
+                          _CampoCedula(
+                            controlador: _cedula,
+                            nacionalidad: _nacionalidad,
+                            error: _error,
+                            alCambiarNacionalidad: (n) => setState(() => _nacionalidad = n),
+                            alEscribir: () {
+                              if (_error != null) setState(() => _error = null);
+                            },
+                            alEnviar: _continuar,
                           ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    // Sobre la tapa el primario se invierte: papel con letra vino.
+                    FilledButton(
+                      key: const ValueKey('login-continuar'),
+                      onPressed: _continuar,
+                      style: FilledButton.styleFrom(backgroundColor: c.sobreTapa, foregroundColor: c.tapa),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('Continuar'),
+                          SizedBox(width: 8),
+                          Icon(Icons.arrow_forward_rounded, size: 20),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    const SizedBox(height: 18),
+                    Center(
+                      child: TextButton(
+                        onPressed: () => context.push('/registro'),
+                        style: TextButton.styleFrom(foregroundColor: c.sobreTapa),
+                        child: Text.rich(
+                          TextSpan(children: [
+                            TextSpan(
+                              text: '¿No tienes cuenta? ',
+                              style: TextStyle(color: c.sobreTapaTenue, fontWeight: FontWeight.w500),
+                            ),
+                            const TextSpan(text: 'Regístrate'),
+                          ]),
                         ),
                       ),
                     ),
-                  ),
-                  const Spacer(),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Center(
-                          child: TextButton(
-                            onPressed: () => context.push('/registro'),
-                            child: Text.rich(
-                              TextSpan(children: [
-                                TextSpan(
-                                  text: '¿No tienes cuenta? ',
-                                  style: TextStyle(color: c.tintaGris, fontWeight: FontWeight.w500),
-                                ),
-                                const TextSpan(text: 'Regístrate'),
-                              ]),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        const AvisoSinClaves(compacto: true),
-                        if (config.fakeApi) ...[
-                          const SizedBox(height: 10),
-                          Text('Demo: V-12.345.678 - PIN 1234',
-                              textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: cs.outline)),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    AvisoSinClaves(compacto: true, color: c.sobreTapaTenue),
+                    if (config.fakeApi) ...[
+                      const SizedBox(height: 8),
+                      Text('Demo: V-12.345.678 - PIN 1234',
+                          textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: c.sobreTapaTenue)),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -322,46 +296,62 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  /// Paso 2: la libreta abierta en el PIN. Una franja de tapa continúa el objeto del paso 1 (con
+  /// la cédula en su etiqueta); debajo, en la hoja, Mis bancos y el teclado plano.
   Widget _pasoPin(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
+    final c = AhorraColores.of(context);
     final recuerdo = _recuerdoDeEsta;
     final saldoActivo = (ref.watch(saldoRapidoActivoProvider).value ?? false) && recuerdo != null;
+    final arriba = MediaQuery.paddingOf(context).top;
     return ListView(
       key: const ValueKey('paso-pin'),
-      padding: const EdgeInsets.fromLTRB(12, 8, 24, 24),
+      // Arriba la franja va a sangre; abajo se respeta la barra de navegación (E-8).
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       children: [
-        Row(
-          children: [
-            IconButton(
-              key: const ValueKey('login-volver'),
-              tooltip: 'Cambiar cédula',
-              onPressed: _ocupado ? null : _volver,
-              icon: const Icon(Icons.arrow_back_rounded),
-            ),
-            const SizedBox(width: 4),
-            Chip(
-              backgroundColor: AhorraColores.of(context).superficie,
-              avatar: const Icon(Icons.badge_outlined, size: 18),
-              label: Text('$_nacionalidad-${_CedulaConPuntos.agrupar(_cedula.text)}'),
-            ),
-          ],
+        TapaLibreta.franja(
+          relleno: EdgeInsets.fromLTRB(8, arriba + 8, 20, 24),
+          child: Row(
+            children: [
+              IconButton(
+                key: const ValueKey('login-volver'),
+                tooltip: 'Cambiar cédula',
+                color: c.sobreTapa,
+                onPressed: _ocupado ? null : _volver,
+                icon: const Icon(Icons.arrow_back_rounded),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(color: c.superficie, borderRadius: BorderRadius.circular(4)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.badge_outlined, size: 16, color: c.tintaGris),
+                    const SizedBox(width: 6),
+                    Text('$_nacionalidad-${_CedulaConPuntos.agrupar(_cedula.text)}',
+                        style: AppTheme.cifra(tamano: 14, peso: FontWeight.w700, color: c.tinta)),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
         Padding(
-          padding: const EdgeInsets.only(left: 12),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 16),
               Text(
                 recuerdo == null || recuerdo.primerNombre.isEmpty
                     ? 'Ingresa tu PIN'
                     : 'Hola de nuevo, ${recuerdo.primerNombre}',
                 style: t.headlineMedium,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 4),
               _MisBancos(recuerdo: recuerdo, saldoActivo: saldoActivo),
-              const SizedBox(height: 24),
+              const SizedBox(height: 26),
               Center(child: Text('Tu PIN de Ahorra+', style: t.titleSmall?.copyWith(color: cs.onSurfaceVariant))),
               const SizedBox(height: 12),
               PuntosPin(longitud: _pin.length, error: _error != null),
@@ -369,9 +359,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: 10),
                 Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: cs.error)),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               TecladoPin(alDigito: _digito, alBorrar: _borrar, habilitado: !_ocupado),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               FilledButton(
                 key: const ValueKey('login-entrar'),
                 onPressed: _ocupado ? null : _entrar,
@@ -387,8 +377,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-/// Portada del ingreso: tapa vino a sangre, con la marca, el saludo y tres cosas que la app
-/// hace por ti. Un degradado vino suave le da profundidad.
+/// Encabezado de la tapa: marca invertida, "Modo demo" como etiqueta, el grabado "Libreta de
+/// ahorro", el saludo y la frase. Sin degradado (UI-08) y sin chips de beneficios.
 class _PortadaLogin extends StatelessWidget {
   const _PortadaLogin({required this.saludo, required this.demo});
 
@@ -399,120 +389,91 @@ class _PortadaLogin extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AhorraColores.of(context);
     final t = Theme.of(context).textTheme;
-    final arriba = MediaQuery.paddingOf(context).top;
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          // Degradado del mismo vino de la marca: un tono más cálido arriba que se
-          // hunde hacia uno más profundo abajo, para que combine con el resto de la tapa.
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.lerp(c.tapa, const Color(0xFFB0405C), 0.45)!,
-              c.tapa,
-              Color.lerp(c.tapa, Colors.black, 0.35)!,
-            ],
-            stops: const [0.0, 0.5, 1.0],
-          ),
-        ),
-        child: Stack(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(24, arriba + 18, 24, 64),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(color: c.sobreTapa, borderRadius: BorderRadius.circular(14)),
-                        child: Icon(Icons.savings_rounded, color: c.tapa, size: 24),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text('Ahorra+',
-                            overflow: TextOverflow.ellipsis,
-                            style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: c.sobreTapa)),
-                      ),
-                      if (demo)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.science_outlined, size: 14, color: c.sobreTapa),
-                              const SizedBox(width: 6),
-                              Text('Modo demo', style: t.labelMedium?.copyWith(color: c.sobreTapa)),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 40),
-                  Text(saludo, style: t.headlineLarge?.copyWith(color: c.sobreTapa)),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Todo tu dinero en Bs y USD, a tasa BCV, en una sola libreta.',
-                    style: t.bodyLarge?.copyWith(color: c.sobreTapaTenue, height: 1.35),
-                  ),
-                  const SizedBox(height: 20),
-                  const Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _Beneficio(icono: Icons.currency_exchange_rounded, texto: 'Tasa BCV del día'),
-                      _Beneficio(icono: Icons.shield_outlined, texto: 'Cofre Protector'),
-                      _Beneficio(icono: Icons.visibility_outlined, texto: 'Solo lectura'),
-                    ],
-                  ),
-                ],
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Image(
+                  image: MarcaAhorra.logo,
+                  width: 144,
+                  height: 40,
+                  fit: BoxFit.contain,
+                  alignment: Alignment.centerLeft,
+                  semanticLabel: 'Ahorra+',
+                ),
               ),
             ),
+            if (demo) ...[
+              const SizedBox(width: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: c.sobreTapa.withValues(alpha: 0.4)),
+                ),
+                child: Text('Modo demo', style: t.labelMedium?.copyWith(color: c.sobreTapa)),
+              ),
+            ],
           ],
         ),
-      ),
+        const SizedBox(height: 40),
+        Text(
+          'Libreta de ahorro',
+          style: TextStyle(
+            fontFamily: AppTheme.familia,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.8,
+            color: c.sobreTapaTenue,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(saludo,
+            style: AppTheme.cifraDestacada(tamano: 48, peso: FontWeight.w800, color: c.sobreTapa, alto: 1.02, espaciado: -0.5)),
+        const SizedBox(height: 10),
+        Text(
+          'Todo tu dinero en Bs y USD, a tasa BCV, en una sola libreta.',
+          style: t.bodyLarge?.copyWith(color: c.sobreTapaTenue, height: 1.35),
+        ),
+      ],
     );
   }
 }
 
-class _Beneficio extends StatelessWidget {
-  const _Beneficio({required this.icono, required this.texto});
+/// Etiqueta del titular pegada en la tapa: papel claro con 6 px de radio y un filete interior de
+/// 1 px a 3 dp, como la etiqueta blanca de una libreta de ahorro.
+class _EtiquetaTitular extends StatelessWidget {
+  const _EtiquetaTitular({required this.child});
 
-  final IconData icono;
-  final String texto;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final c = AhorraColores.of(context);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: c.sobreTapa.withValues(alpha: 0.22)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icono, size: 15, color: c.sobreTapa),
-          const SizedBox(width: 6),
-          Text(texto,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c.sobreTapa, fontWeight: FontWeight.w600)),
-        ],
+    return Material(
+      color: c.superficie,
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: c.reglaSuave),
+          ),
+          child: child,
+        ),
       ),
     );
   }
 }
 
-/// Un solo campo para la cédula: el selector V/E vive dentro, a la izquierda, y el número
-/// se escribe en cifras grandes con puntos de miles (12.345.678).
+/// Campo de la cédula: el selector V/E a la izquierda y el número escrito sobre su renglón en
+/// cifras condensadas con puntos de miles (12.345.678).
 class _CampoCedula extends StatelessWidget {
   const _CampoCedula({
     required this.controlador,
@@ -540,18 +501,16 @@ class _CampoCedula extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          height: 64,
-          padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
+          height: 56,
           decoration: BoxDecoration(
-            color: c.hoja,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: hayError ? cs.error : c.reglaSuave, width: hayError ? 1.6 : 1),
+            border: Border(bottom: BorderSide(color: hayError ? cs.error : c.tinta, width: hayError ? 2 : 1.5)),
           ),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(color: c.hojaHonda, borderRadius: BorderRadius.circular(14)),
+                // Píldora (UI-10, E-9) con el blanco de la base: segmentos de 40×46 y relleno 3 (E-20).
+                decoration: BoxDecoration(color: c.hojaHonda, borderRadius: BorderRadius.circular(26)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -569,7 +528,7 @@ class _CampoCedula extends StatelessWidget {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: n == nacionalidad ? c.tapa : Colors.transparent,
-                              borderRadius: BorderRadius.circular(11),
+                              borderRadius: BorderRadius.circular(23),
                             ),
                             child: Text(
                               n,
@@ -598,7 +557,7 @@ class _CampoCedula extends StatelessWidget {
                     LengthLimitingTextInputFormatter(9),
                     _CedulaConPuntos(),
                   ],
-                  style: AppTheme.cifra(tamano: 22, peso: FontWeight.w700, color: c.tinta),
+                  style: AppTheme.cifraDestacada(tamano: 28, peso: FontWeight.w700, color: c.tinta, alto: 1.1),
                   cursorColor: c.tapa,
                   decoration: InputDecoration(
                     isDense: true,
@@ -608,7 +567,9 @@ class _CampoCedula extends StatelessWidget {
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
                     hintText: '12.345.678',
-                    hintStyle: t.bodyLarge?.copyWith(color: c.tintaGris.withValues(alpha: 0.7)),
+                    // Al 80 %: 4,70:1 en claro y 5,59:1 en oscuro sobre la etiqueta (A-5, E-7).
+                    hintStyle: AppTheme.cifraDestacada(
+                        tamano: 28, peso: FontWeight.w600, color: c.tintaGris.withValues(alpha: 0.80), alto: 1.1),
                   ),
                 ),
               ),
@@ -617,7 +578,7 @@ class _CampoCedula extends StatelessWidget {
         ),
         if (hayError)
           Padding(
-            padding: const EdgeInsets.fromLTRB(6, 8, 6, 0),
+            padding: const EdgeInsets.fromLTRB(0, 8, 0, 0),
             child: Row(
               children: [
                 Icon(Icons.error_outline_rounded, size: 16, color: cs.error),
@@ -714,55 +675,57 @@ class _MisBancosState extends ConsumerState<_MisBancos> {
           : '${recordados.take(2).map((b) => b.nombre).join(', ')} y ${recordados.length - 2} más';
     }
 
-    return Lamina(
-      relleno: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
+    // Encabezado de folio que se despliega: los bancos se asientan debajo, renglón por renglón.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Material(
+          type: MaterialType.transparency,
+          child: InkWell(
             key: const ValueKey('mis-bancos'),
             onTap: _alternar,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-              child: Row(
+              padding: const EdgeInsets.only(top: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(color: c.hojaHonda, borderRadius: BorderRadius.circular(12)),
-                    child: Icon(Icons.account_balance_rounded, color: c.tinta, size: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(n == 0 ? 'Mis bancos' : 'Mis bancos ($n)',
+                                style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 2),
+                            Text(resumen,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.bodySmall?.copyWith(color: c.tintaGris)),
+                          ],
+                        ),
+                      ),
+                      AnimatedRotation(
+                        turns: _abierto ? 0.5 : 0,
+                        duration: reducir ? Duration.zero : const Duration(milliseconds: 200),
+                        child: Icon(Icons.expand_more_rounded, color: c.tintaGris),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(n == 0 ? 'Mis bancos' : 'Mis bancos ($n)', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 2),
-                        Text(resumen,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.bodySmall?.copyWith(color: c.tintaGris)),
-                      ],
-                    ),
-                  ),
-                  AnimatedRotation(
-                    turns: _abierto ? 0.5 : 0,
-                    duration: reducir ? Duration.zero : const Duration(milliseconds: 200),
-                    child: Icon(Icons.expand_more_rounded, color: c.tintaGris),
-                  ),
+                  const SizedBox(height: 8),
+                  ColoredBox(color: c.tinta, child: const SizedBox(height: 2, width: double.infinity)),
                 ],
               ),
             ),
           ),
-          AnimatedSize(
-            duration: reducir ? Duration.zero : const Duration(milliseconds: 240),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: _abierto ? _contenido(context, recordados, consulta) : const SizedBox(width: double.infinity),
-          ),
-        ],
-      ),
+        ),
+        AnimatedSize(
+          duration: reducir ? Duration.zero : const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: _abierto ? _contenido(context, recordados, consulta) : const SizedBox(width: double.infinity),
+        ),
+      ],
     );
   }
 
@@ -771,6 +734,7 @@ class _MisBancosState extends ConsumerState<_MisBancos> {
     final t = Theme.of(context).textTheme;
     final nota = t.bodySmall?.copyWith(color: c.tintaGris);
     final filas = <Widget>[];
+    String n(int i) => (i + 1).toString().padLeft(2, '0');
 
     if (widget.saldoActivo && _cargando) {
       filas.add(const Padding(
@@ -779,38 +743,33 @@ class _MisBancosState extends ConsumerState<_MisBancos> {
       ));
     } else if (widget.saldoActivo && consulta != null) {
       final s = consulta.saldo;
-      filas.add(Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Expanded(child: Text('Total', style: t.bodyMedium?.copyWith(color: c.tintaGris))),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(Dinero.usd(s.totalUsdCts), style: AppTheme.cifra(tamano: 18, peso: FontWeight.w800, color: c.tinta)),
-                Text(Dinero.bs(s.totalBsCts), style: AppTheme.cifra(tamano: 12, peso: FontWeight.w500, color: c.tintaGris)),
-              ],
-            ),
-          ],
-        ),
-      ));
-      for (final b in s.bancos) {
-        filas.add(_FilaBanco(nombre: b.nombre, cripto: b.esCripto, usd: Dinero.usd(b.totalUsdCts), bs: Dinero.bs(b.totalBsCts)));
+      for (var i = 0; i < s.bancos.length; i++) {
+        final b = s.bancos[i];
+        filas.add(_FilaBanco(
+            numero: n(i), nombre: b.nombre, cripto: b.esCripto, usd: Dinero.usd(b.totalUsdCts), bs: Dinero.bs(b.totalBsCts)));
       }
+      filas.add(const SizedBox(height: 8));
+      filas.add(const ReglaTotal());
+      filas.add(Asiento(
+        numero: '',
+        concepto: 'Total',
+        renglon: false,
+        principal: Dinero.usd(s.totalUsdCts),
+        secundaria: Dinero.bs(s.totalBsCts),
+      ));
       filas.add(Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+        padding: const EdgeInsets.only(bottom: 6),
         child: Text(
           '${consulta.desdeCache ? 'Sin conexión - último conocido' : 'Actualizado'} ${Fechas.conHora(s.actualizadoEn)}',
           style: nota,
         ),
       ));
     } else {
-      for (final b in recordados) {
-        filas.add(_FilaBanco(nombre: b.nombre, cripto: b.esCripto));
+      for (var i = 0; i < recordados.length; i++) {
+        filas.add(_FilaBanco(numero: n(i), nombre: recordados[i].nombre, cripto: recordados[i].esCripto));
       }
       filas.add(Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+        padding: const EdgeInsets.fromLTRB(0, 10, 0, 6),
         child: Text(
           _error ??
               (recordados.isEmpty
@@ -821,16 +780,16 @@ class _MisBancosState extends ConsumerState<_MisBancos> {
         ),
       ));
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: const Filete()), ...filas],
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: filas);
   }
 }
 
+/// Un banco recordado como asiento: número de renglón, nombre y tipo; el monto solo con saldo
+/// rápido activo (si no, "••••").
 class _FilaBanco extends StatelessWidget {
-  const _FilaBanco({required this.nombre, required this.cripto, this.usd, this.bs});
+  const _FilaBanco({required this.numero, required this.nombre, required this.cripto, this.usd, this.bs});
 
+  final String numero;
   final String nombre;
   final bool cripto;
   final String? usd;
@@ -839,39 +798,13 @@ class _FilaBanco extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AhorraColores.of(context);
-    final t = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 16,
-            backgroundColor: c.hojaHonda,
-            child: Icon(cripto ? Icons.currency_bitcoin_rounded : Icons.account_balance_outlined, size: 16, color: c.tinta),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(nombre, overflow: TextOverflow.ellipsis, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                Text(cripto ? 'Plataforma cripto' : 'Banco', style: t.bodySmall?.copyWith(color: c.tintaGris)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          if (usd != null)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(usd!, style: AppTheme.cifra(tamano: 14, peso: FontWeight.w700, color: c.tinta)),
-                if (bs != null) Text(bs!, style: AppTheme.cifra(tamano: 11.5, peso: FontWeight.w500, color: c.tintaGris)),
-              ],
-            )
-          else
-            Text('••••', style: AppTheme.cifra(tamano: 14, color: c.tintaGris)),
-        ],
-      ),
+    return Asiento(
+      numero: numero,
+      concepto: nombre,
+      subconcepto: cripto ? 'Plataforma cripto' : 'Banco',
+      principal: usd,
+      secundaria: bs,
+      monto: usd == null ? Text('••••', style: AppTheme.cifra(tamano: 14, color: c.tintaGris)) : null,
     );
   }
 }

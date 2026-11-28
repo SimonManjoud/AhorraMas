@@ -1,0 +1,195 @@
+# Auditor-Claude ronda 4 Â· copia snap-concil-r4-auditor-claude
+## suite
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 211, Failures: 0, Errors: 0, Skipped: 1
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.760 s -- in ve.impulsatech.ahorramas.ArquitecturaTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.676 s -- in ve.impulsatech.ahorramas.ConciliacionArchivoAjenoIntegracionTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.324 s -- in ve.impulsatech.ahorramas.ConciliacionHashInvalidoIntegracionTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.033 s -- in ve.impulsatech.ahorramas.Oe4ConciliacionIntegracionTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.120 s -- in ve.impulsatech.ahorramas.pagos.adaptador.salida.externos.SuicheHttpLiquidacionTest
+## mutantes
+mutado SuicheHttp.java
+### M-E6
+[ERROR]   SuicheHttpLiquidacionTest.caso16_campoRegistrosAusenteONullConElHashDeVacioEs502NoUnDiaSinOperaciones:263->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 27, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado ServicioConciliacion.java
+### M-E7
+[ERROR]   ConciliacionArchivoAjenoIntegracionTest.unArchivoIntegroDeOtraFechaEs502SinRegistrarNadaNiReversarYElReintentoCorrectoConcilia:115 [cero reversos (respuesta: {fecha=2025-06-20, nombreArchivo=null, hashArchivo=null, hashV
+[ERROR] Tests run: 27, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado SuicheHttp.java
+### M-E8a
+[ERROR]   SuicheHttpLiquidacionTest.caso20_conteoOSumaDeCabeceraIncoherentesConLosRegistrosSeRechazan:319->cabeceraInvalida:284->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 27, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado SuicheHttp.java
+### M-E8b
+[ERROR]   SuicheHttpLiquidacionTest.caso18_totalesDeCabeceraNoEnterosOFueraDeRangoSeRechazanSinTruncar:289->cabeceraInvalida:284->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 27, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado SuicheHttp.java
+### M-E8c
+[ERROR]   SuicheHttpLiquidacionTest.caso19_fechaONombreAusentesONombreFueraDeLargoSeRechazan:303->cabeceraInvalida:284->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 27, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado ServicioConciliacion.java
+### M-E9
+[ERROR]   ConciliacionArchivoAjenoIntegracionTest.conUnaFilaRecibidaUnaDescargaIntegraConOtroHashEs502SinEfectosYConElMismoArchivoSeReanuda:169 [cero reversos (respuesta: {fecha=2025-06-22, nombreArchivo=LIQ_TEST_2025-06-22.json, 
+[ERROR] Tests run: 27, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado ServicioConciliacion.java
+### M-E7-orden
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0
+restaurado
+mutado SuicheHttp.java
+### M-E1-r4
+[ERROR]   SuicheHttpLiquidacionTest.caso10_montoQueDesbordaUnLongSeRechaza:199->conHashValidoSobre:183->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso11_estadoFueraDeDominioSeRechaza:205->conHashValidoSobre:183->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso12_referenciaSuicheMasLargaQueElEsquemaOAusenteSeRechaza:210->conHashValidoSobre:183->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso13_lineaFraccionariaCeroORepetidaSeRechaza:217->conHashValidoSobre:183->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso14_montoNoPositivoOComoTextoSeRechaza:224->conHashValidoSobre:183->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso4_registroSinLineaConHashSinRecalcularNoLanzaYQuedaInvalido:132 
+[ERROR]   SuicheHttpLiquidacionTest.caso5_fechaIlegibleConHashSinRecalcularNoLanzaYQuedaInvalido:139 
+[ERROR]   SuicheHttpLiquidacionTest.caso6_elementoNullEnRegistrosNoProvocaNpeYQuedaInvalido:146 
+[ERROR]   SuicheHttpLiquidacionTest.caso7_hashValidoSobreUnRegistroSinLineaEsFalloDelSuicheNoCuarentena:157->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso9_montoFraccionarioNoSeTruncaSeRechaza:193->conHashValidoSobre:183->errorDe:92 
+[ERROR]   SuicheHttpLiquidacionTest.caso17_elArregloVacioExplicitoConSuHashSigueSiendoUnArchivoValido:277->descargar:77 » NullPointer Cannot invoke "java.util.Map.get(Object)" because "r" is null
+[ERROR] Tests run: 27, Failures: 10, Errors: 1, Skipped: 0
+restaurado
+## E2E run A
+  [FALLA] archivo del suiche con hash SHA-256 verificado  â†’ 0 conciliados Â· 0 diferencias Â· sin_archivo
+1 FALLA(S): ['archivo del suiche con hash SHA-256 verificado']
+33
+### tras E2E en otrafecha
+GET 200 {'estatus': 'sin_archivo', 'hashValido': False, 'nombreArchivo': None, 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+CASOS cuarentena 2026-11-27 0 []
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-27 0 []
+pagos CAPTURADO [(1, 1500000), (3, 1000013)]
+pagos CONCILIADO []
+pagos CON_DIFERENCIA []
+pagos REVERSADO []
+auditoria conciliacion {'CONCILIACION_ARCHIVO_FECHA_DISTINTA': 1} cadenaIntegra True
+   CONCILIACION_ARCHIVO_FECHA_DISTINTA None "{\"fecha\": \"2026-11-27\", \"hashDeclarado\": \"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"nombreArchivo\": \"LIQ_S7B_20261126.json\", \"fechaDeclarada\": \"2026-11-26\"}"
+### reintento en pasar
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'procesado', 'hashValido': True, 'conciliados': 3, 'diferencias': 0, 'resultados': [{'idPago': 1, 'linea': 1, 'resultado': 'conciliado', 'diferenciaCts': None}, {'idPago': 3, 'linea': 2, 'resultado': 'conciliado', 'diferenciaCts': None}, {'idPago
+GET 200 {'estatus': 'procesado', 'hashValido': True, 'nombreArchivo': 'LIQ_S7B_20261127.json', 'totalRegistros': 3, 'montoTotalCts': 3500090, 'conciliados': 3, 'diferencias': 0, 'resultados': [{'idPago': 1, 'linea': 1, 'resultado': 'conciliado', 'diferenciaCts': None}, {'idPago': 3, 'linea': 2, 'res
+pagos CAPTURADO []
+pagos CONCILIADO [(1, 1500000), (3, 1000013)]
+pagos CON_DIFERENCIA []
+pagos REVERSADO []
+auditoria conciliacion {'CONCILIACION_EJECUTADA': 1, 'CONCILIACION_ARCHIVO_FECHA_DISTINTA': 1} cadenaIntegra True
+   CONCILIACION_ARCHIVO_FECHA_DISTINTA None "{\"fecha\": \"2026-11-27\", \"hashDeclarado\": \"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"nombreArchivo\": \"LIQ_S7B_20261126.json\", \"fechaDeclarada\": \"2026-11-26\"}"
+### proxy.log
+REVERSO /suiche/reversos b'{"motivo":"Captura rechazada por el emisor","referencia":"9e9f9ac0-281b-4dbe-afa6-7609a1dba0c8"}'
+  otrafecha: /suiche/liquidaciones/2026-11-27 -> /suiche/liquidaciones/2026-11-26
+descarga /suiche/liquidaciones/2026-11-27 modo=otrafecha
+descarga /suiche/liquidaciones/2026-11-27 modo=pasar
+## E2E run B
+  [FALLA] archivo del suiche con hash SHA-256 verificado  â†’ 0 conciliados Â· 0 diferencias Â· sin_archivo
+1 FALLA(S): ['archivo del suiche con hash SHA-256 verificado']
+33
+### tras E2E en sinregistros
+pagos CAPTURADO [(1, 1500000), (3, 1000013)]
+pagos CONCILIADO []
+pagos CON_DIFERENCIA []
+pagos REVERSADO []
+auditoria conciliacion {} cadenaIntegra True
+### E-9: fila recibido con hash ajeno (simula intento previo interrumpido)
+insertada fila recibido id=1
+fila 1 2026-11-27 recibido aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+resultados 0
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El suiche entregó un archivo distinto del ya recibido para esa fecha: no se concilió nada', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+GET 200 {'estatus': 'recibido', 'hashValido': True, 'nombreArchivo': 'LIQ_PREVIO_A.json', 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+pagos CAPTURADO [(1, 1500000), (3, 1000013)]
+pagos CONCILIADO []
+pagos CON_DIFERENCIA []
+pagos REVERSADO []
+auditoria conciliacion {'CONCILIACION_ARCHIVO_DISTINTO_DEL_RECIBIDO': 1} cadenaIntegra True
+   CONCILIACION_ARCHIVO_DISTINTO_DEL_RECIBIDO 1 "{\"fecha\": \"2026-11-27\", \"hashNuevo\": \"7c3d3e461792fb10f35494128a4625f7757c47e927c328bb073171c93b011b2e\", \"hashRecibido\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+fila 1 2026-11-27 recibido aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+auditoria CONCILIACION_ARCHIVO_DISTINTO_DEL_RECIBIDO x1
+resultados 0
+### proxy.log
+REVERSO /suiche/reversos b'{"referencia":"6a55d650-7745-4f39-ba52-781ae14c8015","motivo":"Captura rechazada por el emisor"}'
+descarga /suiche/liquidaciones/2026-11-27 modo=sinregistros
+  modo sinregistros aplicado: cabecera={'fechaLiquidacion': '2026-11-27', 'nombreArchivo': 'LIQ_S7B_20261127.json', 'totalRegistros': 3, 'montoTotalCts': 3500090, 'hashArchivo': '4f53cda18c2baa0c0354b
+descarga /suiche/liquidaciones/2026-11-27 modo=pasar
+## E2E run C
+  [FALLA] archivo del suiche con hash SHA-256 verificado  â†’ 0 conciliados Â· 0 diferencias Â· hash_invalido
+1 FALLA(S): ['archivo del suiche con hash SHA-256 verificado']
+33
+pagos CAPTURADO [(1, 1500000), (3, 1000013)]
+pagos CONCILIADO []
+pagos CON_DIFERENCIA []
+pagos REVERSADO []
+auditoria conciliacion {'CONCILIACION_ARCHIVO_EN_CUARENTENA': 1} cadenaIntegra True
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'hash_invalido', 'hashValido': False, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+GET 200 {'estatus': 'hash_invalido', 'hashValido': False, 'nombreArchivo': 'LIQ_S7B_20261127.json', 'totalRegistros': 3, 'montoTotalCts': 3500090, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+pagos CAPTURADO [(1, 1500000), (3, 1000013)]
+pagos CONCILIADO []
+pagos CON_DIFERENCIA []
+pagos REVERSADO []
+### proxy.log
+REVERSO /suiche/reversos b'{"motivo":"Captura rechazada por el emisor","referencia":"4497db60-e35a-4f6d-9bee-a71aa79e5e5d"}'
+descarga /suiche/liquidaciones/2026-11-27 modo=monto
+  alterado: registros[0] -> {'linea': 1, 'referencia': 'f7956f2d-924d-4536-9f7f-35d094870a05', 'referenciaSuiche': 'S7B-20261127-000001', 'montoCts': 1500100, '
+## E2E run D
+TODO OK âœ…
+34
+## run A fechas pasadas
+### modo=sinregistros fecha=2026-11-26
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+GET 200 {'estatus': 'sin_archivo', 'hashValido': False, 'nombreArchivo': None, 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+### modo=registrosnull fecha=2026-11-25
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+GET 200 {'estatus': 'sin_archivo', 'hashValido': False, 'nombreArchivo': None, 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+### modo=cabeceradecimal fecha=2026-11-24
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+GET 200 {'estatus': 'sin_archivo', 'hashValido': False, 'nombreArchivo': None, 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+### modo=cabeceranula fecha=2026-11-23
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+GET 200 {'estatus': 'sin_archivo', 'hashValido': False, 'nombreArchivo': None, 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+### modo=nombrenulo fecha=2026-11-22
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+GET 200 {'estatus': 'sin_archivo', 'hashValido': False, 'nombreArchivo': None, 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+### modo=conteo fecha=2026-11-21
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+GET 200 {'estatus': 'sin_archivo', 'hashValido': False, 'nombreArchivo': None, 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+### modo=totaltexto fecha=2026-11-20
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+GET 200 {'estatus': 'sin_archivo', 'hashValido': False, 'nombreArchivo': None, 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+### modo=pasar fecha=2026-11-20
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'procesado', 'hashValido': True, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+GET 200 {'estatus': 'procesado', 'hashValido': True, 'nombreArchivo': 'LIQ_S7B_20261120.json', 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+### modo=malformado fecha=2026-11-19
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'hash_invalido', 'hashValido': False, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+GET 200 {'estatus': 'hash_invalido', 'hashValido': False, 'nombreArchivo': 'LIQ_S7B_20261119.json', 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+### modo=monto fecha=2026-11-18
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'procesado', 'hashValido': True, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+GET 200 {'estatus': 'procesado', 'hashValido': True, 'nombreArchivo': 'LIQ_S7B_20261118.json', 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+### modo=otrafechamal fecha=2026-11-17
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'hash_invalido', 'hashValido': False, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+GET 200 {'estatus': 'hash_invalido', 'hashValido': False, 'nombreArchivo': 'LIQ_S7B_20261116.json', 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+### proxy.log (desde la marca)
+descarga /suiche/liquidaciones/2026-11-26 modo=sinregistros
+  modo sinregistros aplicado: cabecera={'fechaLiquidacion': '2026-11-26', 'nombreArchivo': 'LIQ_S7B_20261126.json', 'totalRegistros': 0, 'montoTotalCts': 0, 'hashArchivo': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945'} registros=(ausente)
+descarga /suiche/liquidaciones/2026-11-25 modo=registrosnull
+  modo registrosnull aplicado: cabecera={'fechaLiquidacion': '2026-11-25', 'nombreArchivo': 'LIQ_S7B_20261125.json', 'totalRegistros': 0, 'montoTotalCts': 0, 'hashArchivo': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945'} registros=null
+descarga /suiche/liquidaciones/2026-11-24 modo=cabeceradecimal
+  modo cabeceradecimal aplicado: cabecera={'fechaLiquidacion': '2026-11-24', 'nombreArchivo': 'LIQ_S7B_20261124.json', 'totalRegistros': 0, 'montoTotalCts': 0.9, 'hashArchivo': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945'} registros=0
+descarga /suiche/liquidaciones/2026-11-23 modo=cabeceranula
+  modo cabeceranula aplicado: cabecera={'fechaLiquidacion': None, 'nombreArchivo': 'LIQ_S7B_20261123.json', 'totalRegistros': 0, 'montoTotalCts': 0, 'hashArchivo': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945'} registros=0
+descarga /suiche/liquidaciones/2026-11-22 modo=nombrenulo
+  modo nombrenulo aplicado: cabecera={'fechaLiquidacion': '2026-11-22', 'nombreArchivo': None, 'totalRegistros': 0, 'montoTotalCts': 0, 'hashArchivo': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945'} registros=0
+descarga /suiche/liquidaciones/2026-11-21 modo=conteo
+  modo conteo aplicado: cabecera={'fechaLiquidacion': '2026-11-21', 'nombreArchivo': 'LIQ_S7B_20261121.json', 'totalRegistros': 1, 'montoTotalCts': 0, 'hashArchivo': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945'} registros=0
+descarga /suiche/liquidaciones/2026-11-20 modo=totaltexto
+  modo totaltexto aplicado: cabecera={'fechaLiquidacion': '2026-11-20', 'nombreArchivo': 'LIQ_S7B_20261120.json', 'totalRegistros': 0, 'montoTotalCts': '0', 'hashArchivo': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945'} registros=0
+descarga /suiche/liquidaciones/2026-11-20 modo=pasar
+descarga /suiche/liquidaciones/2026-11-19 modo=malformado
+  inyectado registro sin 'linea' en archivo vacÃ­o
+descarga /suiche/liquidaciones/2026-11-18 modo=monto
+  otrafecha: /suiche/liquidaciones/2026-11-17 -> /suiche/liquidaciones/2026-11-16
+descarga /suiche/liquidaciones/2026-11-17 modo=otrafechamal
+  otrafechamal: fecha declarada 2026-11-16, registro null inyectado, hash intacto

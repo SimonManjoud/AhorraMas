@@ -1,0 +1,30 @@
+# M-B5 · Sin la guarda B5: el propósito del OTP solo se recorta a 20 (como b36bd99, pero el mismo valor en los tres destinos)
+# inicio 2026-11-27T23:43:11-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-B5 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/identidad/aplicacion/ServicioAcceso.java
+# - String depurado = proposito == null ? null : TextoNoConfiable.paraEvidencia(proposito.trim(), MAX_PROPOSITO_OTP).trim();
+# + String depurado = proposito == null ? null : TextoNoConfiable.acotar(proposito.trim(), MAX_PROPOSITO_OTP).trim();
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-B5\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox']
+# fallaron: ['losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos (5105…, 5500…, 4012…), no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 17.07 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox -- Time elapsed: 1.959 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de P"
+ but was: "4000056655665556"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox(TextoExternoSinPanIntegracionTest.java:517)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TextoExternoSinPanIntegracionTest.losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox:517 
+expected: "[omitido: forma de P"
+ but was: "4000056655665556"
+    (…)
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

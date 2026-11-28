@@ -1,0 +1,62 @@
+# M-E1b · E-1: sin la guarda del asiento en TransaccionPuntos.transferencia (un evento en vuelo llega crudo al ledger)
+# inicio 2026-11-28T00:44:15-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E1b (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/puntos/dominio/TransaccionPuntos.java
+# - 'TextoNoConfiable.paraEvidencia(descripcion, MAX_DESCRIPCION)'
+# + 'descripcion'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E1b\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest,TextoExternoSinPanDominioTest,ServicioPuntosDescripcionDepuradaTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['unAporteEnVueloConElNombreCrudoNoLlegaAlLedgerDePuntos', 'laMetaHidratadaYElAsientoDePuntosNoLlevanUnPan', 'elEventoLlevaLaDescripcionDelAsientoYaDepurada']
+# fallaron: ['unAporteEnVueloConElNombreCrudoNoLlegaAlLedgerDePuntos', 'laMetaHidratadaYElAsientoDePuntosNoLlevanUnPan', 'elEventoLlevaLaDescripcionDelAsientoYaDepurada']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.075 s <<< FAILURE! -- in ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntosDescripcionDepuradaTest
+[ERROR] ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntosDescripcionDepuradaTest.elEventoLlevaLaDescripcionDelAsientoYaDepurada -- Time elapsed: 1.052 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+Expecting actual:
+  ["Aporte de $3,00 a �Tarjeta 4000 0000 0000 3220�",
+    "Aporte de $3,00 a �Viaje en marzo�"]
+to contain exactly (and in same order):
+  ["[omitido: forma de PAN]", "Aporte de $3,00 a �Viaje en marzo�"]
+but some elements were not found:
+  ["[omitido: forma de PAN]"]
+and others were not expected:
+  ["Aporte de $3,00 a �Tarjeta 4000 0000 0000 3220�"]
+
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntosDescripcionDepuradaTest.elEventoLlevaLaDescripcionDelAsientoYaDepurada(ServicioPuntosDescripcionDepuradaTest.java:59)
+    (…)
+[ERROR] Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.272 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.laMetaHidratadaYElAsientoDePuntosNoLlevanUnPan -- Time elapsed: 0.004 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Aporte de $3,00 a �Tarjeta 3852 0000 0232 37�"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.laMetaHidratadaYElAsientoDePuntosNoLlevanUnPan(TextoExternoSinPanDominioTest.java:118)
+
+[INFO] Running ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+00:44:29.478 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest]: TextoExternoSinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:44:29.696 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+00:44:29.772 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest]: TextoExternoSinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:44:29.772 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:44:29.775 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+
+    (…)
+[ERROR] Tests run: 14, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 38.68 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.unAporteEnVueloConElNombreCrudoNoLlegaAlLedgerDePuntos -- Time elapsed: 20.51 s <<< ERROR!
+org.awaitility.core.ConditionTimeoutException: 
+Assertion condition defined as a Lambda expression in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest 
+expected: "[omitido: forma de PAN]"
+ but was: "Aporte de $3,00 a �Tarjeta 6200 0000 0000 0005�" within 20 seconds.
+	at org.awaitility.core.ConditionAwaiter.await(ConditionAwaiter.java:167)
+	at org.awaitility.core.AssertionCondition.await(AssertionCondition.java:119)
+	at org.awaitility.core.AssertionCondition.await(AssertionCondition.java:31)
+	at org.awaitility.core.ConditionFactory.until(ConditionFactory.java:1160)
+	at org.awaitility.core.ConditionFactory.untilAsserted(ConditionFactory.java:790)
+	at ve.impulsatech.ahorramas.soporte.PruebaIntegracion.esperar(PruebaIntegracion.java:109)
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.unAporteEnVueloConElNombreCrudoNoLlegaAlLedgerDePuntos(TextoExternoSinPanIntegracionTest.java:819)
+Caused by: org.opentest4j.AssertionFailedError: 
+expected: "[omitido: forma de PAN]"
+    (…)
+[ERROR] Tests run: 21, Failures: 2, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE

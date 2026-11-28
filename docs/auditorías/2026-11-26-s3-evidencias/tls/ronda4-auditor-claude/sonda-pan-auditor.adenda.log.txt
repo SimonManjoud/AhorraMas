@@ -1,0 +1,46 @@
+== POSITIVOS (deberian detectarse) | DetectorPan | barrido
+amex 4-6-5 espacio                               | true  | true 
+amex 4-6-5 guion                                 | true  | true 
+amex 4-6-5 punto                                 | true  | true 
+amex 4-6-5 barra                                 | true  | true 
+amex contiguo                                    | true  | true 
+visa 4x4 punto                                   | true  | true 
+visa 4x4 barra                                   | true  | true 
+mc 4x4 guion en JSON                             | true  | true 
+diners 4-6-4                                     | true  | true 
+visa13 contiguo                                  | true  | true 
+19 digitos contiguo                              | true  | true 
+19 digitos 4-4-4-4-3                             | true  | true 
+pegado a letras TDC                              | true  | true 
+pegado a letras ambos lados                      | true  | true 
+separadores mezclados                            | true  | true 
+seguido de texto                                 | true  | true 
+contiguo + vencimiento                           | true  | true 
+VENTANA: agrupado + vencimiento ' 12/29'         | true  | true 
+VENTANA: agrupado + vencimiento '/12-29'         | true  | true 
+VENTANA: ref con codigo de banco TDC-0902-PAN    | true  | true 
+VENTANA: '0902 ' + PAN                           | true  | true 
+VENTANA: titular con numero antes                | true  | true 
+VENTANA: amex + cvv ' 1234'                      | true  | true 
+NO-DECL: coma                                    | true  | true 
+NO-DECL: guion bajo                              | true  | true 
+NO-DECL: doble espacio                           | true  | true 
+NO-DECL: ' - '                                   | true  | true 
+== NEGATIVOS (no deberian detectarse) | DetectorPan | barrido
+visa Luhn roto                                   | true  | true 
+amex 4-6-5 Luhn roto                             | false | false
+12 digitos                                       | false | false
+20 digitos                                       | true  | true 
+5x4 grupos (20 digitos)                          | true  | true 
+ref normal                                       | false | false
+cedula                                           | false | false
+RIF                                              | false | false
+telefono                                         | false | false
+fecha-hora                                       | false | false
+monto es-VE                                      | false | false
+alias                                            | false | false
+titular                                          | false | false
+== ALEATORIOS (2000 c/u, semilla 20261127): falsos positivos
+SHA-256 hex: detector=0 barrido=0
+UUID: detector=0 barrido=0
+REF-<16 digitos al azar> (no son tarjetas): detector=1295 (esperado ~10 % por Luhn)

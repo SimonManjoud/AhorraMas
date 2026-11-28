@@ -87,6 +87,12 @@ public final class PuertosPagos {
 
         long insertarArchivo(ArchivoLiquidacion a, OffsetDateTime recepcion, String estatus);
 
+        /**
+         * Registra SOLO la cabecera de un archivo cuyo hash no cuadra, con estatus {@code hash_invalido}, bajo la fecha
+         * solicitada (no la que declara el archivo). No guarda sus registros: su contenido no es confiable.
+         */
+        long insertarArchivoEnCuarentena(LocalDate fecha, ArchivoLiquidacion a, OffsetDateTime recepcion);
+
         void actualizarEstatusArchivo(long idArchivo, String estatus);
 
         List<PagoTdc> pagosCapturadosEntre(OffsetDateTime desde, OffsetDateTime hasta);

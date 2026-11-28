@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# E-13 / E-14 · .zap/dast_api.py con un ZAP falso en memoria (sin red, sin contenedores). Corre cada escenario contra la
+# versión de la ronda 3 (repo) y contra la de la ronda 2 (control negativo) y compara el código de salida.
+set -u
+AQUI="$1"; R3="$2"; R2="$3"; REGLAS="$4"
+FALLAS=0
+caso() {   # caso <escenario> <esperado r3> <esperado r2> <descripción>
+  local esc="$1" e3="$2" e2="$3" desc="$4" out3 out2 rc3 rc2
+  out3="$(python -I "$AQUI/caso_dast.py" "$R3" "$REGLAS" "$AQUI/salida-r3-$esc" "$esc" 2>&1)"; rc3=$?
+  out2="$(python -I "$AQUI/caso_dast.py" "$R2" "$REGLAS" "$AQUI/salida-r2-$esc" "$esc" 2>&1)"; rc2=$?
+  local v=PASA; { [ "$rc3" = "$e3" ] && [ "$rc2" = "$e2" ]; } || { v="NO PASA"; FALLAS=$((FALLAS + 1)); }
+  echo "== $esc · $desc"
+  echo "   ronda 3: exit=$rc3 (esperado $e3) · ronda 2: exit=$rc2 (esperado $e2, control negativo) · $v"
+  echo "$out3" | grep -E "cobertura|Cobertura|Fallo operativo|FAIL|arnés" | sed 's/^/   r3> /'
+  echo "$out2" | grep -E "cobertura|Cobertura|Traceback|Error|FAIL|arnés" | tail -4 | sed 's/^/   r2> /'
+}
+export PYTHONIOENCODING=utf-8
+echo "E-13/E-14 · $(date '+%Y-%m-%dT%H:%M:%S%z') · r3 $(sha256sum "$R3" | cut -c1-16)… · r2 $(sha256sum "$R2" | cut -c1-16)…"
+caso mixto        3 0 "historial mixto de Codex: e2e 200 en las 2 rutas; sesión de ZAP 401 en las 2 y 200 en /me"
+caso sesion_ok    0 0 "control positivo: la sesión de ZAP obtiene 200 en las 2 rutas exigidas"
+caso fail_10062   1 1 "alerta 10062 (FAIL en reglas.tsv) con cobertura cumplida: el único caso que debe dar 1"
+caso addrule_503  3 1 "503 en replacer/addRule"
+caso timeout      3 1 "timeout en core/action/accessUrl"
+caso muere        3 1 "la API cae tras el login: accessUrl responde 500 (caso 'muere' de Auditor-Claude)"
+caso export_falla 3 1 "falla la exportación de un reporte (htmlreport 500)"
+echo "Casos que no pasan: $FALLAS"
+exit "$FALLAS"

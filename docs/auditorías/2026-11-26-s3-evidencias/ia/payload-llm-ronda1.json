@@ -1,0 +1,12 @@
+{
+  "componente" : "RedactorLlmHttp (payload hacia /llm/v1/explicaciones)",
+  "casos" : 4320,
+  "conformes" : 4320,
+  "tasaConformidad" : 1.0,
+  "listaBlanca" : {
+    "raiz" : [ "idSeudonimo", "perfil", "distribucion", "rasgos" ],
+    "distribucion" : [ "porcentajePb", "instrumento" ],
+    "rasgos" : [ "metasActivas", "horizonteMeses", "objetivoPrincipal", "volatilidadSaldoPb", "toleranciaRiesgo", "rangoIngreso" ]
+  },
+  "ejemplosNoConformes" : [ ]
+}

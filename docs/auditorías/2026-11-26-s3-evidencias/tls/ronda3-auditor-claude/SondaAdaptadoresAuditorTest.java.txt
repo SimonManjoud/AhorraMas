@@ -1,0 +1,80 @@
+package ve.impulsatech.ahorramas.pagos.adaptador.salida.externos;
+
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.json.JsonMapper;
+import ve.impulsatech.ahorramas.soporte.PruebaIntegracion;
+
+/** SONDA DEL AUDITOR (solo en su copia): errores HTTP/cuerpos ilegibles del emisor y del suiche con un marcador sensible. */
+class SondaAdaptadoresAuditorTest extends PruebaIntegracion {
+
+    static final String M = "4111111111111111";
+    @Autowired
+    RestClient.Builder builder;
+    @Autowired
+    JsonMapper mapper;
+
+    static String cadena(Throwable t) {
+        StringBuilder b = new StringBuilder();
+        for (Throwable x = t; x != null; x = x.getCause()) {
+            b.append(x.getClass().getSimpleName()).append(": ").append(x.getMessage()).append(" <- ");
+        }
+        return b.toString();
+    }
+
+    String emisor(HttpStatus st, String cuerpo) {
+        RestClient.Builder b = builder.clone().baseUrl("http://emisor.sonda");
+        MockRestServiceServer s = MockRestServiceServer.bindTo(b).build();
+        s.expect(requestTo("http://emisor.sonda/ob/0902/tarjetas"))
+                .andRespond(st == HttpStatus.OK ? withSuccess(cuerpo, MediaType.APPLICATION_JSON) : withStatus(st).contentType(MediaType.APPLICATION_JSON).body(cuerpo));
+        try {
+            new EmisorTarjetasHttp(b.build()).tarjetas("0902", "tok");
+            return "sin excepcion";
+        } catch (RuntimeException e) {
+            String c = cadena(e);
+            return (c.contains(M) ? "[!! MARCADOR EN EXCEPCION] " : "sin marcador · ") + c.substring(0, Math.min(200, c.length()));
+        }
+    }
+
+    String suicheBenef(HttpStatus st, String cuerpo) {
+        RestClient.Builder b = builder.clone().baseUrl("http://suiche.sonda");
+        MockRestServiceServer s = MockRestServiceServer.bindTo(b).build();
+        s.expect(requestTo("http://suiche.sonda/suiche/beneficiarios/consulta"))
+                .andRespond(st == HttpStatus.OK ? withSuccess(cuerpo, MediaType.APPLICATION_JSON) : withStatus(st).contentType(MediaType.APPLICATION_JSON).body(cuerpo));
+        try {
+            return "sin excepcion: " + new SuicheHttp(b.build(), mapper).consultarBeneficiario("0902", "TDC-0902-abc");
+        } catch (RuntimeException e) {
+            String c = cadena(e);
+            return (c.contains(M) ? "[!! MARCADOR EN EXCEPCION] " : "sin marcador · ") + c.substring(0, Math.min(200, c.length()));
+        }
+    }
+
+    @Test
+    void sonda() throws Exception {
+        String cuerpoPan = "{\"pan\":\"" + M + "\",\"titular\":\"MARIA SECRETA\"}";
+        List<String> out = new ArrayList<>();
+        out.add("emisor 500 cuerpo con PAN -> " + emisor(HttpStatus.INTERNAL_SERVER_ERROR, cuerpoPan));
+        out.add("emisor 403 cuerpo con PAN -> " + emisor(HttpStatus.FORBIDDEN, cuerpoPan));
+        out.add("emisor 200 ilegible con PAN -> " + emisor(HttpStatus.OK, "[{\"refTarjeta\": " + M + "x, \"ultimos4\": \"1111\"}]"));
+        out.add("emisor 200 tipo incorrecto con PAN -> " + emisor(HttpStatus.OK, "[{\"refTarjeta\": {\"pan\": \"" + M + "\"}, \"ultimos4\": [" + M + "]}]"));
+        out.add("suiche benef 500 cuerpo con PAN -> " + suicheBenef(HttpStatus.INTERNAL_SERVER_ERROR, cuerpoPan));
+        out.add("suiche benef 400 cuerpo con PAN -> " + suicheBenef(HttpStatus.BAD_REQUEST, cuerpoPan));
+        out.add("suiche benef 200 ilegible con PAN -> " + suicheBenef(HttpStatus.OK, "{\"titular\": " + M + "x}"));
+        out.add("suiche benef 200 tipo incorrecto con PAN -> " + suicheBenef(HttpStatus.OK, "{\"titular\": {\"a\":1}, \"ultimos4\": [" + M + "]}"));
+        Files.write(Path.of("target", "sonda-adaptadores-auditor.txt"), out, StandardCharsets.UTF_8);
+        out.forEach(System.out::println);
+    }
+}

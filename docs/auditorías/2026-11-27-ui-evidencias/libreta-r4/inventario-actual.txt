@@ -1,0 +1,305 @@
+== ajustes
+Atrás|tap+focus
+Cerrar sesión|tap+focus
+Cofre|tap+focus
+Inicio|tap+focus
+Modo demo: avanzar el reloj # día|tap+focus
+Más|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Revocar este dispositivo|tap+focus
+Saldo rápido|tap+focus
+== cofre-asientos-error
+## días de racha|tap+focus
+Apartar $#,##|tap+focus
+Cofre|tap+focus
+Espejo de Impacto|tap+focus
+Fondo de emergencia|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Nueva meta|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Reintentar|tap+focus
+Viaje en marzo|tap+focus
+== cofre-demo
+## días de racha|tap+focus
+Apartar $#,##|tap+focus
+Cofre|tap+focus
+Espejo de Impacto|tap+focus
+Fondo de emergencia|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Nueva meta|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Viaje en marzo|tap+focus
+== cofre-seis-aportes
+## días de racha|tap+focus
+Apartar $#,##|tap+focus
+Cofre|tap+focus
+Espejo de Impacto|tap+focus
+Fondo de emergencia|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Nueva meta|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Viaje en marzo|tap+focus
+== comprobante-capturado
+Listo|tap+focus
+== comprobante-en_verificacion
+Actualizar estado|tap+focus
+Listo|tap+focus
+== comprobante-rechazado
+Listo|tap+focus
+== espejo
+Atrás|tap+focus
+Cofre|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+|tap+focus
+== ingreso-cedula
+##.###.###|tap+focus
+Continuar|tap+focus
+Extranjero|tap
+Venezolano|tap
+¿No tienes cuenta? Regístrate|tap+focus
+== ingreso-pin
+#|tap+focus
+#|tap+focus
+#|tap+focus
+#|tap+focus
+#|tap+focus
+#|tap+focus
+#|tap+focus
+#|tap+focus
+#|tap+focus
+#|tap+focus
+Borrar|tap+focus
+Cambiar cédula|tap+focus
+Entrar|tap+focus
+Mis bancos|tap+focus
+== inicio-ruta-cumplida
+Ahorro en divisas|tap+focus
+Cofre|tap+focus
+Cuenta ahorro|tap+focus
+Gastos del mes|tap+focus
+Gestionar vínculos|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Notificaciones|tap+focus
+Nómina|tap+focus
+Ocultar montos|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+USDT|tap+focus
+Vincular bancos|tap+focus
+¡Cumpliste tu Ruta de hoy!|tap+focus
+== inicio-ruta-pendiente
+Ahorro en divisas|tap+focus
+Apartar $#,##|tap+focus
+Cofre|tap+focus
+Cuenta ahorro|tap+focus
+Gastos del mes|tap+focus
+Gestionar vínculos|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Notificaciones|tap+focus
+Nómina|tap+focus
+Ocultar montos|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Ruta de hoy - ## nov|tap+focus
+USDT|tap+focus
+Vincular bancos|tap+focus
+y # más en tu Cofre|tap+focus
+== mas
+Asistente IA|tap+focus
+Cerrar sesión|tap+focus
+Cofre|tap+focus
+Espejo de Impacto|tap+focus
+Inicio|tap+focus
+Mi racha|tap+focus
+Más|tap+focus
+Notificaciones|tap+focus
+Pagar|tap+focus
+Perfil y seguridad|tap+focus
+Puntos|tap+focus
+Vínculos con bancos|tap+focus
+== meta-detalle
+Apartar $#,##|tap+focus
+Aportar|tap+focus
+Atrás|tap+focus
+Cofre|tap+focus
+Inicio|tap+focus
+Mostrar menú|tap+focus
+Más|tap+focus
+Nueva|tap+focus
+Pagar|tap+focus
+Pendiente|tap+focus
+Puntos|tap+focus
+Retirar|tap+focus
+Romper sello|tap+focus
+== pagar
+Bs ##.###,##|tap+focus
+Cofre|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Pagar esta tarjeta|tap+focus
+Pagar esta tarjeta|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+== puntos-canjes
+Café de especialidad ##/##/#### ##:##|longPress+focus
+Cofre|tap+focus
+Inicio|tap+focus
+Mis canjes|tap+focus
+Movimientos|tap+focus
+Más|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Recompensas|tap+focus
+== puntos-movimientos
+Cofre|tap+focus
+Inicio|tap+focus
+Mis canjes|tap+focus
+Movimientos|tap+focus
+Más|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Recompensas|tap+focus
+== puntos-recompensas
+Canjear|tap+focus
+Canjear|tap+focus
+Canjear|tap+focus
+Cofre|tap+focus
+Inicio|tap+focus
+Mis canjes|tap+focus
+Movimientos|tap+focus
+Más|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Recompensas|tap+focus
+== racha
+Atrás|tap+focus
+Cofre|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+== tdc-paso-beneficiario
+Atrás|tap+focus
+Autorizar con PIN + SMS|tap+focus
+Cofre|tap+focus
+Confirmar beneficiario|tap+focus
+Confirmo que el titular es MARIA PEREZ y la tarjeta termina en ####|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Origen y monto|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Tarjeta|tap+focus
+== tdc-paso-confirmar
+Atrás|tap+focus
+Autorizar con PIN + SMS|tap+focus
+Cofre|tap+focus
+Confirmar beneficiario|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Origen y monto|tap+focus
+Pagar Bs #.###,##|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Tarjeta|tap+focus
+== tdc-paso-monto
+Atrás|tap+focus
+Autorizar con PIN + SMS|tap+focus
+Cofre|tap+focus
+Confirmar beneficiario|tap+focus
+Cuenta de origen (Bs)|tap+focus
+Inicio|tap+focus
+Monto a pagar|tap+focus
+Más|tap+focus
+Mínimo Bs ##.###,## (≈ $##,##)|tap+focus
+Origen y monto|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Tarjeta|tap+focus
+Total Bs ##.###,## (≈ $###,##)|tap+focus
+Ver comisión|tap+focus
+== tdc-paso-monto-cotizado
+Atrás|tap+focus
+Autorizar con PIN + SMS|tap+focus
+Cofre|tap+focus
+Confirmar beneficiario|tap+focus
+Continuar|tap+focus
+Cuenta de origen (Bs)|tap+focus
+Inicio|tap+focus
+Monto a pagar|tap+focus
+Más|tap+focus
+Mínimo Bs ##.###,## (≈ $##,##)|tap+focus
+Origen y monto|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Tarjeta|tap+focus
+Total Bs ##.###,## (≈ $###,##)|tap+focus
+== tdc-paso-tarjeta
+Atrás|tap+focus
+Autorizar con PIN + SMS|tap+focus
+Banco Orinoco •••• ####|tap+focus
+Banco Ávila •••• ####|tap+focus
+Cofre|tap+focus
+Confirmar beneficiario|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Origen y monto|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Tarjeta|tap+focus
+== vacio-pagar
+Bs ##.###,##|tap+focus
+Cofre|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+== vacio-puntos-canjes
+Cofre|tap+focus
+Inicio|tap+focus
+Mis canjes|tap+focus
+Movimientos|tap+focus
+Más|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Recompensas|tap+focus
+== vacio-puntos-movimientos
+Cofre|tap+focus
+Inicio|tap+focus
+Mis canjes|tap+focus
+Movimientos|tap+focus
+Más|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Recompensas|tap+focus
+== vacio-vinculos
+Atrás|tap+focus
+Cofre|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Vincular|tap+focus
+== vinculos
+Atrás|tap+focus
+Cofre|tap+focus
+Inicio|tap+focus
+Más|tap+focus
+Pagar|tap+focus
+Puntos|tap+focus
+Revocar|tap+focus
+Revocar|tap+focus
+Revocar|tap+focus
+Vincular|tap+focus

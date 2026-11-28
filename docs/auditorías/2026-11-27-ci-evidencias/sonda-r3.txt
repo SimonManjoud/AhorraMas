@@ -1,0 +1,40 @@
+# 2026-11-27-ci · Ronda 3 · SONDA por columna y por (event_type, campo) (E-8), Linux, suite completa con la sonda al final
+# Fecha: 2026-11-27 ~21:55 -0400. La sonda zzz.ZzzSondaR3Test (scratchpad/r3/sonda/) SOLO existió en la copia del contenedor;
+# corre última con -Dsurefire.runOrder=alphabetical y llama por reflexión a tieneFormaDePan, eventoTieneFormaDePan,
+# esFechaHoraIsoConZona, CAMPOS_TEMPORALES y JSON_ESTRICTO del archivo entregado. Esperado (cierre E-8): fuera de serialized_event
+# 0 fechas-hora con fracción de 9 y desfase negativo; dentro, todas en pares de la lista; 0 hallazgos.
+# Linux: contenedor eclipse-temurin:21-jdk, --user 1000:1000, TZ=America/Caracas. Se montan :ro backend/src, pom.xml, mvnw y .mvn
+# del worktree (NO backend/data) y se copian a un directorio efímero (/tmp/b). Caché de Maven: volumen propio ahorra-r3-carp-m2.
+# Script: scratchpad/r3/correr.sh (fuera del repo). Puertos: aleatorios (RANDOM_PORT, PostgreSQL embebido en puerto 0).
+# ---------------- salida ----------------
+SONDA-R3 columnas=157 valoresFueraDelOutbox=57617 filasOutbox=3020 noParsean=0
+SONDA-R3 fuera del outbox: fechasHoraIso=0 conFraccion9YDesfaseNegativo=0
+SONDA-R3 outbox: fechasHoraIso=581 conFraccion9YDesfaseNegativo=520
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.cofre.api.EventosCofre$AporteRegistrado = 14
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.cofre.api.EventosCofre$ColchonUsado = 4
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.cofre.api.EventosCofre$MetaCumplida = 2
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.cofre.api.EventosCofre$RachaCerrada = 3
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.cofre.api.EventosCofre$SelloRoto = 1
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.consolidacion.api.EventosConsolidacion$ConsentimientoActivado = 144
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.consolidacion.api.EventosConsolidacion$ConsentimientoRevocado = 1
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.consolidacion.api.EventosConsolidacion$MovimientoRegistrado = 2
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$DispositivoRegistrado = 56
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$DispositivoRevocado = 2
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$KycResuelto = 98
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$OtpEnviado = 23
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$UsuarioRegistrado = 56
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.pagos.api.EventosPagos$ArchivoLiquidacionRechazado = 6
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.pagos.api.EventosPagos$DiferenciaConciliacion = 106
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.pagos.api.EventosPagos$PagoCapturado = 421
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.pagos.api.EventosPagos$PagoEstadoCambiado = 1556
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.pagos.api.EventosPagos$PagoSolicitado = 523
+SONDA-R3 outbox filas por event_type: ve.impulsatech.ahorramas.puntos.api.EventosPuntos$NivelAlcanzado = 2
+SONDA-R3 exclusion aplicada (event_type · campo): ve.impulsatech.ahorramas.consolidacion.api.EventosConsolidacion$MovimientoRegistrado · fechaHora = 2
+SONDA-R3 exclusion aplicada (event_type · campo): ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$UsuarioRegistrado · fechaHora = 56
+SONDA-R3 exclusion aplicada (event_type · campo): ve.impulsatech.ahorramas.pagos.api.EventosPagos$PagoSolicitado · fechaHora = 523
+SONDA-R3 fechas-hora del outbox fuera de una exclusion = 0
+SONDA-R3 hallazgos del barrido entregado = 0
+[INFO] Running ve.impulsatech.ahorramas.zzz.ZzzSondaR3Test
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.340 s -- in ve.impulsatech.ahorramas.zzz.ZzzSondaR3Test
+[INFO] Tests run: 276, Failures: 0, Errors: 0, Skipped: 1
+[INFO] BUILD SUCCESS

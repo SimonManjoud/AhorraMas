@@ -88,10 +88,48 @@ public final class ClasificadorPerfil {
         return new Clasificacion(perfil, puntaje, dist, new ReglaSugerida("pct_ingreso", pct));
     }
 
-    /** Explicación de respaldo si el LLM no está disponible (misma información, sin redacción generativa). */
+    /** Aviso obligatorio de la IA (CLAUDE.md §4.7) incluido en la explicación de respaldo. */
+    public static final String AVISO_EXPLICACION = "Es una simulación informativa, no asesoría financiera.";
+
+    /**
+     * Explicación de respaldo si el LLM no está disponible o su redacción no es fiel (misma información, sin
+     * redacción generativa). Solo enuncia hechos de la clasificación: perfil, horizonte, distribución (porcentajes
+     * desde puntos básicos con aritmética entera y formato es-VE) y la regla sugerida, más el aviso.
+     */
     public static String explicacionRespaldo(Clasificacion c, Rasgos r) {
-        return "Tu perfil es " + c.perfil() + " porque tu objetivo es «" + r.objetivoPrincipal().replace('_', ' ') + "» a "
-                + r.horizonteMeses() + " meses con tolerancia " + r.toleranciaRiesgo() + ". Sugerimos mantener la mayor parte en dólares "
-                + "para protegerte de la devaluación y apartar " + (c.reglaSugerida().valor() / 100.0) + " % de cada ingreso.";
+        StringBuilder sb = new StringBuilder("Tu perfil es ").append(nombrePerfil(c.perfil())).append(" porque tu objetivo es «")
+                .append(r.objetivoPrincipal().replace('_', ' ')).append("» a ").append(r.horizonteMeses())
+                .append(r.horizonteMeses() == 1 ? " mes" : " meses").append(" con tolerancia ").append(r.toleranciaRiesgo()).append(". ");
+        sb.append("La distribución sugerida es ").append(describirDistribucion(c.distribucionPb())).append(". ");
+        int divisasPb = c.distribucionPb().getOrDefault("USD", 0) + c.distribucionPb().getOrDefault("stablecoin", 0);
+        if (divisasPb > 5_000) {
+            sb.append("La mayor parte queda en divisas (USD y stablecoin) para protegerte de la devaluación. ");
+        }
+        sb.append("También sugerimos apartar ").append(porcentaje(c.reglaSugerida().valor())).append(" de cada ingreso. ");
+        return sb.append(AVISO_EXPLICACION).toString();
+    }
+
+    /** Porcentaje es-VE desde puntos básicos, con aritmética entera: 800 → "8 %", 1250 → "12,50 %". */
+    public static String porcentaje(long pb) {
+        long enteros = pb / 100;
+        long centesimas = Math.abs(pb % 100);
+        return centesimas == 0 ? enteros + " %" : enteros + "," + (centesimas < 10 ? "0" : "") + centesimas + " %";
+    }
+
+    private static String nombrePerfil(String perfil) {
+        return "dinamico".equals(perfil) ? "dinámico" : perfil;
+    }
+
+    private static String describirDistribucion(Map<String, Integer> dist) {
+        StringBuilder sb = new StringBuilder();
+        int i = 0;
+        for (var e : dist.entrySet()) {
+            if (i > 0) {
+                sb.append(i == dist.size() - 1 ? " y " : ", ");
+            }
+            sb.append(porcentaje(e.getValue())).append(" en ").append(e.getKey());
+            i++;
+        }
+        return sb.toString();
     }
 }

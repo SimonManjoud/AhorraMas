@@ -1,0 +1,54 @@
+"""API falsa de Auditor-Claude (ronda 2, E-5). NO es el núcleo. Modos (argv[2]):
+  bueno     exige Bearer de la sesión, sin PAN, cabeceras limpias
+  pan       /tarjetas devuelve un PAN de prueba (control negativo 10062)
+  servidor  anuncia versión en la cabecera Server (control negativo 10036)
+  sinauth   todo GET responde 401 aunque llegue el Bearer (autenticación rota)
+  muere     tras el login el proceso termina (ZAP no podrá pedir las semillas)
+Registra en un archivo qué cabecera Authorization recibió cada GET (para comprobar el replacer)."""
+import base64, json, os, secrets, sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+PUERTO, MODO, BITACORA = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+def jwt():
+    seg = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+    return seg(b'{"alg":"HS256"}') + "." + seg(json.dumps({"sub": secrets.token_hex(4)}).encode()) + "." + seg(secrets.token_bytes(16))
+TOKENS = set()
+
+class H(BaseHTTPRequestHandler):
+    server_version = "Apache/2.4.1" if MODO == "servidor" else "api"
+    sys_version = ""
+    def log_message(self, *a): pass
+    def _resp(self, code, obj):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers(); self.wfile.write(b)
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length") or 0); self.rfile.read(n)
+        if self.path == "/api/v1/auth/registro":
+            t = jwt(); TOKENS.add(t); return self._resp(201, {"accessToken": t})
+        if self.path == "/api/v1/kyc/verificaciones":
+            return self._resp(200, {"resultado": "aprobado"})
+        if self.path == "/api/v1/auth/login":
+            t = jwt(); TOKENS.add(t); self._resp(200, {"accessToken": t})
+            if MODO == "muere":
+                self.wfile.flush(); os._exit(0)
+            return
+        return self._resp(404, {"codigo": "NO_ENCONTRADO"})
+    def do_GET(self):
+        auth = self.headers.get("Authorization", "")
+        ok = auth.startswith("Bearer ") and auth[7:] in TOKENS
+        with open(BITACORA, "a", encoding="utf-8") as f:
+            f.write(f"GET {self.path} bearer_valido={ok} bearer_presente={bool(auth)}\n")
+        if MODO == "sinauth" or not ok:
+            return self._resp(401, {"codigo": "NO_AUTENTICADO", "mensaje": "x", "detalles": {}})
+        if self.path.startswith("/api/v1/tarjetas"):
+            num = "4111111111111111" if MODO == "pan" else None
+            return self._resp(200, [{"idTarjeta": 1, "ultimos4": "1111", "alias": "Visa", **({"numero": num} if num else {})}])
+        return self._resp(200, {"ok": True, "saldoCts": 12345})
+
+ThreadingHTTPServer(("127.0.0.1", PUERTO), H).serve_forever()

@@ -1,0 +1,311 @@
+# =====================================================================================
+# Ahorra+ · Reglas propias de Semgrep (SAST) — R5 del ciclo 2026-11-26-s3 (ronda 2: E-4/E-6, U-17; ronda 3: E-16/E-19)
+# Materializan reglas del proyecto que los paquetes genéricos (p/java, p/owasp-top-ten) no conocen:
+#   - R-01 (dinero sin punto flotante) FUERA del dominio (ArchUnit ya lo cubre dentro del dominio)
+#   - CP-ISO-08 (consulta SQL concatenada, también cuando el texto se arma en una variable)
+#   - CP-ISO-05 / CLAUDE.md §4.10 (PII o secretos en registros de aplicación o en la salida estándar)
+#   - E-10 del plan (CORS con comodín) como advertencia
+# Política de corte (.github/workflows/devsecops.yml): severidad ERROR rompe el job; WARNING se reporta.
+# Pruebas de las reglas: semgrep --test --config .semgrep/ahorra.yml .semgrep/tests/ahorra.java
+# El alcance (src/main del núcleo y simuladores) lo fija la línea de comandos, no la regla.
+# Límites conocidos (declarados en 2026-11-26-s3-devsecops-cambios.md, rondas 2 y 3): análisis sintáctico e intra-archivo;
+# no sigue valores entre métodos o clases distintas (p. ej. SQL armado en un helper y recibido como parámetro) ni infiere
+# tipos que no estén declarados en el mismo archivo. Además:
+#   - R-01: un `double` SIN sufijo monetario (p. ej. `double monto;`) no se detecta: la regla se ancla a la convención de
+#     nombres del proyecto (…Cts, …Pb, …X10000, …X100 y sus constantes _CTS/_PB…).
+#   - PII: solo los nombres de la lista (no subcadenas: `correoAlterno` no se ve), el logger como `log`/`logger`/`this.log`
+#     (no el de otro objeto ni java.util.logging), y no se ve PII dentro de `e.getMessage()` (preexistente, U-12).
+#   - CORS: es WARNING (no corta).
+# =====================================================================================
+rules:
+  - id: ahorra-r01-dinero-en-punto-flotante
+    languages: [java]
+    severity: ERROR
+    message: >-
+      R-01: un monto, tasa o porcentaje (sufijo Cts, Pb, X10000 o X100; también en constantes _CTS/_PB…) usa punto
+      flotante: se declara double/float, se calcula con un literal decimal o se convierte a double/float. El dinero va
+      en céntimos long/int, la tasa en valorBsX10000 y los porcentajes en puntos básicos, con aritmética entera y
+      redondeo HALF_UP.
+    metadata:
+      regla-proyecto: R-01
+      caso-prueba: CP-ISO-08
+      cwe: "CWE-681: Incorrect Conversion between Numeric Types"
+      owasp-2025: "A06:2025 Insecure Design"
+    pattern-either:
+      # (A) declaración con tipo flotante de un nombre con sufijo monetario
+      - patterns:
+          - pattern-either:
+              # campos y variables locales (incluye arreglos y tipos envoltorio)
+              - pattern: $T $V;
+              - pattern: $T $V = $E;
+              # parámetros de métodos y constructores (con cuerpo, y abstractos: puertos e interfaces api)
+              - pattern: |
+                  $RET $M(..., $T $V, ...) { ... }
+              - pattern: |
+                  $M(..., $T $V, ...) { ... }
+              - pattern: |
+                  $RET $M(..., $T $V, ...);
+              # componentes de record
+              - pattern: |
+                  record $R(..., $T $V, ...) { ... }
+              # tipo de retorno de un método cuyo nombre tiene sufijo monetario (con cuerpo o abstracto)
+              - pattern: |
+                  $T $V(...) { ... }
+              - pattern: |
+                  $T $V(...);
+              # parámetro tipado de una lambda
+              - pattern: |
+                  ($T $V) -> $X
+              # variable de un for mejorado
+              - pattern: |
+                  for ($T $V : $COL) $CUERPO;
+          - metavariable-regex:
+              metavariable: $T
+              # primitivos, envoltorios y arreglos; o un genérico cuyo argumento es Double/Float
+              regex: ^((java\.lang\.)?(double|float|Double|Float)(\[\])*|[\w.]+<.*\b(Double|Float)\b.*>)$
+          - metavariable-regex:
+              metavariable: $V
+              regex: ^([a-z][A-Za-z0-9]*(Cts|Pb|X10000|X100)|[A-Z][A-Z0-9_]*_(CTS|PB|X10000|X100))$
+      # (B) ronda 3 (E-16): un valor con sufijo que se CALCULA con punto flotante (literal decimal o conversión a
+      #     double/float en la expresión), aunque el tipo declarado sea entero o `var`: inicialización, asignación o el
+      #     `return` de un método con sufijo. Ej.: long redondeoCts = Math.round(montoCts / 100.0);
+      - patterns:
+          - pattern-either:
+              - pattern: $T $V = $E;
+              - pattern: $V = $E;
+              - patterns:
+                  - pattern: return $E;
+                  - pattern-inside: |
+                      $RT $V(...) { ... }
+          - metavariable-regex:
+              metavariable: $V
+              regex: ^(.*\.)?([a-z][A-Za-z0-9]*(Cts|Pb|X10000|X100)|[A-Z][A-Z0-9_]*_(CTS|PB|X10000|X100))$
+          - metavariable-pattern:
+              metavariable: $E
+              pattern-either:
+                - pattern: (double) $X
+                - pattern: (float) $X
+                - patterns:
+                    - pattern: $L
+                    - metavariable-regex:
+                        metavariable: $L
+                        regex: ^(\d[\d_]*\.[\d_]*([eE][+-]?\d+)?[dDfF]?|\.\d[\d_]*([eE][+-]?\d+)?[dDfF]?|\d[\d_]*[eE][+-]?\d+[dDfF]?|\d[\d_]*[dDfF])$
+      # (C) ronda 3 (E-16): aritmética flotante sobre un operando con sufijo, en cualquier expresión
+      #     (montoCts / 100.0, montoCts * 1.5, 0.015 * comisionPb) o conversión explícita ((double) montoCts)
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern: $A * $L
+                      - pattern: $A / $L
+                      - pattern: $L * $A
+                      - pattern: $L / $A
+                  - metavariable-regex:
+                      metavariable: $L
+                      regex: ^(\d[\d_]*\.[\d_]*([eE][+-]?\d+)?[dDfF]?|\.\d[\d_]*([eE][+-]?\d+)?[dDfF]?|\d[\d_]*[eE][+-]?\d+[dDfF]?|\d[\d_]*[dDfF])$
+              - pattern: (double) $A
+              - pattern: (float) $A
+          - metavariable-regex:
+              metavariable: $A
+              regex: ^(.*\.)?([a-z][A-Za-z0-9]*(Cts|Pb|X10000|X100)(\(\))?|[A-Z][A-Z0-9_]*_(CTS|PB|X10000|X100))$
+      # (D) inferencia con `var` a partir de un literal decimal
+      - patterns:
+          - pattern: var $V = $LIT;
+          - metavariable-regex:
+              metavariable: $LIT
+              regex: ^(\d[\d_]*\.[\d_]*([eE][+-]?\d+)?[dDfF]?|\.\d[\d_]*([eE][+-]?\d+)?[dDfF]?|\d[\d_]*[eE][+-]?\d+[dDfF]?|\d[\d_]*[dDfF])$
+          - metavariable-regex:
+              metavariable: $V
+              regex: ^([a-z][A-Za-z0-9]*(Cts|Pb|X10000|X100)|[A-Z][A-Z0-9_]*_(CTS|PB|X10000|X100))$
+
+  - id: ahorra-sql-concatenado
+    languages: [java]
+    severity: ERROR
+    mode: taint
+    message: >-
+      CP-ISO-08: la sentencia SQL se arma concatenando o formateando texto (directamente, en una variable, con +=
+      o con StringBuilder). Usa parámetros con nombre (:param) de JdbcClient; si el fragmento es un identificador fijo,
+      escribe sentencias literales separadas.
+    metadata:
+      caso-prueba: CP-ISO-08
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      owasp-2025: "A05:2025 Injection"
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: $X + $Y
+              - pattern: String.format(...)
+              - pattern: $S.formatted(...)
+              - pattern: (StringBuilder $SB).append(...)
+              - pattern: new StringBuilder(...).append(...)
+              - pattern: String.join(...)
+              # ronda 3 (E-19): concat, replace y MessageFormat también arman texto
+              - pattern: $S.concat(...)
+              - pattern: $S.replace(...)
+              - pattern: MessageFormat.format(...)
+              - pattern: java.text.MessageFormat.format(...)
+          # una cadena formada solo por literales o constantes (Semgrep pliega `"a" + "b"` y `CONST + "b"`) no es
+          # entrada variable
+          - pattern-not: |
+              "..."
+      # `q += x` contamina a `q` por efecto lateral (el AST lo representa como asignación compuesta, no como `+`)
+      - by-side-effect: true
+        patterns:
+          - pattern: $Q += $Y
+          - pattern-not: $Q += "..."
+          - focus-metavariable: $Q
+      # `sb.append(x);` como sentencia contamina al StringBuilder (y a su toString()) por efecto lateral
+      - by-side-effect: true
+        patterns:
+          - pattern: (StringBuilder $SB).append($Y)
+          - pattern-not: (StringBuilder $SB).append("...")
+          - focus-metavariable: $SB
+      # ronda 3 (E-19): `sb.append("…").append(x);` encadenado e `sb.insert(i, x);` contaminan la raíz de la cadena
+      - by-side-effect: true
+        patterns:
+          - pattern-either:
+              - pattern: $SB.append(...).append($Y)
+              - pattern: (StringBuilder $SB).insert($I, $Y)
+          - pattern-not: $SB.append(...).append("...")
+          - pattern-not: (StringBuilder $SB).insert($I, "...")
+          - focus-metavariable: $SB
+    pattern-sinks:
+      - patterns:
+          - pattern: $J.$METODO($ARG, ...)
+          - metavariable-regex:
+              metavariable: $METODO
+              regex: ^(sql|query|queryForList|queryForObject|queryForMap|queryForRowSet|queryForStream|update|batchUpdate|execute|prepareStatement|executeQuery|executeUpdate)$
+          - focus-metavariable: $ARG
+
+  - id: ahorra-pii-en-log
+    languages: [java]
+    severity: ERROR
+    message: >-
+      CP-ISO-05: un registro o la salida estándar incluye PII o un secreto. Los registros de aplicación no llevan
+      cédula, nombres, apellidos, fecha de nacimiento, correo, teléfono, titular, PIN, OTP, tokens ni claves, ni el
+      toString() de objetos que los contienen: usa el id interno o el seudónimo.
+    metadata:
+      caso-prueba: CP-ISO-05
+      cwe: "CWE-532: Insertion of Sensitive Information into Log File"
+      owasp-2025: "A09:2025 Security Logging and Alerting Failures"
+    pattern-either:
+      # (a) dato sensible en cualquier subexpresión de un argumento (concatenación, String.valueOf, getter, accesor)
+      - patterns:
+          - pattern: $LOG.$NIVEL(..., <... $V ...>, ...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^(this\.)?(log|logger|LOG|LOGGER|bitacora)$
+          - metavariable-regex:
+              metavariable: $NIVEL
+              regex: ^(trace|debug|info|warn|error)$
+          - metavariable-regex:
+              metavariable: $V
+              regex: ^(\w+\.)*(get)?(cedula|Cedula|nombre|Nombre|primerNombre|PrimerNombre|segundoNombre|SegundoNombre|primerApellido|PrimerApellido|segundoApellido|SegundoApellido|apellido|Apellido|fechaNacimiento|FechaNacimiento|correo|Correo|email|Email|telefono|Telefono|telefonoMovil|TelefonoMovil|titular|Titular|titularConfirmado|TitularConfirmado|pin|Pin|otp|Otp|token|Token|accessToken|AccessToken|stepUpToken|StepUpToken|refreshToken|RefreshToken|clave|Clave|secreto|Secreto|jwtSecreto|JwtSecreto|password|Password|contrasena|Contrasena|numeroTarjeta|NumeroTarjeta|correoElectronico|CorreoElectronico)(\(\))?$
+      # (a') API fluida de SLF4J 2: log.atInfo().log(...) y .addArgument(...)
+      - patterns:
+          - pattern-either:
+              - pattern: $LOG.$AT().log(..., <... $V ...>, ...)
+              - pattern: $LOG.$AT().$ADD(..., <... $V ...>, ...).log(...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^(this\.)?(log|logger|LOG|LOGGER|bitacora)$
+          - metavariable-regex:
+              metavariable: $AT
+              regex: ^at(Trace|Debug|Info|Warn|Error)$
+          - metavariable-regex:
+              metavariable: $V
+              regex: ^(\w+\.)*(get)?(cedula|Cedula|nombre|Nombre|primerNombre|PrimerNombre|segundoNombre|SegundoNombre|primerApellido|PrimerApellido|segundoApellido|SegundoApellido|apellido|Apellido|fechaNacimiento|FechaNacimiento|correo|Correo|email|Email|telefono|Telefono|telefonoMovil|TelefonoMovil|titular|Titular|titularConfirmado|TitularConfirmado|pin|Pin|otp|Otp|token|Token|accessToken|AccessToken|stepUpToken|StepUpToken|refreshToken|RefreshToken|clave|Clave|secreto|Secreto|jwtSecreto|JwtSecreto|password|Password|contrasena|Contrasena|numeroTarjeta|NumeroTarjeta|correoElectronico|CorreoElectronico)(\(\))?$
+      # (a'') salida estándar
+      - patterns:
+          - pattern: System.$OUT.$PRINT(..., <... $V ...>, ...)
+          - metavariable-regex:
+              metavariable: $OUT
+              regex: ^(out|err)$
+          - metavariable-regex:
+              metavariable: $PRINT
+              regex: ^(print|println|printf|format)$
+          - metavariable-regex:
+              metavariable: $V
+              regex: ^(\w+\.)*(get)?(cedula|Cedula|nombre|Nombre|primerNombre|PrimerNombre|segundoNombre|SegundoNombre|primerApellido|PrimerApellido|segundoApellido|SegundoApellido|apellido|Apellido|fechaNacimiento|FechaNacimiento|correo|Correo|email|Email|telefono|Telefono|telefonoMovil|TelefonoMovil|titular|Titular|titularConfirmado|TitularConfirmado|pin|Pin|otp|Otp|token|Token|accessToken|AccessToken|stepUpToken|StepUpToken|refreshToken|RefreshToken|clave|Clave|secreto|Secreto|jwtSecreto|JwtSecreto|password|Password|contrasena|Contrasena|numeroTarjeta|NumeroTarjeta|correoElectronico|CorreoElectronico)(\(\))?$
+      # (b) el objeto completo de un tipo con PII o secretos (el toString() de un record imprime todos sus campos)
+      - patterns:
+          - pattern-either:
+              - pattern: $LOG.$NIVEL(..., (Usuario $U), ...)
+              - pattern: $LOG.$NIVEL(..., (ComandoRegistro $U), ...)
+              - pattern: $LOG.$NIVEL(..., (ComandoLogin $U), ...)
+              - pattern: $LOG.$NIVEL(..., (RegistroDto $U), ...)
+              - pattern: $LOG.$NIVEL(..., (LoginDto $U), ...)
+              - pattern: $LOG.$NIVEL(..., (PerfilUsuario $U), ...)
+              - pattern: $LOG.$NIVEL(..., (SolicitudKyc $U), ...)
+              - pattern: $LOG.$NIVEL(..., (CredencialPin $U), ...)
+              - pattern: $LOG.$NIVEL(..., (DesafioOtp $U), ...)
+              - pattern: $LOG.$NIVEL(..., (Sesion $U), ...)
+              - pattern: $LOG.$NIVEL(..., (TokenEmitido $U), ...)
+          - metavariable-regex:
+              metavariable: $LOG
+              regex: ^(this\.)?(log|logger|LOG|LOGGER|bitacora)$
+          - metavariable-regex:
+              metavariable: $NIVEL
+              regex: ^(trace|debug|info|warn|error)$
+
+  - id: ahorra-cors-comodin
+    languages: [java]
+    severity: WARNING
+    message: >-
+      E-10 / API8:2023: CORS acepta cualquier origen ("*" o @CrossOrigin sin orígenes). Restringe los orígenes por
+      configuración (p. ej. el tablero de KPIs) por perfil.
+    metadata:
+      caso-prueba: CP-SEG-09
+      cwe: "CWE-942: Permissive Cross-domain Policy with Untrusted Domains"
+      owasp-2025: "A02:2025 Security Misconfiguration"
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: $C.$M(..., "*", ...)
+              - pattern: $C.$M(List.of(..., "*", ...))
+              - pattern: $C.$M(Set.of(..., "*", ...))
+              - pattern: $C.$M(Arrays.asList(..., "*", ...))
+              - pattern: $C.$M(Collections.singletonList("*"))
+              - pattern: $C.$M(java.util.List.of(..., "*", ...))
+              - pattern: $C.$M(new String[] {..., "*", ...})
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(setAllowedOrigins|setAllowedOriginPatterns|addAllowedOrigin|addAllowedOriginPattern|allowedOrigins|allowedOriginPatterns)$
+      - pattern: |
+          @CrossOrigin(..., origins = "*", ...)
+          $RET $F(...) { ... }
+      - pattern: |
+          @CrossOrigin(..., origins = {..., "*", ...}, ...)
+          $RET $F(...) { ... }
+      # ronda 3 (E-19): originPatterns con comodín y applyPermitDefaultValues() (permite todos los orígenes)
+      - pattern: |
+          @CrossOrigin(..., originPatterns = "*", ...)
+          $RET $F(...) { ... }
+      - pattern: |
+          @CrossOrigin(..., originPatterns = {..., "*", ...}, ...)
+          $RET $F(...) { ... }
+      - pattern: (CorsConfiguration $C).applyPermitDefaultValues()
+      - pattern: $C.applyPermitDefaultValues()
+      - pattern: |
+          @CrossOrigin(..., origins = "*", ...)
+          class $CL { ... }
+      - pattern: |
+          @CrossOrigin(..., origins = {..., "*", ...}, ...)
+          class $CL { ... }
+      - patterns:
+          - pattern: |
+              @CrossOrigin
+              class $CL { ... }
+          - pattern-not-regex: '@CrossOrigin\s*\('
+      - pattern: |
+          @CrossOrigin(..., value = "*", ...)
+          $RET $F(...) { ... }
+      - pattern: |
+          @CrossOrigin("*")
+          $RET $F(...) { ... }
+      - patterns:
+          - pattern: |
+              @CrossOrigin
+              $RET $F(...) { ... }
+          # con argumentos lo deciden los patrones anteriores (solo "*" es comodín)
+          - pattern-not-regex: '@CrossOrigin\s*\('

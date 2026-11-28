@@ -1,0 +1,28 @@
+"""Mutantes del Auditor-Claude (ronda 4 seg) sobre mut-backend; restaura desde el snapshot final antes de cada uno.
+Uso: python -I mutar_final.py <snap_final_backend> <snap_r3_backend> <mut_backend> <M|restaurar>"""
+import hashlib, shutil, sys
+from pathlib import Path
+P = "src/main/java/ve/impulsatech/ahorramas/"
+DET = P + "pagos/dominio/DetectorPan.java"; VAL = P + "compartido/seguridad/ValidadorSecretos.java"
+SEG = P + "compartido/seguridad/SeguridadConfig.java"; SUI = P + "pagos/adaptador/salida/externos/SuicheHttp.java"
+PRO = P + "pagos/aplicacion/ProcesadorPago.java"
+ARCH = [DET, VAL, SEG, SUI, PRO]
+MUT = {
+ "M-C18": [(VAL, "String material = materialInsuficiente(s, bytes);", "String material = null; // MUT-AUD")],
+ "M-C16b": [(SEG, "if (!ORIGEN_EXACTO.matcher(o).matches() || !o.equals(origenCanonico(o))) {", "if (!ORIGEN_EXACTO.matcher(o).matches()) { // MUT-AUD")],
+ "M-C19": [(SUI, 'throw ErrorNegocio.servicioExterno("El suiche devolvió una respuesta de beneficiario que no se puede leer");', "throw e; // MUT-AUD")],
+ "M-C20": [(PRO, "TextoNoConfiable.sinPan(nuevo.referenciaSuiche());", "nuevo.referenciaSuiche(); // MUT-AUD")],
+}
+snap, snap3, mut, acc = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]
+for r in ARCH:
+    shutil.copyfile(snap / r, mut / r)
+if acc == "M-C17a":
+    shutil.copyfile(snap3 / DET, mut / DET); print("aplicado M-C17a (DetectorPan ronda 3)")
+elif acc != "restaurar":
+    for r, v, n in MUT[acc]:
+        raw = (mut / r).read_bytes().decode("utf-8"); crlf = "\r\n" in raw; t = raw.replace("\r\n", "\n")
+        if t.count(v) != 1: raise SystemExit(f"{acc}: {t.count(v)} apariciones en {r}")
+        t = t.replace(v, n); (mut / r).write_bytes((t.replace("\n", "\r\n") if crlf else t).encode("utf-8"))
+    print("aplicado", acc)
+for r in ARCH:
+    a, b = (mut / r).read_bytes(), (snap / r).read_bytes(); print(Path(r).name, hashlib.sha256(a).hexdigest()[:12], "ORIGINAL" if a == b else "MUTADO")

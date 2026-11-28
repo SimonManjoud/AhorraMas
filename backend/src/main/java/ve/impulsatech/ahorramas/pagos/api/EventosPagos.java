@@ -23,6 +23,13 @@ public final class EventosPagos {
                                 int puntosPorPuntualidad, long feeBancoCts) {
     }
 
+    /**
+     * El archivo de liquidación del suiche llegó con un SHA-256 que no coincide con su contenido: quedó en cuarentena
+     * ({@code hash_invalido}) sin conciliar. El backoffice abre un caso de prioridad alta (R-19, decisión U-14).
+     */
+    public record ArchivoLiquidacionRechazado(LocalDate fechaLiquidacion, long idArchivo, String nombreArchivo, String motivo) {
+    }
+
     /** Diferencia de conciliación: backoffice abre un caso. */
     public record DiferenciaConciliacion(Long idPago, Long idUsuario, String resultado, long diferenciaCts, String referenciaSuiche,
                                          LocalDate fechaConciliacion) {

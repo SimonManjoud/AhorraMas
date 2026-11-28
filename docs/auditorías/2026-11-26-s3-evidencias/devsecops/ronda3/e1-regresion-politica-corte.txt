@@ -1,0 +1,263 @@
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitleaks.toml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.zap/compose-dast-windows.yml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.zap/dast_api.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.zap/reglas.tsv', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/mvnw', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docker-compose.yml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'mocks/simuladores/mvnw', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/devsecops_local.sh', LF will be replaced by CRLF the next time Git touches it
+Pruebas de la política de corte de devsecops_local.sh · 2026-11-27T12:09:46-0400
+PATH de dobles: /tmp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/cb-r3/e1/falsos (docker y sh falsos; se verifica abajo)
+/tmp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/cb-r3/e1/falsos/docker
+/tmp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/cb-r3/e1/falsos/sh
+script sha256: 91edb66d2bbf7627987036931bf5a17df87a5197d8ce00789489a3be2ec1d16a
+==================================================================================
+[T1] (iii) --sin-dast --sin-maven con todo verde → 0 y OMITIDO
+  args: --sin-dast --sin-maven   FALSO_FALLAR='' FALSO_MVNW_FALLA=0 FALSO_SIN_DOCKER=0
+  exit real=0 · esperado=0 · PASA
+  Política de corte: OK
+  --- resumen.txt ---
+  pedido: sbom=no · dast=no
+  actionlint                     exit=0   (corte)      OK
+  semgrep-test                   exit=0   (corte)      OK
+  semgrep-scan                   exit=0   (reporte)    OK
+  semgrep-corte                  exit=0   (corte)      OK
+  gitleaks                       exit=0   (corte)      OK
+  arbol-publicable               exit=0   (requisito)  OK
+  gitleaks-arbol                 exit=0   (corte)      OK
+  trivy-fs-nucleo                exit=0   (reporte)    OK
+  trivy-fs-simuladores           exit=0   (reporte)    OK
+  trivy-fs-app                   exit=0   (reporte)    OK
+  trivy-config                   exit=0   (reporte)    OK
+  trivy-corte                    exit=0   (corte)      OK
+  sbom                           OMITIDO (--sin-maven)
+  dast                           OMITIDO (--sin-dast)
+  hallazgos bloqueantes: 0 · fallos operativos o de precondición: 0
+==================================================================================
+[T2] (i) trivy sbom (reporte) falla por la herramienta → INCOMPLETA (2)
+  args: --sin-dast   FALSO_FALLAR='sbom --no-progress --format=1' FALSO_MVNW_FALLA=0 FALSO_SIN_DOCKER=0
+  exit real=2 · esperado=2 · PASA
+  Política de corte: INCOMPLETA (2 paso(s) no pudieron evaluar; 0 con hallazgos). NO es un verde.
+  --- resumen.txt ---
+  pedido: sbom=sí · dast=no
+  actionlint                     exit=0   (corte)      OK
+  semgrep-test                   exit=0   (corte)      OK
+  semgrep-scan                   exit=0   (reporte)    OK
+  semgrep-corte                  exit=0   (corte)      OK
+  gitleaks                       exit=0   (corte)      OK
+  arbol-publicable               exit=0   (requisito)  OK
+  gitleaks-arbol                 exit=0   (corte)      OK
+  trivy-fs-nucleo                exit=0   (reporte)    OK
+  trivy-fs-simuladores           exit=0   (reporte)    OK
+  trivy-fs-app                   exit=0   (reporte)    OK
+  trivy-config                   exit=0   (reporte)    OK
+  trivy-corte                    exit=0   (corte)      OK
+  sbom-nucleo                    exit=0   (requisito)  OK
+  trivy-sbom-nucleo              exit=1   (reporte)    FALLO_OPERATIVO
+  trivy-sbom-corte-nucleo        exit=0   (corte)      OK
+  sbom-simuladores               exit=0   (requisito)  OK
+  trivy-sbom-simuladores         exit=1   (reporte)    FALLO_OPERATIVO
+  trivy-sbom-corte-simuladores   exit=0   (corte)      OK
+  dast                           OMITIDO (--sin-dast)
+  hallazgos bloqueantes: 0 · fallos operativos o de precondición: 2
+==================================================================================
+[T3] (i) CVE CRITICAL en el SBOM (corte, paridad con CI) → FALLÓ (1)
+  args: --sin-dast   FALSO_FALLAR='sbom --no-progress --severity CRITICAL=9' FALSO_MVNW_FALLA=0 FALSO_SIN_DOCKER=0
+  exit real=1 · esperado=1 · PASA
+  Política de corte: FALLÓ (2 corte(s) con hallazgos bloqueantes)
+  --- resumen.txt ---
+  pedido: sbom=sí · dast=no
+  actionlint                     exit=0   (corte)      OK
+  semgrep-test                   exit=0   (corte)      OK
+  semgrep-scan                   exit=0   (reporte)    OK
+  semgrep-corte                  exit=0   (corte)      OK
+  gitleaks                       exit=0   (corte)      OK
+  arbol-publicable               exit=0   (requisito)  OK
+  gitleaks-arbol                 exit=0   (corte)      OK
+  trivy-fs-nucleo                exit=0   (reporte)    OK
+  trivy-fs-simuladores           exit=0   (reporte)    OK
+  trivy-fs-app                   exit=0   (reporte)    OK
+  trivy-config                   exit=0   (reporte)    OK
+  trivy-corte                    exit=0   (corte)      OK
+  sbom-nucleo                    exit=0   (requisito)  OK
+  trivy-sbom-nucleo              exit=0   (reporte)    OK
+  trivy-sbom-corte-nucleo        exit=9   (corte)      HALLAZGO
+  sbom-simuladores               exit=0   (requisito)  OK
+  trivy-sbom-simuladores         exit=0   (reporte)    OK
+  trivy-sbom-corte-simuladores   exit=9   (corte)      HALLAZGO
+  dast                           OMITIDO (--sin-dast)
+  hallazgos bloqueantes: 2 · fallos operativos o de precondición: 0
+==================================================================================
+[T4] (i) falla la generación del SBOM (Maven) → INCOMPLETA (2), trivy sbom NO EJECUTADO
+  args: --sin-dast   FALSO_FALLAR='' FALSO_MVNW_FALLA=1 FALSO_SIN_DOCKER=0
+  exit real=2 · esperado=2 · PASA
+  Política de corte: INCOMPLETA (2 paso(s) no pudieron evaluar; 0 con hallazgos). NO es un verde.
+  --- resumen.txt ---
+  pedido: sbom=sí · dast=no
+  actionlint                     exit=0   (corte)      OK
+  semgrep-test                   exit=0   (corte)      OK
+  semgrep-scan                   exit=0   (reporte)    OK
+  semgrep-corte                  exit=0   (corte)      OK
+  gitleaks                       exit=0   (corte)      OK
+  arbol-publicable               exit=0   (requisito)  OK
+  gitleaks-arbol                 exit=0   (corte)      OK
+  trivy-fs-nucleo                exit=0   (reporte)    OK
+  trivy-fs-simuladores           exit=0   (reporte)    OK
+  trivy-fs-app                   exit=0   (reporte)    OK
+  trivy-config                   exit=0   (reporte)    OK
+  trivy-corte                    exit=0   (corte)      OK
+  sbom-nucleo                    exit=1   (requisito)  FALLO_OPERATIVO
+  trivy-sbom-nucleo              NO EJECUTADO (falló sbom-nucleo; ya contado arriba)
+  sbom-simuladores               exit=1   (requisito)  FALLO_OPERATIVO
+  trivy-sbom-simuladores         NO EJECUTADO (falló sbom-simuladores; ya contado arriba)
+  dast                           OMITIDO (--sin-dast)
+  hallazgos bloqueantes: 0 · fallos operativos o de precondición: 2
+==================================================================================
+[T5] corte SAST con hallazgos y todo lo demás verde → FALLÓ (1)
+  args: --sin-dast --sin-maven   FALSO_FALLAR='--error --severity ERROR=1' FALSO_MVNW_FALLA=0 FALSO_SIN_DOCKER=0
+  exit real=1 · esperado=1 · PASA
+  Política de corte: FALLÓ (1 corte(s) con hallazgos bloqueantes)
+  --- resumen.txt ---
+  pedido: sbom=no · dast=no
+  actionlint                     exit=0   (corte)      OK
+  semgrep-test                   exit=0   (corte)      OK
+  semgrep-scan                   exit=0   (reporte)    OK
+  semgrep-corte                  exit=1   (corte)      HALLAZGO
+  gitleaks                       exit=0   (corte)      OK
+  arbol-publicable               exit=0   (requisito)  OK
+  gitleaks-arbol                 exit=0   (corte)      OK
+  trivy-fs-nucleo                exit=0   (reporte)    OK
+  trivy-fs-simuladores           exit=0   (reporte)    OK
+  trivy-fs-app                   exit=0   (reporte)    OK
+  trivy-config                   exit=0   (reporte)    OK
+  trivy-corte                    exit=0   (corte)      OK
+  sbom                           OMITIDO (--sin-maven)
+  dast                           OMITIDO (--sin-dast)
+  hallazgos bloqueantes: 1 · fallos operativos o de precondición: 0
+==================================================================================
+[T6] Semgrep del corte termina con error de herramienta (exit 2) → INCOMPLETA (2)
+  args: --sin-dast --sin-maven   FALSO_FALLAR='--error --severity ERROR=2' FALSO_MVNW_FALLA=0 FALSO_SIN_DOCKER=0
+  exit real=2 · esperado=2 · PASA
+  Política de corte: INCOMPLETA (1 paso(s) no pudieron evaluar; 0 con hallazgos). NO es un verde.
+  --- resumen.txt ---
+  pedido: sbom=no · dast=no
+  actionlint                     exit=0   (corte)      OK
+  semgrep-test                   exit=0   (corte)      OK
+  semgrep-scan                   exit=0   (reporte)    OK
+  semgrep-corte                  exit=2   (corte)      FALLO_OPERATIVO
+  gitleaks                       exit=0   (corte)      OK
+  arbol-publicable               exit=0   (requisito)  OK
+  gitleaks-arbol                 exit=0   (corte)      OK
+  trivy-fs-nucleo                exit=0   (reporte)    OK
+  trivy-fs-simuladores           exit=0   (reporte)    OK
+  trivy-fs-app                   exit=0   (reporte)    OK
+  trivy-config                   exit=0   (reporte)    OK
+  trivy-corte                    exit=0   (corte)      OK
+  sbom                           OMITIDO (--sin-maven)
+  dast                           OMITIDO (--sin-dast)
+  hallazgos bloqueantes: 0 · fallos operativos o de precondición: 1
+==================================================================================
+[T7] un paso de REPORTE falla (Trivy fs) → INCOMPLETA (2)
+  args: --sin-dast --sin-maven   FALSO_FALLAR='trivy-fs-nucleo.json=1' FALSO_MVNW_FALLA=0 FALSO_SIN_DOCKER=0
+  exit real=2 · esperado=2 · PASA
+  Política de corte: INCOMPLETA (1 paso(s) no pudieron evaluar; 0 con hallazgos). NO es un verde.
+  --- resumen.txt ---
+  pedido: sbom=no · dast=no
+  actionlint                     exit=0   (corte)      OK
+  semgrep-test                   exit=0   (corte)      OK
+  semgrep-scan                   exit=0   (reporte)    OK
+  semgrep-corte                  exit=0   (corte)      OK
+  gitleaks                       exit=0   (corte)      OK
+  arbol-publicable               exit=0   (requisito)  OK
+  gitleaks-arbol                 exit=0   (corte)      OK
+  trivy-fs-nucleo                exit=1   (reporte)    FALLO_OPERATIVO
+  trivy-fs-simuladores           exit=0   (reporte)    OK
+  trivy-fs-app                   exit=0   (reporte)    OK
+  trivy-config                   exit=0   (reporte)    OK
+  trivy-corte                    exit=0   (corte)      OK
+  sbom                           OMITIDO (--sin-maven)
+  dast                           OMITIDO (--sin-dast)
+  hallazgos bloqueantes: 0 · fallos operativos o de precondición: 1
+==================================================================================
+[T8] secreto en el árbol del próximo push (gitleaks dir) → FALLÓ (1)
+  args: --sin-dast --sin-maven   FALSO_FALLAR='dir . --config /arbol/.gitleaks.toml=9' FALSO_MVNW_FALLA=0 FALSO_SIN_DOCKER=0
+  exit real=1 · esperado=1 · PASA
+  Política de corte: FALLÓ (1 corte(s) con hallazgos bloqueantes)
+  --- resumen.txt ---
+  pedido: sbom=no · dast=no
+  actionlint                     exit=0   (corte)      OK
+  semgrep-test                   exit=0   (corte)      OK
+  semgrep-scan                   exit=0   (reporte)    OK
+  semgrep-corte                  exit=0   (corte)      OK
+  gitleaks                       exit=0   (corte)      OK
+  arbol-publicable               exit=0   (requisito)  OK
+  gitleaks-arbol                 exit=9   (corte)      HALLAZGO
+  trivy-fs-nucleo                exit=0   (reporte)    OK
+  trivy-fs-simuladores           exit=0   (reporte)    OK
+  trivy-fs-app                   exit=0   (reporte)    OK
+  trivy-config                   exit=0   (reporte)    OK
+  trivy-corte                    exit=0   (corte)      OK
+  sbom                           OMITIDO (--sin-maven)
+  dast                           OMITIDO (--sin-dast)
+  hallazgos bloqueantes: 1 · fallos operativos o de precondición: 0
+==================================================================================
+[T9] hallazgo + fallo operativo a la vez → INCOMPLETA (2) con los dos contadores
+  args: --sin-dast   FALSO_FALLAR='--error --severity ERROR=1;sbom --no-progress --format=1' FALSO_MVNW_FALLA=0 FALSO_SIN_DOCKER=0
+  exit real=2 · esperado=2 · PASA
+  Política de corte: INCOMPLETA (2 paso(s) no pudieron evaluar; 1 con hallazgos). NO es un verde.
+  --- resumen.txt ---
+  pedido: sbom=sí · dast=no
+  actionlint                     exit=0   (corte)      OK
+  semgrep-test                   exit=0   (corte)      OK
+  semgrep-scan                   exit=0   (reporte)    OK
+  semgrep-corte                  exit=1   (corte)      HALLAZGO
+  gitleaks                       exit=0   (corte)      OK
+  arbol-publicable               exit=0   (requisito)  OK
+  gitleaks-arbol                 exit=0   (corte)      OK
+  trivy-fs-nucleo                exit=0   (reporte)    OK
+  trivy-fs-simuladores           exit=0   (reporte)    OK
+  trivy-fs-app                   exit=0   (reporte)    OK
+  trivy-config                   exit=0   (reporte)    OK
+  trivy-corte                    exit=0   (corte)      OK
+  sbom-nucleo                    exit=0   (requisito)  OK
+  trivy-sbom-nucleo              exit=1   (reporte)    FALLO_OPERATIVO
+  trivy-sbom-corte-nucleo        exit=0   (corte)      OK
+  sbom-simuladores               exit=0   (requisito)  OK
+  trivy-sbom-simuladores         exit=1   (reporte)    FALLO_OPERATIVO
+  trivy-sbom-corte-simuladores   exit=0   (corte)      OK
+  dast                           OMITIDO (--sin-dast)
+  hallazgos bloqueantes: 1 · fallos operativos o de precondición: 2
+==================================================================================
+[T10] Docker no disponible → ABORTADO e INCOMPLETA (2)
+  args: --sin-dast --sin-maven   FALSO_FALLAR='' FALSO_MVNW_FALLA=0 FALSO_SIN_DOCKER=1
+  exit real=2 · esperado=2 · PASA
+  Política de corte: INCOMPLETA (1 paso(s) no pudieron evaluar; 0 con hallazgos). NO es un verde.
+  --- resumen.txt ---
+  pedido: sbom=no · dast=no
+  docker                         ABORTADO: Docker no disponible (ningún control corrió)
+  hallazgos bloqueantes: 0 · fallos operativos o de precondición: 1
+==================================================================================
+[T11] (ii) DAST pedido con 8091 ocupado (python -m http.server; ronda 3: 8091 en vez de 8080, puerto vedado) → ABORTADO e INCOMPLETA (2)
+  args: --sin-maven   FALSO_FALLAR='' FALSO_MVNW_FALLA=0 FALSO_SIN_DOCKER=0
+  exit real=2 · esperado=2 · PASA
+  Política de corte: INCOMPLETA (1 paso(s) no pudieron evaluar; 0 con hallazgos). NO es un verde.
+  --- resumen.txt ---
+  pedido: sbom=no · dast=sí
+  actionlint                     exit=0   (corte)      OK
+  semgrep-test                   exit=0   (corte)      OK
+  semgrep-scan                   exit=0   (reporte)    OK
+  semgrep-corte                  exit=0   (corte)      OK
+  gitleaks                       exit=0   (corte)      OK
+  arbol-publicable               exit=0   (requisito)  OK
+  gitleaks-arbol                 exit=0   (corte)      OK
+  trivy-fs-nucleo                exit=0   (reporte)    OK
+  trivy-fs-simuladores           exit=0   (reporte)    OK
+  trivy-fs-app                   exit=0   (reporte)    OK
+  trivy-config                   exit=0   (reporte)    OK
+  trivy-corte                    exit=0   (corte)      OK
+  sbom                           OMITIDO (--sin-maven)
+  dast                           ABORTADO: puertos en uso: 8091
+  hallazgos bloqueantes: 0 · fallos operativos o de precondición: 1
+==================================================================================
+Casos que no pasan: 0

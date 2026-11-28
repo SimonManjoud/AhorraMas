@@ -78,9 +78,10 @@ void main() {
     final d = await f.solicitarOtp('pago');
     final s = await f.stepUp(pin: FakeApi.pinDemo, idDesafio: d.idDesafio, otp: d.otpDemo);
     final cuenta = (await f.cuentasOrigen()).first;
+    const clave = '0b8c6f0e-3d2a-4c1b-9e7f-1a2b3c4d5e77';
     final p = await f.pagar(
       SolicitudPagoTdc(idTarjeta: 4, idCuentaOrigen: cuenta.idCuenta, montoCts: 100077),
-      idempotencyKey: 'k-77',
+      idempotencyKey: clave,
       stepUp: s.token,
     );
     expect(p.estado, EstadoPago.enVerificacion);
@@ -91,9 +92,10 @@ void main() {
   test('pago sin step-up pin_otp es rechazado', () async {
     final f = await _conSesion();
     final soloPin = await f.stepUp(pin: FakeApi.pinDemo);
+    const clave = '0b8c6f0e-3d2a-4c1b-9e7f-1a2b3c4d5e00';
     await expectLater(
       f.pagar(const SolicitudPagoTdc(idTarjeta: 4, idCuentaOrigen: 1, montoCts: 100),
-          idempotencyKey: 'x', stepUp: soloPin.token),
+          idempotencyKey: clave, stepUp: soloPin.token),
       throwsA(isA<ApiException>().having((e) => e.codigo, 'codigo', 'STEP_UP_REQUERIDO')),
     );
   });

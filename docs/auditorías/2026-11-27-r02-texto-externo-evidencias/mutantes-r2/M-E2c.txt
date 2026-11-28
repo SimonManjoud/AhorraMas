@@ -1,0 +1,33 @@
+# M-E2c · E-2: el oyente solo llama a alertaPorKyc si el KYC no se aprobó (ignora el indicador en un aprobado)
+# inicio 2026-11-28T00:47:50-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E2c (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/backoffice/adaptador/entrada/eventos/OyentesBackoffice.java
+# - 'if (!e.aprobado() || Boolean.TRUE.equals(e.coincideListaSanciones())) {'
+# + 'if (!e.aprobado()) {'
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/backoffice/aplicacion/ServicioBackoffice.java
+# - 'if (Boolean.TRUE.equals(sanciones) || motivo != null'
+# + 'if (motivo != null'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E2c\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan']
+# fallaron: ['laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 14, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 39.16 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan -- Time elapsed: 20.62 s <<< ERROR!
+org.awaitility.core.ConditionTimeoutException: 
+Assertion condition defined as a Lambda expression in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest 
+expected: 1L
+ but was: 0L within 20 seconds.
+	at org.awaitility.core.ConditionAwaiter.await(ConditionAwaiter.java:167)
+	at org.awaitility.core.AssertionCondition.await(AssertionCondition.java:119)
+	at org.awaitility.core.AssertionCondition.await(AssertionCondition.java:31)
+	at org.awaitility.core.ConditionFactory.until(ConditionFactory.java:1160)
+	at org.awaitility.core.ConditionFactory.untilAsserted(ConditionFactory.java:790)
+	at ve.impulsatech.ahorramas.soporte.PruebaIntegracion.esperar(PruebaIntegracion.java:109)
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan(TextoExternoSinPanIntegracionTest.java:725)
+Caused by: org.opentest4j.AssertionFailedError: 
+expected: 1L
+    (…)
+[ERROR] Tests run: 14, Failures: 0, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE

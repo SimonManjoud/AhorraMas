@@ -1,0 +1,31 @@
+errores semgrep: 0
+Sondas1 (ronda 1): lineas con hallazgo: [5, 8, 9, 11, 12, 13, 14, 22, 23, 26, 27, 30, 37, 38, 39, 40, 41, 42, 44, 45, 51, 52, 53, 55, 57]
+E01 r01  limite no     OK  factor double sin sufijo (límite declarado A11)
+E02 r01  debe   DETECTA OK  suma con literal decimal y conversión
+E03 r01  debe   no     XX  Double.valueOf de céntimos
+E04 r01  debe   no     XX  conversión IMPLÍCITA long→double
+E05 r01  nodebe no     OK  aritmética entera
+E06 r01  nodebe no     OK  Pb entero
+E07 r01  debe   DETECTA OK  formato con división flotante
+E08 r01  debe   DETECTA OK  var con división flotante
+E09 r01  debe   DETECTA OK  división flotante dentro de un log
+E10 r01  debe   DETECTA OK  literal exponencial
+E11 r01  debe   DETECTA OK  literal con sufijo d
+E12 r01  nodebe no     OK  división entera
+E13 r01  debe   DETECTA OK  literal float
+E14 r01  debe   no     XX  constante double sin sufijo
+E15 r01  nodebe no     OK  suma entera
+E16 r01  nodebe no     OK  formato entero (lo que propone U-26b)
+E17 r01  debe   DETECTA OK  return flotante en método sin sufijo
+F01 sql  nodebe DETECTA XX  replace de literales
+F02 sql  nodebe DETECTA XX  concat de constante y literal
+F03 sql  nodebe no     OK  append de literales
+F04 sql  debe   DETECTA OK  replace con variable
+F05 sql  limite no     OK  valor recibido como parámetro (límite declarado)
+G01 pii  debe   DETECTA OK  getter de correoElectronico
+G02 pii  nodebe no     OK  hash del PIN (nombre fuera de la lista)
+G03 pii  debe   DETECTA OK  this.logger
+H01 cors debe   DETECTA OK  singletonList en patrones
+H03 cors nodebe no     OK  origen exacto
+H02 cors debe   DETECTA OK  originPatterns arreglo (marca en la anotación, línea anterior)
+positivos detectados: [13, 16] negativos correctos: [8, 10] limites declarados (informativos): 2

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# 2026-11-27-r02 ronda 2 (Fase E) · suite del núcleo en Linux (como GitHub Actions). Uso: bash linux.sh <salida.txt> <crudo.txt> <titulo> [args de Maven…]
+# Contenedor eclipse-temurin:21-jdk, --user 1000:1000, TZ=America/Caracas. Se montan :ro backend/src, pom.xml, mvnw y .mvn del
+# repositorio (NUNCA backend/data) y se copian a un directorio efímero del contenedor (/tmp/b). Caché de Maven: volumen ahorra-r02-m2
+# (el de la ronda 1). Puertos: aleatorios (RANDOM_PORT y PostgreSQL embebido en puerto 0); no se publica ninguno.
+# <crudo.txt> guarda la salida COMPLETA (para el barrido de PAN en la salida); <salida.txt> las líneas relevantes.
+set -euo pipefail
+salida="$1"; crudo="$2"; titulo="$3"; shift 3
+B='C:/dev/Fintech/backend'
+{
+  echo "# $titulo"
+  echo "# Fecha: $(date '+%Y-%m-%d %H:%M:%S %z') · HEAD $(git -C /c/dev/Fintech rev-parse --short HEAD) + diff sin commit (rama $(git -C /c/dev/Fintech branch --show-current))"
+  echo "# Linux: eclipse-temurin:21-jdk, --user 1000:1000, TZ=America/Caracas; :ro backend/src, pom.xml, mvnw, .mvn (NO backend/data) → /tmp/b"
+  echo "# Comando en el contenedor: ./mvnw -B $*"
+  echo "# ---------------- salida (líneas relevantes) ----------------"
+} > "$salida"
+MSYS_NO_PATHCONV=1 docker run --rm --user 1000:1000 -e TZ=America/Caracas -e HOME=/tmp/home \
+  -v ahorra-r02-m2:/tmp/home/.m2 \
+  -v "$B/src:/ro/src:ro" -v "$B/pom.xml:/ro/pom.xml:ro" -v "$B/mvnw:/ro/mvnw:ro" -v "$B/.mvn:/ro/.mvn:ro" \
+  eclipse-temurin:21-jdk bash -c 'mkdir -p /tmp/b && cp -r /ro/src /ro/pom.xml /ro/mvnw /ro/.mvn /tmp/b/ && cd /tmp/b && sed -i "s/\r$//" .mvn/wrapper/maven-wrapper.properties && chmod +x mvnw && java -version 2>&1 | head -1 && date && ./mvnw -B "$@"' _ "$@" > "$crudo" 2>&1 || true
+grep -aE "Running ve\.|Tests run:|FAIL|BUILD|Total time|ERROR\]|TASA_|RESIDUAL_|openjdk version|^[A-Z][a-z]{2} [A-Z][a-z]{2} " "$crudo" >> "$salida" || true
+tail -5 "$salida"

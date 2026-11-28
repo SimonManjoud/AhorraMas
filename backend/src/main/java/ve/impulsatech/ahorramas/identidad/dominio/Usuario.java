@@ -6,6 +6,7 @@ import java.time.Period;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
+import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
 
 /** Agregado USUARIO (R-06). La PII se cifra en el adaptador de persistencia, no aquí. */
 public record Usuario(
@@ -27,6 +28,8 @@ public record Usuario(
     private static final Pattern TELEFONO = Pattern.compile("^04(12|14|16|24|26|22)\\d{7}$");
     private static final Pattern PIN = Pattern.compile("^\\d{6}$");
     public static final int EDAD_MINIMA = 18;
+    /** Largo de los cuatro nombres en {@code identidad.usuario} (V2: VARCHAR 60). */
+    public static final int MAX_NOMBRE = 60;
 
     /** Crea un usuario nuevo validando las invariantes del registro. */
     public static Usuario nuevo(String nacionalidadDoc, int cedula, String primerNombre, String segundoNombre,
@@ -41,6 +44,14 @@ public record Usuario(
         if (vacio(primerNombre) || vacio(primerApellido)) {
             throw ErrorNegocio.validacion("Nombre y apellido son obligatorios");
         }
+        // 2026-11-27-r02 ronda 2 (E-4, X-04; R-02, CP-SEG-05): los nombres son texto libre del titular que se guarda en claro, sale en
+        // /me y en la sesión y se envía al proveedor KYC (un tercero): acotados a la columna, sin caracteres de control y, con forma de
+        // PAN, reemplazados ENTEROS por el marcador. Un obligatorio que queda vacío al depurarlo recibe la misma validación de siempre
+        String primerNombreDepurado = depurarNombre(primerNombre);
+        String primerApellidoDepurado = depurarNombre(primerApellido);
+        if (primerNombreDepurado == null || primerApellidoDepurado == null) {
+            throw ErrorNegocio.validacion("Nombre y apellido son obligatorios");
+        }
         if (fechaNacimiento == null || Period.between(fechaNacimiento, ahora.toLocalDate()).getYears() < EDAD_MINIMA) {
             throw ErrorNegocio.regla("R-06", "Debes ser mayor de edad para registrarte");
         }
@@ -52,8 +63,8 @@ public record Usuario(
         if (!TELEFONO.matcher(telNorm).matches()) {
             throw ErrorNegocio.validacion("Teléfono móvil inválido (formato 04XX1234567)");
         }
-        return new Usuario(null, nacionalidadDoc, cedula, primerNombre.trim(), limpiar(segundoNombre), primerApellido.trim(),
-                limpiar(segundoApellido), fechaNacimiento, correoNorm, telNorm, idSeudonimo, ahora, "activo");
+        return new Usuario(null, nacionalidadDoc, cedula, primerNombreDepurado, depurarNombre(segundoNombre), primerApellidoDepurado,
+                depurarNombre(segundoApellido), fechaNacimiento, correoNorm, telNorm, idSeudonimo, ahora, "activo");
     }
 
     /** PIN de registro: exactamente 6 dígitos. (Login y step-up no lo validan, para no bloquear PIN antiguos.) */
@@ -92,7 +103,12 @@ public record Usuario(
         return s == null || s.isBlank();
     }
 
-    private static String limpiar(String s) {
-        return vacio(s) ? null : s.trim();
+    /** Vacío ⇒ {@code null} (como antes); si no, {@code paraEvidencia(trim, 60)}, y vacío tras quitar los caracteres de control ⇒ {@code null}. */
+    private static String depurarNombre(String s) {
+        if (vacio(s)) {
+            return null;
+        }
+        String d = TextoNoConfiable.paraEvidencia(s.trim(), MAX_NOMBRE).trim();
+        return d.isEmpty() ? null : d;
     }
 }

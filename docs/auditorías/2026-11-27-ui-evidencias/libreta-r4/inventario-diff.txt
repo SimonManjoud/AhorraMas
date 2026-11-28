@@ -1,0 +1,34 @@
+22a23
+> Reintentar|tap+focus
+79a81
+> Borrar|tap+focus
+83d84
+< |tap+focus
+96d96
+< Posición global|tap+focus
+99a100
+> ¡Cumpliste tu Ruta de hoy!|tap+focus
+113d113
+< Posición global|tap+focus
+114a115
+> Ruta de hoy - ## nov|tap+focus
+136d136
+< Cuenta de origen del apartado|tap+focus
+141a142
+> Pendiente|tap+focus
+225c226
+< Mínimo Bs ##.###,##|tap+focus
+---
+> Mínimo Bs ##.###,## (≈ $##,##)|tap+focus
+230c231
+< Total Bs ##.###,##|tap+focus
+---
+> Total Bs ##.###,## (≈ $###,##)|tap+focus
+242c243
+< Mínimo Bs ##.###,##|tap+focus
+---
+> Mínimo Bs ##.###,## (≈ $##,##)|tap+focus
+247c248
+< Total Bs ##.###,##|tap+focus
+---
+> Total Bs ##.###,## (≈ $###,##)|tap+focus

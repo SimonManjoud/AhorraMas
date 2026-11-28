@@ -1,5 +1,6 @@
 package ve.impulsatech.ahorramas.compartido.web;
 
+import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
+import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
 
 /** Traduce errores a la respuesta estándar {@code {codigo, mensaje, detalles}} del contrato. */
 @RestControllerAdvice
@@ -65,9 +67,28 @@ public class ManejadorErrores {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<RespuestaError> integridad(DataIntegrityViolationException e) {
-        log.warn("Violación de integridad: {}", e.getMostSpecificCause().getMessage());
+        log.warn("Violación de integridad: {}", descripcionParaLog(e));
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new RespuestaError("CONFLICTO", "La operación entra en conflicto con datos existentes", Map.of()));
+    }
+
+    /** Largo máximo de la primera línea del mensaje de la base de datos que va al log. */
+    static final int MAX_MENSAJE_BD_EN_LOG = 200;
+
+    /**
+     * 2026-11-27-r02 ronda 2 (E-3, X-03): PostgreSQL pone en la segunda línea del mensaje el {@code Detail} con los VALORES de la
+     * fila ({@code Key (col)=(valor)} o {@code Failing row contains (…)}), que pueden ser texto de terceros o llaves de protocolo con
+     * forma de PAN (R-O). Al log va solo el SQLState y la PRIMERA línea, acotada y sin forma de PAN; sin {@code SQLException} en la
+     * cadena, solo la clase.
+     */
+    static String descripcionParaLog(Throwable e) {
+        for (Throwable c = e; c != null; c = c.getCause() == c ? null : c.getCause()) {
+            if (c instanceof SQLException sql) {
+                String mensaje = sql.getMessage() == null ? "" : sql.getMessage().lines().findFirst().orElse("");
+                return "SQLState " + sql.getSQLState() + ": " + TextoNoConfiable.paraEvidencia(mensaje, MAX_MENSAJE_BD_EN_LOG);
+            }
+        }
+        return e.getClass().getSimpleName();
     }
 
     @ExceptionHandler(NoResourceFoundException.class)

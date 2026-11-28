@@ -1,0 +1,11 @@
+# 2026-11-27-r02 ronda 2 · Simuladores (no se tocaron) · cd mocks/simuladores && mvnw.cmd -B -o verify
+# Inicio 2026-11-28T01:00:15.4901411-04:00 · fin 2026-11-28T01:00:23.1495146-04:00 exit=0 · git status --short mocks/ vacío
+# ---------------- salida (líneas relevantes) ----------------
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.428 s -- in ve.impulsatech.ahorramas.simuladores.bcv.BcvTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.118 s -- in ve.impulsatech.ahorramas.simuladores.instituciones.OpenBankingTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in ve.impulsatech.ahorramas.simuladores.llm.EvaluacionGuardiaPiiTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.058 s -- in ve.impulsatech.ahorramas.simuladores.OtrosSimuladoresTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.382 s -- in ve.impulsatech.ahorramas.simuladores.suiche.SuicheTest
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  5.687 s

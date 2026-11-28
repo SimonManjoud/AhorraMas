@@ -1,0 +1,472 @@
+﻿M-C17b DetectorPan.java 91ac1019e5f17f43 ORIGINAL
+M-C17b ValidadorSecretos.java bbd458eb9b362242 ORIGINAL
+M-C17b SeguridadConfig.java 34bb093b2653f29d ORIGINAL
+M-C17b SuicheHttp.java a85a978ac7fcbccd ORIGINAL
+M-C17b ProcesadorPago.java 083b1aab5c7809f5 ORIGINAL
+M-C17b SinPanIntegracionTest.java 39bf4e4c28b3946c MUTADO
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< ve.impulsatech.ahorramas:nucleo >-------------------
+[INFO] Building Ahorra+ � N�cleo (monolito modular) 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ nucleo ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 13 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ nucleo ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 150 source files with javac [debug parameters release 21] to target\classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] Extracting Javadoc into C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\c\mut\backend\.\target\generated-spring-modulith\javadoc.json.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ nucleo ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ nucleo ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 45 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/c/mut/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/c/mut/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ nucleo ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ve.impulsatech.ahorramas.SinPanIntegracionTest
+12:38:58.504 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.SinPanIntegracionTest]: SinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:38:58.693 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.SinPanIntegracionTest
+12:38:58.769 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.SinPanIntegracionTest]: SinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:38:58.769 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+12:38:58.771 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.SinPanIntegracionTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-27T12:39:01.290-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-27T12:39:01.308-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-27T12:39:01.308-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-27T12:39:01.423-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2246 ms
+2026-11-27T12:39:01.834-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Detected a Windows x86_64 system
+2026-11-27T12:39:01.837-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : Detected distribution: 'Unknown'
+2026-11-27T12:39:01.839-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] .z.t.d.p.e.DefaultPostgresBinaryResolver : System specific postgres binaries found: 'postgres-windows-x86_64.txz'
+2026-11-27T12:39:01.904-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : Postgres binaries at C:\Users\sebas\AppData\Local\Temp\embedded-pg\PG-7b46dbb0e32fefa900a5cf6b05d7f9ad
+2026-11-27T12:39:02.065-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : Los archivos de este cluster ser?n de propiedad del usuario ?sebas?.
+2026-11-27T12:39:02.065-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : Este usuario tambi?n debe ser quien ejecute el proceso servidor.
+2026-11-27T12:39:02.065-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T12:39:02.066-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : El cluster ser? inicializado con configuraci?n regional ?Spanish_Venezuela.1252?.
+2026-11-27T12:39:02.066-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : La configuraci?n de b?squeda en texto ha sido definida a ?spanish?.
+2026-11-27T12:39:02.066-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T12:39:02.066-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : Las sumas de verificaci?n en p?ginas de datos han sido desactivadas.
+2026-11-27T12:39:02.066-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T12:39:02.066-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : corrigiendo permisos en el directorio existente C:/Users/sebas/AppData/Local/Temp/epg17401474006226432158 ... hecho
+2026-11-27T12:39:02.071-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando subdirectorios ... hecho
+2026-11-27T12:39:02.072-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando implementaci?n de memoria compartida din?mica ... windows
+2026-11-27T12:39:02.144-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?max_connections? ... 100
+2026-11-27T12:39:02.217-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el valor para ?shared_buffers? ... 128MB
+2026-11-27T12:39:02.220-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : seleccionando el huso horario por omisi?n ... America/Caracas
+2026-11-27T12:39:02.225-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : creando archivos de configuraci?n ... hecho
+2026-11-27T12:39:02.761-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : ejecutando script de inicio (bootstrap) ... hecho
+2026-11-27T12:39:03.738-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : realizando inicializaci?n post-bootstrap ... hecho
+2026-11-27T12:39:04.734-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : sincronizando los datos a disco ... hecho
+2026-11-27T12:39:04.734-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T12:39:04.734-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : Completado. Ahora puede iniciar el servidor de bases de datos usando:
+2026-11-27T12:39:04.734-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T12:39:04.734-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      :     ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\embedded^-pg^\PG^-7b46dbb0e32fefa900a5cf6b05d7f9ad^\bin^\pg^_ctl^" -D ^"C^:^\Users^\sebas^\AppData^\Local^\Temp^\epg17401474006226432158^" -l archivo_de_registro start
+2026-11-27T12:39:04.734-04:00  INFO 11380 --- [ahorra-mas-nucleo] [itdb:pid(30292)] i.z.t.d.p.embedded.EmbeddedPostgres      : 
+2026-11-27T12:39:04.739-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 525751b3-28f9-44de-bd57-0b5917138a10 initdb completed in 00:00:02.832
+2026-11-27T12:39:04.753-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 525751b3-28f9-44de-bd57-0b5917138a10 postmaster started as Process[pid=20296, exitValue="not exited"] on port 52362.  Waiting up to PT10S for server startup to finish.
+2026-11-27T12:39:04.996-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : esperando que el servidor se inicie....2026-11-27 12:39:04.997 -04 [8508] LOG:  iniciando PostgreSQL 17.6 on x86_64-windows, compiled by msvc-19.44.35213, 64-bit
+2026-11-27T12:39:05.006-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:39:05.007 -04 [8508] LOG:  escuchando en la direcci?n IPv6 ?::1?, port 52362
+2026-11-27T12:39:05.007-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:39:05.007 -04 [8508] LOG:  escuchando en la direcci?n IPv4 ?127.0.0.1?, port 52362
+2026-11-27T12:39:05.069-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:39:05.070 -04 [55932] LOG:  el sistema de bases de datos fue apagado en 2026-11-27 12:39:03 -04
+2026-11-27T12:39:05.097-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:39:05.097 -04 [8508] LOG:  el sistema de bases de datos est? listo para aceptar conexiones
+2026-11-27T12:39:05.191-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      :  listo
+2026-11-27T12:39:05.191-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : servidor iniciado
+2026-11-27T12:39:05.257-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] i.z.t.d.p.embedded.EmbeddedPostgres      : 525751b3-28f9-44de-bd57-0b5917138a10 postmaster startup finished in 00:00:00.514
+2026-11-27T12:39:05.263-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Starting...
+2026-11-27T12:39:05.327-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.pool.HikariPool        : ahorra-embebido - Added connection org.postgresql.jdbc.PgConnection@29bd056a
+2026-11-27T12:39:05.329-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] com.zaxxer.hikari.HikariDataSource       : ahorra-embebido - Start completed.
+2026-11-27T12:39:05.503-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:52362/postgres?user=postgres (PostgreSQL 17.6)
+2026-11-27T12:39:05.574-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-11-27T12:39:05.578-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 12 migrations (execution time 00:00.031s)
+2026-11-27T12:39:05.588-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-11-27T12:39:05.626-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-11-27T12:39:05.638-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - esquemas y auditoria"
+2026-11-27T12:39:05.676-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - identidad"
+2026-11-27T12:39:05.720-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - consolidacion"
+2026-11-27T12:39:05.780-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - pagos"
+2026-11-27T12:39:05.830-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - perfil ia"
+2026-11-27T12:39:05.861-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - cofre protector"
+2026-11-27T12:39:05.909-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - puntos"
+2026-11-27T12:39:05.953-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - backoffice y notificaciones"
+2026-11-27T12:39:05.986-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - datos semilla"
+2026-11-27T12:39:06.007-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - marca tarjeta"
+2026-11-27T12:39:06.013-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - version modelo honesta"
+2026-11-27T12:39:06.019-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"
+2026-11-27T12:39:06.025-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 12 migrations to schema "public", now at version v12 (execution time 00:00.302s)
+2026-11-27T12:39:07.637-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-27T12:39:07.730-04:00  INFO 11380 --- [ahorra-mas-nucleo] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 52035 (http) with context path '/'
+mvnw.cmd : Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future 
+releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: 
+https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+En línea: 6 Carácter: 21
++ ... ocation $C; & .\mvnw.cmd -o -B test "-Dtest=$($casos[$m])" *>> $log;  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Mockito is curr...ockito.html#0.3:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap 
+classpath has been appended
+WARNING: A Java agent has been loaded dynamically 
+(C:\Users\sebas\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-11-27T12:39:08.673-04:00  INFO 11380 --- [ahorra-mas-nucleo] [omcat-handler-0] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-27T12:39:08.673-04:00  INFO 11380 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-27T12:39:08.674-04:00  INFO 11380 --- [ahorra-mas-nucleo] [omcat-handler-0] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-11-27T12:39:09.446-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-14] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T12:39:09.996-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-51] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T12:39:09.996-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-51] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T12:39:09.997-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-51] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T12:39:09.997-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-51] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T12:39:09.998-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-51] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T12:39:09.998-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-51] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T12:39:09.998-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-51] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T12:39:09.999-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-51] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T12:39:09.999-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-51] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T12:39:09.999-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-51] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T12:39:10.156-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-60] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: ULTIMOS4_INVALIDO
+2026-11-27T12:39:10.170-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-61] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: ULTIMOS4_INVALIDO
+2026-11-27T12:39:10.176-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-62] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: ULTIMOS4_INVALIDO
+2026-11-27T12:39:10.181-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-63] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: ULTIMOS4_NO_COINCIDE
+2026-11-27T12:39:10.186-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-64] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_CON_FORMA_DE_PAN
+2026-11-27T12:39:10.190-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-65] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_CON_FORMA_DE_PAN
+2026-11-27T12:39:10.195-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-66] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_CON_FORMA_DE_PAN
+2026-11-27T12:39:10.200-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-67] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_CON_FORMA_DE_PAN
+2026-11-27T12:39:10.205-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-68] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_CON_FORMA_DE_PAN
+2026-11-27T12:39:10.210-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-69] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_CON_FORMA_DE_PAN
+2026-11-27T12:39:10.214-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-70] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_INVALIDO
+2026-11-27T12:39:10.218-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-71] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_INVALIDO
+2026-11-27T12:39:10.223-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-72] v.i.a.pagos.aplicacion.ServicioTarjetas  : Respuesta de beneficiario inv�lida del suiche para la tarjeta 4: TITULAR_INVALIDO
+2026-11-27T12:39:10.680-04:00  WARN 11380 --- [ahorra-mas-nucleo] [mcat-handler-97] v.i.a.pagos.aplicacion.ServicioTarjetas  : Se descart� una tarjeta del emisor 0902: un campo tiene forma de n�mero de tarjeta (PAN, R-02)
+2026-11-27T12:39:10.820-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:39:10.820 -04 [40880] ERROR:  el nuevo registro para la relaci�n �tarjeta_credito� viola la restricci�n �check� �tarjeta_credito_ultimos_4_check�
+2026-11-27T12:39:10.820-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:39:10.820 -04 [40880] DETALLE:  La fila que falla contiene (8, 9, 2, banco, TDC-0902-ef6124, 12a4, MARIA PEREZ, t, null, 2026-11-27 12:39:10.814357-04, activa, visa).
+2026-11-27T12:39:10.820-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:39:10.820 -04 [40880] SENTENCIA:  UPDATE pagos.tarjeta_credito SET ultimos_4 = '12a4' WHERE id_tarjeta = $1
+2026-11-27T12:39:10.834-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:39:10.834 -04 [40880] ERROR:  el nuevo registro para la relaci�n �cuenta_vinculada� viola la restricci�n �check� �cuenta_vinculada_ultimos_4_check�
+2026-11-27T12:39:10.834-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:39:10.834 -04 [40880] DETALLE:  La fila que falla contiene (33, 25, 9, 1, 1, 0901-CC-72b302, 12a4, corriente, null, f, activa, 2026-11-27 12:39:10.792849-04).
+2026-11-27T12:39:10.834-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:39:10.834 -04 [40880] SENTENCIA:  UPDATE consolidacion.cuenta_vinculada SET ultimos_4 = '12a4' WHERE id_cuenta = $1
+2026-11-27T12:39:10.835-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:39:10.835 -04 [40880] ERROR:  el valor es demasiado largo para el tipo character(4)
+2026-11-27T12:39:10.835-04:00  INFO 11380 --- [ahorra-mas-nucleo] [gres:pid(20296)] i.z.t.d.p.embedded.EmbeddedPostgres      : 2026-11-27 12:39:10.835 -04 [40880] SENTENCIA:  UPDATE pagos.tarjeta_credito SET ultimos_4 = '4111111111111111' WHERE id_tarjeta = $1
+[ERROR] Tests run: 15, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 12.78 s <<< FAILURE! -- in ve.impulsatech.ahorramas.SinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.SinPanIntegracionTest.elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox -- Time elapsed: 0.140 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting ArrayList:
+  []
+to contain:
+  ["pagos.tarjeta_credito.alias_usuario"]
+but could not find the following element(s):
+  ["pagos.tarjeta_credito.alias_usuario"]
+
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox(SinPanIntegracionTest.java:569)
+
+[ERROR] ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos -- Time elapsed: 0.011 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting all elements of:
+  ["4111 1111 1111 1111 12/29",
+    "4111 1111 1111 1111/12-29",
+    "TDC-0902-4111-1111-1111-1111",
+    "0902 4111 1111 1111 1111",
+    "MARIA 2 3782 822463 10005",
+    "3782 822463 10005 1234",
+    "5555 5555 5555 4444 12/29",
+    "4111,1111,1111,1111",
+    "4111_1111_1111_1111",
+    "4111  1111  1111  1111",
+    "4111 - 1111 - 1111 - 1111",
+    "TDC4111111111111111",
+    "ref4111111111111111x"]
+to satisfy given requirements, but these elements did not:
+
+"4111 1111 1111 1111 12/29"
+error: org.opentest4j.AssertionFailedError: [4111 1111 1111 1111 12/29] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"4111 1111 1111 1111/12-29"
+error: org.opentest4j.AssertionFailedError: [4111 1111 1111 1111/12-29] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"TDC-0902-4111-1111-1111-1111"
+error: org.opentest4j.AssertionFailedError: [TDC-0902-4111-1111-1111-1111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"0902 4111 1111 1111 1111"
+error: org.opentest4j.AssertionFailedError: [0902 4111 1111 1111 1111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"MARIA 2 3782 822463 10005"
+error: org.opentest4j.AssertionFailedError: [MARIA 2 3782 822463 10005] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"3782 822463 10005 1234"
+error: org.opentest4j.AssertionFailedError: [3782 822463 10005 1234] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"5555 5555 5555 4444 12/29"
+error: org.opentest4j.AssertionFailedError: [5555 5555 5555 4444 12/29] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"4111,1111,1111,1111"
+error: org.opentest4j.AssertionFailedError: [4111,1111,1111,1111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"4111_1111_1111_1111"
+error: org.opentest4j.AssertionFailedError: [4111_1111_1111_1111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"4111  1111  1111  1111"
+error: org.opentest4j.AssertionFailedError: [4111  1111  1111  1111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"4111 - 1111 - 1111 - 1111"
+error: org.opentest4j.AssertionFailedError: [4111 - 1111 - 1111 - 1111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"TDC4111111111111111"
+error: org.opentest4j.AssertionFailedError: [TDC4111111111111111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"ref4111111111111111x"
+error: org.opentest4j.AssertionFailedError: [ref4111111111111111x] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   SinPanIntegracionTest.elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox:569 
+Expecting ArrayList:
+  []
+to contain:
+  ["pagos.tarjeta_credito.alias_usuario"]
+but could not find the following element(s):
+  ["pagos.tarjeta_credito.alias_usuario"]
+
+[ERROR]   SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos:551 
+Expecting all elements of:
+  ["4111 1111 1111 1111 12/29",
+    "4111 1111 1111 1111/12-29",
+    "TDC-0902-4111-1111-1111-1111",
+    "0902 4111 1111 1111 1111",
+    "MARIA 2 3782 822463 10005",
+    "3782 822463 10005 1234",
+    "5555 5555 5555 4444 12/29",
+    "4111,1111,1111,1111",
+    "4111_1111_1111_1111",
+    "4111  1111  1111  1111",
+    "4111 - 1111 - 1111 - 1111",
+    "TDC4111111111111111",
+    "ref4111111111111111x"]
+to satisfy given requirements, but these elements did not:
+
+"4111 1111 1111 1111 12/29"
+error: org.opentest4j.AssertionFailedError: [4111 1111 1111 1111 12/29] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"4111 1111 1111 1111/12-29"
+error: org.opentest4j.AssertionFailedError: [4111 1111 1111 1111/12-29] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"TDC-0902-4111-1111-1111-1111"
+error: org.opentest4j.AssertionFailedError: [TDC-0902-4111-1111-1111-1111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"0902 4111 1111 1111 1111"
+error: org.opentest4j.AssertionFailedError: [0902 4111 1111 1111 1111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"MARIA 2 3782 822463 10005"
+error: org.opentest4j.AssertionFailedError: [MARIA 2 3782 822463 10005] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"3782 822463 10005 1234"
+error: org.opentest4j.AssertionFailedError: [3782 822463 10005 1234] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"5555 5555 5555 4444 12/29"
+error: org.opentest4j.AssertionFailedError: [5555 5555 5555 4444 12/29] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"4111,1111,1111,1111"
+error: org.opentest4j.AssertionFailedError: [4111,1111,1111,1111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"4111_1111_1111_1111"
+error: org.opentest4j.AssertionFailedError: [4111_1111_1111_1111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"4111  1111  1111  1111"
+error: org.opentest4j.AssertionFailedError: [4111  1111  1111  1111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"4111 - 1111 - 1111 - 1111"
+error: org.opentest4j.AssertionFailedError: [4111 - 1111 - 1111 - 1111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"TDC4111111111111111"
+error: org.opentest4j.AssertionFailedError: [TDC4111111111111111] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+
+"ref4111111111111111x"
+error: org.opentest4j.AssertionFailedError: [ref4111111111111111x] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.lambda$elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos$26(SinPanIntegracionTest.java:551)
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elDetectorDeLaPruebaReconoceElPanJuntoAOtrosGruposDeDigitos(SinPanIntegracionTest.java:551)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	...(80 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[INFO] 
+[ERROR] Tests run: 15, Failures: 2, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  27.526 s
+[INFO] Finished at: 2026-11-27T12:39:13-04:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project nucleo: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\c\mut\backend\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

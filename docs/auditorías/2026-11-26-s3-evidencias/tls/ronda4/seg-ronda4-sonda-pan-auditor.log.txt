@@ -1,0 +1,104 @@
+﻿[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< ve.impulsatech.ahorramas:nucleo >-------------------
+[INFO] Building Ahorra+ � N�cleo (monolito modular) 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ nucleo ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 13 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ nucleo ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 150 source files with javac [debug parameters release 21] to target\classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] Extracting Javadoc into C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\c\mut\backend\.\target\generated-spring-modulith\javadoc.json.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ nucleo ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ nucleo ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 46 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/c/mut/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/c/mut/backend/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ nucleo ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ve.impulsatech.ahorramas.SondaPanAuditorTest
+== POSITIVOS (deberian detectarse) | DetectorPan | barrido
+amex 4-6-5 espacio                               | true  | true 
+amex 4-6-5 guion                                 | true  | true 
+amex 4-6-5 punto                                 | true  | true 
+amex 4-6-5 barra                                 | true  | true 
+amex contiguo                                    | true  | true 
+visa 4x4 punto                                   | true  | true 
+visa 4x4 barra                                   | true  | true 
+mc 4x4 guion en JSON                             | true  | true 
+diners 4-6-4                                     | true  | true 
+visa13 contiguo                                  | true  | true 
+19 digitos contiguo                              | true  | true 
+19 digitos 4-4-4-4-3                             | true  | true 
+pegado a letras TDC                              | true  | true 
+pegado a letras ambos lados                      | true  | true 
+separadores mezclados                            | true  | true 
+seguido de texto                                 | true  | true 
+contiguo + vencimiento                           | true  | true 
+VENTANA: agrupado + vencimiento ' 12/29'         | true  | true 
+VENTANA: agrupado + vencimiento '/12-29'         | true  | true 
+VENTANA: ref con codigo de banco TDC-0902-PAN    | true  | true 
+VENTANA: '0902 ' + PAN                           | true  | true 
+VENTANA: titular con numero antes                | true  | true 
+VENTANA: amex + cvv ' 1234'                      | true  | true 
+NO-DECL: coma                                    | true  | true 
+NO-DECL: guion bajo                              | true  | true 
+NO-DECL: doble espacio                           | true  | true 
+NO-DECL: ' - '                                   | true  | true 
+== NEGATIVOS (no deberian detectarse) | DetectorPan | barrido
+visa Luhn roto                                   | true  | true 
+amex 4-6-5 Luhn roto                             | false | false
+12 digitos                                       | false | false
+20 digitos                                       | true  | true 
+5x4 grupos (20 digitos)                          | true  | true 
+ref normal                                       | false | false
+cedula                                           | false | false
+RIF                                              | false | false
+telefono                                         | false | false
+fecha-hora                                       | false | false
+monto es-VE                                      | false | false
+alias                                            | false | false
+titular                                          | false | false
+== ALEATORIOS (2000 c/u, semilla 20261127): falsos positivos
+SHA-256 hex: detector=0 barrido=0
+UUID: detector=0 barrido=0
+REF-<16 digitos al azar> (no son tarjetas): detector=1295 (esperado ~10 % por Luhn)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.153 s -- in ve.impulsatech.ahorramas.SondaPanAuditorTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.983 s
+[INFO] Finished at: 2026-11-27T12:37:08-04:00
+[INFO] ------------------------------------------------------------------------

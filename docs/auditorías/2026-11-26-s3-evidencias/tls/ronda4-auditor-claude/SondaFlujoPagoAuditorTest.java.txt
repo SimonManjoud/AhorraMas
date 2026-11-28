@@ -1,0 +1,62 @@
+package ve.impulsatech.ahorramas;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import ve.impulsatech.ahorramas.soporte.PruebaIntegracion;
+
+/** SONDA DEL AUDITOR (solo en su copia): referencia del suiche forzada en el flujo de pago, hasta los ledgers y la API. */
+class SondaFlujoPagoAuditorTest extends PruebaIntegracion {
+
+    static String dig(String s) {
+        return s == null ? "" : s.replaceAll("[^0-9]", "");
+    }
+
+    @Test
+    void sonda() throws Exception {
+        List<String> out = new ArrayList<>();
+        List<String[]> refs = List.of(
+                new String[] {"PAN agrupado + 12/29", "4111 1111 1111 1111 12/29", "4111111111111111"},
+                new String[] {"TDC-0902-<PAN agrupado>", "TDC-0902-4111-1111-1111-1111", "4111111111111111"},
+                new String[] {"0902 <PAN>", "0902 5555 5555 5555 4444", "5555555555554444"},
+                new String[] {"LEGITIMA S7B (marcada en la sonda de FP)", "S7B-20261101-000001", null},
+                new String[] {"LEGITIMA S7B", "S7B-20261101-000002", null});
+        try {
+            for (String[] c : refs) {
+                suiche.refSuicheForzada = c[1];
+                UsuarioPrueba u = usuarioConBancos();
+                long idTarjeta = ((Number) u.api().get("/api/v1/tarjetas").lista().getFirst().get("idTarjeta")).longValue();
+                u.api().post("/api/v1/tarjetas/" + idTarjeta + "/beneficiario", null);
+                long idCuenta = ((Number) u.api().get("/api/v1/pagos-tdc/cuentas-origen").lista().getFirst().get("idCuenta")).longValue();
+                u.api().conStepUp(stepUp(u, true));
+                var pago = u.api().conCabecera("Idempotency-Key", UUID.randomUUID().toString()).post("/api/v1/pagos-tdc",
+                        Map.of("idTarjeta", idTarjeta, "idCuentaOrigen", idCuenta, "montoCts", 120_000, "beneficiarioConfirmado", true));
+                long idPago = pago.largo("idPago");
+                String hist = String.join(" | ", jdbc.sql("SELECT COALESCE(referencia_suiche,'') FROM pagos.historial_estado_pago WHERE id_pago = :p ORDER BY secuencia")
+                        .param("p", idPago).query(String.class).list());
+                String aud = String.join(" ", jdbc.sql("SELECT detalle::text FROM auditoria.evento WHERE entidad = 'PAGO_TDC' AND id_entidad = :p")
+                        .param("p", String.valueOf(idPago)).query(String.class).list());
+                String msg = String.join(" ", jdbc.sql("SELECT row_to_json(m)::text FROM pagos.mensaje_suiche m WHERE id_pago = :p")
+                        .param("p", idPago).query(String.class).list());
+                String ev = String.join(" ", jdbc.sql("SELECT serialized_event FROM public.event_publication WHERE serialized_event LIKE :x")
+                        .param("x", "%\"idPago\":" + idPago + ",%").query(String.class).list());
+                var get = u.api().get("/api/v1/pagos-tdc/" + idPago);
+                String cuerpoPost = json.writeValueAsString(pago.cuerpo()), cuerpoGet = json.writeValueAsString(get.cuerpo());
+                String p = c[2] != null ? c[2] : dig(c[1]);
+                out.add(String.format("%-40s POST=%d estado=%s | historial=[%s] | PAN/ref en: auditoria=%s mensaje_suiche=%s event_publication=%s POST=%s GET(%d)=%s",
+                        c[0], pago.status(), pago.texto("estado"), hist, dig(aud).contains(p), dig(msg).contains(p), dig(ev).contains(p),
+                        dig(cuerpoPost).contains(p), get.status(), dig(cuerpoGet).contains(p)));
+                out.add("    GET marcador=" + cuerpoGet.contains("omitido") + " · auditoria marcador=" + aud.contains("omitido"));
+            }
+        } finally {
+            suiche.refSuicheForzada = null;
+        }
+        Files.write(Path.of("target", "sonda-flujo-pago-auditor.txt"), out, StandardCharsets.UTF_8);
+        out.forEach(System.out::println);
+    }
+}

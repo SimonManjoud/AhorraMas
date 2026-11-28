@@ -1,0 +1,2 @@
+reglas cargadas por zap_common.load_config (ZAP 2.17.0): 29 {'FAIL': 10, 'WARN': 15, 'IGNORE': 4}
+10062 -> FAIL | 

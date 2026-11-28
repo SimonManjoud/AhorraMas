@@ -1,0 +1,1193 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "ReportID": "01a21ae5-5f51-767e-84df-3f0e1686b6b0",
+  "CreatedAt": "2026-11-27T02:46:09.489426706Z",
+  "ArtifactName": "mobile/ahorra_mas_app",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "pubspec.lock",
+      "Class": "lang-pkgs",
+      "Type": "pub",
+      "Packages": [
+        {
+          "ID": "cupertino_icons@1.0.9",
+          "Name": "cupertino_icons",
+          "Identifier": {
+            "PURL": "pkg:pub/cupertino_icons@1.0.9",
+            "UID": "8ab531103b3db611"
+          },
+          "Version": "1.0.9",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "fl_chart@1.3.0",
+          "Name": "fl_chart",
+          "Identifier": {
+            "PURL": "pkg:pub/fl_chart@1.3.0",
+            "UID": "4e08a32d9155794c"
+          },
+          "Version": "1.3.0",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter@0.0.0",
+          "Name": "flutter",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter@0.0.0",
+            "UID": "4359ea17e17ddcc9"
+          },
+          "Version": "0.0.0",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter_lints@6.0.0",
+          "Name": "flutter_lints",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter_lints@6.0.0",
+            "UID": "88ea57fcd197cd1a"
+          },
+          "Version": "6.0.0",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter_localizations@0.0.0",
+          "Name": "flutter_localizations",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter_localizations@0.0.0",
+            "UID": "8598cff1eff2a140"
+          },
+          "Version": "0.0.0",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter_riverpod@3.4.3",
+          "Name": "flutter_riverpod",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter_riverpod@3.4.3",
+            "UID": "4f77f71d2e36627"
+          },
+          "Version": "3.4.3",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter_secure_storage@11.2.0",
+          "Name": "flutter_secure_storage",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter_secure_storage@11.2.0",
+            "UID": "2282e9993254943f"
+          },
+          "Version": "11.2.0",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter_test@0.0.0",
+          "Name": "flutter_test",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter_test@0.0.0",
+            "UID": "3579791ddd5b5c97"
+          },
+          "Version": "0.0.0",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "go_router@18.1.3",
+          "Name": "go_router",
+          "Identifier": {
+            "PURL": "pkg:pub/go_router@18.1.3",
+            "UID": "424c4e290111893d"
+          },
+          "Version": "18.1.3",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "http@1.6.0",
+          "Name": "http",
+          "Identifier": {
+            "PURL": "pkg:pub/http@1.6.0",
+            "UID": "94023f828ca5fb87"
+          },
+          "Version": "1.6.0",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "image_picker@1.2.4",
+          "Name": "image_picker",
+          "Identifier": {
+            "PURL": "pkg:pub/image_picker@1.2.4",
+            "UID": "3eb3f6f3bb4b51d9"
+          },
+          "Version": "1.2.4",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "intl@0.20.3",
+          "Name": "intl",
+          "Identifier": {
+            "PURL": "pkg:pub/intl@0.20.3",
+            "UID": "a22d7c663007c7e3"
+          },
+          "Version": "0.20.3",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "url_launcher@6.3.3",
+          "Name": "url_launcher",
+          "Identifier": {
+            "PURL": "pkg:pub/url_launcher@6.3.3",
+            "UID": "99d14e17db9dd8c1"
+          },
+          "Version": "6.3.3",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "uuid@4.6.0",
+          "Name": "uuid",
+          "Identifier": {
+            "PURL": "pkg:pub/uuid@4.6.0",
+            "UID": "fcb3e79733e199f1"
+          },
+          "Version": "4.6.0",
+          "Relationship": "direct",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "args@2.7.0",
+          "Name": "args",
+          "Identifier": {
+            "PURL": "pkg:pub/args@2.7.0",
+            "UID": "6f5f15b30e26a777"
+          },
+          "Version": "2.7.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "async@2.13.1",
+          "Name": "async",
+          "Identifier": {
+            "PURL": "pkg:pub/async@2.13.1",
+            "UID": "59dc004f7c57634b"
+          },
+          "Version": "2.13.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "boolean_selector@2.1.2",
+          "Name": "boolean_selector",
+          "Identifier": {
+            "PURL": "pkg:pub/boolean_selector@2.1.2",
+            "UID": "f5b4084c1c8f3c27"
+          },
+          "Version": "2.1.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "characters@1.4.1",
+          "Name": "characters",
+          "Identifier": {
+            "PURL": "pkg:pub/characters@1.4.1",
+            "UID": "f460971586e39cb"
+          },
+          "Version": "1.4.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "clock@1.1.3",
+          "Name": "clock",
+          "Identifier": {
+            "PURL": "pkg:pub/clock@1.1.3",
+            "UID": "325d36ac09e19dd2"
+          },
+          "Version": "1.1.3",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "code_assets@1.2.1",
+          "Name": "code_assets",
+          "Identifier": {
+            "PURL": "pkg:pub/code_assets@1.2.1",
+            "UID": "53c7685cc88260c9"
+          },
+          "Version": "1.2.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "collection@1.19.1",
+          "Name": "collection",
+          "Identifier": {
+            "PURL": "pkg:pub/collection@1.19.1",
+            "UID": "f5b0ed04a8fb3c4d"
+          },
+          "Version": "1.19.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "cross_file@0.3.5+5",
+          "Name": "cross_file",
+          "Identifier": {
+            "PURL": "pkg:pub/cross_file@0.3.5%2B5",
+            "UID": "2298b1deb68e23b6"
+          },
+          "Version": "0.3.5+5",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "crypto@3.0.8",
+          "Name": "crypto",
+          "Identifier": {
+            "PURL": "pkg:pub/crypto@3.0.8",
+            "UID": "a478468001c0993a"
+          },
+          "Version": "3.0.8",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "cupertino_ui@1.1.6",
+          "Name": "cupertino_ui",
+          "Identifier": {
+            "PURL": "pkg:pub/cupertino_ui@1.1.6",
+            "UID": "74810f3e471ca3b0"
+          },
+          "Version": "1.1.6",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "equatable@3.0.0",
+          "Name": "equatable",
+          "Identifier": {
+            "PURL": "pkg:pub/equatable@3.0.0",
+            "UID": "7ad35cc35c713847"
+          },
+          "Version": "3.0.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "fake_async@1.3.3",
+          "Name": "fake_async",
+          "Identifier": {
+            "PURL": "pkg:pub/fake_async@1.3.3",
+            "UID": "1f5e792f357c39b4"
+          },
+          "Version": "1.3.3",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "ffi@2.2.0",
+          "Name": "ffi",
+          "Identifier": {
+            "PURL": "pkg:pub/ffi@2.2.0",
+            "UID": "d13df542f1688caa"
+          },
+          "Version": "2.2.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "ffi_leak_tracker@0.1.2",
+          "Name": "ffi_leak_tracker",
+          "Identifier": {
+            "PURL": "pkg:pub/ffi_leak_tracker@0.1.2",
+            "UID": "1e42ba64d682cdf6"
+          },
+          "Version": "0.1.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "file_selector_linux@0.9.4+1",
+          "Name": "file_selector_linux",
+          "Identifier": {
+            "PURL": "pkg:pub/file_selector_linux@0.9.4%2B1",
+            "UID": "cb8bd1fd6966565f"
+          },
+          "Version": "0.9.4+1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "file_selector_macos@0.9.5+2",
+          "Name": "file_selector_macos",
+          "Identifier": {
+            "PURL": "pkg:pub/file_selector_macos@0.9.5%2B2",
+            "UID": "d443957248ba396b"
+          },
+          "Version": "0.9.5+2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "file_selector_platform_interface@2.7.0",
+          "Name": "file_selector_platform_interface",
+          "Identifier": {
+            "PURL": "pkg:pub/file_selector_platform_interface@2.7.0",
+            "UID": "192eba8a83508920"
+          },
+          "Version": "2.7.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "file_selector_windows@0.9.3+6",
+          "Name": "file_selector_windows",
+          "Identifier": {
+            "PURL": "pkg:pub/file_selector_windows@0.9.3%2B6",
+            "UID": "81cb05b14fb6235f"
+          },
+          "Version": "0.9.3+6",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "fixnum@1.1.1",
+          "Name": "fixnum",
+          "Identifier": {
+            "PURL": "pkg:pub/fixnum@1.1.1",
+            "UID": "5fba96f50d450c7f"
+          },
+          "Version": "1.1.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter_plugin_android_lifecycle@2.0.35",
+          "Name": "flutter_plugin_android_lifecycle",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter_plugin_android_lifecycle@2.0.35",
+            "UID": "d5cabd1b582feacc"
+          },
+          "Version": "2.0.35",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter_secure_storage_darwin@0.4.3",
+          "Name": "flutter_secure_storage_darwin",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter_secure_storage_darwin@0.4.3",
+            "UID": "e75c6a34655a0b82"
+          },
+          "Version": "0.4.3",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter_secure_storage_linux@3.0.3",
+          "Name": "flutter_secure_storage_linux",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter_secure_storage_linux@3.0.3",
+            "UID": "30276ed66f1c7bf8"
+          },
+          "Version": "3.0.3",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter_secure_storage_platform_interface@2.1.1",
+          "Name": "flutter_secure_storage_platform_interface",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter_secure_storage_platform_interface@2.1.1",
+            "UID": "c36dfb7d7a5bb4ab"
+          },
+          "Version": "2.1.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter_secure_storage_web@2.1.1",
+          "Name": "flutter_secure_storage_web",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter_secure_storage_web@2.1.1",
+            "UID": "dee59fa347927a2f"
+          },
+          "Version": "2.1.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter_secure_storage_windows@4.2.2",
+          "Name": "flutter_secure_storage_windows",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter_secure_storage_windows@4.2.2",
+            "UID": "fa35d5720389b7"
+          },
+          "Version": "4.2.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "flutter_web_plugins@0.0.0",
+          "Name": "flutter_web_plugins",
+          "Identifier": {
+            "PURL": "pkg:pub/flutter_web_plugins@0.0.0",
+            "UID": "21460f27a05e1c81"
+          },
+          "Version": "0.0.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "hooks@2.0.2",
+          "Name": "hooks",
+          "Identifier": {
+            "PURL": "pkg:pub/hooks@2.0.2",
+            "UID": "d8accb8acdbec9e2"
+          },
+          "Version": "2.0.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "http_parser@4.1.2",
+          "Name": "http_parser",
+          "Identifier": {
+            "PURL": "pkg:pub/http_parser@4.1.2",
+            "UID": "51e47025cfce8b47"
+          },
+          "Version": "4.1.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "image_picker_android@0.8.13+25",
+          "Name": "image_picker_android",
+          "Identifier": {
+            "PURL": "pkg:pub/image_picker_android@0.8.13%2B25",
+            "UID": "c18040eaa3a6227"
+          },
+          "Version": "0.8.13+25",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "image_picker_for_web@3.1.1",
+          "Name": "image_picker_for_web",
+          "Identifier": {
+            "PURL": "pkg:pub/image_picker_for_web@3.1.1",
+            "UID": "9c5582075bfd79b6"
+          },
+          "Version": "3.1.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "image_picker_ios@0.8.13+14",
+          "Name": "image_picker_ios",
+          "Identifier": {
+            "PURL": "pkg:pub/image_picker_ios@0.8.13%2B14",
+            "UID": "49d88ae217949d93"
+          },
+          "Version": "0.8.13+14",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "image_picker_linux@0.2.2",
+          "Name": "image_picker_linux",
+          "Identifier": {
+            "PURL": "pkg:pub/image_picker_linux@0.2.2",
+            "UID": "855753036072f6c1"
+          },
+          "Version": "0.2.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "image_picker_macos@0.2.2+1",
+          "Name": "image_picker_macos",
+          "Identifier": {
+            "PURL": "pkg:pub/image_picker_macos@0.2.2%2B1",
+            "UID": "71363df77671e4a2"
+          },
+          "Version": "0.2.2+1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "image_picker_platform_interface@2.11.2",
+          "Name": "image_picker_platform_interface",
+          "Identifier": {
+            "PURL": "pkg:pub/image_picker_platform_interface@2.11.2",
+            "UID": "f75fc90fee201b36"
+          },
+          "Version": "2.11.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "image_picker_windows@0.2.2",
+          "Name": "image_picker_windows",
+          "Identifier": {
+            "PURL": "pkg:pub/image_picker_windows@0.2.2",
+            "UID": "9b1164c47e4f023e"
+          },
+          "Version": "0.2.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "jni@1.1.2",
+          "Name": "jni",
+          "Identifier": {
+            "PURL": "pkg:pub/jni@1.1.2",
+            "UID": "4cc6d973941e9e60"
+          },
+          "Version": "1.1.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "jni_flutter@1.0.4+1",
+          "Name": "jni_flutter",
+          "Identifier": {
+            "PURL": "pkg:pub/jni_flutter@1.0.4%2B1",
+            "UID": "ef1bb78a26b28107"
+          },
+          "Version": "1.0.4+1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "jni_util@1.0.0",
+          "Name": "jni_util",
+          "Identifier": {
+            "PURL": "pkg:pub/jni_util@1.0.0",
+            "UID": "8b867050fa8ce2bc"
+          },
+          "Version": "1.0.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "leak_tracker@11.0.2",
+          "Name": "leak_tracker",
+          "Identifier": {
+            "PURL": "pkg:pub/leak_tracker@11.0.2",
+            "UID": "3959d6dafd9ab699"
+          },
+          "Version": "11.0.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "leak_tracker_flutter_testing@3.0.10",
+          "Name": "leak_tracker_flutter_testing",
+          "Identifier": {
+            "PURL": "pkg:pub/leak_tracker_flutter_testing@3.0.10",
+            "UID": "ff4e38f2fe7d5a73"
+          },
+          "Version": "3.0.10",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "leak_tracker_testing@3.0.2",
+          "Name": "leak_tracker_testing",
+          "Identifier": {
+            "PURL": "pkg:pub/leak_tracker_testing@3.0.2",
+            "UID": "213d97157f5f47f9"
+          },
+          "Version": "3.0.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "lints@6.1.0",
+          "Name": "lints",
+          "Identifier": {
+            "PURL": "pkg:pub/lints@6.1.0",
+            "UID": "d22862b5e1674340"
+          },
+          "Version": "6.1.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "listen@1.0.1",
+          "Name": "listen",
+          "Identifier": {
+            "PURL": "pkg:pub/listen@1.0.1",
+            "UID": "3a9c0ff1829acdf5"
+          },
+          "Version": "1.0.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "logging@1.3.0",
+          "Name": "logging",
+          "Identifier": {
+            "PURL": "pkg:pub/logging@1.3.0",
+            "UID": "441f69e72e2e30c7"
+          },
+          "Version": "1.3.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "matcher@0.12.20",
+          "Name": "matcher",
+          "Identifier": {
+            "PURL": "pkg:pub/matcher@0.12.20",
+            "UID": "1964d4d878429e29"
+          },
+          "Version": "0.12.20",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "material_color_utilities@0.13.0",
+          "Name": "material_color_utilities",
+          "Identifier": {
+            "PURL": "pkg:pub/material_color_utilities@0.13.0",
+            "UID": "e234027b88334d4d"
+          },
+          "Version": "0.13.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "material_ui@1.10.0",
+          "Name": "material_ui",
+          "Identifier": {
+            "PURL": "pkg:pub/material_ui@1.10.0",
+            "UID": "ee44380e7d046e91"
+          },
+          "Version": "1.10.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "meta@1.18.3",
+          "Name": "meta",
+          "Identifier": {
+            "PURL": "pkg:pub/meta@1.18.3",
+            "UID": "5eaa9bd4a187e300"
+          },
+          "Version": "1.18.3",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "mime@2.1.0",
+          "Name": "mime",
+          "Identifier": {
+            "PURL": "pkg:pub/mime@2.1.0",
+            "UID": "17d427b25e5385c2"
+          },
+          "Version": "2.1.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "objective_c@9.5.0",
+          "Name": "objective_c",
+          "Identifier": {
+            "PURL": "pkg:pub/objective_c@9.5.0",
+            "UID": "f91c1d3291897380"
+          },
+          "Version": "9.5.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "package_config@3.0.0",
+          "Name": "package_config",
+          "Identifier": {
+            "PURL": "pkg:pub/package_config@3.0.0",
+            "UID": "be552e8c4bd3868d"
+          },
+          "Version": "3.0.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "path@1.9.1",
+          "Name": "path",
+          "Identifier": {
+            "PURL": "pkg:pub/path@1.9.1",
+            "UID": "eba625e844d5bbda"
+          },
+          "Version": "1.9.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "path_provider@2.1.6",
+          "Name": "path_provider",
+          "Identifier": {
+            "PURL": "pkg:pub/path_provider@2.1.6",
+            "UID": "76fce8e0048d1356"
+          },
+          "Version": "2.1.6",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "path_provider_android@2.3.1",
+          "Name": "path_provider_android",
+          "Identifier": {
+            "PURL": "pkg:pub/path_provider_android@2.3.1",
+            "UID": "400d527d1646c99a"
+          },
+          "Version": "2.3.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "path_provider_foundation@2.6.0",
+          "Name": "path_provider_foundation",
+          "Identifier": {
+            "PURL": "pkg:pub/path_provider_foundation@2.6.0",
+            "UID": "538f5abecd152bd6"
+          },
+          "Version": "2.6.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "path_provider_linux@2.2.2",
+          "Name": "path_provider_linux",
+          "Identifier": {
+            "PURL": "pkg:pub/path_provider_linux@2.2.2",
+            "UID": "47bcf43e2b99dbdb"
+          },
+          "Version": "2.2.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "path_provider_platform_interface@2.1.3",
+          "Name": "path_provider_platform_interface",
+          "Identifier": {
+            "PURL": "pkg:pub/path_provider_platform_interface@2.1.3",
+            "UID": "157acaf986b50a2f"
+          },
+          "Version": "2.1.3",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "path_provider_windows@2.3.0",
+          "Name": "path_provider_windows",
+          "Identifier": {
+            "PURL": "pkg:pub/path_provider_windows@2.3.0",
+            "UID": "e92ed8787453b912"
+          },
+          "Version": "2.3.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "platform@3.2.0",
+          "Name": "platform",
+          "Identifier": {
+            "PURL": "pkg:pub/platform@3.2.0",
+            "UID": "3f47774e917334e7"
+          },
+          "Version": "3.2.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "plugin_platform_interface@2.1.8",
+          "Name": "plugin_platform_interface",
+          "Identifier": {
+            "PURL": "pkg:pub/plugin_platform_interface@2.1.8",
+            "UID": "8694f223ae321765"
+          },
+          "Version": "2.1.8",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "pub_semver@2.2.1",
+          "Name": "pub_semver",
+          "Identifier": {
+            "PURL": "pkg:pub/pub_semver@2.2.1",
+            "UID": "f12159a3fc729e6e"
+          },
+          "Version": "2.2.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "record_use@0.6.0",
+          "Name": "record_use",
+          "Identifier": {
+            "PURL": "pkg:pub/record_use@0.6.0",
+            "UID": "628a2433261b9436"
+          },
+          "Version": "0.6.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "riverpod@3.4.3",
+          "Name": "riverpod",
+          "Identifier": {
+            "PURL": "pkg:pub/riverpod@3.4.3",
+            "UID": "b75bad79bf5975f9"
+          },
+          "Version": "3.4.3",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "sky_engine@0.0.0",
+          "Name": "sky_engine",
+          "Identifier": {
+            "PURL": "pkg:pub/sky_engine@0.0.0",
+            "UID": "6fadd8c93e7eb4cb"
+          },
+          "Version": "0.0.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "source_span@1.10.2",
+          "Name": "source_span",
+          "Identifier": {
+            "PURL": "pkg:pub/source_span@1.10.2",
+            "UID": "ced4d0a8912b4b12"
+          },
+          "Version": "1.10.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "stack_trace@1.12.2",
+          "Name": "stack_trace",
+          "Identifier": {
+            "PURL": "pkg:pub/stack_trace@1.12.2",
+            "UID": "8dfea682fcd472b8"
+          },
+          "Version": "1.12.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "state_notifier@1.0.0",
+          "Name": "state_notifier",
+          "Identifier": {
+            "PURL": "pkg:pub/state_notifier@1.0.0",
+            "UID": "160cfcdded4a7bf9"
+          },
+          "Version": "1.0.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "stream_channel@2.1.4",
+          "Name": "stream_channel",
+          "Identifier": {
+            "PURL": "pkg:pub/stream_channel@2.1.4",
+            "UID": "e987d3f364f54d0c"
+          },
+          "Version": "2.1.4",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "string_scanner@1.4.1",
+          "Name": "string_scanner",
+          "Identifier": {
+            "PURL": "pkg:pub/string_scanner@1.4.1",
+            "UID": "24ef6ec8553ffb23"
+          },
+          "Version": "1.4.1",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "term_glyph@1.2.2",
+          "Name": "term_glyph",
+          "Identifier": {
+            "PURL": "pkg:pub/term_glyph@1.2.2",
+            "UID": "895085c88758d041"
+          },
+          "Version": "1.2.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "test_api@0.7.12",
+          "Name": "test_api",
+          "Identifier": {
+            "PURL": "pkg:pub/test_api@0.7.12",
+            "UID": "58b7af4f5cf03adf"
+          },
+          "Version": "0.7.12",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "typed_data@1.4.0",
+          "Name": "typed_data",
+          "Identifier": {
+            "PURL": "pkg:pub/typed_data@1.4.0",
+            "UID": "333a8acf66caf681"
+          },
+          "Version": "1.4.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "url_launcher_android@6.3.33",
+          "Name": "url_launcher_android",
+          "Identifier": {
+            "PURL": "pkg:pub/url_launcher_android@6.3.33",
+            "UID": "1be67b4ab1226370"
+          },
+          "Version": "6.3.33",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "url_launcher_ios@6.4.2",
+          "Name": "url_launcher_ios",
+          "Identifier": {
+            "PURL": "pkg:pub/url_launcher_ios@6.4.2",
+            "UID": "eef9ca955ba8ef28"
+          },
+          "Version": "6.4.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "url_launcher_linux@3.2.3",
+          "Name": "url_launcher_linux",
+          "Identifier": {
+            "PURL": "pkg:pub/url_launcher_linux@3.2.3",
+            "UID": "4207e8903fed789f"
+          },
+          "Version": "3.2.3",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "url_launcher_macos@3.2.6",
+          "Name": "url_launcher_macos",
+          "Identifier": {
+            "PURL": "pkg:pub/url_launcher_macos@3.2.6",
+            "UID": "b8b1ed86fa3103f4"
+          },
+          "Version": "3.2.6",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "url_launcher_platform_interface@2.3.2",
+          "Name": "url_launcher_platform_interface",
+          "Identifier": {
+            "PURL": "pkg:pub/url_launcher_platform_interface@2.3.2",
+            "UID": "7e98c2d17336f3a"
+          },
+          "Version": "2.3.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "url_launcher_web@2.4.3",
+          "Name": "url_launcher_web",
+          "Identifier": {
+            "PURL": "pkg:pub/url_launcher_web@2.4.3",
+            "UID": "ecaea8e5147c1c33"
+          },
+          "Version": "2.4.3",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "url_launcher_windows@3.1.6",
+          "Name": "url_launcher_windows",
+          "Identifier": {
+            "PURL": "pkg:pub/url_launcher_windows@3.1.6",
+            "UID": "fbcda568903e0fb9"
+          },
+          "Version": "3.1.6",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "vector_math@2.4.0",
+          "Name": "vector_math",
+          "Identifier": {
+            "PURL": "pkg:pub/vector_math@2.4.0",
+            "UID": "ee844c409b93c7df"
+          },
+          "Version": "2.4.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "vm_service@15.4.0",
+          "Name": "vm_service",
+          "Identifier": {
+            "PURL": "pkg:pub/vm_service@15.4.0",
+            "UID": "aaf868a8e03c2cde"
+          },
+          "Version": "15.4.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "web@1.1.2",
+          "Name": "web",
+          "Identifier": {
+            "PURL": "pkg:pub/web@1.1.2",
+            "UID": "76bf59a55fbfd492"
+          },
+          "Version": "1.1.2",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "win32@6.4.0",
+          "Name": "win32",
+          "Identifier": {
+            "PURL": "pkg:pub/win32@6.4.0",
+            "UID": "e8946c06cce31b46"
+          },
+          "Version": "6.4.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "xdg_directories@1.1.0",
+          "Name": "xdg_directories",
+          "Identifier": {
+            "PURL": "pkg:pub/xdg_directories@1.1.0",
+            "UID": "2211ca1812466fef"
+          },
+          "Version": "1.1.0",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        },
+        {
+          "ID": "yaml@3.1.4",
+          "Name": "yaml",
+          "Identifier": {
+            "PURL": "pkg:pub/yaml@3.1.4",
+            "UID": "18d65187b716cfe8"
+          },
+          "Version": "3.1.4",
+          "Indirect": true,
+          "Relationship": "indirect",
+          "AnalyzedBy": "pubspec-lock"
+        }
+      ]
+    }
+  ]
+}

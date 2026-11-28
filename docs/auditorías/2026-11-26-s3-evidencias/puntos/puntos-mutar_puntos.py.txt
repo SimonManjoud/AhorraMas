@@ -1,0 +1,32 @@
+"""Mutantes de control de U-26b (texto del bono de racha), sobre una COPIA de backend/.
+Uso: python -I mutar_puntos.py <copia/backend> <repo/backend> <M-P1|M-P2|restaurar>"""
+import hashlib
+import shutil
+import sys
+
+copia, repo, accion = sys.argv[1:4]
+OY = "src/main/java/ve/impulsatech/ahorramas/puntos/adaptador/entrada/eventos/OyentesPuntos.java"
+MO = "src/main/java/ve/impulsatech/ahorramas/compartido/dominio/Montos.java"
+for f in (OY, MO):
+    shutil.copyfile(f"{repo}/{f}", f"{copia}/{f}")
+
+
+def cambiar(f, viejo, nuevo):
+    raw = open(f"{copia}/{f}", "rb").read().decode("utf-8")
+    crlf = "\r\n" in raw
+    s = raw.replace("\r\n", "\n")
+    assert s.count(viejo) == 1, f"{accion}: fragmento no encontrado una sola vez"
+    s = s.replace(viejo, nuevo)
+    open(f"{copia}/{f}", "wb").write((s.replace("\n", "\r\n") if crlf else s).encode("utf-8"))
+
+
+if accion == "M-P1":    # vuelve el texto con double ("x1.25")
+    cambiar(OY, '        return "Bono de racha " + Montos.formatearMultiplicador(multiplicadorX100);\n',
+            '        return "Bono de racha x" + (multiplicadorX100 / 100.0);   // MUTANTE M-P1\n')
+elif accion == "M-P2":  # sin rellenar con cero los centésimos ("×1,5")
+    cambiar(MO, '(abs % 100 < 10 ? "0" : "")', '""   /* MUTANTE M-P2 */')
+elif accion != "restaurar":
+    raise SystemExit("mutante desconocido")
+for f in (OY, MO):
+    a, b = open(f"{copia}/{f}", "rb").read(), open(f"{repo}/{f}", "rb").read()
+    print(accion, f.rsplit("/", 1)[1], hashlib.sha256(a).hexdigest()[:16], "ORIGINAL" if a == b else "MUTADO")

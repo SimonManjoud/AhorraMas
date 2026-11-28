@@ -1,0 +1,83 @@
+# 2026-11-27-ci · Ronda 4 · CONTRAPRUEBAS (copias del backend en el scratchpad, sin backend/data; Windows, mvnw.cmd -o)
+# M-H05: el barrido vuelve a tomar el VALOR del número (getDecimalValue, como la ronda 3) ⇒ deben fallar las regresiones de H-05
+# M-E3e/M-E3e2: repetición de la contraprueba de limpieza de E-17 de la ronda 3 (sonda zzz.ZzzSondaR4Test solo en la copia)
+
+# M-H05 · CI ronda 4 (H-05): el barrido del outbox vuelve a tomar el VALOR del número (como la ronda 3) en vez de su literal
+# inicio 2026-11-27T23:43:44-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-H05 (sin backend/data)
+# archivo mutado: src/test/java/ve/impulsatech/ahorramas/SinPanIntegracionTest.java
+# - numerosSeguidos.append(numerosSeguidos.isEmpty() ? "" : ",").append(p.getString());
+# + numerosSeguidos.append(numerosSeguidos.isEmpty() ? "" : ",").append(p.getDecimalValue());
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-H05\mvnw.cmd -B -o test -Dtest=SinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['elBarridoDelOutboxTomaLosDigitosDelLiteralDeCadaNumero', 'elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox']
+# fallaron: ['elBarridoDelOutboxTomaLosDigitosDelLiteralDeCadaNumero', 'elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos (5105…, 5500…, 4012…), no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 21, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 12.23 s <<< FAILURE! -- in ve.impulsatech.ahorramas.SinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.SinPanIntegracionTest.elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox -- Time elapsed: 0.244 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[H-05 en el outbox (ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$UsuarioRegistrado): {"a":[4002,0.00000000000]}] 
+Expecting actual:
+  []
+to contain exactly (and in same order):
+  [public.event_publication.serialized_event ? {"a":[####,#.###########]}]
+but could not find the following elements:
+  [public.event_publication.serialized_event ? {"a":[####,#.###########]}]
+
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox(SinPanIntegracionTest.java:1072)
+
+[ERROR] ve.impulsatech.ahorramas.SinPanIntegracionTest.elBarridoDelOutboxTomaLosDigitosDelLiteralDeCadaNumero -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+    (…)
+[ERROR] ve.impulsatech.ahorramas.SinPanIntegracionTest.elBarridoDelOutboxTomaLosDigitosDelLiteralDeCadaNumero -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[outbox � MovimientoRegistrado � {"a":[4002,0.00000000000]}] 
+Expecting value to be true but was false
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.elBarridoDelOutboxTomaLosDigitosDelLiteralDeCadaNumero(SinPanIntegracionTest.java:944)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   SinPanIntegracionTest.elBarridoDelOutboxTomaLosDigitosDelLiteralDeCadaNumero:944 [outbox � MovimientoRegistrado � {"a":[4002,0.00000000000]}] 
+Expecting value to be true but was false
+[ERROR]   SinPanIntegracionTest.elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox:1072 [H-05 en el outbox (ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$UsuarioRegistrado): {"a":[4002,0.00000000000]}] 
+Expecting actual:
+    (…)
+[ERROR] Tests run: 21, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+======================== M-E3e: falla forzada después del POST y antes de asignar idPago; con la limpieza por valor (entregada)
+# inicio 2026-11-27T23:46:06-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-E3e (sin backend/data)
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-E3e\mvnw.cmd -B -o test -Dtest=SinPanIntegracionTest#unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria,ZzzSondaR4Test -Dsurefire.runOrder=alphabetical -Dsurefire.failIfNoSpecifiedTests=false
+# código de salida de Maven: 1
+[INFO] Extracting Javadoc into C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-E3e\.\target\generated-spring-modulith\javadoc.json.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/r02/m/M-E3e/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/r02/m/M-E3e/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Recompile with -Xlint:unchecked for details.
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 10.31 s <<< FAILURE! -- in ve.impulsatech.ahorramas.SinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria -- Time elapsed: 1.308 s <<< FAILURE!
+[M-E3e: falla forzada despu�s del POST y antes de asignar idPago] 
+SONDA_E17 filas_con_referencia_de_prueba=0 filas_limpiadas=1
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.122 s -- in ve.impulsatech.ahorramas.zzz.ZzzSondaR4Test
+[ERROR]   SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria:1105 [M-E3e: falla forzada despu�s del POST y antes de asignar idPago] 
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[ERROR] See C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-E3e\target\surefire-reports for the individual test results.
+
+======================== M-E3e2: la misma falla y SIN la limpieza por valor (control: la contraprueba es sensible)
+# inicio 2026-11-27T23:46:31-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-E3e2 (sin backend/data)
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-E3e2\mvnw.cmd -B -o test -Dtest=SinPanIntegracionTest#unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria,ZzzSondaR4Test -Dsurefire.runOrder=alphabetical -Dsurefire.failIfNoSpecifiedTests=false
+# código de salida de Maven: 1
+[INFO] Extracting Javadoc into C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-E3e2\.\target\generated-spring-modulith\javadoc.json.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/r02/m/M-E3e2/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/r02/m/M-E3e2/src/test/java/ve/impulsatech/ahorramas/CofreProtectorIntegracionTest.java: Recompile with -Xlint:unchecked for details.
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 10.74 s <<< FAILURE! -- in ve.impulsatech.ahorramas.SinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria -- Time elapsed: 1.437 s <<< FAILURE!
+[M-E3e: falla forzada despu�s del POST y antes de asignar idPago] 
+SONDA_E17 filas_con_referencia_de_prueba=1 filas_limpiadas=0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.124 s -- in ve.impulsatech.ahorramas.zzz.ZzzSondaR4Test
+[ERROR]   SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria:1105 [M-E3e: falla forzada despu�s del POST y antes de asignar idPago] 
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[ERROR] See C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-E3e2\target\surefire-reports for the individual test results.

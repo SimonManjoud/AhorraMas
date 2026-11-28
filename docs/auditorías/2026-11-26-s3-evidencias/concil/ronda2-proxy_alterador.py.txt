@@ -1,0 +1,82 @@
+"""Proxy de auditoría: reenvía todo al simulador y, según el modo, altera el archivo de liquidación SIN recalcular el hash.
+
+Uso: python -I proxy_alterador.py <puerto_escucha> <url_destino> <archivo_modo> <archivo_log>
+Modos (contenido del archivo_modo): pasar | monto (+100 cts al primer registro) | malformado (quita 'linea' del primer registro)
+"""
+import json
+import sys
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+PUERTO, DESTINO, MODO, LOG = int(sys.argv[1]), sys.argv[2].rstrip("/"), sys.argv[3], sys.argv[4]
+
+
+def modo():
+    try:
+        with open(MODO, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return "pasar"
+
+
+def anotar(txt):
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(txt + "\n")
+
+
+class Manejador(BaseHTTPRequestHandler):
+    def _reenviar(self):
+        if "chunked" in (self.headers.get("Transfer-Encoding") or "").lower():
+            partes = []
+            while True:
+                n = int(self.rfile.readline().split(b";")[0].strip(), 16)
+                if n == 0:
+                    while self.rfile.readline().strip():
+                        pass
+                    break
+                partes.append(self.rfile.read(n))
+                self.rfile.readline()
+            cuerpo = b"".join(partes)
+        else:
+            largo = int(self.headers.get("Content-Length") or 0)
+            cuerpo = self.rfile.read(largo) if largo else None
+        cab = {k: v for k, v in self.headers.items() if k.lower() not in ("host", "content-length", "connection", "transfer-encoding")}
+        req = urllib.request.Request(DESTINO + self.path, data=cuerpo, headers=cab, method=self.command)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                estado, hdrs, datos = r.status, r.getheaders(), r.read()
+        except urllib.error.HTTPError as e:
+            estado, hdrs, datos = e.code, e.headers.items(), e.read()
+        if self.command == "GET" and self.path.startswith("/suiche/liquidaciones/") and estado == 200:
+            m = modo()
+            anotar(f"descarga {self.path} modo={m}")
+            if m in ("monto", "malformado"):
+                doc = json.loads(datos)
+                if m == "malformado" and not doc.get("registros"):
+                    doc["registros"] = [{"referencia": "inyectada", "referenciaSuiche": "S7B-X", "montoCts": 100, "estado": "capturado",
+                                         "fechaHoraOperacion": "2026-11-25T10:00:00-04:00"}]
+                    anotar("  inyectado registro sin 'linea' en archivo vacío")
+                elif doc.get("registros"):
+                    if m == "monto":
+                        doc["registros"][0]["montoCts"] += 100
+                    else:
+                        doc["registros"][0].pop("linea", None)
+                    anotar(f"  alterado: registros[0] -> {doc['registros'][0]} (hash declarado intacto {doc.get('hashArchivo')})")
+                datos = json.dumps(doc).encode()
+        self.send_response(estado)
+        for k, v in hdrs:
+            if k.lower() not in ("content-length", "transfer-encoding", "connection"):
+                self.send_header(k, v)
+        self.send_header("Content-Length", str(len(datos)))
+        self.end_headers()
+        self.wfile.write(datos)
+
+    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = _reenviar
+
+    def log_message(self, *a):
+        pass
+
+
+if __name__ == "__main__":
+    ThreadingHTTPServer(("127.0.0.1", PUERTO), Manejador).serve_forever()

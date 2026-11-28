@@ -1,0 +1,25 @@
+# Semgrep DESPUES (arbol de trabajo, ronda 2 de SQL) · solo regla ahorra-sql-concatenado de .semgrep/ahorra.yml sha256=09cb6f0d668bbf0847272d0d517755788cc944a1d383eee878aa9bc85afc8cca (regla extraida sha256=40463384f3bc3fb3d24940d1c3a491e0fc657ca9555b82db62acb00c83dd14b6)
+# imagen: semgrep/semgrep:1.184.0@sha256:cc1b68266f267878b39739373ea9985b9a78e5d64497dd875c8de100b22695ed
+# fecha: 2026-11-27T10:29:41-04:00
+#   7b84f89fd92e66484333a1daa1c0b45606c8a0f22caa974ee33f7204c0867fba *backend/src/main/java/ve/impulsatech/ahorramas/cofre/adaptador/salida/persistencia/PersistenciaCofreJdbc.java
+#   4c30e401625b71eed33658e3d2dbe085cbc8eabde64315adea6373a458c37a46 *backend/src/main/java/ve/impulsatech/ahorramas/puntos/adaptador/salida/persistencia/PersistenciaPuntosJdbc.java
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 193 files with 1 Code rule:
+  Scanning 176 files.
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 0 (0 blocking)
+ • Rules run: 1
+ • Targets scanned: 176
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 1 rule on 176 files: 0 findings.
+exit=0

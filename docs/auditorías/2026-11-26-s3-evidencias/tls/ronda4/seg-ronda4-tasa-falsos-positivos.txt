@@ -1,0 +1,5 @@
+TASA_FALSOS_POSITIVOS semilla=20261127 n=2000 REF-16dig=1306 (65.30%) REF-12dig=0 UUID=0 SHA256=0
+== ALEATORIOS (2000 c/u, semilla 20261127): falsos positivos
+SHA-256 hex: detector=0 barrido=0
+UUID: detector=0 barrido=0
+REF-<16 digitos al azar> (no son tarjetas): detector=1295 (esperado ~10 % por Luhn)

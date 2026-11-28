@@ -1,0 +1,68 @@
+# 2026-11-27-ci · Ronda 2 · CONTRAPRUEBA E-2 (C-03): fallo forzado antes de la limpieza de E-17 (ahora en finally)
+# Fecha: 2026-11-27 20:52 -0400 · Linux: contenedor eclipse-temurin:21-jdk, --user 1000:1000, TZ=America/Caracas, copia efímera del backend
+# El mutante solo existió en la copia del contenedor; el worktree no se tocó. Orden por nombre de método para que, tras E-17
+# (unaReferencia…), corran unaRespuesta… (barrido global) y zzzContrapruebaE2… (consulta directa a pagos.pago_tdc).
+# Comando: ./mvnw -B test -Dtest=SinPanIntegracionTest
+# Diferencia del mutante respecto del archivo entregado:
+39a40
+> @org.junit.jupiter.api.TestMethodOrder(org.junit.jupiter.api.MethodOrderer.MethodName.class)
+774a776
+>             assertThat(true).as("CONTRAPRUEBA E-2: fallo forzado temporal antes de la limpieza").isFalse();
+784a787,796
+>     }
+> 
+>     @Test
+>     void zzzContrapruebaE2LaFilaDelPagoQuedoLimpia() {
+>         long conPan = jdbc.sql("SELECT COUNT(*) FROM pagos.pago_tdc WHERE referencia_suiche = '4111 1111 1111 1111'").query(Long.class).single();
+>         long limpiadas = jdbc.sql("SELECT COUNT(*) FROM pagos.pago_tdc WHERE referencia_suiche = 'S7B-LIMPIADA'").query(Long.class).single();
+>         System.out.println("CONTRAPRUEBA-E2 pago_tdc con la referencia PAN = " + conPan + " ; limpiadas (S7B-LIMPIADA) = " + limpiadas);
+>         assertThat(conPan).as("pago_tdc quedó limpio pese al fallo").isZero();
+>         assertThat(limpiadas).as("el finally sí corrió").isPositive();
+>         assertThat(barrer()).as("barrido global tras el fallo forzado").isEmpty();
+# Esperado: falla SOLO unaReferencia… (el fallo forzado); pago_tdc queda sin el PAN y el barrido global siguiente sigue vacío.
+# ---------------- salida (sin trazas de pila ni líneas de log de la aplicación) ----------------
+[INFO] Running ve.impulsatech.ahorramas.SinPanIntegracionTest
+20:51:57.938 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.SinPanIntegracionTest]: SinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+20:51:58.032 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.SinPanIntegracionTest
+20:51:58.076 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.SinPanIntegracionTest]: SinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+20:51:58.076 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+20:51:58.079 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.SinPanIntegracionTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/home/ubuntu/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.15/byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+CONTRAPRUEBA-E2 pago_tdc con la referencia PAN = 0 ; limpiadas (S7B-LIMPIADA) = 1
+[ERROR] Tests run: 17, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 8.782 s <<< FAILURE! -- in ve.impulsatech.ahorramas.SinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria -- Time elapsed: 0.275 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[CONTRAPRUEBA E-2: fallo forzado temporal antes de la limpieza] 
+Expecting value to be false but was true
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria:776 [CONTRAPRUEBA E-2: fallo forzado temporal antes de la limpieza] 
+Expecting value to be false but was true
+[INFO] 
+[ERROR] Tests run: 17, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  14.403 s
+[INFO] Finished at: 2026-11-27T20:52:07-04:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project nucleo: There are test failures.

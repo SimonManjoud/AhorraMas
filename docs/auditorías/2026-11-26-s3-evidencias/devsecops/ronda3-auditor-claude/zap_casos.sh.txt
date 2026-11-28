@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Driver de Auditor-Claude: valida .zap/dast_api.py con ZAP 2.17.0 real contra api_falsa_aud.py (no el núcleo).
+set -u
+O="$1"; S="$2"; shift 2
+export MSYS_NO_PATHCONV=1
+IMG_ZAP="ghcr.io/zaproxy/zaproxy:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af"
+ZP=18191; AP=18291
+for modo in "$@"; do
+  R="$O/zap/$modo"; rm -rf "$R"; mkdir -p "$R"
+  KEY="$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')"; echo "$KEY" > "$R/.clave-solo-para-grep"
+  python -I "$(cygpath -w "$O/tools/api_falsa_aud.py")" $AP "$modo" "$(cygpath -w "$R/api-bitacora.txt")" & API=$!
+  docker rm -f aud-zap >/dev/null 2>&1
+  docker run -d --name aud-zap -p 127.0.0.1:$ZP:$ZP "$IMG_ZAP" zap.sh -daemon -host 0.0.0.0 -port $ZP \
+    -config api.key="$KEY" -config 'api.addrs.addr.name=.*' -config api.addrs.addr.regex=true >/dev/null
+  for _ in $(seq 1 60); do curl -fsS -x "http://127.0.0.1:$ZP" "http://zap/JSON/core/view/version/?apikey=$KEY" >/dev/null 2>&1 && break; sleep 3; done
+  if [ "$modo" = mixto ]; then   # "e2e" previo A TRAVÉS de ZAP con otra sesión: 200 en las dos rutas exigidas
+    T1=$(curl -s -x "http://127.0.0.1:$ZP" -H 'Content-Type: application/json' -d '{}' "http://host.docker.internal:$AP/api/v1/auth/registro" | python -I -c "import json,sys;print(json.load(sys.stdin)['accessToken'])")
+    for r in consolidado tarjetas; do echo "e2e GET /$r -> $(curl -s -o /dev/null -w '%{http_code}' -x "http://127.0.0.1:$ZP" -H "Authorization: Bearer $T1" "http://host.docker.internal:$AP/api/v1/$r")" >> "$R/e2e.txt"; done
+  fi
+  ( cd "$S" && ZAP_API_KEY="$KEY" python -I .zap/dast_api.py --zap "http://127.0.0.1:$ZP" --nucleo "http://host.docker.internal:$AP" \
+      --reglas .zap/reglas.tsv --salida "$(cygpath -w "$R/salida")" ) > "$R/consola.txt" 2>&1
+  rc=$?
+  docker logs aud-zap > "$R/zap-docker-logs.txt" 2>&1
+  docker rm -f aud-zap >/dev/null 2>&1; kill $API 2>/dev/null; wait $API 2>/dev/null
+  fugas=$(grep -rl "$KEY" "$R/salida" "$R/consola.txt" 2>/dev/null | wc -l)
+  fuga_logs=$(grep -c "$KEY" "$R/zap-docker-logs.txt")
+  jwt=$(grep -rlE "eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\." "$R/salida" "$R/consola.txt" 2>/dev/null | wc -l)
+  echo "== modo=$modo exit=$rc · archivos de salida con la clave de ZAP: $fugas · líneas del log de ZAP con la clave: $fuga_logs · archivos con JWT: $jwt"
+  tail -n 12 "$R/consola.txt" | sed 's/^/   /'
+  echo "   GET recibidos por la API falsa: $(grep -c '^GET' "$R/api-bitacora.txt" 2>/dev/null) · con Bearer válido: $(grep -c 'bearer_valido=True' "$R/api-bitacora.txt" 2>/dev/null)"
+  rm -f "$R/.clave-solo-para-grep"
+done

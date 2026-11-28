@@ -1,0 +1,95 @@
+# E-4 · Validación de las reglas propias de Semgrep (ronda 2) — 2026-11-27T10:40:11-0400
+# Imagen: semgrep/semgrep:1.184.0@sha256:cc1b68266f267878b39739373ea9985b9a78e5d64497dd875c8de100b22695ed
+# .semgrep/ahorra.yml sha256 09cb6f0d668bbf0847272d0d517755788cc944a1d383eee878aa9bc85afc8cca
+# .semgrep/tests/ahorra.java sha256 60f24a94dc2fa5989ce2d38d7f53f5d1bc0f94fa0f055608ac2c73b2de6ce600
+# casos en el archivo de pruebas: ruleid=48 ok=29
+#   ahorra-r01-dinero-en-punto-flotante: ruleid=17 ok=12
+#   ahorra-sql-concatenado: ruleid=10 ok=8
+#   ahorra-pii-en-log: ruleid=12 ok=4
+#   ahorra-cors-comodin: ruleid=9 ok=5
+
+## 1. semgrep --test sobre .semgrep/tests/ahorra.java
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 1 file with 4 Code rules:
+  Scanning 1 file with 4 java rules.
+4/4: ✓ All tests passed
+No tests for fixes found.
+exit=0
+
+## 2. Sondas de Auditor-Claude (aud-devsecops-out/sondas/Sondas.java, 25 positivas + 3 negativas L24, L25, L43), sin cambios
+# sha256 Sondas.java 8d8d8556eb38fd3cc5ff08a635d02ee549bcc466abecf4677982424991cc8b1a
+líneas detectadas: [5, 8, 9, 11, 12, 13, 14, 22, 23, 26, 27, 30, 37, 38, 39, 40, 41, 42, 44, 45, 51, 52, 53, 55, 57]
+positivas detectadas: 25/25
+negativas con hallazgo (falsos positivos): 0/3
+errores: 0
+
+## 3. Bordes adicionales del Carpintero-B (Bordes.java, abajo), corrida ANTES y DESPUÉS de ampliar las reglas
+# antes (reglas heredadas de la ronda 2 a medias): 7, 8, 28, 34, 36, 37, 45  → no veía L3, L4 (puertos abstractos), L9 (Map<…,Double>),
+#   L10 (for mejorado), L26 (StringBuilder con append como sentencia), L41 (@CrossOrigin de clase), L43 (origins={"*"})
+después: [3, 4, 7, 8, 9, 10, 26, 28, 34, 36, 37, 43, 45] errores 0
+# Lectura: L34 (inst.nombre(), nombre de institución) es FALSO POSITIVO conocido de la regla PII (nombre genérico);
+#   L19 (SQL recibido como parámetro de otro método) y L35 (e.getMessage()) son límites declarados (sin análisis entre métodos);
+#   L41 no se ve porque esa clase contiene otro @CrossOrigin( con argumentos (límite del pattern-not-regex); el caso limpio está en ahorra.java.
+--- Bordes.java ---
+     1	package bordes;
+     2	import java.util.*;
+     3	interface PuertoA { double saldoCts(); }                                    // L3 abstracto retorno  (esperado HIT)
+     4	interface PuertoB { void registrar(long id, double montoCts); }              // L4 abstracto param    (esperado HIT)
+     5	record Mixto(long montoCts, double varianza) {}                              // L5 (esperado ok)
+     6	class Campos {
+     7	    private final Double tasaX100 = null;                                     // L7 (HIT)
+     8	    public static double comisionPb(long x) { return 0; }                     // L8 (HIT)
+     9	    Map<String, Double> montosPorBancoCts;                                    // L9 (HIT deseable)
+    10	    void m(List<Double> l) { for (double tasaPb : l) { } }                    // L10 foreach (HIT deseable)
+    11	    double factor = 1.5;                                                      // L11 (ok)
+    12	    long montoCts = Math.round(factor * 100);                                 // L12 (ok: long)
+    13	}
+    14	class Sql {
+    15	    static final String A = "SELECT a FROM t";
+    16	    void m(JdbcClient jdbc, String sqlParam, boolean f, String b) {
+    17	        String s = f ? "SELECT 1" : "SELECT 2";
+    18	        jdbc.sql(s).query();                                                  // L18 ternario de literales (ok)
+    19	        jdbc.sql(sqlParam).query();                                           // L19 parámetro (límite: no se ve)
+    20	        String filtro = "x = :v";
+    21	        jdbc.sql("SELECT * FROM t WHERE " + filtro).query();                  // L21 literal en variable local (¿?)
+    22	        jdbc.sql(A).query((rs, n) -> rs.getString("a") + "-" + rs.getLong("b")).list(); // L22 RowMapper con + (ok)
+    23	        jdbc.sql("SELECT a FROM t WHERE b = :b").param("b", "x" + b).query(); // L23 concat en param (ok)
+    24	        StringBuilder sb = new StringBuilder("SELECT * FROM t WHERE ");
+    25	        sb.append(b);
+    26	        jdbc.sql(sb.toString()).query();                                      // L26 StringBuilder en variable (HIT)
+    27	        String q = String.join(" ", "SELECT", b);
+    28	        jdbc.sql(q).query();                                                  // L28 String.join (HIT)
+    29	    }
+    30	}
+    31	class Logs {
+    32	    org.slf4j.Logger log;
+    33	    void m(Institucion inst, long id, Exception e, String token, Usuario usuario) {
+    34	        log.info("Pago {} de {}", id, inst.nombre());                         // L34 nombre de institución (FP esperado)
+    35	        log.warn("falla: {}", e.getMessage());                                // L35 (ok; límite: mensaje puede tener PII)
+    36	        log.info("Hola " + usuario.primerNombre());                           // L36 (HIT)
+    37	        log.debug("token {}", token);                                         // L37 (HIT)
+    38	        log.info("contadorTokens {}", id);                                    // L38 (ok)
+    39	    }
+    40	}
+    41	@CrossOrigin
+    42	class CorsClase {                                                             // L41-42 anotación de clase (HIT deseable)
+    43	    @CrossOrigin(origins = {"*"})
+    44	    void a() {}                                                               // L44 arreglo (HIT deseable)
+    45	    void b(CorsConfiguration c) { c.addAllowedOriginPattern("*"); }           // L45 (HIT)
+    46	}
+
+## 4. Mutaciones: el arnés de pruebas debe FALLAR en las tres direcciones
+### m1-negativo-marcado-positivo
+	✖ ahorra-sql-concatenado
+	missed lines: [175], incorrect lines: []
+exit=1
+### m2-positivo-vuelto-seguro
+	✖ ahorra-r01-dinero-en-punto-flotante
+	missed lines: [22], incorrect lines: []
+exit=1
+### m3-falso-positivo-en-ok
+	✖ ahorra-r01-dinero-en-punto-flotante
+	missed lines: [], incorrect lines: [28]
+exit=1

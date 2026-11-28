@@ -13,6 +13,7 @@ import ve.impulsatech.ahorramas.compartido.auditoria.Auditoria;
 import ve.impulsatech.ahorramas.compartido.auditoria.Auditoria.Actor;
 import ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio;
 import ve.impulsatech.ahorramas.compartido.dominio.Reloj;
+import ve.impulsatech.ahorramas.compartido.dominio.TextoNoConfiable;
 import ve.impulsatech.ahorramas.consolidacion.api.EventosConsolidacion.ConsentimientoActivado;
 import ve.impulsatech.ahorramas.consolidacion.api.EventosConsolidacion.ConsentimientoRevocado;
 import ve.impulsatech.ahorramas.consolidacion.aplicacion.puerto.entrada.CasosDeUsoConsolidacion.*;
@@ -150,7 +151,10 @@ class ServicioConsentimientos implements GestionarConsentimientos {
             }
             boveda.destruir(c.refTokenBoveda());
         }
-        String m = motivo == null || motivo.isBlank() ? "revocado_por_usuario" : motivo;
+        // 2026-11-27-r02 (B4, R-02): el motivo es texto libre (query param) que llega a la fila, a auditoria.evento (append-only, R-10)
+        // y a ConsentimientoRevocado (outbox): acotado, sin caracteres de control y, con forma de PAN, reemplazado por el marcador
+        String depurado = motivo == null ? null : TextoNoConfiable.paraEvidencia(motivo.trim(), TextoNoConfiable.MAX_TEXTO_LIBRE);
+        String m = depurado == null || depurado.isBlank() ? "revocado_por_usuario" : depurado;
         repo.guardar(c.revocar(m, reloj.ahora()));
         repo.inactivarCuentas(idConsentimiento);
         auditoria.registrar(Actor.usuario, idUsuario, "CONSENTIMIENTO_REVOCADO", "CONSENTIMIENTO", idConsentimiento, Map.of("motivo", m));

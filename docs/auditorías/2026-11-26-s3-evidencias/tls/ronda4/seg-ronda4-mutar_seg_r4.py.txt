@@ -1,0 +1,58 @@
+"""Mutantes de control de Seguridad ronda 4 final (E-13…E-17), sobre una COPIA de backend/ (nunca el repo principal).
+Uso: python -I mutar_seg_r4.py <copia/backend> <repo/backend> <dir_respaldos> <mutante|restaurar>"""
+import hashlib
+import shutil
+import sys
+
+copia, repo, respaldos, accion = sys.argv[1:5]
+J = "src/main/java/ve/impulsatech/ahorramas/"
+T = "src/test/java/ve/impulsatech/ahorramas/"
+DETECTOR = J + "pagos/dominio/DetectorPan.java"
+VALIDADOR = J + "compartido/seguridad/ValidadorSecretos.java"
+SEGURIDAD = J + "compartido/seguridad/SeguridadConfig.java"
+SUICHE = J + "pagos/adaptador/salida/externos/SuicheHttp.java"
+PROCESADOR = J + "pagos/aplicacion/ProcesadorPago.java"
+SINPAN = T + "SinPanIntegracionTest.java"
+TODOS = (DETECTOR, VALIDADOR, SEGURIDAD, SUICHE, PROCESADOR, SINPAN)
+for f in TODOS:
+    shutil.copyfile(f"{repo}/{f}", f"{copia}/{f}")
+
+
+def leer(f):
+    return open(f"{copia}/{f}", "rb").read().decode("utf-8").replace("\r\n", "\n")
+
+
+def escribir(f, s):
+    crlf = b"\r\n" in open(f"{repo}/{f}", "rb").read()
+    open(f"{copia}/{f}", "wb").write((s.replace("\n", "\r\n") if crlf else s).encode("utf-8"))
+
+
+def cambiar(f, viejo, nuevo):
+    s = leer(f)
+    assert s.count(viejo) == 1, f"{accion}: fragmento no encontrado una sola vez en {f}"
+    escribir(f, s.replace(viejo, nuevo))
+
+
+if accion == "M-C17a":    # el detector de la ronda 3 (sin ventanas)
+    shutil.copyfile(f"{respaldos}/DetectorPan.ronda3.java", f"{copia}/{DETECTOR}")
+elif accion == "M-C17b":  # el barrido de la ronda 3 (fronteras por tramo entero, sin ventanas)
+    s = leer(SINPAN)
+    ini = s.index("    static boolean tieneFormaDePan(String texto) {")
+    fin = s.index("    /** Recorre las ventanas por su posición FINAL")
+    escribir(SINPAN, s[:ini] + open(f"{respaldos}/barrido.ronda3.txt", encoding="utf-8").read() + s[fin:])
+elif accion == "M-C18":   # sin exigir material efectivo
+    cambiar(VALIDADOR, "                String material = materialInsuficiente(s, bytes);\n", "                String material = null;   // MUTANTE M-C18\n")
+elif accion == "M-C16b":  # CORS solo con la expresión de la ronda 3 (sin la forma canónica con URI)
+    cambiar(SEGURIDAD, "            if (!ORIGEN_EXACTO.matcher(o).matches() || !o.equals(origenCanonico(o))) {",
+            "            if (!ORIGEN_EXACTO.matcher(o).matches()) {   // MUTANTE M-C16b")
+elif accion == "M-C19":   # el 200 ilegible del beneficiario sin traducir (500)
+    cambiar(SUICHE, "        } catch (RestClientException e) {\n            // E-16 (C-19)", "        } catch (UnsupportedOperationException e) {   // MUTANTE M-C19\n            // E-16 (C-19)")
+elif accion == "M-C20":   # la referencia del suiche a los ledgers sin la guarda de PAN
+    cambiar(PROCESADOR, "            String referenciaParaLedger = TextoNoConfiable.sinPan(nuevo.referenciaSuiche());",
+            "            String referenciaParaLedger = nuevo.referenciaSuiche();   // MUTANTE M-C20")
+elif accion != "restaurar":
+    raise SystemExit("mutante desconocido: " + accion)
+
+for f in TODOS:
+    a, b = open(f"{copia}/{f}", "rb").read(), open(f"{repo}/{f}", "rb").read()
+    print(accion, f.rsplit("/", 1)[1], hashlib.sha256(a).hexdigest()[:16], "ORIGINAL" if a == b else "MUTADO")

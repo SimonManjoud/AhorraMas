@@ -1,0 +1,155 @@
+package ve.impulsatech.ahorramas;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import ve.impulsatech.ahorramas.pagos.dominio.DetectorPan;
+
+/**
+ * SONDA DEL AUDITOR (solo en la copia del auditor, nunca en el repo): casos construidos a mano, con un Luhn propio, contra
+ * DetectorPan (producción) y contra el barrido de la prueba (SinPanIntegracionTest.tieneFormaDePan). No afirma: imprime.
+ */
+class SondaPanAuditorTest {
+
+    /** Luhn del auditor (suma directa, sin tablas). */
+    static boolean luhnAud(String d) {
+        int s = 0;
+        for (int i = 0; i < d.length(); i++) {
+            int v = d.charAt(d.length() - 1 - i) - '0';
+            if (i % 2 == 1) {
+                v = v * 2 > 9 ? v * 2 - 9 : v * 2;
+            }
+            s += v;
+        }
+        return s % 10 == 0;
+    }
+
+    /** Completa un prefijo con su dígito verificador de Luhn. */
+    static String conVerificador(String prefijo) {
+        for (int c = 0; c <= 9; c++) {
+            if (luhnAud(prefijo + c)) {
+                return prefijo + c;
+            }
+        }
+        throw new IllegalStateException();
+    }
+
+    static String agrupar(String pan, int[] grupos, String sep) {
+        StringBuilder b = new StringBuilder();
+        int p = 0;
+        for (int i = 0; i < grupos.length; i++) {
+            if (i > 0) {
+                b.append(sep);
+            }
+            b.append(pan, p, p + grupos[i]);
+            p += grupos[i];
+        }
+        return b.toString();
+    }
+
+    @Test
+    void sonda() throws Exception {
+        String visa = "4111111111111111", amex = "378282246310005", diners = "30569309025904", mc = "5555555555554444";
+        String visa13 = "4222222222222", v19 = conVerificador("601100000000000000");
+        for (String p : List.of(visa, amex, diners, mc, visa13, v19)) {
+            if (!luhnAud(p)) {
+                throw new IllegalStateException("PAN base sin Luhn: " + p);
+            }
+        }
+        Map<String, String> pos = new LinkedHashMap<>();
+        pos.put("amex 4-6-5 espacio", agrupar(amex, new int[] {4, 6, 5}, " "));
+        pos.put("amex 4-6-5 guion", agrupar(amex, new int[] {4, 6, 5}, "-"));
+        pos.put("amex 4-6-5 punto", agrupar(amex, new int[] {4, 6, 5}, "."));
+        pos.put("amex 4-6-5 barra", agrupar(amex, new int[] {4, 6, 5}, "/"));
+        pos.put("amex contiguo", amex);
+        pos.put("visa 4x4 punto", agrupar(visa, new int[] {4, 4, 4, 4}, "."));
+        pos.put("visa 4x4 barra", agrupar(visa, new int[] {4, 4, 4, 4}, "/"));
+        pos.put("mc 4x4 guion en JSON", "{\"ref\":\"" + agrupar(mc, new int[] {4, 4, 4, 4}, "-") + "\"}");
+        pos.put("diners 4-6-4", agrupar(diners, new int[] {4, 6, 4}, " "));
+        pos.put("visa13 contiguo", visa13);
+        pos.put("19 digitos contiguo", v19);
+        pos.put("19 digitos 4-4-4-4-3", agrupar(v19, new int[] {4, 4, 4, 4, 3}, " "));
+        pos.put("pegado a letras TDC", "TDC" + visa);
+        pos.put("pegado a letras ambos lados", "ref" + visa + "x");
+        pos.put("separadores mezclados", visa.substring(0, 4) + " " + visa.substring(4, 8) + "-" + visa.substring(8, 12) + "." + visa.substring(12));
+        pos.put("seguido de texto", agrupar(visa, new int[] {4, 4, 4, 4}, " ") + " vence");
+        pos.put("contiguo + vencimiento", visa + " 12/29");
+        // casos de VENTANA: el PAN agrupado junto a otro grupo de digitos con el mismo tipo de separador
+        pos.put("VENTANA: agrupado + vencimiento ' 12/29'", agrupar(visa, new int[] {4, 4, 4, 4}, " ") + " 12/29");
+        pos.put("VENTANA: agrupado + vencimiento '/12-29'", agrupar(visa, new int[] {4, 4, 4, 4}, " ") + "/12-29");
+        pos.put("VENTANA: ref con codigo de banco TDC-0902-PAN", "TDC-0902-" + agrupar(visa, new int[] {4, 4, 4, 4}, "-"));
+        pos.put("VENTANA: '0902 ' + PAN", "0902 " + agrupar(visa, new int[] {4, 4, 4, 4}, " "));
+        pos.put("VENTANA: titular con numero antes", "MARIA 2 " + agrupar(amex, new int[] {4, 6, 5}, " "));
+        pos.put("VENTANA: amex + cvv ' 1234'", agrupar(amex, new int[] {4, 6, 5}, " ") + " 1234");
+        // separadores no cubiertos (declarados por el Carpintero en R3.6-2)
+        pos.put("NO-DECL: coma", agrupar(visa, new int[] {4, 4, 4, 4}, ","));
+        pos.put("NO-DECL: guion bajo", agrupar(visa, new int[] {4, 4, 4, 4}, "_"));
+        pos.put("NO-DECL: doble espacio", agrupar(visa, new int[] {4, 4, 4, 4}, "  "));
+        pos.put("NO-DECL: ' - '", agrupar(visa, new int[] {4, 4, 4, 4}, " - "));
+
+        Map<String, String> neg = new LinkedHashMap<>();
+        neg.put("visa Luhn roto", visa.substring(0, 15) + "2");
+        neg.put("amex 4-6-5 Luhn roto", agrupar(amex.substring(0, 14) + "6", new int[] {4, 6, 5}, " "));
+        neg.put("12 digitos", "411111111111");
+        neg.put("20 digitos", visa + "0000");
+        neg.put("5x4 grupos (20 digitos)", agrupar(visa + "1111", new int[] {4, 4, 4, 4, 4}, " "));
+        neg.put("ref normal", "TDC-0902-abc123");
+        neg.put("cedula", "V-12345678");
+        neg.put("RIF", "J-12345678-9");
+        neg.put("telefono", "0414-1234567");
+        neg.put("fecha-hora", "2026-11-27T10:46:04.123-04:00");
+        neg.put("monto es-VE", "Bs 1.234.567,89");
+        neg.put("alias", "Mi Visa de viajes");
+        neg.put("titular", "MARIA PEREZ");
+        MessageDigest sha = MessageDigest.getInstance("SHA-256");
+        Random r = new Random(20261127L);
+        int fpHashDet = 0, fpHashBar = 0, fpUuidDet = 0, fpUuidBar = 0, fpNumDet = 0;
+        for (int i = 0; i < 2000; i++) {
+            byte[] b = new byte[16];
+            r.nextBytes(b);
+            String hex = java.util.HexFormat.of().formatHex(sha.digest(b));
+            if (DetectorPan.contienePan(hex) || DetectorPan.contienePan("sha256:" + hex)) {
+                fpHashDet++;
+            }
+            if (SinPanIntegracionTest.tieneFormaDePan(hex)) {
+                fpHashBar++;
+            }
+            String uuid = new UUID(r.nextLong(), r.nextLong()).toString();
+            if (DetectorPan.contienePan(uuid)) {
+                fpUuidDet++;
+            }
+            if (SinPanIntegracionTest.tieneFormaDePan(uuid)) {
+                fpUuidBar++;
+            }
+            // identificador numerico de 16 digitos al azar (no tarjeta): tasa esperada de Luhn ~10 %
+            StringBuilder n = new StringBuilder("REF-");
+            for (int k = 0; k < 16; k++) {
+                n.append(r.nextInt(10));
+            }
+            if (DetectorPan.contienePan(n.toString())) {
+                fpNumDet++;
+            }
+        }
+        List<String> out = new ArrayList<>();
+        out.add("== POSITIVOS (deberian detectarse) | DetectorPan | barrido");
+        pos.forEach((k, v) -> out.add(String.format("%-48s | %-5s | %-5s", k, DetectorPan.contienePan(v), SinPanIntegracionTest.tieneFormaDePan(v))));
+        out.add("== NEGATIVOS (no deberian detectarse) | DetectorPan | barrido");
+        neg.forEach((k, v) -> out.add(String.format("%-48s | %-5s | %-5s", k, DetectorPan.contienePan(v), SinPanIntegracionTest.tieneFormaDePan(v))));
+        out.add("== ALEATORIOS (2000 c/u, semilla 20261127): falsos positivos");
+        out.add("SHA-256 hex: detector=" + fpHashDet + " barrido=" + fpHashBar);
+        out.add("UUID: detector=" + fpUuidDet + " barrido=" + fpUuidBar);
+        out.add("REF-<16 digitos al azar> (no son tarjetas): detector=" + fpNumDet + " (esperado ~10 % por Luhn)");
+        Path f = Path.of("target", "sonda-pan-auditor.txt");
+        Files.write(f, out, StandardCharsets.UTF_8);
+        out.forEach(System.out::println);
+    }
+}

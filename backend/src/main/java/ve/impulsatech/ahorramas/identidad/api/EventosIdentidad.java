@@ -11,7 +11,12 @@ public final class EventosIdentidad {
     public record UsuarioRegistrado(long idUsuario, OffsetDateTime fechaHora) {
     }
 
-    public record KycResuelto(long idUsuario, boolean aprobado, String motivo) {
+    /**
+     * 2026-11-27-r02 ronda 2 (E-2, X-02): {@code coincideListaSanciones} es el hecho ESTRUCTURADO del proveedor KYC y la fuente de la
+     * alerta AML-04-LISTAS (el {@code motivo} puede llegar como {@code [omitido: forma de PAN]}). Va al final y en tipo envuelto: un
+     * evento serializado antes de este campo (en vuelo en el outbox) se lee con {@code null}, y entonces la regla vuelve al texto.
+     */
+    public record KycResuelto(long idUsuario, boolean aprobado, String motivo, Boolean coincideListaSanciones) {
     }
 
     public record DispositivoRegistrado(long idUsuario, long idDispositivo, String modelo, boolean primerDispositivo) {

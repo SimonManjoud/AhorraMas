@@ -1,0 +1,191 @@
+# Auditor-Claude ronda 5 Â· copia snap-concil-r5-auditor-claude
+## suite
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 236, Failures: 0, Errors: 0, Skipped: 1
+## mutantes
+mutado SuicheHttp.java
+### M-E10
+[ERROR]   SuicheHttpConciliacionIntegracionTest.unaFechaEnArregloOUnNombreNumericoConHashValidoEs502SinArchivoNiReverso:84 [2025-06-26: cero reversos (respuesta {fecha=2025-06-26, nombreArchivo=LIQ_S7B_20250626.json, has
+[ERROR]   SuicheHttpLiquidacionTest.caso19_fechaONombreAusentesONombreFueraDeLargoSeRechazan:304->cabeceraInvalida:285->errorDe:94 [debe lanzar ErrorNegocio] 
+[ERROR]   SuicheHttpLiquidacionTest.caso22_conHashValidoLaFechaDebeSerTextoIsoYElNombreTexto:349->errorDe:94 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 42, Failures: 3, Errors: 0, Skipped: 0
+restaurado
+mutado TextoNoConfiable.java
+### M-E11a
+[ERROR]   ConciliacionArchivoAjenoIntegracionTest.enCuarentenaUnNombreOHashConFormaDePanNoLlegaANingunaEvidencia:201 
+[ERROR]   ConciliacionArchivoAjenoIntegracionTest.unNombreOHashConFormaDePanNoLlegaALaAuditoriaDeFechaDistintaNiALaFila:178 [ni el nombre ni el hash con PAN] 
+[ERROR]   TextoNoConfiableTest.paraEvidenciaReemplazaPorElMarcadorTodoTextoConFormaDePan:56 [4111111111111111] 
+[ERROR] Tests run: 42, Failures: 3, Errors: 0, Skipped: 0
+restaurado
+mutado TextoNoConfiable.java
+### M-E11c
+[ERROR]   TextoNoConfiableTest.paraEvidenciaReemplazaPorElMarcadorTodoTextoConFormaDePan:59 
+[ERROR] Tests run: 42, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado ServicioConciliacion.java
+### M-E11b
+[ERROR]   ConciliacionArchivoAjenoIntegracionTest.unNombreOHashConFormaDePanNoLlegaALaAuditoriaDeFechaDistintaNiALaFila:179 
+[ERROR] Tests run: 42, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado ServicioConciliacion.java
+### M-E11d
+[ERROR]   ConciliacionArchivoAjenoIntegracionTest.unNombreOHashConFormaDePanNoLlegaALaAuditoriaDeFechaDistintaNiALaFila:186 
+[ERROR] Tests run: 42, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado ServicioConciliacion.java
+### M-E7-orden
+[ERROR]   ConciliacionHashInvalidoIntegracionTest.unArchivoAlteradoQueDeclaraOtraFechaQuedaEnCuarentenaParaLaFechaSolicitada:254 [conciliación: {codigo=SERVICIO_EXTERNO, mensaje=El suiche entregó un archivo de liquidació
+[ERROR] Tests run: 42, Failures: 1, Errors: 0, Skipped: 0
+restaurado
+mutado SuicheHttp.java
+### M-E1-r5
+[ERROR]   SuicheHttpLiquidacionTest.caso10_montoQueDesbordaUnLongSeRechaza:200->conHashValidoSobre:184->errorDe:93 
+[ERROR]   SuicheHttpLiquidacionTest.caso11_estadoFueraDeDominioSeRechaza:206->conHashValidoSobre:184->errorDe:93 
+[ERROR]   SuicheHttpLiquidacionTest.caso12_referenciaSuicheMasLargaQueElEsquemaOAusenteSeRechaza:211->conHashValidoSobre:184->errorDe:93 
+[ERROR]   SuicheHttpLiquidacionTest.caso13_lineaFraccionariaCeroORepetidaSeRechaza:218->conHashValidoSobre:184->errorDe:93 
+[ERROR]   SuicheHttpLiquidacionTest.caso14_montoNoPositivoOComoTextoSeRechaza:225->conHashValidoSobre:184->errorDe:93 
+[ERROR]   SuicheHttpLiquidacionTest.caso4_registroSinLineaConHashSinRecalcularNoLanzaYQuedaInvalido:133 
+[ERROR]   SuicheHttpLiquidacionTest.caso5_fechaIlegibleConHashSinRecalcularNoLanzaYQuedaInvalido:140 
+[ERROR]   SuicheHttpLiquidacionTest.caso6_elementoNullEnRegistrosNoProvocaNpeYQuedaInvalido:147 
+[ERROR]   SuicheHttpLiquidacionTest.caso7_hashValidoSobreUnRegistroSinLineaEsFalloDelSuicheNoCuarentena:158->errorDe:93 
+[ERROR]   SuicheHttpLiquidacionTest.caso9_montoFraccionarioNoSeTruncaSeRechaza:194->conHashValidoSobre:184->errorDe:93 
+[ERROR]   SuicheHttpLiquidacionTest.caso17_elArregloVacioExplicitoConSuHashSigueSiendoUnArchivoValido:278->descargar:78 » NullPointer Cannot invoke "java.util.Map.get(Object)" because "r" is null
+[ERROR] Tests run: 42, Failures: 10, Errors: 1, Skipped: 0
+restaurado
+## E2E run A
+TODO OK âœ…
+34
+### modo=fechaarreglo fecha=2026-11-26
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+CASOS cuarentena 2026-11-26 0 []
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-26 0 []
+### modo=nombrenumero fecha=2026-11-25
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+CASOS cuarentena 2026-11-25 0 []
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-25 0 []
+### modo=nombrepan_cuarentena fecha=2026-11-24
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'hash_invalido', 'hashValido': False, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+CASOS cuarentena 2026-11-24 1 ['Archivo de liquidación [omitido: forma de PAN] del 2026-11-24 en cuarentena: El SHA-256 declarado no coincide con el contenido del archivo. No se concilió, no h']
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-24 1 ['{"fecha": "2026-11-24", "motivo": "El SHA-256 declarado no coincide con el contenido del archivo", "hashDeclarado": "[omitido: forma de PAN]", "intentoPrevio": false, "nombreArchivo": "[omitido: forma de PAN]", "registr
+### modo=nombrepan_otrafecha fecha=2026-11-23
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El suiche entregó un archivo de liquidación de otra fecha: no se concilió nada', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+CASOS cuarentena 2026-11-23 0 []
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-23 0 []
+### modo=nombrepan_valido fecha=2026-11-22
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'procesado', 'hashValido': True, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+CASOS cuarentena 2026-11-22 0 []
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-22 0 []
+### modo=fechailegible_mal fecha=2026-11-21
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'hash_invalido', 'hashValido': False, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+CASOS cuarentena 2026-11-21 1 ['Archivo de liquidación LIQ_S7B_20261121.json del 2026-11-21 en cuarentena: El SHA-256 declarado no coincide con el contenido del archivo. No se concilió, no hub']
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-21 1 ['{"fecha": "2026-11-21", "motivo": "El SHA-256 declarado no coincide con el contenido del archivo", "hashDeclarado": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "intentoPrevio": false, "nombreArch
+### modo=malformado fecha=2026-11-20
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'hash_invalido', 'hashValido': False, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+CASOS cuarentena 2026-11-20 1 ['Archivo de liquidación LIQ_S7B_20261120.json del 2026-11-20 en cuarentena: El SHA-256 declarado no coincide con el contenido del archivo. No se concilió, no hub']
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-20 1 ['{"fecha": "2026-11-20", "motivo": "El SHA-256 declarado no coincide con el contenido del archivo", "hashDeclarado": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "intentoPrevio": false, "nombreArch
+### modo=otrafechamal fecha=2026-11-19
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'hash_invalido', 'hashValido': False, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+CASOS cuarentena 2026-11-19 1 ['Archivo de liquidación LIQ_S7B_20261118.json del 2026-11-19 en cuarentena: El SHA-256 declarado no coincide con el contenido del archivo. No se concilió, no hub']
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-19 1 ['{"fecha": "2026-11-19", "motivo": "El SHA-256 declarado no coincide con el contenido del archivo", "hashDeclarado": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "intentoPrevio": false, "nombreArch
+### modo=sinregistros fecha=2026-11-18
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+CASOS cuarentena 2026-11-18 0 []
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-18 0 []
+### modo=cabeceradecimal fecha=2026-11-17
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+CASOS cuarentena 2026-11-17 0 []
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-17 0 []
+### modo=cabecera fecha=2026-11-16
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+CASOS cuarentena 2026-11-16 0 []
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-16 0 []
+### DISTINTO con hashRecibido con forma de PAN (fila sembrada por JDBC en mi BD desechable)
+insertada fila recibido id=7 hash=[4111 1111 1111 1111]
+### modo=pasar fecha=2026-11-15
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El suiche entregó un archivo distinto del ya recibido para esa fecha: no se concilió nada', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+CASOS cuarentena 2026-11-15 0 []
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-15 0 []
+### GET fechas con nombre PAN
+GET 200 {'estatus': 'hash_invalido', 'hashValido': False, 'nombreArchivo': '[omitido: forma de PAN]', 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+GET 200 {'estatus': 'procesado', 'hashValido': True, 'nombreArchivo': '[omitido: forma de PAN]', 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+### barrido BD
+PAN en pagos.archivo_liquidacion.hash_archivo x1
+columnas barridas 162 · columnas con PAN 1
+filas archivo con marcador 2
+auditoria con marcador CONCILIACION_ARCHIVO_EN_CUARENTENA {"fecha": "2026-11-24", "motivo": "El SHA-256 declarado no coincide con el contenido del archivo", "hashDeclarado": "[omitido: forma de PAN]", "intentoPrevio": false, "nombreArchivo": "[omitido: forma de PAN]", "registrosDeclarados": 0}
+auditoria con marcador CONCILIACION_ARCHIVO_DISTINTO_DEL_RECIBIDO {"fecha": "2026-11-15", "hashNuevo": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "hashRecibido": "[omitido: forma de PAN]"}
+casos con marcador 1
+outbox con marcador 1
+### log nucleo (cuarentena/rechazos)
+2026-11-27T12:24:12.313-04:00  INFO 52252 --- [ahorra-mas-nucleo] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - liquidacion cuarentena"
+Archivo de liquidaciÃ³n [omitido: forma de PAN] del 2026-11-24 en cuarentena: su SHA-256 no coincide con el contenido
+Archivo de liquidaciÃ³n rechazado: se pidiÃ³ el 2026-11-23 y el suiche entregÃ³ uno Ã­ntegro declarado 2026-11-22
+Archivo de liquidaciÃ³n LIQ_S7B_20261121.json del 2026-11-21 en cuarentena: su SHA-256 no coincide con el contenido
+Archivo de liquidaciÃ³n LIQ_S7B_20261120.json del 2026-11-20 en cuarentena: su SHA-256 no coincide con el contenido
+Archivo de liquidaciÃ³n LIQ_S7B_20261118.json del 2026-11-19 en cuarentena: su SHA-256 no coincide con el contenido
+Archivo de liquidaciÃ³n del 2026-11-15 rechazado: su hash no coincide con el del archivo ya recibido (fila 7)
+## E2E run B
+TODO OK âœ…
+34
+GET 200 {'estatus': 'con_diferencias', 'hashValido': True, 'nombreArchivo': 'LIQ_S7B_20261127.json', 'totalRegistros': 4, 'montoTotalCts': 3500867, 'conciliados': 3, 'diferencias': 1, 'resultados': [{'idPago': 1, 'linea': 1, 'resultado': 'conciliado', 'diferenciaCts': None}, {'idPago': 3, 'linea': 2
+CASOS cuarentena 2026-11-27 0 []
+AUDITORIA cadenaIntegra True | CONCILIACION_ARCHIVO_EN_CUARENTENA 2026-11-27 0 []
+pagos CAPTURADO []
+pagos CONCILIADO [(1, 1500000), (3, 1000013)]
+pagos CON_DIFERENCIA []
+pagos REVERSADO []
+auditoria conciliacion {'CONCILIACION_EJECUTADA': 1, 'CONCILIACION_DIFERENCIA': 1} cadenaIntegra True
+### barrido
+PAN en backoffice.caso_soporte.clave_origen x1
+PAN en backoffice.caso_soporte.descripcion x1
+PAN en pagos.registro_liquidacion.referencia_suiche x1
+PAN en public.event_publication.serialized_event x1
+columnas barridas 162 · columnas con PAN 4
+filas archivo con marcador 0
+casos con marcador 0
+outbox con marcador 0
+### proxy
+REVERSO /suiche/reversos b'{"motivo":"Captura rechazada por el emisor","referencia":"f643047b-6b8b-433d-b614-1ffc024ece62"}'
+descarga /suiche/liquidaciones/2026-11-27 modo=refpan
+  modo refpan aplicado: cabecera={'fechaLiquidacion': '2026-11-27', 'nombreArchivo': 'LIQ_S7B_20261127.json', 'totalRegistros': 4, 'montoTotalCts': 3500867, 'hashArchivo': 'c1e96cd775ae1d1ccb2ae62d458810616b07dd720ec66ca56732e713f9fe0457'}
+## E2E run C
+  [FALLA] archivo del suiche con hash SHA-256 verificado  â†’ 0 conciliados Â· 0 diferencias Â· sin_archivo
+1 FALLA(S): ['archivo del suiche con hash SHA-256 verificado']
+33
+pagos CAPTURADO [(1, 1500000), (3, 1000013)]
+pagos CONCILIADO []
+pagos CON_DIFERENCIA []
+pagos REVERSADO []
+auditoria conciliacion {} cadenaIntegra True
+### nombrenumero mismo dia
+POST 502 {'codigo': 'SERVICIO_EXTERNO', 'mensaje': 'El archivo de liquidación del suiche no tiene el formato esperado', 'estatus': None, 'hashValido': None, 'conciliados': None, 'diferencias': None, 'resultados': None}
+GET 200 {'estatus': 'sin_archivo', 'hashValido': False, 'nombreArchivo': None, 'totalRegistros': 0, 'montoTotalCts': 0, 'conciliados': 0, 'diferencias': 0, 'resultados': []}
+pagos CAPTURADO [(1, 1500000), (3, 1000013)]
+pagos CONCILIADO []
+pagos CON_DIFERENCIA []
+pagos REVERSADO []
+### reintento pasar
+POST 200 {'codigo': None, 'mensaje': None, 'estatus': 'procesado', 'hashValido': True, 'conciliados': 3, 'diferencias': 0, 'resultados': [{'idPago': 1, 'linea': 1, 'resultado': 'conciliado', 'diferenc
+pagos CAPTURADO []
+pagos CONCILIADO [(1, 1500000), (3, 1000013)]
+pagos CON_DIFERENCIA []
+pagos REVERSADO []
+### barrido
+columnas barridas 162 · columnas con PAN 0
+filas archivo con marcador 0
+casos con marcador 0
+### proxy
+REVERSO /suiche/reversos b'{"motivo":"Captura rechazada por el emisor","referencia":"e8498af0-e816-4a5a-8a97-79c76b7a2f29"}'
+descarga /suiche/liquidaciones/2026-11-27 modo=fechaarreglo
+  modo fechaarreglo aplicado: cabecera={'fechaLiquidacion': [2026, 11, 27], 'nombreArchivo': 'LIQ_S7B_20261127.json', 'totalRegistros': 3, 'montoTotalCts': 3500090, 'hashArchivo': '69ae0b134cad00cd24ee1756cde10a07341b11c
+descarga /suiche/liquidaciones/2026-11-27 modo=nombrenumero
+  modo nombrenumero aplicado: cabecera={'fechaLiquidacion': '2026-11-27', 'nombreArchivo': 123, 'totalRegistros': 3, 'montoTotalCts': 3500090, 'hashArchivo': '69ae0b134cad00cd24ee1756cde10a07341b11cc89c87e2b5298e09f8e2b9
+descarga /suiche/liquidaciones/2026-11-27 modo=pasar
+## run A auditorias
+pagos CAPTURADO []
+pagos CONCILIADO [(1, 1500000), (3, 1000013)]
+pagos CON_DIFERENCIA []
+pagos REVERSADO []
+auditoria conciliacion {'CONCILIACION_ARCHIVO_DISTINTO_DEL_RECIBIDO': 1, 'CONCILIACION_ARCHIVO_EN_CUARENTENA': 4, 'CONCILIACION_EJECUTADA': 2, 'CONCILIACION_ARCHIVO_FECHA_DISTINTA': 1} cadenaIntegra True
+   CONCILIACION_ARCHIVO_DISTINTO_DEL_RECIBIDO 7 "{\"fecha\": \"2026-11-15\", \"hashNuevo\": \"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"hashRecibido\": \"[omitido: forma de PAN]\"}"
+   CONCILIACION_ARCHIVO_FECHA_DISTINTA None "{\"fecha\": \"2026-11-23\", \"hashDeclarado\": \"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"fechaDeclarada\": \"2026-11-22\"}"

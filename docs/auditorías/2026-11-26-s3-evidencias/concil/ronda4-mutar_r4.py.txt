@@ -1,0 +1,47 @@
+"""Mutantes de control de Conciliación ronda 4 (E-6…E-9), sobre una COPIA de backend/ (nunca el repo principal).
+Uso: python -I mutar_r4.py <copia/backend> <repo/backend> <mutante|restaurar>
+Cada mutante parte de los fuentes originales del repo (copiados de nuevo) y cambia exactamente un fragmento."""
+import hashlib
+import shutil
+import sys
+
+copia, repo, accion = sys.argv[1], sys.argv[2], sys.argv[3]
+SUICHE = "src/main/java/ve/impulsatech/ahorramas/pagos/adaptador/salida/externos/SuicheHttp.java"
+SERVICIO = "src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioConciliacion.java"
+
+for f in (SUICHE, SERVICIO):
+    shutil.copyfile(f"{repo}/{f}", f"{copia}/{f}")
+
+MUTANTES = {
+    # E-6: vuelve "null ⇒ List.of()" (el arreglo ausente pasa a ser un día vacío válido)
+    "M-E6": (SUICHE, "        if (crudos == null) {\n            throw ErrorNegocio.servicioExterno(FORMATO_INVALIDO);\n        }\n",
+             "        if (crudos == null) {\n            crudos = List.of();   // MUTANTE M-E6\n        }\n"),
+    # E-7: sin la guarda de fecha
+    "M-E7": (SERVICIO, "        if (!fecha.equals(archivo.fechaLiquidacion())) {", "        if (false) {   // MUTANTE M-E7"),
+    # E-8a: sin la comprobación de suma
+    "M-E8a": (SUICHE, "        if (montoTotalCts != suma) {", "        if (false) {   // MUTANTE M-E8a"),
+    # E-8b: totales de cabecera con la coerción del DTO tipado int/long (trunca decimales)
+    "M-E8b": (SUICHE, "            totalRegistros = Math.toIntExact(entero(a.totalRegistros()));\n            montoTotalCts = entero(a.montoTotalCts());\n",
+              "            totalRegistros = tolerante(a.totalRegistros(), Integer.class);   // MUTANTE M-E8b\n"
+              "            montoTotalCts = tolerante(a.montoTotalCts(), Long.class);\n"),
+    # E-8c: sin exigir fecha y nombre
+    "M-E8c": (SUICHE, "        if (a.fechaLiquidacion() == null) {\n            throw new IllegalArgumentException(\"sin fecha de liquidación\");\n        }\n"
+              "        texto(a.nombreArchivo(), MAX_NOMBRE_ARCHIVO, true);\n", "        // MUTANTE M-E8c: sin fecha ni nombre obligatorios\n"),
+    # E-9: sin la guarda de hash distinto del recibido
+    "M-E9": (SERVICIO, "        if (previo.isPresent() && !previo.get().hashArchivo().equalsIgnoreCase(archivo.hashArchivo())) {",
+             "        if (false) {   // MUTANTE M-E9"),
+}
+
+if accion != "restaurar":
+    f, viejo, nuevo = MUTANTES[accion]
+    ruta = f"{copia}/{f}"
+    raw = open(ruta, "rb").read().decode("utf-8")
+    crlf = "\r\n" in raw
+    s = raw.replace("\r\n", "\n")
+    assert s.count(viejo) == 1, f"{accion}: fragmento no encontrado una sola vez"
+    s = s.replace(viejo, nuevo)
+    open(ruta, "wb").write((s.replace("\n", "\r\n") if crlf else s).encode("utf-8"))
+
+for f in (SUICHE, SERVICIO):
+    a, b = open(f"{copia}/{f}", "rb").read(), open(f"{repo}/{f}", "rb").read()
+    print(accion, f.rsplit("/", 1)[1], hashlib.sha256(a).hexdigest()[:16], "ORIGINAL" if a == b else "MUTADO")

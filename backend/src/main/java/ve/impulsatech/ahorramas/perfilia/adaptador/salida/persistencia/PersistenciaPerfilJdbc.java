@@ -73,10 +73,17 @@ class PersistenciaPerfilJdbc implements Repositorio {
         return jdbc.sql(SQL_RECOMENDACION + " WHERE e.id_usuario = :u ORDER BY r.fecha_hora DESC").param("u", idUsuario).query(this::mapear).list();
     }
 
+    /**
+     * Compare-and-set: solo pasa de {@code propuesta} a la decisión. Bajo READ COMMITTED, PostgreSQL vuelve a evaluar el
+     * {@code WHERE} después de esperar el bloqueo de fila de una transacción concurrente, así que de dos decisiones
+     * simultáneas exactamente una afecta 1 fila y la otra 0.
+     */
     @Override
-    public void decidir(long id, String estatus, Boolean entendio, OffsetDateTime ahora) {
-        jdbc.sql("UPDATE perfilia.recomendacion_ia SET estatus = :e, entendio_explicacion = :x, fecha_decision = :f WHERE id_recomendacion = :id")
-                .param("e", estatus).param("x", entendio).param("f", ahora).param("id", id).update();
+    public boolean decidir(long id, String estatus, Boolean entendio, OffsetDateTime ahora) {
+        return jdbc.sql("""
+                UPDATE perfilia.recomendacion_ia SET estatus = :e, entendio_explicacion = :x, fecha_decision = :f
+                 WHERE id_recomendacion = :id AND estatus = 'propuesta'
+                """).param("e", estatus).param("x", entendio).param("f", ahora).param("id", id).update() == 1;
     }
 
     private Recomendacion mapear(java.sql.ResultSet rs, int i) throws java.sql.SQLException {

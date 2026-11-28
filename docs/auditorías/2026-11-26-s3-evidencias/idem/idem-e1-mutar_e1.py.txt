@@ -1,0 +1,69 @@
+"""U-34 / E-1: mutantes M-AC1, M-AC2, M-AC4 (+ M-AC6) sobre una COPIA del árbol en el scratchpad.
+
+Uso: python -I mutar_e1.py <raiz_copia> <dir_logs>
+Cada mutante: aplica (reemplazo exacto, debe ocurrir 1 vez), corre la prueba indicada, guarda el log,
+restaura el archivo y verifica sha256 == original. Nunca toca el repo principal.
+"""
+import hashlib
+import pathlib
+import subprocess
+import sys
+
+raiz = pathlib.Path(sys.argv[1]).resolve()
+logs = pathlib.Path(sys.argv[2]).resolve()
+logs.mkdir(parents=True, exist_ok=True)
+assert "scratchpad" in str(raiz).lower(), "solo se muta una copia en el scratchpad"
+
+BACK = raiz / "backend"
+APP = raiz / "mobile" / "ahorra_mas_app"
+MVN = [str(BACK / "mvnw.cmd"), "-o", "-B", "test", "-Dtest=PagosTdcIntegracionTest", "-Dsurefire.failIfNoSpecifiedTests=false"]
+FLT = ["flutter", "test", "test/data/idempotencia_test.dart"]
+
+MUTANTES = [
+    ("M-AC1", BACK / "src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioPagos.java",
+     "if (p.idUsuario() != idUsuario) {", "if (false) {", BACK, MVN),
+    ("M-AC2", BACK / "src/main/java/ve/impulsatech/ahorramas/pagos/adaptador/entrada/web/PagosController.java",
+     "        stepUp.exigir(NivelStepUp.PIN_OTP);\n        ResultadoPago r = pagos.pagar(UsuarioActual.id(), idempotencyKey,\n"
+     "                new ComandoPago(d.idTarjeta(), d.idCuentaOrigen(), d.montoCts(), d.beneficiarioConfirmado()));\n",
+     "        ResultadoPago r = pagos.pagar(UsuarioActual.id(), idempotencyKey,\n"
+     "                new ComandoPago(d.idTarjeta(), d.idCuentaOrigen(), d.montoCts(), d.beneficiarioConfirmado()));\n"
+     "        stepUp.exigir(NivelStepUp.PIN_OTP);\n", BACK, MVN),
+    ("M-AC6", BACK / "src/main/java/ve/impulsatech/ahorramas/pagos/dominio/PagoTdc.java",
+     "LARGO_MAXIMO_CLAVE = 64;", "LARGO_MAXIMO_CLAVE = 65;", BACK, MVN),
+    ("M-AC4", APP / "lib/fake/fake_api.dart",
+     "    _requiereStepUp(stepUp, NivelStepUp.pinOtp);\n",
+     "    final existenteAntes = _pagosPorClave[clave];\n    if (existenteAntes != null) return existenteAntes.dominio(conHistorial: true);\n"
+     "    _requiereStepUp(stepUp, NivelStepUp.pinOtp);\n", APP, FLT),
+]
+
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+solo = set(sys.argv[3:])
+resumen = []
+for nombre, archivo, viejo, nuevo, cwd, cmd in MUTANTES:
+    if solo and nombre not in solo:
+        continue
+    original = archivo.read_bytes()
+    h0 = sha(archivo)
+    texto = original.decode("utf-8")
+    if chr(13)+chr(10) in texto:   # archivos con CRLF (fake_api.dart): el patron usa el mismo fin de linea
+        viejo, nuevo = viejo.replace(chr(10), chr(13)+chr(10)), nuevo.replace(chr(10), chr(13)+chr(10))
+    assert texto.count(viejo) == 1, f"{nombre}: el patrón no aparece exactamente 1 vez"
+    archivo.write_bytes(texto.replace(viejo, nuevo).encode("utf-8"))
+    try:
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", shell=(cmd is FLT))
+        salida = r.stdout + r.stderr
+    finally:
+        archivo.write_bytes(original)
+    restaurado = sha(archivo) == h0
+    (logs / f"idem-e1-mutante-{nombre}.log.txt").write_text(salida, encoding="utf-8")
+    estado = "MUERE" if r.returncode != 0 else "SOBREVIVE"
+    lineas = [l for l in salida.splitlines() if ("Tests run:" in l and "Fail" in l) or "[ERROR]   " in l or "Some tests failed" in l
+              or "All tests passed" in l or l.strip().startswith("Expected") or "BUILD" in l]
+    resumen.append(f"{nombre}: rc={r.returncode} {estado} | restaurado sha256 igual={restaurado} ({h0[:12]})")
+    resumen.extend("    " + l.strip() for l in lineas[:12])
+    print(resumen[-1 - min(len(lineas), 12)], flush=True)
+
+(logs / "idem-e1-mutantes-resumen.txt").write_text("\n".join(resumen) + "\n", encoding="utf-8")
+print("\n".join(resumen))

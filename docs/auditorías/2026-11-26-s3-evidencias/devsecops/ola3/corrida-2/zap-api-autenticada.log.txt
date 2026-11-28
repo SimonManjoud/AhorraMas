@@ -1,0 +1,7 @@
+ZAP 2.17.0 en http://127.0.0.1:8091; núcleo (visto por ZAP) http://host.docker.internal:8080
+Sesión de demo: login 200 (KYC aprobado); token solo en memoria y en la regla del replacer
+Mensajes del núcleo vistos: 62 · pedidos por ZAP con la sesión de demo: 20
+  cobertura GET /api/v1/consolidado con 200 de la sesión de ZAP: sí (e2e, solo informativo: sí)
+  cobertura GET /api/v1/tarjetas con 200 de la sesión de ZAP: sí (e2e, solo informativo: sí)
+  IGNORE  10112 Session Management Response Identified (Informational) ×6
+  WARN    10038 Content Security Policy (CSP) Header Not Set (Medium) ×1

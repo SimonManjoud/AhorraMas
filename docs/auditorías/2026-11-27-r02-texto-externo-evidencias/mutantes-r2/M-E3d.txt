@@ -1,0 +1,30 @@
+# M-E3d · E-3: el SMS vuelve a registrar getMessage()
+# inicio 2026-11-28T00:51:14-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E3d (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/identidad/adaptador/salida/externos/AdaptadoresExternosIdentidad.java
+# - 'log.warn("No se pudo enviar el SMS (HTTP {})", e.getStatusCode().value());'
+# + 'log.warn("No se pudo enviar el SMS (HTTP {}) {}", e.getStatusCode().value(), e.getMessage());'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E3d\mvnw.cmd -B -o test -Dtest=EnvioSmsHttpSinPanEnLogTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['unErrorDelCanalSmsConUnPanEnElCuerpoNoLlegaAlLog']
+# fallaron: ['unErrorDelCanalSmsConUnPanEnElCuerpoNoLlegaAlLog']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.365 s <<< FAILURE! -- in ve.impulsatech.ahorramas.identidad.adaptador.salida.externos.EnvioSmsHttpSinPanEnLogTest
+[ERROR] ve.impulsatech.ahorramas.identidad.adaptador.salida.externos.EnvioSmsHttpSinPanEnLogTest.unErrorDelCanalSmsConUnPanEnElCuerpoNoLlegaAlLog(CapturedOutput) -- Time elapsed: 0.329 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  "00:51:26.381 [main] WARN ve.impulsatech.ahorramas.identidad.adaptador.salida.externos.AdaptadoresExternosIdentidad$EnvioSmsHttp -- No se pudo enviar el SMS (HTTP 500) 500 Internal Server Error: "{"error":"destino 3622 720627 1667 invalido"}"
+00:51:26.391 [main] WARN ve.impulsatech.ahorramas.identidad.adaptador.salida.externos.AdaptadoresExternosIdentidad$EnvioSmsHttp -- No se pudo enviar el SMS (HTTP 400) 400 Bad Request: "{"error":"destino 3622 720627 1667 invalido"}"
+"
+not to contain:
+  "3622 720627 1667"
+
+	at ve.impulsatech.ahorramas.identidad.adaptador.salida.externos.EnvioSmsHttpSinPanEnLogTest.unErrorDelCanalSmsConUnPanEnElCuerpoNoLlegaAlLog(EnvioSmsHttpSinPanEnLogTest.java:48)
+
+[INFO] 
+[INFO] Results:
+    (…)
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

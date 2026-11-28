@@ -1,0 +1,10 @@
+2026-11-27T19:05:18Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-11-27T19:05:18Z	INFO	[secret] Secret scanning is enabled
+2026-11-27T19:05:18Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-11-27T19:05:18Z	INFO	[secret] Please see https://trivy.dev/docs/v0.76/guide/scanner/secret#recommendation for faster secret detection
+2026-11-27T19:05:20Z	INFO	Detected OS	family="ubuntu" version="26.04"
+2026-11-27T19:05:20Z	INFO	[ubuntu] Detecting vulnerabilities...	os_version="26.04" pkg_num=140
+2026-11-27T19:05:20Z	INFO	Number of language-specific files	num=2
+2026-11-27T19:05:20Z	INFO	[gobinary] Detecting vulnerabilities...
+2026-11-27T19:05:20Z	INFO	[jar] Detecting vulnerabilities...
+2026-11-27T19:05:20Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.76/guide/scanner/vulnerability#severity-selection for details.

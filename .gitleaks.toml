@@ -1,0 +1,68 @@
+# =====================================================================================
+# Ahorra+ · Configuración de Gitleaks (escaneo de secretos) — R5 del ciclo 2026-11-26-s3 (ronda 2: E-2)
+# Extiende las reglas por defecto de Gitleaks. NO hay excepciones globales: cada bloque [[allowlists]] usa
+# condition = "AND", así que un hallazgo solo se exceptúa si está en la RUTA exacta Y tiene el VALOR exacto.
+#   - Otro valor en esas mismas rutas → se reporta.
+#   - Estos mismos valores en cualquier otra ruta (p. ej. un application-prod.yml) → se reportan.
+# Prueba negativa archivada: docs/auditorías/2026-11-26-s3-evidencias/devsecops/ronda2/e2-gitleaks-sintetico.txt
+# Toda excepción nueva requiere justificación escrita, vencimiento y auditoría (CLAUDE.md §6).
+# Vencimiento de las dos excepciones: 2026-12-20 (Sesión 4), o antes si las llaves se generan en tiempo de ejecución.
+# Rutas relativas a la raíz del repositorio (así las informa Gitleaks en los modos `git` y `dir .`).
+# Por qué `targetRules`: en Gitleaks v8.30.1 el modo `dir` descarta el ARCHIVO entero si su ruta coincide con
+# `paths` de un [[allowlists]] global, sin aplicar `condition = "AND"` (verificado: un secreto aleatorio dentro de
+# application-test.yml dejaba de reportarse en `dir` y sí se reportaba en `git`). Atada a la regla, la excepción se
+# evalúa por HALLAZGO en los dos modos. Efecto: si otra regla detecta estos valores, se reportan (conservador).
+# =====================================================================================
+title = "Ahorra+ · gitleaks"
+
+[extend]
+useDefault = true
+
+# -------------------------------------------------------------------------------------
+# (1) Llaves de DESARROLLO de los perfiles de demo `local | docker` de application.yml, y la prueba de R6
+#     (ConfiguracionSeguraTest) que afirma que el arranque las rechaza fuera de esos perfiles.
+#     Están en el historial de Git: son PÚBLICAS y se declaran comprometidas por definición. Esta excepción
+#     solo evita que el escáner bloquee estas dos rutas; NO las declara seguras. Su rechazo fuera de los
+#     perfiles de desarrollo lo hace compartido/seguridad/ValidadorSecretos (R6, paquete -seg-).
+# -------------------------------------------------------------------------------------
+[[allowlists]]
+description = "Llaves de desarrollo publicadas (perfiles local|docker), solo en su ruta exacta"
+condition = "AND"
+regexTarget = "secret"
+targetRules = ["generic-api-key"]
+paths = [
+  '''^backend/src/main/resources/application\.yml$''',
+  '''^backend/src/test/java/ve/impulsatech/ahorramas/compartido/ConfiguracionSeguraTest\.java$''',
+]
+regexes = [
+  # ahorra.seguridad.jwt-secreto (HS256). Texto en claro del Base64: "dev-solo-ahorra-mas-secreto-jwt-256-bits-00000000"
+  '''^ZGV2LXNvbG8tYWhvcnJhLW1hcy1zZWNyZXRvLWp3dC0yNTYtYml0cy0wMDAwMDAwMA==$''',
+  # ahorra.cifrado.clave-pii (AES-256-GCM): "0123456789abcdef0123456789abcdef"
+  '''^MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=$''',
+  # ahorra.cifrado.clave-indice (HMAC del índice ciego): "indice-ciego-dev-ahorra-mas-0000"
+  '''^aW5kaWNlLWNpZWdvLWRldi1haG9ycmEtbWFzLTAwMDA=$''',
+  # ahorra.cifrado.clave-boveda (bóveda simulada): "boveda-dev-ahorra-mas-0000000000"
+  '''^Ym92ZWRhLWRldi1haG9ycmEtbWFzLTAwMDAwMDAwMDA=$''',
+]
+
+# -------------------------------------------------------------------------------------
+# (2) Llaves de PRUEBA del perfil `test` (backend/src/test/resources/application-test.yml, agregadas por R6).
+#     Son aleatorias pero PÚBLICAS por estar en el repositorio: no protegen nada y no deben usarse fuera de las
+#     pruebas automáticas. La excepción solo evita bloquear ese archivo de prueba; NO las declara seguras.
+#     Que el arranque las rechace fuera de los perfiles de prueba depende del validador de R6 (paquete -seg-,
+#     U-20, aún abierto): hasta que ese cierre se audite, es un riesgo conocido, no un control acreditado.
+# -------------------------------------------------------------------------------------
+[[allowlists]]
+description = "Llaves de prueba publicadas (perfil test), solo en application-test.yml"
+condition = "AND"
+regexTarget = "secret"
+targetRules = ["generic-api-key"]
+paths = [
+  '''^backend/src/test/resources/application-test\.yml$''',
+]
+regexes = [
+  '''^oTCmkqN91GyAPqmMDoyM3DIXqdI4SyEOoveX2/ALbS7GTxs1KGu3FrMYgNJOdV8n$''',   # ahorra.seguridad.jwt-secreto
+  '''^VVfbleQTiFo1rExBfV78/K2f4qOlh/IHM\+s7SXavo6Q=$''',                       # ahorra.cifrado.clave-pii
+  '''^/auF0cPOU0NYiIAAlY0vst66x0t8Jl1drenH7g2U/kE=$''',                       # ahorra.cifrado.clave-indice
+  '''^LOJB5QXIuDTUnPxg0k/el8WJnU2PZu5dWKqs1PanDdU=$''',                       # ahorra.cifrado.clave-boveda
+]

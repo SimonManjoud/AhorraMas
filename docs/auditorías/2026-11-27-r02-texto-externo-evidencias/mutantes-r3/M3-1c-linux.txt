@@ -1,0 +1,9 @@
+# M3-1c en Linux (eclipse-temurin:21-jdk): sin log_error_verbosity=terse; T-11
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 7.644 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche(CapturedOutput) -- Time elapsed: 1.211 s <<< FAILURE!
+[el servidor omite el DETAIL en su log] 
+expected: "terse"
+[ERROR]   TextoExternoSinPanIntegracionTest.elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche:# [el servidor omite el DETAIL en su log] 
+expected: "terse"
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

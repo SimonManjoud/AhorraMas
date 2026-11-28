@@ -1,0 +1,74 @@
+"""Mutantes de control de la Fase E de seguridad. Uso:
+  python -I mutar_seg.py <respaldo> <backend> aplicar M1,M2,...
+  python -I mutar_seg.py <respaldo> <backend> restaurar
+Restaura siempre desde el respaldo antes de aplicar; cada reemplazo debe aparecer una sola vez."""
+import hashlib
+import shutil
+import sys
+from pathlib import Path
+
+TARJ = "src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioTarjetas.java"
+VAL = "src/main/java/ve/impulsatech/ahorramas/compartido/seguridad/ValidadorSecretos.java"
+SEG = "src/main/java/ve/impulsatech/ahorramas/compartido/seguridad/SeguridadConfig.java"
+YML = "src/main/resources/application.yml"
+ARCHIVOS = [TARJ, VAL, SEG, YML]
+
+TEXTO_PUBLICADAS = ('Set.of("006d7ef6e1f70d901dde5a0fdc6ba9c1ded9cecca7e5fb0fc37843fca1698ed9", '
+                    '"2cf5e6ec387461b4bf954f587ad4d957753fcbc48bf892b5e49996b90cf3b476", '
+                    '"af80f04fcd2337c25c8c8fd073e969d45de24578c1e4140f4347994cc85086f9", '
+                    '"99a6555b7443945f777a302829c45034aabe0b752569fce6d0770aae64a79a33", '
+                    '"b8e41ebe047fc4865bb8210960ff087098d1cd4610804f55ae581533aa35d5ed", '
+                    '"42b5ade2c0895cf30845f92b67b683f0c222f647d7e89fa809f3f0e384038df8", '
+                    '"be3887586f5fc5ab294d92db903e377dabdfa7c435bb23b27c3165aabb2571b1", '
+                    '"281fa2977bdcc69f02d2e62d12055e0a8ce38e1dfda03b2b1dd481ec22cba942")')
+
+MUTANTES = {
+    # E-1 · M1: sin la guarda de ingreso
+    "M1": [(TARJ, "        return DetectorPan.contienePan(t.refTarjeta()) || DetectorPan.contienePan(t.titular()) || DetectorPan.contienePan(t.marca());",
+            "        return false;   // MUTANTE M1")],
+    # E-1 · M2: sin guarda Y la vista expone la referencia del emisor (en el lugar del alias)
+    "M2": [(TARJ, "        return DetectorPan.contienePan(t.refTarjeta()) || DetectorPan.contienePan(t.titular()) || DetectorPan.contienePan(t.marca());",
+            "        return false;   // MUTANTE M2"),
+           (TARJ, "t.ultimos4(), t.alias(),", "t.ultimos4(), t.refTarjetaEmisor() /* MUTANTE M2 */,")],
+    # E-3 · control negativo: volver a comparar la huella del TEXTO (con las 8 huellas de texto de los valores canónicos)
+    "TEXTO": [(VAL, "            if (!desarrollo && LLAVES_PUBLICADAS.contains(huella)) {",
+               "            if (!desarrollo && " + TEXTO_PUBLICADAS + ".contains(sha256(valor.getBytes(StandardCharsets.UTF_8)))) {   // MUTANTE TEXTO")],
+    # E-3 · sin el control de combinación de perfiles (como en la ronda 1)
+    "COMBINA": [(VAL, "        boolean soloCombinables = perfiles.stream().allMatch(PERFILES_COMBINABLES::contains);",
+                 "        boolean soloCombinables = true;   // MUTANTE COMBINA")],
+    # E-3 · sin el rechazo de espacios (como en la ronda 1: el valor llega tal cual al decodificador)
+    "ESPACIOS": [(VAL, "            if (valor.chars().anyMatch(Character::isWhitespace)) {", "            if (false) {   // MUTANTE ESPACIOS")],
+    # E-2 · sin el rechazo de la contraseña de BD publicada
+    "CLAVEBD": [(VAL, "} else if (s.equals(CLAVE_BD) && !desarrollo && publicado(CLAVES_BD_PUBLICADAS, valor)) {",
+                 "} else if (false) {   // MUTANTE CLAVEBD")],
+    # E-4 · volver a poner local como perfil por defecto
+    "DEFECTO": [(YML, "  application:\n    name: ahorra-mas-nucleo\n", "  application:\n    name: ahorra-mas-nucleo\n  profiles:\n    default: local\n")],
+    # E-5 · sin el rechazo de * / null en CORS
+    "CORS": [(SEG, '        if (origenes.stream().anyMatch(o -> o.contains("*") || o.equalsIgnoreCase("null"))) {', "        if (false) {   // MUTANTE CORS")],
+}
+
+
+def main():
+    respaldo, backend, accion = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+    for rel in ARCHIVOS:
+        shutil.copyfile(respaldo / Path(rel).name, backend / rel)
+    if accion == "aplicar":
+        textos = {rel: (backend / rel).read_bytes().decode("utf-8") for rel in ARCHIVOS}
+        for nombre in sys.argv[4].split(","):
+            for rel, viejo, nuevo in MUTANTES[nombre]:
+                n = textos[rel].replace("\r\n", "\n").count(viejo)
+                if n != 1:
+                    raise SystemExit(f"mutante {nombre}: el texto aparece {n} veces en {rel}")
+                crlf = "\r\n" in textos[rel]
+                t = textos[rel].replace("\r\n", "\n").replace(viejo, nuevo)
+                textos[rel] = t.replace("\n", "\r\n") if crlf else t
+        for rel, t in textos.items():
+            (backend / rel).write_bytes(t.encode("utf-8"))
+        print("aplicados:", sys.argv[4])
+    for rel in ARCHIVOS:
+        a, b = (backend / rel).read_bytes(), (respaldo / Path(rel).name).read_bytes()
+        print(Path(rel).name, hashlib.sha256(a).hexdigest()[:16], "ORIGINAL" if a == b else "MUTADO")
+
+
+if __name__ == "__main__":
+    main()

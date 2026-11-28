@@ -1,0 +1,15 @@
+Ahorra+ · DevSecOps local · 2026-11-26T22:39:40-0400
+commit: 6a2a7c9e5406aebd667d04c27686524029f4a86b  ·  cambios sin confirmar: 30
+docker: 29.9.2
+actionlint                   exit=0   (corte)
+semgrep-test                 exit=0   (corte)
+semgrep-scan                 exit=0   (reporte)
+semgrep-corte                exit=1   (corte)
+gitleaks                     exit=0   (corte)
+trivy-fs-nucleo              exit=0   (reporte)
+trivy-fs-simuladores         exit=0   (reporte)
+trivy-fs-app                 exit=0   (reporte)
+trivy-config                 exit=0   (reporte)
+trivy-corte                  exit=0   (corte)
+sbom                         OMITIDO (--sin-maven)
+dast                         OMITIDO (--sin-dast)

@@ -1,0 +1,46 @@
+# M-B1 · Sin la guarda B1: el modelo del dispositivo solo se recorta (como b36bd99)
+# inicio 2026-11-27T23:41:03-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-B1 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/identidad/dominio/Dispositivo.java
+# - String mod = modelo == null ? null : TextoNoConfiable.paraEvidencia(modelo.trim(), MAX_MODELO);
+# + String mod = modelo == null ? null : TextoNoConfiable.acotar(modelo.trim(), MAX_MODELO);
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02\m\M-B1\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest,TextoExternoSinPanDominioTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['elModeloDelDispositivoNoGuardaNiPublicaUnPan', 'elModeloDelDispositivoNoGuardaUnPan']
+# fallaron: ['elModeloDelDispositivoNoGuardaNiPublicaUnPan', 'elModeloDelDispositivoNoGuardaUnPan']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos (5105…, 5500…, 4012…), no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.288 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.elModeloDelDispositivoNoGuardaUnPan -- Time elapsed: 0.012 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Pixel 3714 496353 98431"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanDominioTest.elModeloDelDispositivoNoGuardaUnPan(TextoExternoSinPanDominioTest.java:32)
+
+[INFO] Running ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+23:41:15.337 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest]: TextoExternoSinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+23:41:15.527 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+23:41:15.606 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest]: TextoExternoSinPanIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+23:41:15.607 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.soporte.PruebaIntegracion]: PruebaIntegracion does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+23:41:15.609 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.AhorraMasApplication for test class ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+
+    (…)
+[ERROR] Tests run: 9, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 16.97 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elModeloDelDispositivoNoGuardaNiPublicaUnPan -- Time elapsed: 0.261 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+Expecting actual:
+  ["Pixel 3714 496353 98431", "Pixel 3714 496353 98431", "Pixel 8"]
+to contain exactly (and in same order):
+  ["[omitido: forma de PAN]", "[omitido: forma de PAN]", "Pixel 8"]
+but some elements were not found:
+  ["[omitido: forma de PAN]", "[omitido: forma de PAN]"]
+and others were not expected:
+  ["Pixel 3714 496353 98431", "Pixel 3714 496353 98431"]
+
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elModeloDelDispositivoNoGuardaNiPublicaUnPan(TextoExternoSinPanIntegracionTest.java:472)
+
+    (…)
+[ERROR] Tests run: 12, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

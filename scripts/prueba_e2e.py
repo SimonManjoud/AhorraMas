@@ -87,6 +87,8 @@ def main():
 
     print("\n== 1. Registro, KYC y login (M1)")
     cedula = random.randint(10_000_000, 29_999_999)
+    while cedula % 1000 in (666, 0):   # R4-05: el KYC del simulador rechaza …666 (sanciones) y …000 (prueba de vida) a propósito
+        cedula = random.randint(10_000_000, 29_999_999)
     huella = f"e2e-{cedula}"
     s, reg, _ = llamar("POST", API + "/auth/registro", {
         "nacionalidadDoc": "V", "cedula": cedula, "primerNombre": "María", "primerApellido": "Pérez",
@@ -186,6 +188,12 @@ def main():
     paso("pago feliz → CAPTURADO (banco a banco)", s == 201 and p["estado"] == "CAPTURADO", f"{p['referenciaSuiche']} · comisión {bs(p['comisionCts'])}")
     s2, p2, _ = pagar(1_500_000, clave)
     paso("reintento con la misma Idempotency-Key no duplica", s2 == 200 and p2["idPago"] == p["idPago"])
+    _, antes, _ = llamar("GET", API + "/pagos-tdc", token=tk)
+    s3, err, _ = llamar("POST", API + "/pagos-tdc", {"idTarjeta": t["idTarjeta"], "idCuentaOrigen": origen["idCuenta"], "montoCts": 1_500_000,
+                                                   "beneficiarioConfirmado": True}, tk, {"X-Step-Up": sup, "Idempotency-Key": "no-es-un-uuid"})
+    _, despues, _ = llamar("GET", API + "/pagos-tdc", token=tk)
+    paso("Idempotency-Key que no es UUID canónico → 400 sin crear pago (U-31)",
+         s3 == 400 and err.get("codigo") == "IDEMPOTENCY_KEY_INVALIDA" and len(despues) == len(antes), f"{s3} {err.get('codigo')}")
     s, p, _ = pagar(1_000_051)
     paso("rechazo (fondos) → RECHAZADO sin comisión", p["estado"] == "RECHAZADO" and p["comisionCts"] == 0, p.get("motivoRechazo"))
     s, p, _ = pagar(1_000_013)

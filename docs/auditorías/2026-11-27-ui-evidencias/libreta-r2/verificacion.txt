@@ -1,0 +1,29 @@
+# Ronda 2 (Fase E) - verificación real - 2026-11-27T23:03:02-04:00
+Flutter 3.47.9 • channel stable • https://github.com/flutter/flutter.git
+
+$ flutter analyze
+No issues found! (ran in 2.4s)
+
+$ flutter test
+00:07 +190 ~1: All tests passed!
+
+$ flutter test test/widget/libreta_r2_test.dart
+00:03 +34: All tests passed!
+
+$ git diff --name-only b36bd99 -- lib/fake lib/app/router.dart lib/core/money lib/features/*/data lib/features/*/domain pubspec.yaml pubspec.lock ../../backend ../../mocks ../../docs/contrato-api.md
+(fin; vacío = UI-13 cumplido)
+
+$ grep -rn "del día" lib | grep -iv "ruta del día|meta del día|cuota del día|RutaDelDia|día de la semana"
+lib/features/cofre/presentation/cofre_screen.dart:215:/// su Bs del ledger (`montoBsCts`, a la tasa del día del aporte). Solo lee `aportesProvider`
+lib/features/cofre/presentation/espejo_screen.dart:203:          'Calculado con cada aporte vivo de tu cofre: dólares × (tasa de cierre − tasa del día del '
+
+$ grep -rn "Bs/USD (" lib
+(fin)
+
+$ flutter test --tags capturas --run-skipped --update-goldens --dart-define=CAPTURAS_DIR=goldens-libreta-r2 test/capturas
+00:08 +16: All tests passed!
+líneas «AVISO capturas»: 0
+PNG movidas a esta carpeta: 50
+
+$ git status --short -- (rutas protegidas, incluye no rastreados)
+(fin)

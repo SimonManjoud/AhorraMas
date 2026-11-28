@@ -1,0 +1,44 @@
+== M1 (SinPanIntegracionTest) exit=1
+[ERROR]   SinPanIntegracionTest.elNucleoNoPersisteNiDevuelveUnPanAunqueElEmisorLoEnvie:177 
+[ERROR]   SinPanIntegracionTest.ningunValorGuardadoTieneFormaDePan:226 [columnas con un valor con forma de PAN] 
+[ERROR] Tests run: 7, Failures: 2, Errors: 0, Skipped: 0
+== M2 (SinPanIntegracionTest) exit=1
+[ERROR]   SinPanIntegracionTest.elNucleoNoPersisteNiDevuelveUnPanAunqueElEmisorLoEnvie:177 
+[ERROR]   SinPanIntegracionTest.ningunValorGuardadoTieneFormaDePan:226 [columnas con un valor con forma de PAN] 
+[ERROR] Tests run: 7, Failures: 2, Errors: 0, Skipped: 0
+== TEXTO (ConfiguracionSeguraTest) exit=1
+[ERROR]   ConfiguracionSeguraTest.lasVariantesDeTextoDeUnaLlavePublicadaTambienSeRechazan:265 
+[ERROR] Tests run: 20, Failures: 1, Errors: 0, Skipped: 0
+== REPETIDA (ConfiguracionSeguraTest) exit=1
+[ERROR]   ConfiguracionSeguraTest.lasVariantesDeTextoDeUnaLlavePublicadaTambienSeRechazan:270 
+[ERROR] Tests run: 20, Failures: 1, Errors: 0, Skipped: 0
+== COMBINA (ConfiguracionSeguraTest) exit=1
+[ERROR]   ConfiguracionSeguraTest.unPerfilDeDesarrolloNoSeCombinaConOtroQueNoLoSea:301 [prod,docker] 
+[ERROR] Tests run: 20, Failures: 1, Errors: 0, Skipped: 0
+== ESPACIOS (ConfiguracionSeguraTest) exit=1
+[ERROR]   ConfiguracionSeguraTest.unaLlaveConEspaciosOSaltosDeLineaSeRechazaSinMostrarla:279 
+[ERROR] Tests run: 20, Failures: 1, Errors: 0, Skipped: 0
+== HUELLA (ConfiguracionSeguraTest) exit=1
+[ERROR]   ConfiguracionSeguraTest.laHuellaMtlsEsObligatoriaYLasPublicadasSeRechazanFueraDeDesarrollo:337 [SHA256:AHORRA-MAS-DEV-CLIENT-CERT] 
+[ERROR]   ConfiguracionSeguraTest.todosLosValoresPublicadosEnLosDosYamlSeRechazanEnProduccion:220 [application.yml (document #1)] 
+[ERROR] Tests run: 20, Failures: 2, Errors: 0, Skipped: 0
+== CORS (CorsOrigenesTest) exit=1
+[ERROR]   CorsOrigenesTest.unComodinOElOrigenNullDetienenElArranque:37 
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+== CORSCASE (CorsOrigenesTest) exit=1
+[ERROR]   CorsOrigenesTest.unComodinOElOrigenNullDetienenElArranque:37 
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+== DETGRUPOS (DetectorPanTest) exit=1
+[ERROR]   DetectorPanTest.reconoceUnPanContiguoConPrefijoOEnGrupos:15 [4111-1111-1111-1111] 
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0
+== DEFECTO (ConfiguracionSeguraTest) exit=1
+[ERROR]   ConfiguracionSeguraTest.elArranqueRealSinPerfilFallaRapidoYNoUsaLlavesDeDesarrollo:369 
+[ERROR] Tests run: 20, Failures: 1, Errors: 0, Skipped: 0
+ServicioTarjetas.java 9c91aef56407 ORIGINAL
+ValidadorSecretos.java a496fcc7503f ORIGINAL
+SeguridadConfig.java fb0c6394a86f ORIGINAL
+DetectorPan.java c34c32d987c3 ORIGINAL
+application.yml 6db4e8172457 ORIGINAL
+== RESTAURADO exit=0
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0
+FIN

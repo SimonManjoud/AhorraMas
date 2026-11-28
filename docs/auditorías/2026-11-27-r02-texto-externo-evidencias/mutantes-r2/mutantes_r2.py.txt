@@ -1,0 +1,156 @@
+"""2026-11-27-r02 ronda 2 (Fase E) · contrapruebas (mutantes). Cada mutante se aplica SOLO en una copia del backend en el scratchpad
+(sin backend/data ni target); el repositorio no se toca. Uso: python -I mutantes_r2.py <id ...|todos>. Escribe un log por mutante en
+./logs/<id>.txt. Un mutante puede tener varias ediciones (archivo, original, mutado); cada original debe aparecer exactamente una vez."""
+import os, shutil, stat, subprocess, sys, pathlib, datetime, time
+
+
+def borrar(d):
+    def quitar_solo_lectura(f, ruta, _):
+        try:
+            os.chmod(ruta, stat.S_IWRITE)
+            f(ruta)
+        except OSError:
+            pass
+    for _ in range(5):   # Windows: el JVM de Surefire puede tardar en soltar target/
+        if not pathlib.Path(d).exists():
+            return
+        # prefijo \\?\ : las rutas de target/ superan MAX_PATH (260) dentro del scratchpad
+        shutil.rmtree("\\\\?\\" + str(pathlib.Path(d).resolve()), onexc=quitar_solo_lectura)
+        time.sleep(1)
+
+
+REPO = pathlib.Path(r"C:\dev\Fintech\backend")
+AQUI = pathlib.Path(__file__).resolve().parent
+LOGS = AQUI / "logs"
+J = "src/main/java/ve/impulsatech/ahorramas/"
+INT = "TextoExternoSinPanIntegracionTest"
+DOM = "TextoExternoSinPanDominioTest"
+
+# id -> (descripción, [(archivo, original, mutado)], pruebas a correr, prueba(s) que deben fallar)
+MUTANTES = {
+    "M-E1a": ("E-1: sin el constructor compacto de MetaAhorro (la meta legada se hidrata con el nombre crudo)",
+              [(J + "cofre/dominio/MetaAhorro.java", "        nombre = TextoNoConfiable.paraEvidencia(nombre, MAX_NOMBRE);\n", "")],
+              INT + "," + DOM,
+              ["unaMetaGuardadaAntesDelCambioNoLlevaSuNombreConFormaDePanAlLedger", "laMetaHidratadaYElAsientoDePuntosNoLlevanUnPan"]),
+    "M-E1b": ("E-1: sin la guarda del asiento en TransaccionPuntos.transferencia (un evento en vuelo llega crudo al ledger)",
+              [(J + "puntos/dominio/TransaccionPuntos.java", "TextoNoConfiable.paraEvidencia(descripcion, MAX_DESCRIPCION)", "descripcion")],
+              INT + "," + DOM + ",ServicioPuntosDescripcionDepuradaTest",
+              ["unAporteEnVueloConElNombreCrudoNoLlegaAlLedgerDePuntos", "laMetaHidratadaYElAsientoDePuntosNoLlevanUnPan",
+               "elEventoLlevaLaDescripcionDelAsientoYaDepurada"]),
+    "M-E1c": ("E-1: PuntosAcreditados vuelve a publicar el parámetro (no la descripción del asiento)",
+              [(J + "puntos/aplicacion/ServicioPuntos.java", "new PuntosAcreditados(idUsuario, puntos, concepto, tx.descripcion())",
+                "new PuntosAcreditados(idUsuario, puntos, concepto, descripcion)")],
+              "ServicioPuntosDescripcionDepuradaTest", ["elEventoLlevaLaDescripcionDelAsientoYaDepurada"]),
+    "M-E2a": ("E-2: alertaPorKyc vuelve a mirar solo el texto del motivo",
+              [(J + "backoffice/aplicacion/ServicioBackoffice.java", "if (Boolean.TRUE.equals(sanciones) || motivo != null", "if (motivo != null")],
+              INT, ["laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan"]),
+    "M-E2b": ("E-2: el indicador como boolean primitivo (¿qué hace Jackson 3 con un evento viejo sin el campo?)",
+              [(J + "identidad/api/EventosIdentidad.java", "String motivo, Boolean coincideListaSanciones)",
+                "String motivo, boolean coincideListaSanciones)")],
+              INT, ["unKycResueltoViejoSinElIndicadorSigueCreandoLaAlertaPorElTexto"]),
+    "M-E2c": ("E-2: el oyente solo llama a alertaPorKyc si el KYC no se aprobó (ignora el indicador en un aprobado)",
+              [(J + "backoffice/adaptador/entrada/eventos/OyentesBackoffice.java",
+                "if (!e.aprobado() || Boolean.TRUE.equals(e.coincideListaSanciones())) {", "if (!e.aprobado()) {"),
+               (J + "backoffice/aplicacion/ServicioBackoffice.java", "if (Boolean.TRUE.equals(sanciones) || motivo != null", "if (motivo != null")],
+              INT, ["laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan"]),
+    "M-E3": ("E-3: RedactorLlmHttp vuelve a registrar getMessage() (el cuerpo del proveedor)",
+             [(J + "perfilia/adaptador/salida/externos/RedactorLlmHttp.java",
+               'log.warn("Proveedor LLM no disponible (HTTP {}), se usa la explicación de respaldo", e.getStatusCode().value());',
+               'log.warn("Proveedor LLM no disponible (HTTP {}), se usa la explicación de respaldo: {}", e.getStatusCode().value(), e.getMessage());')],
+             "RedactorLlmHttpSinPanEnLogTest", ["unErrorDelProveedorConUnPanEnElCuerpoNoLlegaAlLog"]),
+    "M-E3b": ("E-3: BcvHttp vuelve a dejar escapar la excepción cruda de RestClient (como HEAD)",
+              [(J + "consolidacion/adaptador/salida/externos/BcvHttp.java",
+                "        } catch (RestClientResponseException e) {\n            throw errorHttp(que, e);\n        } catch (RestClientException e) {\n            throw errorIlegible(que);\n        }",
+                "        } catch (RestClientException e) {\n            throw e;\n        }")],
+              "BcvHttpSinPanTest", ["unErrorDelBcvNoLlevaElCuerpoRemotoEnLaExcepcion",
+                                    "conElServicioDeTasasRealElResultadoNoCambiaYElLogNoLlevaElPan"]),
+    "M-E3c": ("E-3: ManejadorErrores vuelve a registrar el mensaje completo de la causa (con el Detail de PostgreSQL)",
+              [(J + "compartido/web/ManejadorErrores.java", 'log.warn("Violación de integridad: {}", descripcionParaLog(e));',
+                'log.warn("Violación de integridad: {} {}", descripcionParaLog(e), e.getMostSpecificCause().getMessage());')],
+              "ManejadorErroresSinPanEnLogTest", ["elDetailDePostgresqlNoLlegaAlLog"]),
+    "M-E3d": ("E-3: el SMS vuelve a registrar getMessage()",
+              [(J + "identidad/adaptador/salida/externos/AdaptadoresExternosIdentidad.java",
+                'log.warn("No se pudo enviar el SMS (HTTP {})", e.getStatusCode().value());',
+                'log.warn("No se pudo enviar el SMS (HTTP {}) {}", e.getStatusCode().value(), e.getMessage());')],
+              "EnvioSmsHttpSinPanEnLogTest", ["unErrorDelCanalSmsConUnPanEnElCuerpoNoLlegaAlLog"]),
+    "M-E3e": ("E-3: ProcesadorPago:151 vuelve a registrar el estado crudo del suiche",
+              [(J + "pagos/aplicacion/ProcesadorPago.java", "TextoNoConfiable.paraEvidencia(op.estado(), MAX_ESTADO_EN_LOG));", "op.estado());")],
+              INT, ["unEstadoDesconocidoDelSuicheNoLlegaAlLogNiAlMensaje"]),
+    "MX4": ("MX4 de Auditor-Claude (repetido): log.warn con el motivo crudo en la rama de rechazo de la autorización",
+            [(J + "pagos/aplicacion/ProcesadorPago.java", '            transicion(p.idPago(), "suiche", x -> x.rechazado(motivo(r)));',
+              '            log.warn("Rechazo del suiche: {}", r.motivo());\n            transicion(p.idPago(), "suiche", x -> x.rechazado(motivo(r)));')],
+            INT, ["elMotivoDeRechazoDelSuicheNoGuardaNiPublicaUnPan"]),
+    "M-E4": ("E-4: los nombres del titular solo se recortan (sin paraEvidencia)",
+             [(J + "identidad/dominio/Usuario.java", "String d = TextoNoConfiable.paraEvidencia(s.trim(), MAX_NOMBRE).trim();", "String d = s.trim();")],
+             INT + "," + DOM, ["losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox", "losNombresDelTitularNoGuardanUnPan"]),
+    "M-E5": ("E-5: la respuesta HTTP devuelve el código de autorización crudo",
+             [(J + "pagos/aplicacion/ServicioPagos.java", "TextoNoConfiable.sinPan(p.codigoAutorizacion())", "p.codigoAutorizacion()")],
+             INT, ["lasLlavesDeProtocoloConFormaDePanSoloQuedanEnSuColumna"]),
+    "M-A4": ("Ronda 1 (repetido): sin la guarda A4, el motivo del KYC llega crudo",
+             [(J + "identidad/aplicacion/ServicioKyc.java", "String motivo = TextoNoConfiable.paraEvidencia(r.motivo(), TextoNoConfiable.MAX_TEXTO_LIBRE);",
+               "String motivo = r.motivo();")],
+             INT, ["elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan", "laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan"]),
+    "M-B2": ("Ronda 1 (repetido): sin la guarda B2 en MetaAhorro.crear (el constructor compacto de E-1 sigue)",
+             [(J + "cofre/dominio/MetaAhorro.java", "String depurado = TextoNoConfiable.paraEvidencia(nombre.trim(), MAX_NOMBRE).trim();",
+               "String depurado = nombre.trim();")],
+             INT + "," + DOM, ["losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox", "elNombreDeLaMetaNoGuardaUnPan"]),
+    "M-B2+E1a": ("B2 y E-1 a la vez: sin la guarda de crear Y sin el constructor compacto",
+                 [(J + "cofre/dominio/MetaAhorro.java", "String depurado = TextoNoConfiable.paraEvidencia(nombre.trim(), MAX_NOMBRE).trim();",
+                   "String depurado = nombre.trim();"),
+                  (J + "cofre/dominio/MetaAhorro.java", "        nombre = TextoNoConfiable.paraEvidencia(nombre, MAX_NOMBRE);\n", "")],
+                 INT + "," + DOM, ["losTextosDelTitularNoLleganConUnPanALosLedgersNiAlOutbox", "elNombreDeLaMetaNoGuardaUnPan"]),
+}
+
+
+def copia(destino: pathlib.Path):
+    borrar(destino)
+    destino.mkdir(parents=True)
+    for nombre in ("pom.xml", "mvnw", "mvnw.cmd"):
+        shutil.copy2(REPO / nombre, destino / nombre)
+    shutil.copytree(REPO / ".mvn", destino / ".mvn")
+    shutil.copytree(REPO / "src", destino / "src")   # NO backend/data ni target
+
+
+def correr(mid: str):
+    desc, ediciones, pruebas, deben_fallar = MUTANTES[mid]
+    dest = AQUI / "m" / mid.replace("+", "_")
+    copia(dest)
+    for archivo, original, mutado in ediciones:
+        ruta = dest / archivo
+        texto = ruta.read_text(encoding="utf-8")
+        assert texto.count(original) == 1, (mid, archivo, "el texto original no aparece exactamente una vez")
+        ruta.write_text(texto.replace(original, mutado), encoding="utf-8", newline="")
+    cmd = ["cmd", "/c", str(dest / "mvnw.cmd"), "-B", "-o", "test", "-Dtest=" + pruebas, "-Dsurefire.failIfNoSpecifiedTests=false"]
+    inicio = datetime.datetime.now().astimezone()
+    r = subprocess.run(cmd, cwd=dest, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    salida = r.stdout + r.stderr
+    todas = salida.splitlines()
+    lineas = []
+    for i, l in enumerate(todas):
+        if l.startswith("[ERROR] ve.impulsatech") and ("<<< FAILURE!" in l or "<<< ERROR!" in l):
+            lineas += todas[i:i + 14] + ["    (…)"]
+        elif "Tests run:" in l or "BUILD" in l or "COMPILATION ERROR" in l:
+            lineas.append(l)
+    # una línea de fallo de surefire por prueba: "[ERROR] <clase>.<método>[(<parámetros>)] -- Time elapsed: … <<< FAILURE!|ERROR!"
+    lineas_fallo = [l for l in todas if l.startswith("[ERROR] ve.impulsatech") and ("<<< FAILURE!" in l or "<<< ERROR!" in l)]
+    fallaron = [p for p in deben_fallar if any(f".{p} -- " in l or f".{p}(" in l for l in lineas_fallo)]
+    muere = set(fallaron) == set(deben_fallar) and r.returncode != 0
+    LOGS.mkdir(exist_ok=True)
+    with open(LOGS / f"{mid}.txt", "w", encoding="utf-8", newline="\n") as f:
+        f.write(f"# {mid} · {desc}\n# inicio {inicio.isoformat(timespec='seconds')} · copia {dest} (sin backend/data)\n")
+        for archivo, original, mutado in ediciones:
+            f.write(f"# archivo mutado: {archivo}\n# - {original!r}\n# + {mutado!r}\n")
+        f.write(f"# comando: {' '.join(cmd)} (cwd = copia)\n")
+        f.write(f"# deben fallar: {deben_fallar}\n# fallaron: {fallaron}\n# código de salida de Maven: {r.returncode}\n")
+        f.write(f"# VEREDICTO: {'MUERE' if muere else 'SOBREVIVE'}\n")
+        f.write("# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.\n")
+        f.write("# ---------------- salida (líneas relevantes) ----------------\n")
+        f.write("\n".join(lineas) + "\n")
+    print(mid, "MUERE" if muere else "SOBREVIVE", fallaron, flush=True)
+    borrar(dest)
+
+
+if __name__ == "__main__":
+    ids = list(MUTANTES) if sys.argv[1] == "todos" else sys.argv[1:]
+    for m in ids:
+        correr(m)

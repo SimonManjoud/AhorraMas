@@ -72,18 +72,37 @@ public final class CalculadoraKpis {
         return !aprobado(p) && !rechazado(p);
     }
 
-    /** Tasa en puntos básicos (1 pb = 0,01 %); null cuando el denominador es cero. */
-    public static Integer tasaPb(long numerador, long denominador) {
-        return denominador == 0 ? null : (int) Math.round(numerador * 10_000.0 / denominador);
+    /**
+     * Tasa en puntos básicos (1 pb = 0,01 %); null cuando el denominador es cero. R-01 (U-26): aritmética entera exacta, sin
+     * {@code double}, redondeo HALF_UP: {@code floor(n · 10 000 / d + ½)} = {@code floorDiv(20 000·n + d, 2·d)}. Es exactamente lo
+     * que daba {@code Math.round(n · 10 000.0 / d)} con los conteos del tablero (lo fija {@code CalculadoraKpisTest}).
+     *
+     * <p>KPIs E-1 (U-28): el resultado es {@code Long} (entero de 64 bits): la tasa de reversos cuenta también reversos sin captura y
+     * puede superar 10 000 y hasta {@code Integer.MAX_VALUE · 10 000}; con {@code int} lanzaba (o, antes de U-26, se truncaba a un
+     * negativo). El rango de entrada es el de los conteos que lo llaman: {@code 0 ≤ n, d ≤ Integer.MAX_VALUE}; fuera de él lanza
+     * {@link IllegalArgumentException}. En ese rango {@code 20 000·n + d} cabe holgadamente en {@code long}: nunca se desborda.
+     */
+    public static Long tasaPb(long numerador, long denominador) {
+        if (numerador < 0 || numerador > Integer.MAX_VALUE || denominador < 0 || denominador > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("tasaPb: los conteos deben estar entre 0 e Integer.MAX_VALUE");
+        }
+        if (denominador == 0) {
+            return null;
+        }
+        return Math.floorDiv(20_000L * numerador + denominador, 2L * denominador);
     }
 
-    /** Percentil por rango más cercano sobre muestras ordenadas: p95 de 20 muestras es la 19.ª. */
+    /**
+     * Percentil por rango más cercano sobre muestras ordenadas: p95 de 20 muestras es la 19.ª. Posición = ⌈p · N / 100⌉ con
+     * aritmética entera (U-26; la versión con {@code p / 100.0} se equivocaba por el redondeo binario en algunos p, p. ej.
+     * p7 de 100 muestras daba la 8.ª, pero no en los p50/p95/p99 que usa el tablero).
+     */
     public static long percentil(long[] ordenadas, int p) {
         if (ordenadas.length == 0) {
             return 0;
         }
-        int indice = (int) Math.ceil(p / 100.0 * ordenadas.length) - 1;
-        return ordenadas[Math.max(0, Math.min(ordenadas.length - 1, indice))];
+        long indice = Math.ceilDiv(Math.multiplyExact((long) p, ordenadas.length), 100L) - 1;
+        return ordenadas[(int) Math.max(0, Math.min(ordenadas.length - 1, indice))];
     }
 
     public static Latencias latencias(List<Long> muestras) {

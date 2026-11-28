@@ -29,7 +29,11 @@ public class BaseDatosEmbebidaConfig {
                                       @Value("${ahorra.base-datos-embebida.directorio:}") String directorio) throws IOException {
         EmbeddedPostgres.Builder builder = EmbeddedPostgres.builder()
                 .setServerConfig("timezone", "America/Caracas")
-                .setServerConfig("max_connections", "120");
+                .setServerConfig("max_connections", "120")
+                // 2026-11-27-r02 ronda 3 (H-R2-01, R-02): el log del SERVIDOR omite DETAIL/HINT/CONTEXT, que citan los valores de la fila
+                // (p. ej. "Key (referencia_suiche)=(…)"); este binario reenvía su salida al log de la aplicación. El cliente (PgJDBC)
+                // sigue recibiendo el Detail, que ningún log de la aplicación registra (ManejadorErrores, ServicioConciliacion).
+                .setServerConfig("log_error_verbosity", "terse");
         if (puerto > 0) {
             builder.setPort(puerto);
         }

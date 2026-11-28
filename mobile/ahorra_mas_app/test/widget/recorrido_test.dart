@@ -135,6 +135,9 @@ void main() {
     await tester.tap(find.text('Ver comisión'));
     await tester.pumpAndSettle();
     expect(find.text('Total a debitar'), findsOneWidget);
+    // Se desplaza al control antes de tocarlo; la regla probada no cambia (ronda 2, E-4).
+    await tester.ensureVisible(find.text('Continuar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Continuar'));
     await tester.pumpAndSettle();
 
@@ -146,6 +149,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Paso 4: PIN + OTP (el OTP demo se muestra en un banner de desarrollo).
+    // Se desplaza al control antes de tocarlo; la regla probada no cambia (ronda 2, E-4).
+    await tester.ensureVisible(find.byKey(const ValueKey('btn-pagar')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('btn-pagar')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('otp-demo')), findsOneWidget);

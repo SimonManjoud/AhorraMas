@@ -1,0 +1,12 @@
+# Ahorra+ · override de docker compose SOLO para el DAST local en Docker Desktop (Windows/macOS) — R5 ronda 2 (E-5)
+# Lo usa scripts/devsecops_local.sh con `-p ahorra-devsecops -f docker-compose.yml -f .zap/compose-dast-windows.yml`.
+# Por qué: en Docker Desktop ZAP corre en un contenedor sin la red del anfitrión, así que `localhost` dentro de ZAP
+# es el propio ZAP. El e2e pasa por el proxy de ZAP y sigue las URL públicas que arma el núcleo (página OAuth del
+# banco simulado y su callback); por eso esas URL deben usar host.docker.internal, que ZAP sí resuelve.
+# En Linux (y en GitHub Actions) no hace falta: ZAP usa la red del anfitrión (--network host) y `localhost` funciona.
+# No agrega secretos ni cambia nada más del despliegue de demo.
+services:
+  nucleo:
+    environment:
+      AHORRA_SIMULADORES_URL_PUBLICA: http://host.docker.internal:8090
+      AHORRA_URL_PUBLICA: http://host.docker.internal:8080

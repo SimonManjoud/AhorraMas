@@ -1,0 +1,62 @@
+"""Mutantes del Auditor-Claude (ronda 2 seg). Cada mutante se aplica SOLO sobre la copia desechable mut-backend,
+restaurando antes los archivos pristinos desde el snapshot. Uso: python -I mutar_auditor.py <snapshot_backend> <mut_backend> <M|restaurar>"""
+import hashlib
+import shutil
+import sys
+from pathlib import Path
+
+TARJ = "src/main/java/ve/impulsatech/ahorramas/pagos/aplicacion/ServicioTarjetas.java"
+VAL = "src/main/java/ve/impulsatech/ahorramas/compartido/seguridad/ValidadorSecretos.java"
+SEG = "src/main/java/ve/impulsatech/ahorramas/compartido/seguridad/SeguridadConfig.java"
+DET = "src/main/java/ve/impulsatech/ahorramas/pagos/dominio/DetectorPan.java"
+YML = "src/main/resources/application.yml"
+ARCHIVOS = [TARJ, VAL, SEG, DET, YML]
+
+# SHA-256 del TEXTO de las 8 llaves publicadas (recalculadas por el auditor con sha256sum): comportamiento de la ronda 1
+TEXTO8 = ", ".join('"%s"' % h for h in [
+    "006d7ef6e1f70d901dde5a0fdc6ba9c1ded9cecca7e5fb0fc37843fca1698ed9", "2cf5e6ec387461b4bf954f587ad4d957753fcbc48bf892b5e49996b90cf3b476",
+    "af80f04fcd2337c25c8c8fd073e969d45de24578c1e4140f4347994cc85086f9", "99a6555b7443945f777a302829c45034aabe0b752569fce6d0770aae64a79a33",
+    "b8e41ebe047fc4865bb8210960ff087098d1cd4610804f55ae581533aa35d5ed", "42b5ade2c0895cf30845f92b67b683f0c222f647d7e89fa809f3f0e384038df8",
+    "be3887586f5fc5ab294d92db903e377dabdfa7c435bb23b27c3165aabb2571b1", "281fa2977bdcc69f02d2e62d12055e0a8ce38e1dfda03b2b1dd481ec22cba942"])
+
+GUARDA = "        return DetectorPan.contienePan(t.refTarjeta()) || DetectorPan.contienePan(t.titular()) || DetectorPan.contienePan(t.marca());"
+MUTANTES = {
+    "M1": [(TARJ, GUARDA, "        return false; // MUT-AUD M1")],
+    "M2": [(TARJ, GUARDA, "        return false; // MUT-AUD M2"), (TARJ, "t.ultimos4(), t.alias(),", "t.ultimos4(), t.refTarjetaEmisor(),")],
+    "TEXTO": [(VAL, "            if (!desarrollo && LLAVES_PUBLICADAS.contains(huella)) {",
+               "            if (!desarrollo && Set.of(" + TEXTO8 + ").contains(sha256(valor.getBytes(StandardCharsets.UTF_8)))) { // MUT-AUD")],
+    "REPETIDA": [(VAL, "            if (!vistas.add(huella)) {", "            if (!vistas.add(valor)) { // MUT-AUD")],
+    "COMBINA": [(VAL, "        boolean soloCombinables = perfiles.stream().allMatch(PERFILES_COMBINABLES::contains);",
+                 "        boolean soloCombinables = true; // MUT-AUD")],
+    "ESPACIOS": [(VAL, "            if (valor.chars().anyMatch(Character::isWhitespace)) {", "            if (false) { // MUT-AUD")],
+    "HUELLA": [(VAL, "        } else if (!desarrollo && publicado(HUELLAS_MTLS_PUBLICADAS, huellaMtls)) {", "        } else if (false) { // MUT-AUD")],
+    "CORS": [(SEG, '        if (origenes.stream().anyMatch(o -> o.contains("*") || o.equalsIgnoreCase("null"))) {', "        if (false) { // MUT-AUD")],
+    "CORSCASE": [(SEG, 'o.equalsIgnoreCase("null")', 'o.equals("null")')],
+    "DETGRUPOS": [(DET, '"(?<![A-Za-z0-9])(\\\\d{13,19}|\\\\d{4}(?:[ -]\\\\d{4}){3}(?:[ -]?\\\\d{1,3})?)(?![A-Za-z0-9])"',
+                   '"(?<![A-Za-z0-9])(\\\\d{13,19})(?![A-Za-z0-9])"')],
+    "DEFECTO": [(YML, "  application:\n    name: ahorra-mas-nucleo\n", "  application:\n    name: ahorra-mas-nucleo\n  profiles:\n    default: local\n")],
+}
+
+
+def main():
+    snap, mut, accion = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+    for rel in ARCHIVOS:
+        shutil.copyfile(snap / rel, mut / rel)
+    if accion != "restaurar":
+        for rel, viejo, nuevo in MUTANTES[accion]:
+            raw = (mut / rel).read_bytes().decode("utf-8")
+            crlf = "\r\n" in raw
+            t = raw.replace("\r\n", "\n")
+            n = t.count(viejo)
+            if n != 1:
+                raise SystemExit(f"mutante {accion}: el texto aparece {n} veces en {rel}")
+            t = t.replace(viejo, nuevo)
+            (mut / rel).write_bytes((t.replace("\n", "\r\n") if crlf else t).encode("utf-8"))
+        print("aplicado:", accion)
+    for rel in ARCHIVOS:
+        a, b = (mut / rel).read_bytes(), (snap / rel).read_bytes()
+        print(Path(rel).name, hashlib.sha256(a).hexdigest()[:12], "ORIGINAL" if a == b else "MUTADO")
+
+
+if __name__ == "__main__":
+    main()

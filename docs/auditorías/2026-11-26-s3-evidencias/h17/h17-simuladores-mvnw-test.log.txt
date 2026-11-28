@@ -1,0 +1,177 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< ve.impulsatech.ahorramas:simuladores >----------------
+[INFO] Building Ahorra+ Simuladores 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ simuladores ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ simuladores ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ simuladores ---
+[INFO] Copying 2 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ simuladores ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ simuladores ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ve.impulsatech.ahorramas.simuladores.bcv.BcvTest
+15:10:19.042 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.simuladores.bcv.BcvTest]: BcvTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:10:19.133 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.simuladores.SimuladoresApplication for test class ve.impulsatech.ahorramas.simuladores.bcv.BcvTest
+15:10:19.201 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.simuladores.bcv.BcvTest]: BcvTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:10:19.202 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.simuladores.PruebaBase]: PruebaBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:10:19.203 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration ve.impulsatech.ahorramas.simuladores.SimuladoresApplication for test class ve.impulsatech.ahorramas.simuladores.bcv.BcvTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-27T15:10:19.479-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] v.i.ahorramas.simuladores.bcv.BcvTest    : Starting BcvTest using Java 21.0.8 with PID 73476 (started by sebas in C:\dev\Fintech\mocks\simuladores)
+2026-11-27T15:10:19.481-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] v.i.ahorramas.simuladores.bcv.BcvTest    : No active profile set, falling back to 1 default profile: "default"
+2026-11-27T15:10:20.386-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] v.i.ahorramas.simuladores.bcv.BcvTest    : Started BcvTest in 1.14 seconds (process running for 1.977)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\sebas\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-11-27T15:10:20.866-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:20.867-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:20.868-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.069-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.069-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.070-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-27T15:10:21.079-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.079-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.080-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-27T15:10:21.086-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.086-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.087-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-27T15:10:21.142-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.142-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.143-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.285 s -- in ve.impulsatech.ahorramas.simuladores.bcv.BcvTest
+[INFO] Running ve.impulsatech.ahorramas.simuladores.instituciones.OpenBankingTest
+2026-11-27T15:10:21.158-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.simuladores.instituciones.OpenBankingTest]: OpenBankingTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T15:10:21.174-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.simuladores.SimuladoresApplication for test class ve.impulsatech.ahorramas.simuladores.instituciones.OpenBankingTest
+2026-11-27T15:10:21.175-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.simuladores.instituciones.OpenBankingTest]: OpenBankingTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T15:10:21.176-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.simuladores.PruebaBase]: PruebaBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T15:10:21.177-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.simuladores.SimuladoresApplication for test class ve.impulsatech.ahorramas.simuladores.instituciones.OpenBankingTest
+2026-11-27T15:10:21.180-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.180-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.181-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-27T15:10:21.205-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.205-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.206-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-27T15:10:21.234-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.234-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.234-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.243-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.243-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.243-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.251-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.251-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.251-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.255-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.255-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.255-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.257-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.257-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.258-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-27T15:10:21.262-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.262-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.262-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.108 s -- in ve.impulsatech.ahorramas.simuladores.instituciones.OpenBankingTest
+[INFO] Running ve.impulsatech.ahorramas.simuladores.llm.EvaluacionGuardiaPiiTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in ve.impulsatech.ahorramas.simuladores.llm.EvaluacionGuardiaPiiTest
+[INFO] Running ve.impulsatech.ahorramas.simuladores.OtrosSimuladoresTest
+2026-11-27T15:10:21.311-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.simuladores.OtrosSimuladoresTest]: OtrosSimuladoresTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T15:10:21.319-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.simuladores.SimuladoresApplication for test class ve.impulsatech.ahorramas.simuladores.OtrosSimuladoresTest
+2026-11-27T15:10:21.320-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.simuladores.OtrosSimuladoresTest]: OtrosSimuladoresTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T15:10:21.320-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.simuladores.PruebaBase]: PruebaBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T15:10:21.320-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.simuladores.SimuladoresApplication for test class ve.impulsatech.ahorramas.simuladores.OtrosSimuladoresTest
+2026-11-27T15:10:21.323-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.323-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.323-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.330-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.331-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.331-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.334-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.334-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.334-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.340-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.341-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.341-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.343-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.343-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.343-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.350-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.350-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.350-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.354-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.354-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.354-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.359-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.359-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.359-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.367-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.367-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.367-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.059 s -- in ve.impulsatech.ahorramas.simuladores.OtrosSimuladoresTest
+[INFO] Running ve.impulsatech.ahorramas.simuladores.suiche.SuicheTest
+2026-11-27T15:10:21.370-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.simuladores.suiche.SuicheTest]: SuicheTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T15:10:21.382-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.simuladores.SimuladoresApplication for test class ve.impulsatech.ahorramas.simuladores.suiche.SuicheTest
+2026-11-27T15:10:21.383-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.simuladores.suiche.SuicheTest]: SuicheTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T15:10:21.384-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [ve.impulsatech.ahorramas.simuladores.PruebaBase]: PruebaBase does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-27T15:10:21.384-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration ve.impulsatech.ahorramas.simuladores.SimuladoresApplication for test class ve.impulsatech.ahorramas.simuladores.suiche.SuicheTest
+2026-11-27T15:10:21.388-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.388-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.388-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.400-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.400-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.400-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.404-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.404-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.404-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.407-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.407-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.407-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.410-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.410-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.411-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-27T15:10:21.416-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.416-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.416-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-11-27T15:10:21.736-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.736-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.737-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-11-27T15:10:21.743-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-11-27T15:10:21.743-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-11-27T15:10:21.744-04:00  INFO 73476 --- [ahorramas-simuladores] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.384 s -- in ve.impulsatech.ahorramas.simuladores.suiche.SuicheTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.771 s
+[INFO] Finished at: 2026-11-27T15:10:21-04:00
+[INFO] ------------------------------------------------------------------------
+rc=0

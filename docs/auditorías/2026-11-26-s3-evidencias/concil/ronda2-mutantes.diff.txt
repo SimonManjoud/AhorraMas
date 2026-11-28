@@ -1,0 +1,26 @@
+# Mutantes de control de la Fase E de conciliación (2026-11-27). Aplicados sobre copias de respaldo y restaurados;
+# sha256 tras restaurar idéntico al previo:
+#   SuicheHttp.java           d9a6a47990ac5da188250a9d9f538046ef3028d7748999e6fa8ef4030f62bfda
+#   ServicioConciliacion.java e759d674fcf7db2601823c0a0c3658ba35fe1b8b854fd762b0cfea9da0ed9a68
+
+## Corrida E1+E2 (ronda2-mutantes-E1-E2.log.txt) -> 5 fallos
+# M-E1 · SuicheHttp.liquidacion: parsear los registros ANTES de decidir por el hash
++        List<RegistroArchivo> parseadosAntes = crudos.stream().map(SuicheHttp::registro).toList();   // MUTANTE M-E1
+         boolean hashValido = hashCoincide(crudos, a.hashArchivo());
+#   -> fallan caso4 (:132), caso5 (:139), caso6 (:146) y caso7 (:157, la NPE sale sin traducir a SERVICIO_EXTERNO)
+# M-E2 · ServicioConciliacion.cuarentena: omitir el UPDATE de la rama de intento previo
+-                repo.actualizarEstatusArchivo(idPrevio, "hash_invalido");
++                // MUTANTE M-E2: sin UPDATE
+#   -> falla unaFilaRecibidaDeUnIntentoPrevioPasaACuarentenaSinEfectosNuevosYQuedaTrazada:221 (la fila sigue "recibido": la respuesta no es hash_invalido)
+
+## Corrida E3+E4 (ronda2-mutantes-E3-E4.log.txt) -> 4 fallos
+# M-E3 · SuicheHttp.hashCoincide: sin orden de llaves
+-            ... crudos.stream().map(r -> r == null ? null : (Map<String, Object>) new TreeMap<>(r)).toList();
++            ... crudos.stream().map(r -> r).toList();   // MUTANTE M-E3
+#   -> fallan caso1 (:102), caso3 (:123) y caso7 (:157)
+# M-E4 · ServicioConciliacion.cuarentena: sin saneamiento de la cabecera
+-                TextoNoConfiable.acotar(recibido.nombreArchivo(), TextoNoConfiable.MAX_NOMBRE_ARCHIVO),
+-                TextoNoConfiable.acotar(recibido.hashArchivo(), TextoNoConfiable.MAX_HASH), ...
++                recibido.nombreArchivo() /* MUTANTE M-E4 */,
++                recibido.hashArchivo() /* MUTANTE M-E4 */, ...
+#   -> falla laCabeceraNoConfiableLlegaSaneadaYAcotadaALaFilaLaAuditoriaYElCaso:260

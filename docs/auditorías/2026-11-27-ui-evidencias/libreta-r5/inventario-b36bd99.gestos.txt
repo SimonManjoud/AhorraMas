@@ -1,0 +1,55 @@
+== ajustes
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+== cofre-asientos-error
+== cofre-demo
+== cofre-seis-aportes
+== comprobante-capturado
+== comprobante-en_verificacion
+== comprobante-rechazado
+== espejo
+== ingreso-cedula
+== ingreso-pin
+== inicio-ruta-cumplida
+== inicio-ruta-pendiente
+== mas
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+== meta-detalle
+== pagar
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+== puntos-canjes
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+== puntos-movimientos
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+== puntos-recompensas
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+== racha
+== tdc-paso-beneficiario
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+== tdc-paso-confirmar
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+== tdc-paso-monto
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+== tdc-paso-monto-cotizado
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+== tdc-paso-tarjeta
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+== teclado-pin-habilitado
+== teclado-pin-ocupado
+== vacio-pagar
+== vacio-puntos-canjes
+== vacio-puntos-movimientos
+== vacio-vinculos
+== vinculos
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye
+GestureDetector[onTap]@tarjeta_visual.dart|ancestroExcluye

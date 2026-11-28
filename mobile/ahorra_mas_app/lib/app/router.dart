@@ -24,6 +24,7 @@ import '../features/pagos/presentation/resultado_pago.dart';
 import '../features/perfil/presentation/ajustes_screen.dart';
 import '../features/perfil/presentation/mas_screen.dart';
 import '../features/puntos/presentation/puntos_screen.dart';
+import 'arranque_screen.dart';
 import 'shell.dart';
 
 /// Rutas de la app. La sesión controla las redirecciones:
@@ -34,18 +35,22 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(refresco.dispose);
 
   return GoRouter(
-    initialLocation: '/login',
+    initialLocation: '/',
     refreshListenable: refresco,
     redirect: (context, state) {
       final sesion = ref.read(sessionProvider);
       final ubicacion = state.matchedLocation;
-      final publica = ubicacion == '/login' || ubicacion == '/registro';
+      final publica = ubicacion == '/' || ubicacion == '/login' || ubicacion == '/registro';
       if (sesion == null) return publica ? null : '/login';
       if (!sesion.usuario.kycAprobado) return ubicacion == '/kyc' ? null : '/kyc';
       if (publica || ubicacion == '/kyc') return '/inicio';
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/',
+        pageBuilder: (_, s) => NoTransitionPage(key: s.pageKey, child: const ArranqueScreen()),
+      ),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/registro', builder: (_, _) => const RegistroScreen()),
       GoRoute(path: '/kyc', builder: (_, _) => const KycScreen()),

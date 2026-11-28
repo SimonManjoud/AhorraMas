@@ -1,0 +1,35 @@
+H-17 · verificación integrada final (ia-cierre §9.4) · Carpintero-F · 2026-11-27 15:00–15:20 (America/Caracas)
+Árbol: 513 archivos de producto (git ls-files --cached --others --exclude-standard, sin docs/auditorías) · lista sha256 en h17/h17-arbol-sha256.txt
+       (sha256 de la lista: 36cf99964599675847c2fd22402d5794c60c31d819e203ae9a3063a69e658777). Sin commit (HEAD 6a2a7c9).
+
+1. cd backend && mvnw.cmd -B test          → BUILD SUCCESS · 270 ejecutadas · 0 fallos · 0 errores · 1 omitida (EvaluacionLlmVivoTest sin URL)
+   ArquitecturaTest 6/6 · Oe4ConciliacionIntegracionTest 1/1 · CumplimientoEIaIntegracionTest 7/7 · AsistenteHonestidadIntegracionTest 2/2 ·
+   DecisionRecomendacionConcurrenteIntegracionTest 4/4 (incluye siLaReglaNoSePuedeCrearLaRecomendacionVuelveAPropuesta, H-15) ·
+   ConciliacionHashInvalidoIntegracionTest 5/5 · EvaluacionClasificadorTest 2/2 · PayloadLlmSeudonimizadoTest 1/1      (h17/h17-backend-mvnw-test-suite-completa.log.txt)
+2. cd mocks/simuladores && mvnw.cmd -B test → BUILD SUCCESS · 31/0/0/0                                          (h17/h17-simuladores-mvnw-test.log.txt)
+   cd mobile/ahorra_mas_app && flutter analyze → No issues found · flutter test → 67/67 All tests passed          (h17/h17-flutter-*.log.txt)
+3. E2E python scripts/prueba_e2e.py, BD embebida NUEVA en el scratchpad (puerto 15611), JAR del árbol final
+   → Flyway: "Current version: << Empty Schema >>" → V1…V12 → "Successfully applied 12 migrations … now at version v12"
+   → 35/35 [OK ] · "TODO OK" · conciliación "3 conciliados · 0 diferencias · procesado" · log del núcleo: 0 ERROR, 0 "4111"   (h17/h17-e2e-prueba_e2e.log.txt)
+4. Arnés de IA, comparado byte a byte con evidencias/ia/ (15/15 IGUALES; dataset 515b20ee…b726a3; generador sha256FuenteGenerador 754549e0…):
+   clasificador.json                IGUAL    98b77f2103b0611344791bdb5712fdd28472bcd77c3e9e01102081a6ca2688d8
+   clasificador.md                  IGUAL    8ba660c29b32bc29c63fd21f0748a8396016e7f540e5a8ab0c05701fd438f3d0
+   dataset.csv                      IGUAL    515b20ee10080b238008d0dea7cd2adc5d23c7718b22c8ca52a58bb5f4b726a3
+   dataset.sha256                   IGUAL    8c9d2b84232127250e4ca45823211f56b549ff7208d8f826e3a47ac84be958ff
+   payload-llm.json                 IGUAL    fc5ab5d91e9c44dd6b3608fa07577b67bd124c08046a962d1a5b9685c587262a
+   roc-ordinal-dinamico.csv         IGUAL    44aaa99a2ddd107a142d300611076905e1a7a3ff611e8d81e33e16e421a726dc
+   roc-ordinal-ge-moderado.csv      IGUAL    cd13e1d80770e453d454306a80ce714fdcba2a748fc0f5a47e3a833da964347e
+   roc-ovr-conservador.csv          IGUAL    ced54f1c5c8d90ea21b6f08c92e27c2fe9a899671c03e82d8d0d7c354f47781a
+   roc-ovr-dinamico.csv             IGUAL    44aaa99a2ddd107a142d300611076905e1a7a3ff611e8d81e33e16e421a726dc
+   roc-ovr-moderado.csv             IGUAL    334141ac62e15187e5b162a390127c89712a99f35ce70e2fade3884883f123ce
+   sesgos.csv                       IGUAL    51629558aec6bb67103c1d3d2727fd263cf950d2ba2e9a3989fac8e2460e5dc4
+   guardia-pii.json                 IGUAL    c5b962bdfb36b7244f1d8b461b4e45c169c21d8d301d69f09aa9b84be7a9d689
+   llm.json                         IGUAL    c68545553d2ae0b1a0911e5353b0397bc383c75db6622172cfcc6abe1e84a535
+   guardrail-salida.json            IGUAL    3b1be95d3117ab8efe5815e49cf985a1f2b4a77e49770e5bc2a3184edd2628df
+   muestra-revision-humana.csv      IGUAL    4f3c799a2685ec8f176073f1442203f8946d26c5a3858ee85a0de36f18d4baee
+   Origen: suite completa (clasificador, dataset, payload, ROC, sesgos), simuladores (guardia-pii.json) y
+   mvnw.cmd -B -o test -Dtest=EvaluacionLlmVivoTest,EvaluacionGuardrailSalidaTest -Dahorra.eval.llm-url=http://localhost:8090 con el simulador
+   del árbol final arriba (llm.json, guardrail-salida.json, muestra-revision-humana.csv)                    (h17/h17-ia-arnes-llm-url.log.txt)
+5. grep -rnE "double|float|100\.0" backend/src/main/java/ve/impulsatech/ahorramas/perfilia → sin resultados (rc=1)
+Resultado: los 5 puntos de §9.4 pasan. backend/data/ intacto (1 238 archivos, listado mtime+tamaño idéntico antes/después).
+Re-ejecución independiente: Auditor-Claude (pendiente).

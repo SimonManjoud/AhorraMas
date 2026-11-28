@@ -26,25 +26,42 @@ class PersistenciaPuntosJdbc implements RepositorioPuntos {
         this.reloj = reloj;
     }
 
+    /**
+     * U-10 / CP-ISO-08: sentencias literales completas por tipo de dueño (antes se concatenaba el nombre de la columna).
+     * Mismo comportamiento: alta idempotente ({@code ON CONFLICT DO NOTHING} sobre la unicidad por dueño de V7, R-20) y
+     * lectura del id; el valor del dueño siempre va como parámetro.
+     */
+    private record SentenciasCuenta(String tipo, String insertar, String buscar) {
+    }
+
+    private static final SentenciasCuenta CUENTA_USUARIO = new SentenciasCuenta("usuario",
+            "INSERT INTO puntos.cuenta_puntos (tipo, fecha_apertura, id_usuario) VALUES (:t, :f, :d) ON CONFLICT DO NOTHING",
+            "SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE id_usuario = :d");
+    private static final SentenciasCuenta CUENTA_FONDEO_BANCO = new SentenciasCuenta("fondeo_banco",
+            "INSERT INTO puntos.cuenta_puntos (tipo, fecha_apertura, id_institucion) VALUES (:t, :f, :d) ON CONFLICT DO NOTHING",
+            "SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE id_institucion = :d");
+    private static final SentenciasCuenta CUENTA_COMERCIO = new SentenciasCuenta("comercio",
+            "INSERT INTO puntos.cuenta_puntos (tipo, fecha_apertura, id_comercio) VALUES (:t, :f, :d) ON CONFLICT DO NOTHING",
+            "SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE id_comercio = :d");
+
     @Override
     public long cuentaUsuario(long idUsuario, OffsetDateTime ahora) {
-        return cuenta("usuario", "id_usuario", idUsuario, ahora);
+        return cuenta(CUENTA_USUARIO, idUsuario, ahora);
     }
 
     @Override
     public long cuentaFondeoBanco(long idInstitucion, OffsetDateTime ahora) {
-        return cuenta("fondeo_banco", "id_institucion", idInstitucion, ahora);
+        return cuenta(CUENTA_FONDEO_BANCO, idInstitucion, ahora);
     }
 
     @Override
     public long cuentaComercio(long idComercio, OffsetDateTime ahora) {
-        return cuenta("comercio", "id_comercio", idComercio, ahora);
+        return cuenta(CUENTA_COMERCIO, idComercio, ahora);
     }
 
-    private long cuenta(String tipo, String columna, long dueno, OffsetDateTime ahora) {
-        jdbc.sql("INSERT INTO puntos.cuenta_puntos (tipo, fecha_apertura, " + columna + ") VALUES (:t, :f, :d) ON CONFLICT DO NOTHING")
-                .param("t", tipo).param("f", ahora).param("d", dueno).update();
-        return jdbc.sql("SELECT id_cuenta_puntos FROM puntos.cuenta_puntos WHERE " + columna + " = :d").param("d", dueno).query(Long.class).single();
+    private long cuenta(SentenciasCuenta s, long dueno, OffsetDateTime ahora) {
+        jdbc.sql(s.insertar()).param("t", s.tipo()).param("f", ahora).param("d", dueno).update();
+        return jdbc.sql(s.buscar()).param("d", dueno).query(Long.class).single();
     }
 
     @Override

@@ -6,7 +6,10 @@ import '../../../core/money/dinero.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/util/fechas.dart';
 import '../../../core/widgets/comunes.dart';
+import '../../../core/widgets/dinero_widgets.dart';
 import '../../../core/widgets/libreta.dart';
+import '../../consolidacion/domain/consolidacion_models.dart';
+import '../../consolidacion/presentation/consolidacion_providers.dart';
 import '../domain/pagos_models.dart';
 import 'pagos_providers.dart';
 import 'resultado_pago.dart';
@@ -22,6 +25,9 @@ class PagarScreen extends ConsumerWidget {
     final tarjetas = ref.watch(tarjetasProvider);
     final pagos = ref.watch(pagosProvider);
     final limites = ref.watch(limitesProvider).value;
+    // Equivalencias en USD a la tasa BCV vigente (referenciales: los pagos solo traen Bs).
+    final tasaAsync = ref.watch(tasaHoyProvider);
+    final tasa = tasaAsync.value;
     return Scaffold(
       appBar: AppBar(title: const Text('Pagar mis TDC')),
       body: RefreshIndicator(
@@ -29,30 +35,47 @@ class PagarScreen extends ConsumerWidget {
           ref.invalidate(tarjetasProvider);
           ref.invalidate(pagosProvider);
           ref.invalidate(limitesProvider);
+          ref.invalidate(tasaHoyProvider);
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
           children: [
-            if (limites != null) _Limites(limites: limites),
+            RotuloTasa(
+              tasaBsX10000: tasa?.valorBsX10000,
+              fechaTasa: tasa?.fecha,
+              cargando: tasaAsync.isLoading && !tasaAsync.hasValue,
+            ),
+            // Una sola rúbrica para toda la vista, bajo la píldora (que puede recortarse con texto
+            // grande): la fecha completa queda legible junto a las primeras cifras "≈ $".
+            if (tasa != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 4, top: 6),
+                child: Rubrica(
+                  'Montos en Bs; equivalencias en USD ${Equivalencia.rotulo(tasa.fecha)} '
+                  '(tasa vigente, no la de cada pago)',
+                  key: const ValueKey('pagar-rubrica-tasa'),
+                ),
+              ),
+            const SizedBox(height: 12),
+            if (limites != null) _Limites(limites: limites, tasa: tasa),
             const TituloSeccion('Mis tarjetas'),
             VistaAsync<List<Tarjeta>>(
               valor: tarjetas,
               alReintentar: () => ref.invalidate(tarjetasProvider),
+              // Vacío solo con texto e icono, como en la base (UI-14): sin acción propia.
               datos: (lista) => lista.isEmpty
-                  ? const Lamina(
-                      child: ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.credit_card_off_outlined),
-                        title: Text('No encontramos tarjetas'),
-                        subtitle: Text('Vincula tu banco con permiso de débito para ver y pagar tus TDC.'),
-                      ),
+                  ? const EstadoVacio(
+                      icono: Icons.credit_card_off_outlined,
+                      titulo: 'No encontramos tarjetas',
+                      texto: 'Vincula tu banco con permiso de débito para ver y pagar tus TDC.',
                     )
                   : Column(
                       children: [
                         for (final t in lista) ...[
                           _TarjetaTdc(
                             tarjeta: t,
+                            tasa: tasa,
                             alPagar: () => context.push('/pagar/nuevo', extra: t),
                           ),
                           const SizedBox(height: 16),
@@ -65,7 +88,11 @@ class PagarScreen extends ConsumerWidget {
               valor: pagos,
               alReintentar: () => ref.invalidate(pagosProvider),
               datos: (lista) => lista.isEmpty
-                  ? const Padding(padding: EdgeInsets.all(16), child: Text('Aún no has pagado tarjetas.'))
+                  ? const EstadoVacio(
+                      icono: Icons.receipt_long_outlined,
+                      titulo: 'Aún no has pagado tarjetas',
+                      texto: 'Tus pagos aparecerán aquí con su estado: en proceso, aplicado o reversado.',
+                    )
                   : Lamina(
                       relleno: const EdgeInsets.symmetric(vertical: 6),
                       child: Column(
@@ -73,8 +100,12 @@ class PagarScreen extends ConsumerWidget {
                           for (final p in lista)
                             ListTile(
                               onTap: () => context.push('/pagar/pago/${p.idPago}', extra: p),
-                              title: Text(Dinero.bs(p.montoCts), style: const TextStyle(fontWeight: FontWeight.w700)),
-                              subtitle: Text(Fechas.conHora(p.fechaHoraCreacion)),
+                              title: Text(Dinero.bs(p.montoCts),
+                                  style: AppTheme.cifra(tamano: 15, peso: FontWeight.w700, color: AhorraColores.of(context).tinta)),
+                              subtitle: Text([
+                                ?Equivalencia.usdDeBs(p.montoCts, tasa?.valorBsX10000),
+                                Fechas.conHora(p.fechaHoraCreacion),
+                              ].join(' - ')),
                               trailing: EtiquetaPago(estado: p.estado),
                             ),
                         ],
@@ -89,9 +120,10 @@ class PagarScreen extends ConsumerWidget {
 }
 
 class _Limites extends StatelessWidget {
-  const _Limites({required this.limites});
+  const _Limites({required this.limites, required this.tasa});
 
   final Limites limites;
+  final Tasa? tasa;
 
   @override
   Widget build(BuildContext context) {
@@ -116,6 +148,13 @@ class _Limites extends StatelessWidget {
             'Usado ${Dinero.bs(limites.usadoHoyCts)} de ${Dinero.bs(limites.montoMaxDiarioCts)}',
             style: t.bodySmall?.copyWith(color: c.tintaGris),
           ),
+          if (tasa case final tz?)
+            Text(
+              // Las dos cifras son equivalencias: ambas llevan "≈".
+              '${Equivalencia.usdDeBs(limites.usadoHoyCts, tz.valorBsX10000)} de '
+              '${Equivalencia.usdDeBs(limites.montoMaxDiarioCts, tz.valorBsX10000)}',
+              style: AppTheme.cifra(tamano: 12, peso: FontWeight.w500, color: c.tintaGris),
+            ),
         ],
       ),
     );
@@ -123,10 +162,11 @@ class _Limites extends StatelessWidget {
 }
 
 class _TarjetaTdc extends StatelessWidget {
-  const _TarjetaTdc({required this.tarjeta, required this.alPagar});
+  const _TarjetaTdc({required this.tarjeta, required this.alPagar, required this.tasa});
 
   final Tarjeta tarjeta;
   final VoidCallback alPagar;
+  final Tasa? tasa;
 
   @override
   Widget build(BuildContext context) {
@@ -162,8 +202,10 @@ class _TarjetaTdc extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
               child: Column(
                 children: [
-                  _Dato('Saldo total', Dinero.bs(ec.saldoTotalCts)),
-                  _Dato('Pago mínimo', Dinero.bs(ec.pagoMinimoCts)),
+                  _Dato('Saldo total', Dinero.bs(ec.saldoTotalCts),
+                      equivalencia: Equivalencia.usdDeBs(ec.saldoTotalCts, tasa?.valorBsX10000)),
+                  _Dato('Pago mínimo', Dinero.bs(ec.pagoMinimoCts),
+                      equivalencia: Equivalencia.usdDeBs(ec.pagoMinimoCts, tasa?.valorBsX10000)),
                   _Dato('Fecha de corte', Fechas.corta(ec.fechaCorte)),
                   _Dato(
                     'Fecha límite',
@@ -187,11 +229,14 @@ class _TarjetaTdc extends StatelessWidget {
 }
 
 class _Dato extends StatelessWidget {
-  const _Dato(this.etiqueta, this.valor, {this.color});
+  const _Dato(this.etiqueta, this.valor, {this.color, this.equivalencia});
 
   final String etiqueta;
   final String valor;
   final Color? color;
+
+  /// Equivalencia en la otra moneda ("≈ $30,94"), si aplica.
+  final String? equivalencia;
 
   @override
   Widget build(BuildContext context) {
@@ -199,12 +244,22 @@ class _Dato extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: Text(etiqueta, style: TextStyle(color: c.tintaGris))),
           Flexible(
-            child: Text(valor,
-                textAlign: TextAlign.end,
-                style: AppTheme.cifra(tamano: 14, peso: FontWeight.w700, color: color ?? c.tinta)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(valor,
+                    textAlign: TextAlign.end,
+                    style: AppTheme.cifra(tamano: 14, peso: FontWeight.w700, color: color ?? c.tinta)),
+                if (equivalencia != null)
+                  Text(equivalencia!,
+                      textAlign: TextAlign.end,
+                      style: AppTheme.cifra(tamano: 12, peso: FontWeight.w500, color: c.tintaGris)),
+              ],
+            ),
           ),
         ],
       ),

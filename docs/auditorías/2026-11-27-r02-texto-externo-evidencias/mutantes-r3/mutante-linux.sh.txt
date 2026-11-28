@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# 2026-11-27-r02 ronda 3 · M3-1c en Linux (como CI): copia del backend en el scratchpad (sin backend/data), sin log_error_verbosity=terse;
+# corre T-11 en eclipse-temurin:21-jdk (--user 1000:1000). Debe FALLAR (en Linux el log del servidor no llega a la salida: lo mata el SHOW).
+set -u
+S="$(cd "$(dirname "$0")" && pwd)"
+M="$S/mut-linux"
+rm -rf "$M"; mkdir -p "$M"
+cp -r /c/dev/Fintech/backend/src /c/dev/Fintech/backend/pom.xml /c/dev/Fintech/backend/mvnw /c/dev/Fintech/backend/.mvn "$M/"
+python -I - "$M/src/main/java/ve/impulsatech/ahorramas/compartido/infraestructura/BaseDatosEmbebidaConfig.java" <<'PYEOF'
+import sys
+p=sys.argv[1]; s=open(p,encoding='utf-8').read()
+a='                .setServerConfig("log_error_verbosity", "terse");'
+assert s.count(a)==1
+s=s.replace('.setServerConfig("max_connections", "120")\n','.setServerConfig("max_connections", "120");\n',1).replace(a,'                ;')
+open(p,'w',encoding='utf-8',newline='').write(s)
+PYEOF
+W=$(cygpath -m "$M")
+MSYS_NO_PATHCONV=1 docker run --rm --user 1000:1000 -e TZ=America/Caracas -e HOME=/tmp/home -v ahorra-r02-m2:/tmp/home/.m2 \
+  -v "$W/src:/ro/src:ro" -v "$W/pom.xml:/ro/pom.xml:ro" -v "$W/mvnw:/ro/mvnw:ro" -v "$W/.mvn:/ro/.mvn:ro" \
+  eclipse-temurin:21-jdk bash -c 'mkdir -p /tmp/b && cp -r /ro/src /ro/pom.xml /ro/mvnw /ro/.mvn /tmp/b/ && cd /tmp/b && sed -i "s/\r$//" .mvn/wrapper/maven-wrapper.properties && chmod +x mvnw && ./mvnw -B test -Dtest=TextoExternoSinPanIntegracionTest#elVerificadorNoLlevaAlLogElDetailDeLaBdConLaReferenciaDelSuiche' \
+  > "$S/mutante-linux-M3-1c.crudo.txt" 2>&1
+echo "exit=$?"
+{ echo "# M3-1c en Linux (eclipse-temurin:21-jdk): sin log_error_verbosity=terse; T-11"; grep -aE "Tests run:|<<< |el servidor omite|expected|Expecting|BUILD" "$S/mutante-linux-M3-1c.crudo.txt" | sed -E 's/[0-9]{4,}/#/g'; } > "$S/mutantes-r3/M3-1c-linux.txt"
+cat "$S/mutantes-r3/M3-1c-linux.txt"
+rm -rf "$M"

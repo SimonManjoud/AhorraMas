@@ -1,0 +1,13 @@
+2026-11-27T15:06:55-0400
+== imagen ahorra-devsecops-simuladores (sha256:5dd7651e17872340e8f48482ec984b32dac7c625aa8cd99aebe3d958b5791df0)
+Config.User: simuladores
+== imagen ahorra-devsecops-nucleo (sha256:2be22444beb1012ecb1efd8f3f9af07217961986bb7426fe246ffe1b6e8469c7)
+Config.User: ahorra
+curl: (52) Empty reply from server
+simulador responde: 200
+docker exec id: uid=999(simuladores) gid=999(simuladores) groups=999(simuladores)
+UID                 USER                PID                 CMD
+999                 999                 9855                java -Duser.timezone=America/Caracas -jar /app/simuladores.jar
+Uid:	999	999	999	999
+Gid:	999	999	999	999
+contenedor eliminado

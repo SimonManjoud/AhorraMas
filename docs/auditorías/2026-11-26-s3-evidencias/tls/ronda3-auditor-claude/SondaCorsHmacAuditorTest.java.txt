@@ -1,0 +1,117 @@
+package ve.impulsatech.ahorramas.compartido.seguridad;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.List;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.util.ServletRequestPathUtils;
+
+/** SONDA DEL AUDITOR (solo en su copia): CORS compuestos/no canónicos y equivalencias HMAC. No afirma: imprime. */
+class SondaCorsHmacAuditorTest {
+
+    static final String DEV_JWT = "ZGV2LXNvbG8tYWhvcnJhLW1hcy1zZWNyZXRvLWp3dC0yNTYtYml0cy0wMDAwMDAwMA==";
+    static final String DEV_IDX = "aW5kaWNlLWNpZWdvLWRldi1haG9ycmEtbWFzLTAwMDA=";
+    static final SecureRandom AZAR = new SecureRandom();
+
+    static String b64(byte[] b) {
+        return Base64.getEncoder().encodeToString(b);
+    }
+
+    static String al() {
+        byte[] b = new byte[32];
+        AZAR.nextBytes(b);
+        return b64(b);
+    }
+
+    static List<String> problemas(String jwt, String pii, String idx, String bov) {
+        MockEnvironment env = new MockEnvironment();
+        env.setActiveProfiles("produccion");
+        env.setProperty("ahorra.seguridad.jwt-secreto", jwt);
+        env.setProperty("ahorra.cifrado.clave-pii", pii);
+        env.setProperty("ahorra.cifrado.clave-indice", idx);
+        env.setProperty("ahorra.cifrado.clave-boveda", bov);
+        env.setProperty("ahorra.base-datos-embebida.habilitada", "true");
+        env.setProperty("ahorra.integraciones.huella-certificado-mtls", "SHA256:" + al());
+        return ValidadorSecretos.problemas(env);
+    }
+
+    static byte[] tag(byte[] llave) throws Exception {
+        Mac m = Mac.getInstance("HmacSHA256");
+        m.init(new SecretKeySpec(llave, "HmacSHA256"));
+        return m.doFinal("mensaje-sonda".getBytes(StandardCharsets.UTF_8));
+    }
+
+    static String res(List<String> p, String... valores) {
+        String t = String.join(" | ", p);
+        boolean fuga = Arrays.stream(valores).anyMatch(t::contains);
+        return (p.isEmpty() ? "ACEPTADA" : "RECHAZADA: " + t) + (fuga ? "  [!! VALOR EN EL MENSAJE]" : "");
+    }
+
+    @Test
+    void sonda() throws Exception {
+        List<String> out = new ArrayList<>();
+        byte[] dev = Base64.getDecoder().decode(DEV_JWT);
+        byte[] idx = Base64.getDecoder().decode(DEV_IDX);
+        out.add("== HMAC (perfil produccion)");
+        String jwt64 = b64(Arrays.copyOf(dev, 64));
+        out.add("JCA: tag(dev) == tag(dev+ceros a 64): " + Arrays.equals(tag(dev), tag(Arrays.copyOf(dev, 64))));
+        out.add("jwt = dev + ceros hasta 64 bytes: " + res(problemas(jwt64, al(), al(), al()), jwt64));
+        String jwt50 = b64(Arrays.copyOf(dev, 50));
+        out.add("jwt = dev + 1 cero: " + res(problemas(jwt50, al(), al(), al()), jwt50));
+        String idx64 = b64(Arrays.copyOf(idx, 64));
+        out.add("indice = dev indice + 32 ceros: " + res(problemas(al(), al(), idx64, al()), idx64));
+        byte[] idx65 = Arrays.copyOf(idx, 65);
+        out.add("JCA: tag(idx) == tag(idx+33 ceros, 65 bytes): " + Arrays.equals(tag(idx), tag(idx65)) + " (65 bytes se hashean: NO equivalente)");
+        out.add("indice = dev indice + 33 ceros (65 B): " + res(problemas(al(), al(), b64(idx65), al())));
+        byte[] k80 = new byte[80];
+        AZAR.nextBytes(k80);
+        byte[] h80 = MessageDigest.getInstance("SHA-256").digest(k80);
+        out.add("JCA: tag(K80) == tag(SHA256(K80)): " + Arrays.equals(tag(k80), tag(h80)));
+        out.add("jwt = K80, indice = SHA256(K80): " + res(problemas(b64(k80), al(), b64(h80), al()), b64(k80), b64(h80)));
+        out.add("jwt = K80, pii = SHA256(K80) (pii no es HMAC): " + res(problemas(b64(k80), b64(h80), al(), al())));
+        String ceros = b64(new byte[32]);
+        out.add("jwt = 32 bytes en cero (llave efectiva vacia): " + res(problemas(ceros, al(), al(), al())));
+        out.add("JCA: tag(32 ceros) == tag(1 byte cero): " + Arrays.equals(tag(new byte[32]), tag(new byte[1])));
+        out.add("pii = 32 bytes en cero: " + res(problemas(al(), ceros, al(), al())));
+        byte[] debil = new byte[64];
+        byte[] tres = new byte[3];
+        AZAR.nextBytes(tres);
+        System.arraycopy(tres, 0, debil, 0, 3);
+        out.add("jwt = 3 bytes al azar + 61 ceros (efectiva de 24 bits): " + res(problemas(b64(debil), al(), al(), al())));
+
+        out.add("== CORS (al crear el bean)");
+        List<String> entradas = List.of("http://localhost:8070", "http://localhost:8070,null", "null/", "http://localhost:8070/", "http://localhost:8070/x",
+                "http://localhost:8070,http://evil.example", "HTTP://LOCALHOST:8070", "http://user@localhost:8070", "http://localhost:8070?x=1",
+                "http://localhost:8070#f", "http://[::1]:8070", "http://localhost:99999", "http://localhost:8070 ,null", "http://localhost:8070\tnull",
+                "http://localhost:8070;null", "file://", "http://-x-:80", "http://localhost.:8070", "http://127.0.0.1:8070", "https://xn--bcher-kva.example");
+        for (String e : entradas) {
+            MockEnvironment env = new MockEnvironment();
+            env.setProperty("ahorra.seguridad.cors-origenes[0]", e);
+            String r;
+            try {
+                UrlBasedCorsConfigurationSource f = (UrlBasedCorsConfigurationSource) new SeguridadConfig().corsConfigurationSource(env);
+                MockHttpServletRequest q = new MockHttpServletRequest("OPTIONS", "/api/v1/backoffice/kpis");
+                ServletRequestPathUtils.parseAndCache(q);
+                CorsConfiguration c = f.getCorsConfiguration(q);
+                r = "ACEPTADA efectiva=" + c.getAllowedOrigins() + " checkOrigin(null)=" + c.checkOrigin("null");
+            } catch (IllegalStateException ex) {
+                r = "RECHAZADA" + (ex.getMessage().contains(e) && e.length() > 4 ? " [!! valor en el mensaje]" : "");
+            }
+            out.add(String.format("%-45s -> %s", "'" + e.replace("\t", "\\t") + "'", r));
+        }
+        Files.write(Path.of("target", "sonda-cors-hmac-auditor.txt"), out, StandardCharsets.UTF_8);
+        out.forEach(System.out::println);
+    }
+}

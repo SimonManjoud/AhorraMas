@@ -1,0 +1,23 @@
+"""Mutantes de control de H-15. Uso: python -I mutar_h15.py <respaldo.java> <ServicioAsistente.java> aplicar A|B | restaurar"""
+import hashlib
+import shutil
+import sys
+
+respaldo, destino, accion = sys.argv[1], sys.argv[2], sys.argv[3]
+shutil.copyfile(respaldo, destino)
+if accion == "aplicar":
+    raw = open(destino, 'rb').read().decode('utf-8')
+    crlf = '\r\n' in raw
+    s = raw.replace('\r\n', '\n')
+    if sys.argv[4] == "A":   # sin @Transactional en decidir: el compare-and-set se confirma solo y no hay rollback
+        viejo = "    @Override\n    @Transactional\n    public ResultadoDecision decidir("
+        nuevo = "    @Override\n    // MUTANTE M-H15a: sin @Transactional\n    public ResultadoDecision decidir("
+    else:                    # se traga el fallo al crear la regla: responde 200 con la recomendación "aceptada" y sin regla
+        viejo = "            regla = cofre.crearReglaAprobada(idUsuario, idMeta, r.reglaTipo(), r.reglaValor(), idRecomendacion);"
+        nuevo = ("            try {   // MUTANTE M-H15b\n                regla = cofre.crearReglaAprobada(idUsuario, idMeta, r.reglaTipo(), r.reglaValor(), idRecomendacion);\n"
+                 "            } catch (RuntimeException e) {\n                regla = null;\n            }")
+    assert s.count(viejo) == 1, viejo
+    s = s.replace(viejo, nuevo)
+    open(destino, 'wb').write((s.replace('\n', '\r\n') if crlf else s).encode('utf-8'))
+a, b = open(destino, 'rb').read(), open(respaldo, 'rb').read()
+print("ServicioAsistente.java", hashlib.sha256(a).hexdigest()[:16], "ORIGINAL" if a == b else "MUTADO")

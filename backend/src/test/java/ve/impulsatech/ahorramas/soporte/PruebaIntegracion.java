@@ -46,7 +46,10 @@ public abstract class PruebaIntegracion {
     }
 
     protected UsuarioPrueba registrar() {
-        int cedula = ThreadLocalRandom.current().nextInt(10_000_000, 29_999_999);
+        int cedula;
+        do {
+            cedula = ThreadLocalRandom.current().nextInt(10_000_000, 29_999_999);
+        } while (cedula % 1000 == 666);   // R4-05: el KYC falso rechaza …666 a propósito (listas de sanciones); no es el caso de estas pruebas
         String tel = "0414" + String.format("%07d", ThreadLocalRandom.current().nextInt(10_000_000));
         String huella = "disp-" + cedula;
         ClienteApi api = cliente();

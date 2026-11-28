@@ -1,0 +1,21 @@
+# Reproducción en Linux (contenedor eclipse-temurin:21-jdk, uid 1000, TZ=America/Caracas) ANTES del arreglo
+# mvnw test -Dsurefire.runOrder=alphabetical -Dtest=SinPanIntegracionTest,ZzzDiagnosticoTemporalTest (diagnóstico temporal, ya borrado)
+[INFO] Running ve.impulsatech.ahorramas.SinPanIntegracionTest
+[ERROR] Tests run: 15, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 10.01 s <<< FAILURE! -- in ve.impulsatech.ahorramas.SinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria -- Time elapsed: 0.241 s <<< FAILURE!
+	at ve.impulsatech.ahorramas.SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria(SinPanIntegracionTest.java:589)
+[INFO] Running ve.impulsatech.ahorramas.ZzzDiagnosticoTemporalTest
+DIAG total filas outbox=88
+DIAG PAN ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$UsuarioRegistrado | ve.impulsatech.ahorramas.puntos.adaptador.entrada.eventos.OyentesPuntos.alRegistrarUsuario(ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$UsuarioRegistrado) :: {"idUsuario":7,"fechaHora":"2026-11-27T20:11:24.844030144-04:00"}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in ve.impulsatech.ahorramas.ZzzDiagnosticoTemporalTest
+[ERROR]   SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria:589 [los ledgers inmutables y el outbox, sin el PAN] 
+[ERROR] Tests run: 16, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+# Precisión del reloj (OffsetDateTime.now, America/Caracas)
+## Linux (eclipse-temurin:21-jdk)
+2026-11-27T20:09:50.910971864-04:00
+2026-11-27T20:09:50.911138557-04:00
+## Windows (JDK 21.0.8 local)
+2026-11-27T20:09:51.488032900-04:00
+2026-11-27T20:09:51.488533100-04:00

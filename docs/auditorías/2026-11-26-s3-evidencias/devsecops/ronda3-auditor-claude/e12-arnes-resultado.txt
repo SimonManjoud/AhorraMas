@@ -1,0 +1,30 @@
+[ronda3] caso=secreto gitleaks_falso_exit=1 paso_exit=1 if='success() || failure()' path='target/devsecops/*.sarif'
+    arbol montado: C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/aud-devsecops-r3-out/e12b/ronda3-secreto/runner_temp/arbol-gitleaks (2 archivos)
+    copias del árbol que quedan en disco tras el paso: 0 []
+    el artefacto subiría: ['target/devsecops/gitleaks-arbol.sarif']
+    ¿algún archivo del árbol en el artefacto?: no
+[ronda3] caso=error gitleaks_falso_exit=2 paso_exit=2 if='success() || failure()' path='target/devsecops/*.sarif'
+    arbol montado: C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/aud-devsecops-r3-out/e12b/ronda3-error/runner_temp/arbol-gitleaks (2 archivos)
+    copias del árbol que quedan en disco tras el paso: 0 []
+    el artefacto subiría: ['target/devsecops/gitleaks-arbol.sarif']
+    ¿algún archivo del árbol en el artefacto?: no
+[ronda3] caso=limpio gitleaks_falso_exit=0 paso_exit=0 if='success() || failure()' path='target/devsecops/*.sarif'
+    arbol montado: C:/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/aud-devsecops-r3-out/e12b/ronda3-limpio/runner_temp/arbol-gitleaks (2 archivos)
+    copias del árbol que quedan en disco tras el paso: 0 []
+    el artefacto subiría: ['target/devsecops/gitleaks-arbol.sarif']
+    ¿algún archivo del árbol en el artefacto?: no
+[ronda2-control] caso=secreto gitleaks_falso_exit=1 paso_exit=1 if='(sin if)' path='target/devsecops/'
+    arbol montado: /tmp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/aud-devsecops-r3-out/e12b/ronda2-control-secreto/ws/target/devsecops/arbol (2 archivos)
+    copias del árbol que quedan en disco tras el paso: 1 ['ws\\target\\devsecops\\arbol\\cfg']
+    el artefacto subiría: ['target/devsecops/arbol/.gitleaks.toml', 'target/devsecops/arbol/cfg/app.yml', 'target/devsecops/gitleaks-arbol.sarif']
+    ¿algún archivo del árbol en el artefacto?: SÍ
+[ronda2-control] caso=error gitleaks_falso_exit=2 paso_exit=2 if='(sin if)' path='target/devsecops/'
+    arbol montado: /tmp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/aud-devsecops-r3-out/e12b/ronda2-control-error/ws/target/devsecops/arbol (2 archivos)
+    copias del árbol que quedan en disco tras el paso: 1 ['ws\\target\\devsecops\\arbol\\cfg']
+    el artefacto subiría: ['target/devsecops/arbol/.gitleaks.toml', 'target/devsecops/arbol/cfg/app.yml', 'target/devsecops/gitleaks-arbol.sarif']
+    ¿algún archivo del árbol en el artefacto?: SÍ
+[ronda2-control] caso=limpio gitleaks_falso_exit=0 paso_exit=0 if='(sin if)' path='target/devsecops/'
+    arbol montado: /tmp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/aud-devsecops-r3-out/e12b/ronda2-control-limpio/ws/target/devsecops/arbol (2 archivos)
+    copias del árbol que quedan en disco tras el paso: 0 []
+    el artefacto subiría: ['target/devsecops/gitleaks-arbol.sarif']
+    ¿algún archivo del árbol en el artefacto?: no

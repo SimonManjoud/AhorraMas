@@ -1,0 +1,8 @@
+emisor 500 cuerpo con PAN -> sin marcador · ErrorNegocio: El emisor 0902 respondió HTTP 500 al leer las tarjetas <- 
+emisor 403 cuerpo con PAN -> sin marcador · ErrorNegocio: El emisor 0902 respondió HTTP 403 al leer las tarjetas <- 
+emisor 200 ilegible con PAN -> sin marcador · ErrorNegocio: El emisor 0902 no respondió o su respuesta de tarjetas no se pudo leer <- 
+emisor 200 tipo incorrecto con PAN -> sin marcador · ErrorNegocio: El emisor 0902 no respondió o su respuesta de tarjetas no se pudo leer <- 
+suiche benef 500 cuerpo con PAN -> sin marcador · ErrorNegocio: El suiche no está disponible para confirmar el beneficiario <- 
+suiche benef 400 cuerpo con PAN -> sin marcador · ErrorNegocio: El suiche no reconoce la tarjeta destino <- 
+suiche benef 200 ilegible con PAN -> sin marcador · RestClientException: Error while extracting response for type [ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos$Beneficiario] and content type [application/json] <- HttpMessageNotR
+suiche benef 200 tipo incorrecto con PAN -> sin marcador · RestClientException: Error while extracting response for type [ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos$Beneficiario] and content type [application/json] <- HttpMessageNotR

@@ -1,0 +1,11 @@
+# Gitleaks dir sobre el árbol publicable del repo ACTUAL (git ls-files --cached --others --exclude-standard, 705 archivos), 2026-11-27
+con .gitleaks.toml:
+3:16PM INF scanned ~10739116 bytes (10.74 MB) in 3.61s
+3:16PM INF no leaks found
+solo reglas por defecto (--config explícita con [extend] useDefault):
+ hallazgos: 1
+   backend/src/test/resources/application-test.yml 6 generic-api-key secreto= REDACTED
+historial (snapshot), solo reglas por defecto:
+3:22PM INF 5 commits scanned.
+3:22PM INF scanned ~1923667 bytes (1.92 MB) in 7.88s
+3:22PM INF no leaks found

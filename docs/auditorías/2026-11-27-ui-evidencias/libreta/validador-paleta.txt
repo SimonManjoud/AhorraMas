@@ -1,0 +1,36 @@
+=== #2F5BB7,#8A2A40,#00856F,#A8740C,#3B9CC4,#C2577E --mode light --surface #EEF2EE
+
+Palette (light, surface #EEF2EE, categorical): 6 slots
+  [PASS] Lightness band         all 6 inside L 0.43–0.78
+  [PASS] Chroma floor           all 6 >= 0.1
+  [PASS] CVD separation         worst adjacent #A8740C↔#00856F ΔE 9.9 (protan) · tritan 20.6
+  [PASS] Normal-vision floor    worst adjacent #A8740C↔#00856F ΔE 17.8 (normal)
+  [WARN] Contrast vs surface    below 3:1 — relief required (visible labels or table view): [["#3B9CC4",2.76]]
+
+  → ALL CHECKS PASS  (CVD in the 6–8 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)
+  scope: categorical palettes only. For a lone status/text color check text contrast with this script's apca() or contrast(); for a sequential ramp, lightness monotonicity.
+
+=== #2F5BB7,#8A2A40,#00856F,#A8740C,#3B9CC4,#C2577E --mode light --surface #FBFCFA
+
+Palette (light, surface #FBFCFA, categorical): 6 slots
+  [PASS] Lightness band         all 6 inside L 0.43–0.78
+  [PASS] Chroma floor           all 6 >= 0.1
+  [PASS] CVD separation         worst adjacent #A8740C↔#00856F ΔE 9.9 (protan) · tritan 20.6
+  [PASS] Normal-vision floor    worst adjacent #A8740C↔#00856F ΔE 17.8 (normal)
+  [PASS] Contrast vs surface    all 6 >= 3:1
+
+  → ALL CHECKS PASS  (CVD in the 6–8 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)
+  scope: categorical palettes only. For a lone status/text color check text contrast with this script's apca() or contrast(); for a sequential ramp, lightness monotonicity.
+
+=== #5A82D6,#BC4663,#25A386,#B88520,#3E9FC8,#D07397 --mode dark --surface #111613
+
+Palette (dark, surface #111613, categorical): 6 slots
+  [PASS] Lightness band         all 6 inside L 0.48–0.7
+  [PASS] Chroma floor           all 6 >= 0.1
+  [WARN] CVD separation         worst adjacent #25A386↔#BC4663 ΔE 7.5 (deutan) · tritan 21.5
+  [PASS] Normal-vision floor    worst adjacent #B88520↔#25A386 ΔE 17.6 (normal)
+  [PASS] Contrast vs surface    all 6 >= 3:1
+
+  → ALL CHECKS PASS  (CVD in the 6–8 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)
+  scope: categorical palettes only. For a lone status/text color check text contrast with this script's apca() or contrast(); for a sequential ramp, lightness monotonicity.
+

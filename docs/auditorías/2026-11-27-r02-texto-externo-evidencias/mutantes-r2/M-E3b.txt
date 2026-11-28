@@ -1,0 +1,45 @@
+# M-E3b · E-3: BcvHttp vuelve a dejar escapar la excepción cruda de RestClient (como HEAD)
+# inicio 2026-11-28T00:50:18-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E3b (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/consolidacion/adaptador/salida/externos/BcvHttp.java
+# - '        } catch (RestClientResponseException e) {\n            throw errorHttp(que, e);\n        } catch (RestClientException e) {\n            throw errorIlegible(que);\n        }'
+# + '        } catch (RestClientException e) {\n            throw e;\n        }'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E3b\mvnw.cmd -B -o test -Dtest=BcvHttpSinPanTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['unErrorDelBcvNoLlevaElCuerpoRemotoEnLaExcepcion', 'conElServicioDeTasasRealElResultadoNoCambiaYElLogNoLlevaElPan']
+# fallaron: ['unErrorDelBcvNoLlevaElCuerpoRemotoEnLaExcepcion', 'conElServicioDeTasasRealElResultadoNoCambiaYElLogNoLlevaElPan']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 1.318 s <<< FAILURE! -- in ve.impulsatech.ahorramas.consolidacion.adaptador.salida.externos.BcvHttpSinPanTest
+[ERROR] ve.impulsatech.ahorramas.consolidacion.adaptador.salida.externos.BcvHttpSinPanTest.conElServicioDeTasasRealElResultadoNoCambiaYElLogNoLlevaElPan(CapturedOutput) -- Time elapsed: 1.263 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  "Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\sebas\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.15\byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+00:50:31.295 [main] WARN ve.impulsatech.ahorramas.consolidacion.aplicacion.ServicioTasas -- No se pudo consultar el BCV para 2026-11-27: 500 Internal Server Error: "{"error":"tarjeta 4000 0007 6000 0002","titular":"MARIA SECRETA"}"
+00:50:31.338 [main] WARN ve.impulsatech.ahorramas.consolidacion.aplicacion.ServicioTasas -- No se pudo obtener la serie BCV: 500 Internal Server Error: "{"error":"tarjeta 4000 0007 6000 0002","titular":"MARIA SECRETA"}"
+00:50:31.348 [main] WARN ve.impulsatech.ahorramas.consolidacion.aplicacion.ServicioTasas -- No se pudo consultar la inflaci�n 2026-10: El BCV respondi� HTTP 500 al consultar la inflaci�n
+00:50:31.353 [main] WARN ve.impulsatech.ahorramas.consolidacion.aplicacion.ServicioTasas -- No se pudo consultar el BCV para 2026-11-27: 400 Bad Request: "{"error":"tarjeta 4000 0007 6000 0002","titular":"MARIA SECRETA"}"
+00:50:31.354 [main] WARN ve.impulsatech.ahorramas.consolidacion.aplicacion.ServicioTasas -- No se pudo obtener la serie BCV: 400 Bad Request: "{"error":"tarjeta 4000 0007 6000 0002","titular":"MARIA SECRETA"}"
+    (…)
+[ERROR] ve.impulsatech.ahorramas.consolidacion.adaptador.salida.externos.BcvHttpSinPanTest.unErrorDelBcvNoLlevaElCuerpoRemotoEnLaExcepcion -- Time elapsed: 0.013 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  ve.impulsatech.ahorramas.compartido.dominio.ErrorNegocio
+but was:
+  org.springframework.web.client.HttpServerErrorException$InternalServerError: 500 Internal Server Error: "{"error":"tarjeta 4000 0007 6000 0002","titular":"MARIA SECRETA"}"
+	at org.springframework.web.client.HttpServerErrorException.create(HttpServerErrorException.java:103)
+	at org.springframework.web.client.StatusHandler.createException(StatusHandler.java:135)
+	at org.springframework.web.client.StatusHandler.lambda$createDefaultStatusHandler$1(StatusHandler.java:107)
+	...(101 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at ve.impulsatech.ahorramas.consolidacion.adaptador.salida.externos.BcvHttpSinPanTest.error(BcvHttpSinPanTest.java:64)
+	at ve.impulsatech.ahorramas.consolidacion.adaptador.salida.externos.BcvHttpSinPanTest.unErrorDelBcvNoLlevaElCuerpoRemotoEnLaExcepcion(BcvHttpSinPanTest.java:78)
+
+    (…)
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

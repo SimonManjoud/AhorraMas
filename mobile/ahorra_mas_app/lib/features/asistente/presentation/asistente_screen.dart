@@ -211,8 +211,9 @@ class _Recomendacion extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final r = evaluacion.recomendacion;
-    final colores = AhorraColores.of(context);
-    final paleta = [Theme.of(context).colorScheme.primary, colores.cofre, colores.enProceso, colores.colchon];
+    // Paleta categórica de gráficos en orden fijo (DESIGN.md); la leyenda lleva nombre y % en
+    // texto, así que el color nunca es el único indicador.
+    Color color(int i) => AppTheme.serie(context, i);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -239,7 +240,7 @@ class _Recomendacion extends StatelessWidget {
                     for (var i = 0; i < r.distribucion.length; i++)
                       Expanded(
                         flex: r.distribucion[i].porcentajePb.clamp(1, 10000),
-                        child: Container(color: paleta[i % paleta.length]),
+                        child: Container(key: ValueKey('distribucion-$i'), color: color(i)),
                       ),
                   ],
                 ),
@@ -251,7 +252,7 @@ class _Recomendacion extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(
                   children: [
-                    Container(width: 12, height: 12, decoration: BoxDecoration(color: paleta[i % paleta.length], shape: BoxShape.circle)),
+                    Container(width: 12, height: 12, decoration: BoxDecoration(color: color(i), shape: BoxShape.circle)),
                     const SizedBox(width: 8),
                     Expanded(child: Text('${r.distribucion[i].instrumento} - riesgo ${r.distribucion[i].nivelRiesgo}')),
                     Text(Dinero.porcentajePb(r.distribucion[i].porcentajePb),
@@ -312,7 +313,11 @@ class _Historial extends ConsumerWidget {
       valor: ref.watch(historialRecomendacionesProvider),
       alReintentar: () => ref.invalidate(historialRecomendacionesProvider),
       datos: (lista) => lista.isEmpty
-          ? const Text('Aún no has pedido recomendaciones.')
+          ? const EstadoVacio(
+              icono: Icons.history,
+              titulo: 'Aún no has pedido recomendaciones',
+              texto: 'Pide tu recomendación arriba: te explicamos tu perfil de ahorro, paso a paso.',
+            )
           : Column(
               children: [
                 for (final r in lista)

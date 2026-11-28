@@ -50,9 +50,10 @@ class _MetaDetalleScreenState extends ConsumerState<MetaDetalleScreen> {
       _refrescar();
       if (!mounted) return;
       final racha = r.racha;
+      final bs = r.aporte.montoBsCts;
       mostrarMensaje(
         context,
-        '¡Apartaste ${Dinero.usd(r.aporte.montoUsdCts)}! +${r.puntosGanados} puntos'
+        '¡Apartaste ${Dinero.usd(r.aporte.montoUsdCts)}${bs == null ? '' : ' (${Dinero.bs(bs)})'}! +${r.puntosGanados} puntos'
         '${racha == null ? '' : ' - racha de ${racha.diasConsecutivos} días (${Dinero.multiplicador(racha.multiplicadorX100)})'}',
       );
     } catch (e) {
@@ -63,7 +64,8 @@ class _MetaDetalleScreenState extends ConsumerState<MetaDetalleScreen> {
   }
 
   Future<void> _aporteManual(Meta meta) async {
-    final monto = await pedirMonto(context, titulo: 'Aporte manual', etiqueta: 'Monto en USD');
+    final monto = await pedirMonto(context,
+        titulo: 'Aporte manual', etiqueta: 'Monto en USD', tasa: ref.read(tasaHoyProvider).value);
     if (monto != null) await _aportar(monto, 'manual');
   }
 
@@ -74,6 +76,7 @@ class _MetaDetalleScreenState extends ConsumerState<MetaDetalleScreen> {
       titulo: 'Retirar del cofre',
       etiqueta: 'Monto en USD',
       maximoCts: meta.acumuladoUsdCts,
+      tasa: ref.read(tasaHoyProvider).value,
       aviso: sello == null
           ? 'El dinero sigue en tu banco: el retiro solo libera el apartado lógico de esta meta.'
           : 'Tienes ${Dinero.usd(sello.montoSelladoUsdCts)} sellados hasta ${Fechas.media(sello.fechaLiberacion)}. '
@@ -81,7 +84,12 @@ class _MetaDetalleScreenState extends ConsumerState<MetaDetalleScreen> {
               'multiplicador de racha. Nunca pierdes tu dinero.',
     );
     if (monto == null || !mounted) return;
-    final stepUp = await solicitarStepUp(context, motivo: 'Retirar ${Dinero.usd(monto)} de «${meta.nombre}».');
+    final tasa = ref.read(tasaHoyProvider).value;
+    // El «≈ Bs» de la hoja PIN y del mensaje lleva su tasa y su fecha (Dos Monedas, R-07; E-16),
+    // igual que el pago TDC. Sin tasa, el texto es el de la base (solo USD).
+    final enBs = Equivalencia.bsDeUsd(monto, tasa?.valorBsX10000, fechaTasa: tasa?.fecha, rotular: true);
+    final montoDual = enBs == null ? Dinero.usd(monto) : '${Dinero.usd(monto)} ($enBs)';
+    final stepUp = await solicitarStepUp(context, motivo: 'Retirar $montoDual de «${meta.nombre}».');
     if (stepUp == null) return;
     try {
       final r = await ref.read(cofreRepositoryProvider).retirar(_id, montoUsdCts: monto, stepUp: stepUp.token);
@@ -90,8 +98,8 @@ class _MetaDetalleScreenState extends ConsumerState<MetaDetalleScreen> {
       mostrarMensaje(
         context,
         r.selloRoto
-            ? 'Retiraste ${Dinero.usd(monto)}. Tu sello se rompió: perdiste el multiplicador, no tu dinero.'
-            : 'Retiraste ${Dinero.usd(monto)} de tu cofre.',
+            ? 'Retiraste $montoDual. Tu sello se rompió: perdiste el multiplicador, no tu dinero.'
+            : 'Retiraste $montoDual de tu cofre.',
       );
     } catch (e) {
       if (mounted) mostrarError(context, e);
@@ -104,6 +112,7 @@ class _MetaDetalleScreenState extends ConsumerState<MetaDetalleScreen> {
       titulo: 'Sellar parte de tu cofre',
       etiqueta: 'Monto a sellar (USD)',
       maximoCts: meta.acumuladoUsdCts,
+      tasa: ref.read(tasaHoyProvider).value,
       mensajeMaximo: 'Solo puedes sellar hasta lo acumulado (${Dinero.usd(meta.acumuladoUsdCts)})',
       aviso: 'El sello es un compromiso contigo: el dinero sigue en tu banco y siempre puedes '
           'retirarlo. Si rompes el sello antes del ${Fechas.media(meta.fechaObjetivo)} pierdes el '
@@ -128,7 +137,7 @@ class _MetaDetalleScreenState extends ConsumerState<MetaDetalleScreen> {
       mensaje: 'Si rompes el sello pierdes el multiplicador de tu racha, nunca tu dinero. '
           'Tu dinero sigue en tu banco y en tu cofre.',
       aceptar: 'Romper sello',
-      peligroso: true,
+      tono: TonoConfirmacion.compromiso,
     );
     if (!ok || !mounted) return;
     final stepUp = await solicitarStepUp(context, motivo: 'Romper el sello de «${meta.nombre}».');
@@ -165,6 +174,8 @@ class _MetaDetalleScreenState extends ConsumerState<MetaDetalleScreen> {
   @override
   Widget build(BuildContext context) {
     final meta = ref.watch(metaProvider(_id));
+    // Tasa BCV vigente para las equivalencias de los diálogos de monto (se lee en los manejadores).
+    ref.watch(tasaHoyProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(meta.value?.nombre ?? 'Meta'),
@@ -188,23 +199,39 @@ class _MetaDetalleScreenState extends ConsumerState<MetaDetalleScreen> {
           valor: meta,
           alReintentar: () => ref.invalidate(metaProvider(_id)),
           datos: (m) => ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            // Láminas de 24 px (DESIGN.md), como Inicio y Cofre: encabezado → Ruta del día →
+            // acciones → sello → reglas → historial.
             children: [
-              _Encabezado(meta: m),
-              const SizedBox(height: 16),
+              Lamina(child: _Encabezado(meta: m)),
+              const SizedBox(height: 12),
               if (m.activa && m.cuotaHoy != null) ...[
-                RutaDelDiaCard(
-                  ruta: m.cuotaHoy!,
-                  ocupado: _apartando,
-                  alApartar: () => _aportar(m.cuotaHoy!.faltanteHoyUsdCts, 'cuota_del_dia'),
-                ),
-                const SizedBox(height: 8),
-                _SelectorCuenta(
-                  seleccion: _idCuentaOrigen,
-                  alCambiar: (id) => setState(() => _idCuentaOrigen = id),
+                Lamina(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      RutaDelDiaCard(
+                        ruta: m.cuotaHoy!,
+                        ocupado: _apartando,
+                        alApartar: () => _aportar(m.cuotaHoy!.faltanteHoyUsdCts, 'cuota_del_dia'),
+                      ),
+                      const SizedBox(height: 12),
+                      // Nodo semántico propio (H-18/H4-01): sin él, el selector absorbía los textos de la
+                      // Ruta y el lector lo anunciaba como «Pendiente, Hoy toca…». Así vuelve a llamarse
+                      // «Cuenta de origen del apartado», como en b36bd99. El toque no cambia.
+                      Semantics(
+                        container: true,
+                        child: _SelectorCuenta(
+                          seleccion: _idCuentaOrigen,
+                          alCambiar: (id) => setState(() => _idCuentaOrigen = id),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ] else if (!m.activa)
-                Card(
+                Lamina(
+                  relleno: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                   child: ListTile(
                     leading: const Icon(Icons.pause_circle_outline),
                     title: Text('Meta ${m.estatus}'),
@@ -263,36 +290,37 @@ class _Encabezado extends StatelessWidget {
     final c = AhorraColores.of(context);
     final t = Theme.of(context).textTheme;
     final tasa = meta.cuotaHoy?.tasaValorBsX10000;
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(Dinero.usd(meta.acumuladoUsdCts), style: t.displaySmall),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(
-                    'de ${Dinero.usd(meta.montoObjetivoUsdCts)} - ${Dinero.porcentajePb(meta.progresoPb)}',
-                    style: AppTheme.cifra(tamano: 13, color: c.tintaGris),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          TiraProgreso(fraccion: Dinero.fraccionPb(meta.progresoPb)),
-          const SizedBox(height: 8),
-          if (tasa != null)
-            Text('≈ ${Dinero.bs(Dinero.usdABs(meta.acumuladoUsdCts, tasa))} a tasa BCV ${Dinero.tasa(tasa)}',
-                style: t.bodySmall?.copyWith(color: c.tintaGris)),
-          Text('Meta: ${Fechas.larga(meta.fechaObjetivo)}', style: t.bodySmall?.copyWith(color: c.tintaGris)),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // La cifra principal sola en su línea y el objetivo debajo: dentro de la lámina no se
+        // aprietan (con texto grande, "de $300,00" ya no se parte en columna).
+        Text(Dinero.usd(meta.acumuladoUsdCts), style: t.displaySmall),
+        const SizedBox(height: 2),
+        // El objetivo con su par en Bs a la tasa fijada para la cuota (rotulada más abajo).
+        // Sin cuota no hay tasa: se queda solo en USD y no se inventa ningún Bs.
+        Text(
+          'de ${Dinero.usd(meta.montoObjetivoUsdCts)}'
+          '${tasa == null ? '' : ' (${Equivalencia.bsDeUsd(meta.montoObjetivoUsdCts, tasa)})'}'
+          ' - ${Dinero.porcentajePb(meta.progresoPb)}',
+          key: const ValueKey('meta-objetivo'),
+          style: AppTheme.cifra(tamano: 13, color: c.tintaGris),
+        ),
+        const SizedBox(height: 10),
+        TiraProgreso(fraccion: Dinero.fraccionPb(meta.progresoPb)),
+        const SizedBox(height: 8),
+        // `cuotaHoy.fecha` es el inicio del periodo de la cuota, no la fecha de la tasa (R-07, mismo
+        // criterio que E-4 en el Cofre): la tasa se identifica por su origen y no lleva fecha entre
+        // paréntesis. La fecha del periodo la muestra la tarjeta de la Ruta («Cuota del …»). El valor
+        // y «Bs/USD» van unidos por un espacio duro: si la línea no cabe, la tasa baja entera.
+        if (tasa != null)
+          Text(
+              '≈ ${Dinero.bs(Dinero.usdABs(meta.acumuladoUsdCts, tasa))} a tasa BCV fijada para la cuota '
+              '(${Dinero.tasa(tasa).replaceAll(' ', '\u00A0')})',
+              key: const ValueKey('meta-acumulado-bs'),
+              style: t.bodySmall?.copyWith(color: c.tintaGris)),
+        Text('Meta: ${Fechas.larga(meta.fechaObjetivo)}', style: t.bodySmall?.copyWith(color: c.tintaGris)),
+      ],
     );
   }
 }
@@ -342,58 +370,60 @@ class _SeccionSello extends StatelessWidget {
     final s = meta.selloActivo;
     final roto = meta.sello?.estatus == 'roto';
     if (s != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Filete(),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${Dinero.usd(s.montoSelladoUsdCts)} sellados hasta ${Fechas.media(s.fechaLiberacion)}',
-                        style: t.titleSmall,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Compromiso suave: el dinero sigue en tu banco. Mantener el sello protege tu multiplicador.',
-                        style: t.bodySmall?.copyWith(color: c.tintaGris),
-                      ),
-                    ],
+      // Par en Bs a la misma tasa de la cuota del encabezado; la insignia se queda en USD (DESIGN.md).
+      final bs = Equivalencia.bsDeUsd(s.montoSelladoUsdCts, meta.cuotaHoy?.tasaValorBsX10000);
+      return Lamina(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${Dinero.usd(s.montoSelladoUsdCts)}${bs == null ? '' : ' ($bs)'} '
+                          'sellados hasta ${Fechas.media(s.fechaLiberacion)}',
+                          key: const ValueKey('sello-texto'),
+                          style: t.titleSmall,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Compromiso suave: el dinero sigue en tu banco. Mantener el sello protege tu multiplicador.',
+                          style: t.bodySmall?.copyWith(color: c.tintaGris),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                SelloRectangular(
-                  titulo: 'Sellado',
-                  detalle: '${Dinero.usd(s.montoSelladoUsdCts)} - ${Fechas.libreta(s.fechaLiberacion)}',
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  SelloRectangular(
+                    titulo: 'Sellado',
+                    detalle: '${Dinero.usd(s.montoSelladoUsdCts)} - ${Fechas.libreta(s.fechaLiberacion)}',
+                  ),
+                ],
+              ),
             ),
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: alRomper,
-              icon: const Icon(Icons.lock_open),
-              label: const Text('Romper sello'),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: alRomper,
+                icon: const Icon(Icons.lock_open),
+                label: const Text('Romper sello'),
+              ),
             ),
-          ),
-          const Filete(),
-        ],
+          ],
+        ),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Filete(),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
+    return Lamina(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
               Expanded(
                 child: Column(
@@ -413,9 +443,8 @@ class _SeccionSello extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        const Filete(),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -440,14 +469,13 @@ class _SeccionReglas extends ConsumerWidget {
       valor: reglas,
       alReintentar: () => ref.invalidate(reglasProvider(idMeta)),
       datos: (lista) => lista.isEmpty
-          ? const Card(
-              child: ListTile(
-                leading: Icon(Icons.auto_mode),
-                title: Text('Sin reglas todavía'),
-                subtitle: Text('Automatiza tu ahorro: % de ingresos, redondeo o monto fijo quincenal.'),
-              ),
+          ? const EstadoVacio(
+              icono: Icons.auto_mode,
+              titulo: 'Sin reglas todavía',
+              texto: 'Automatiza tu ahorro: % de ingresos, redondeo o monto fijo quincenal. Toca «Nueva».',
             )
-          : Card(
+          : Lamina(
+              relleno: const EdgeInsets.symmetric(vertical: 6),
               child: Column(
                 children: [
                   for (final r in lista.where((r) => r.estatus != 'finalizada'))
@@ -486,40 +514,48 @@ class _HistorialAportes extends ConsumerWidget {
       valor: ref.watch(aportesProvider(idMeta)),
       alReintentar: () => ref.invalidate(aportesProvider(idMeta)),
       datos: (lista) => lista.isEmpty
-          ? const Padding(padding: EdgeInsets.all(16), child: Text('Aún no hay aportes. ¡Empieza hoy!'))
-          : Column(
-              children: [
-                for (final a in lista.take(30))
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(a.esRetiro ? Icons.north_east : Icons.savings_outlined,
-                        color: a.esRetiro ? colores.peligro : colores.cofre),
-                    title: Text(switch (a.origen) {
-                      _ when a.esRetiro => 'Retiro',
-                      'cuota_del_dia' => 'Cuota del día',
-                      'regla' => 'Regla automática',
-                      _ => 'Aporte manual',
-                    }),
-                    subtitle: Text(Fechas.conHora(a.fechaHora)),
-                    trailing: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text('${a.esRetiro ? '-' : '+'}${Dinero.usd(a.montoUsdCts)}',
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
-                        if (a.montoBsCts != null)
-                          Text(Dinero.bs(a.montoBsCts!), style: Theme.of(context).textTheme.bodySmall),
-                      ],
+          ? const EstadoVacio(
+              icono: Icons.account_balance_wallet_outlined,
+              titulo: 'Aún no hay aportes',
+              texto: 'Aparta la cuota de hoy, aunque sea el redondeo: así empieza tu racha.',
+            )
+          : Lamina(
+              relleno: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Column(
+                children: [
+                  for (final a in lista.take(30))
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(a.esRetiro ? Icons.north_east : Icons.account_balance_wallet_outlined,
+                          color: a.esRetiro ? colores.tintaGris : colores.cofre),
+                      title: Text(switch (a.origen) {
+                        _ when a.esRetiro => 'Retiro',
+                        'cuota_del_dia' => 'Cuota del día',
+                        'regla' => 'Regla automática',
+                        _ => 'Aporte manual',
+                      }),
+                      subtitle: Text(Fechas.conHora(a.fechaHora)),
+                      trailing: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('${a.esRetiro ? '-' : '+'}${Dinero.usd(a.montoUsdCts)}',
+                              style: const TextStyle(fontWeight: FontWeight.w600)),
+                          if (a.montoBsCts != null)
+                            Text(Dinero.bs(a.montoBsCts!), style: Theme.of(context).textTheme.bodySmall),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
     );
   }
 }
 
-/// Diálogo genérico para pedir un monto en USD (céntimos), con aviso opcional.
+/// Diálogo genérico para pedir un monto en USD (céntimos), con aviso opcional. Con [tasa]
+/// muestra mientras se escribe su equivalencia en Bs a la tasa BCV vigente (Dos Monedas).
 Future<int?> pedirMonto(
   BuildContext context, {
   required String titulo,
@@ -527,6 +563,7 @@ Future<int?> pedirMonto(
   int? maximoCts,
   String? mensajeMaximo,
   String? aviso,
+  Tasa? tasa,
 }) {
   final ctrl = TextEditingController();
   final form = GlobalKey<FormState>();
@@ -547,6 +584,8 @@ Future<int?> pedirMonto(
               maximoCts: maximoCts,
               mensajeMaximo: mensajeMaximo,
               ayuda: maximoCts == null ? null : 'Máximo ${Dinero.usd(maximoCts)}',
+              tasaBsX10000: tasa?.valorBsX10000,
+              fechaTasa: tasa?.fecha,
             ),
             if (aviso != null) ...[
               const SizedBox(height: 12),

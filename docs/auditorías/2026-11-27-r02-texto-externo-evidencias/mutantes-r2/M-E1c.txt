@@ -1,0 +1,30 @@
+# M-E1c · E-1: PuntosAcreditados vuelve a publicar el parámetro (no la descripción del asiento)
+# inicio 2026-11-28T00:45:25-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E1c (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/puntos/aplicacion/ServicioPuntos.java
+# - 'new PuntosAcreditados(idUsuario, puntos, concepto, tx.descripcion())'
+# + 'new PuntosAcreditados(idUsuario, puntos, concepto, descripcion)'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E1c\mvnw.cmd -B -o test -Dtest=ServicioPuntosDescripcionDepuradaTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['elEventoLlevaLaDescripcionDelAsientoYaDepurada']
+# fallaron: ['elEventoLlevaLaDescripcionDelAsientoYaDepurada']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.094 s <<< FAILURE! -- in ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntosDescripcionDepuradaTest
+[ERROR] ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntosDescripcionDepuradaTest.elEventoLlevaLaDescripcionDelAsientoYaDepurada -- Time elapsed: 1.073 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+Expecting actual:
+  ["Aporte de $3,00 a �Tarjeta 4000 0000 0000 3220�",
+    "Aporte de $3,00 a �Viaje en marzo�"]
+to contain exactly (and in same order):
+  ["[omitido: forma de PAN]", "Aporte de $3,00 a �Viaje en marzo�"]
+but some elements were not found:
+  ["[omitido: forma de PAN]"]
+and others were not expected:
+  ["Aporte de $3,00 a �Tarjeta 4000 0000 0000 3220�"]
+
+	at ve.impulsatech.ahorramas.puntos.aplicacion.ServicioPuntosDescripcionDepuradaTest.elEventoLlevaLaDescripcionDelAsientoYaDepurada(ServicioPuntosDescripcionDepuradaTest.java:63)
+    (…)
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

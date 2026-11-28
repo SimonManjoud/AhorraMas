@@ -4,6 +4,7 @@ import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ve.impulsatech.ahorramas.cofre.api.CofreApi;
@@ -19,6 +20,7 @@ import ve.impulsatech.ahorramas.perfilia.aplicacion.puerto.salida.PuertosPerfil.
 import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil;
 import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Clasificacion;
 import ve.impulsatech.ahorramas.perfilia.dominio.ClasificadorPerfil.Rasgos;
+import ve.impulsatech.ahorramas.perfilia.dominio.VerificadorExplicacion;
 
 /** F4 · Recomendación de IA explicable (no ejecuta sin aprobación). */
 @Service
@@ -56,8 +58,11 @@ class ServicioAsistente implements AsistentePerfil {
         Clasificacion c = ClasificadorPerfil.clasificar(rasgos);
         VersionModelo version = repo.versionActiva();
         // Paso 3: el LLM solo redacta, con el id seudónimo
-        String explicacion = llm.redactar(usuarios.seudonimo(idUsuario), c, rasgos)
-                .orElseGet(() -> ClasificadorPerfil.explicacionRespaldo(c, rasgos));
+        Optional<String> redaccion = llm.redactar(usuarios.seudonimo(idUsuario), c, rasgos);
+        // Paso 4: guardrail de salida — solo se muestra la redacción del LLM si es fiel a la clasificación
+        VerificadorExplicacion.Resultado verificacion = redaccion.map(t -> VerificadorExplicacion.verificar(c, rasgos, t)).orElse(null);
+        boolean usaLlm = verificacion != null && verificacion.fiel();
+        String explicacion = usaLlm ? redaccion.get() : ClasificadorPerfil.explicacionRespaldo(c, rasgos);
         OffsetDateTime ahora = reloj.ahora();
         long idEval = repo.guardarEvaluacion(idUsuario, version.idVersion(), rasgos, c.perfil(), ahora);
         long idRec = repo.guardarRecomendacion(idEval, explicacion, c.distribucionPb(), c.reglaSugerida().tipo(), c.reglaSugerida().valor(), ahora);
@@ -67,7 +72,13 @@ class ServicioAsistente implements AsistentePerfil {
                 "objetivo", objetivo, "horizonte", horizonte, "tolerancia", tolerancia));
         detalle.put("perfil", c.perfil());
         detalle.put("distribucion", c.distribucionPb());
+        detalle.put("fuenteExplicacion", usaLlm ? "llm" : "respaldo");
         auditoria.registrar(Actor.sistema, null, "IA_RECOMENDACION", "RECOMENDACION_IA", idRec, detalle);
+        if (verificacion != null && !verificacion.fiel()) {
+            // Solo los códigos del guardrail: nunca el texto del LLM (podría traer PII o cifras inventadas)
+            auditoria.registrar(Actor.sistema, null, "IA_EXPLICACION_DESCARTADA", "RECOMENDACION_IA", idRec,
+                    Map.of("hallazgos", verificacion.hallazgos(), "version", version.etiqueta()));
+        }
         return new ResultadoEvaluacion(idEval, c.perfil(), vista(repo.recomendacion(idRec).orElseThrow()));
     }
 
@@ -82,21 +93,28 @@ class ServicioAsistente implements AsistentePerfil {
         }
         OffsetDateTime ahora = reloj.ahora();
         if (r.fechaHora().plusDays(DIAS_VIGENCIA_RECOMENDACION).isBefore(ahora)) {
-            repo.decidir(idRecomendacion, "expirada", null, ahora);
+            exigirTransicion(repo.decidir(idRecomendacion, "expirada", null, ahora));
             return new ResultadoDecision("expirada", null);   // el usuario debe pedir una nueva evaluación
         }
         String estatus = aceptar ? "aceptada" : "rechazada";
+        // Compare-and-set ANTES de cualquier efecto: de dos decisiones concurrentes sobre la misma propuesta solo una pasa
+        // (la otra recibe 409 CONFLICTO), así que no puede quedar una regla trazada a una recomendación rechazada ni dos reglas.
+        exigirTransicion(repo.decidir(idRecomendacion, estatus, entendio, ahora));
         ReglaCreada regla = null;
         if (aceptar && idMeta != null && r.reglaTipo() != null) {
-            // R-13: la regla nace de una recomendación aceptada (si la regla no se puede crear, no se registra la decisión)
-            repo.decidir(idRecomendacion, estatus, entendio, ahora);
+            // R-13: la regla nace de una recomendación aceptada. Si la regla no se puede crear, la transacción completa se
+            // revierte y la recomendación vuelve a quedar en "propuesta".
             regla = cofre.crearReglaAprobada(idUsuario, idMeta, r.reglaTipo(), r.reglaValor(), idRecomendacion);
-        } else {
-            repo.decidir(idRecomendacion, estatus, entendio, ahora);
         }
         auditoria.registrar(Actor.usuario, idUsuario, "IA_DECISION", "RECOMENDACION_IA", idRecomendacion,
                 Map.of("decision", estatus, "entendio", String.valueOf(entendio), "reglaCreada", regla != null, "version", r.version()));
         return new ResultadoDecision(estatus, regla);
+    }
+
+    private static void exigirTransicion(boolean aplicada) {
+        if (!aplicada) {
+            throw ErrorNegocio.conflicto("La recomendación ya fue decidida");
+        }
     }
 
     @Override

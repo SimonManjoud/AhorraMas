@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/widgets/marca_ahorra.dart';
 
 /// Navegación inferior: Inicio · Cofre · Pagar · Puntos · Más.
-/// Barra Material 3 sobre la lámina clara, con indicador píldora en rosa vino y sombra suave.
+/// Barra Material 3 sobre la lámina clara, con indicador píldora en rosa vino y regla superior.
 class ShellPrincipal extends StatelessWidget {
   const ShellPrincipal({super.key, required this.navigationShell});
 
@@ -16,9 +17,10 @@ class ShellPrincipal extends StatelessWidget {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: DecoratedBox(
+        // Sin sombra (la libreta es plana): una regla superior de 1 px separa la barra de la hoja.
         decoration: BoxDecoration(
           color: c.superficie,
-          boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 16, offset: Offset(0, -2))],
+          border: Border(top: BorderSide(color: c.reglaSuave)),
         ),
         child: NavigationBar(
           selectedIndex: navigationShell.currentIndex,
@@ -30,8 +32,7 @@ class ShellPrincipal extends StatelessWidget {
               label: 'Inicio',
             ),
             NavigationDestination(
-              icon: Icon(Icons.savings_outlined),
-              selectedIcon: Icon(Icons.savings_rounded),
+              icon: ImageIcon(MarcaAhorra.simbolo),
               label: 'Cofre',
             ),
             NavigationDestination(

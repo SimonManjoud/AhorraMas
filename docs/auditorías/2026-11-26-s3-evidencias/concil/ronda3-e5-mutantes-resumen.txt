@@ -1,0 +1,15 @@
+
+== M-E5A exit=1
+SuicheHttp.java c0e944e92f1a432a MUTADO
+[ERROR]   SuicheHttpLiquidacionTest.caso10_montoQueDesbordaUnLongSeRechaza:199->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR]   SuicheHttpLiquidacionTest.caso11_estadoFueraDeDominioSeRechaza:205->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR]   SuicheHttpLiquidacionTest.caso12_referenciaSuicheMasLargaQueElEsquemaOAusenteSeRechaza:210->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR]   SuicheHttpLiquidacionTest.caso13_lineaFraccionariaCeroORepetidaSeRechaza:217->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR]   SuicheHttpLiquidacionTest.caso14_montoNoPositivoOComoTextoSeRechaza:224->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR]   SuicheHttpLiquidacionTest.caso9_montoFraccionarioNoSeTruncaSeRechaza:193->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 15, Failures: 6, Errors: 0, Skipped: 0
+== M-E5B exit=1
+SuicheHttp.java 45b34f90edf849fd MUTADO
+[ERROR]   SuicheHttpLiquidacionTest.caso13_lineaFraccionariaCeroORepetidaSeRechaza:219->conHashValidoSobre:183->errorDe:93 [debe lanzar ErrorNegocio] 
+[ERROR] Tests run: 15, Failures: 1, Errors: 0, Skipped: 0
+SuicheHttp.java b2ba3d278ee3b617 ORIGINAL

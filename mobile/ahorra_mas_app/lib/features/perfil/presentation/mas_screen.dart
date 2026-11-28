@@ -29,7 +29,7 @@ class MasScreen extends ConsumerWidget {
           _Item(icono: Icons.auto_awesome, titulo: 'Asistente IA', subtitulo: 'Tu perfil de ahorro y una recomendación', ruta: '/mas/asistente'),
           _Item(icono: Icons.notifications_outlined, titulo: 'Notificaciones', ruta: '/mas/notificaciones'),
           _Item(icono: Icons.link, titulo: 'Vínculos con bancos', subtitulo: 'Consentimientos Open Banking', ruta: '/inicio/consentimientos'),
-          _Item(icono: Icons.local_fire_department_outlined, titulo: 'Mi racha', ruta: '/cofre/racha'),
+          _Item(icono: Icons.event_repeat_outlined, titulo: 'Mi racha', ruta: '/cofre/racha'),
           _Item(icono: Icons.shield_moon_outlined, titulo: 'Espejo de Impacto', ruta: '/cofre/espejo'),
           _Item(icono: Icons.manage_accounts_outlined, titulo: 'Perfil y seguridad', subtitulo: 'Saldo rápido, dispositivo, sesión', ruta: '/mas/ajustes'),
           const Divider(),

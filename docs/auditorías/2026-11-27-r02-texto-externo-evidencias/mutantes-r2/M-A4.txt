@@ -1,0 +1,45 @@
+# M-A4 · Ronda 1 (repetido): sin la guarda A4, el motivo del KYC llega crudo
+# inicio 2026-11-28T00:54:15-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-A4 (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/identidad/aplicacion/ServicioKyc.java
+# - 'String motivo = TextoNoConfiable.paraEvidencia(r.motivo(), TextoNoConfiable.MAX_TEXTO_LIBRE);'
+# + 'String motivo = r.motivo();'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-A4\mvnw.cmd -B -o test -Dtest=TextoExternoSinPanIntegracionTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan', 'laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan']
+# fallaron: ['elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan', 'laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 14, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 17.15 s <<< FAILURE! -- in ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan -- Time elapsed: 0.198 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Coincidencia en listas de sanciones ref 3782 822463 10005"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.laAlertaAml04DecideConElIndicadorAunqueElMotivoTengaFormaDePan(TextoExternoSinPanIntegracionTest.java:706)
+
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan -- Time elapsed: 0.182 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Documento 6011 1111 1111 1117 ilegible"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan(TextoExternoSinPanIntegracionTest.java:503)
+
+    (…)
+[ERROR] ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan -- Time elapsed: 0.182 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: "[omitido: forma de PAN]"
+ but was: "Documento 6011 1111 1111 1117 ilegible"
+	at ve.impulsatech.ahorramas.TextoExternoSinPanIntegracionTest.elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan(TextoExternoSinPanIntegracionTest.java:503)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TextoExternoSinPanIntegracionTest.elMotivoYLaReferenciaDelKycNoGuardanNiPublicanUnPan:503 
+expected: "[omitido: forma de PAN]"
+ but was: "Documento 6011 1111 1111 1117 ilegible"
+    (…)
+[ERROR] Tests run: 14, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

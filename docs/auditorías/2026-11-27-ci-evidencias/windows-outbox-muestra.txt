@@ -1,0 +1,23 @@
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.937 s -- in ve.impulsatech.ahorramas.AsistenteHonestidadIntegracionTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.814 s -- in ve.impulsatech.ahorramas.CofreProtectorIntegracionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.648 s -- in ve.impulsatech.ahorramas.ConciliacionHashInvalidoIntegracionTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.284 s -- in ve.impulsatech.ahorramas.PagosTdcIntegracionTest
+DIAG total filas outbox=216
+DIAG ejemplo ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$UsuarioRegistrado :: {"idUsuario":1,"fechaHora":"2026-11-27T20:08:41.9887185-04:00"}
+DIAG ejemplo ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$DispositivoRegistrado :: {"idUsuario":1,"idDispositivo":1,"modelo":"Pixel 8","primerDispositivo":true}
+DIAG ejemplo ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$KycResuelto :: {"idUsuario":1,"aprobado":true,"motivo":null}
+DIAG ejemplo ve.impulsatech.ahorramas.consolidacion.api.EventosConsolidacion$ConsentimientoActivado :: {"idUsuario":1,"idConsentimiento":1,"idInstitucion":1,"institucion":"Banco Ávila","permiteDebitoTdc":true}
+DIAG ejemplo ve.impulsatech.ahorramas.cofre.api.EventosCofre$AporteRegistrado :: {"idUsuario":2,"idMeta":1,"idAporte":1,"nombreMeta":"Viaje en marzo","montoUsdCts":300,"origen":"cuota_del_dia","puntosBase":13,"bonoRacha":0,"multiplicadorX100":100}
+DIAG ejemplo ve.impulsatech.ahorramas.cofre.api.EventosCofre$RachaCerrada :: {"idUsuario":3,"idRacha":2,"dias":1,"motivo":"sello_roto"}
+DIAG ejemplo ve.impulsatech.ahorramas.cofre.api.EventosCofre$SelloRoto :: {"idUsuario":3,"idMeta":2,"nombreMeta":"Viaje en marzo","multiplicadorPerdidoX100":100}
+DIAG ejemplo ve.impulsatech.ahorramas.cofre.api.EventosCofre$ColchonUsado :: {"idUsuario":2,"fecha":"2026-11-28","colchonesRestantes":1,"diasRacha":2}
+DIAG ejemplo ve.impulsatech.ahorramas.consolidacion.api.EventosConsolidacion$MovimientoRegistrado :: {"idUsuario":5,"idMovimiento":1,"idCuenta":17,"naturaleza":"credito","clasificacion":"ingreso","montoCts":20000000,"moneda":"VES","fechaHora":"2026-11-27T20:08:48.4962125-04:00","descripcion":"PAGO NOMINA"}
+DIAG ejemplo ve.impulsatech.ahorramas.cofre.api.EventosCofre$MetaCumplida :: {"idUsuario":6,"idMeta":5,"nombreMeta":"Viaje en marzo","montoObjetivoUsdCts":1000}
+DIAG ejemplo ve.impulsatech.ahorramas.pagos.api.EventosPagos$ArchivoLiquidacionRechazado :: {"fechaLiquidacion":"2025-06-13","idArchivo":1,"nombreArchivo":"LIQ_TEST_2025-06-13_ALTERADO.json","motivo":"El SHA-256 declarado no coincide con el contenido del archivo. La fila tenía un intento previo con hash válido: revisar resultados parciales"}
+DIAG ejemplo ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$OtpEnviado :: {"idUsuario":8,"proposito":"pago"}
+DIAG ejemplo ve.impulsatech.ahorramas.pagos.api.EventosPagos$PagoSolicitado :: {"idUsuario":8,"idPago":1,"montoCts":1234500,"fechaHora":"2026-11-27T20:08:45.2346226-04:00"}
+DIAG ejemplo ve.impulsatech.ahorramas.pagos.api.EventosPagos$PagoEstadoCambiado :: {"idUsuario":8,"idPago":1,"estadoAnterior":"PENDIENTE","estadoNuevo":"AUTORIZADO","montoCts":1234500,"ultimos4Tarjeta":"7781","motivo":null}
+DIAG ejemplo ve.impulsatech.ahorramas.pagos.api.EventosPagos$PagoCapturado :: {"idUsuario":8,"idPago":1,"montoCts":1234500,"esPuntual":true,"idInstitucionEmisor":2,"puntosPorPuntualidad":200,"feeBancoCts":50000}
+DIAG ejemplo ve.impulsatech.ahorramas.pagos.api.EventosPagos$DiferenciaConciliacion :: {"idPago":1,"idUsuario":8,"resultado":"dif_monto","diferenciaCts":100,"referenciaSuiche":"S7B-TEST-1","fechaConciliacion":"2025-06-11"}
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in ve.impulsatech.ahorramas.ZzzDiagnosticoTemporalTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0

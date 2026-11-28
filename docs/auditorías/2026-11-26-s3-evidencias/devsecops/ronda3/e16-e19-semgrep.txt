@@ -1,0 +1,97 @@
+# E-16 / E-19 · Reglas propias de Semgrep, ronda 3 — 2026-11-27T11:47:37-0400
+# Imagen semgrep/semgrep:1.184.0@sha256:cc1b6826… · ahorra.yml sha256 53a0bfbe3a1837080832a09b26ac81e2a4f92ddbe0caf5768f15501ef0b8ff88
+# tests/ahorra.java sha256 d5d3d7959794f63ade24da7fc3f4383d6c212575f9f4be67bc87660fef279ad1
+# casos: ruleid=71 ok=38
+#   ahorra-r01-dinero-en-punto-flotante: ruleid=26 ok=17
+#   ahorra-sql-concatenado: ruleid=15 ok=9
+#   ahorra-pii-en-log: ruleid=18 ok=5
+#   ahorra-cors-comodin: ruleid=12 ok=7
+
+## 1. semgrep --test (reglas r3 con pruebas r3), mutantes y controles negativos
+== reglas=r3.yml pruebas=base.java → exit=0
+4/4: ✓ All tests passed
+== reglas=r2.yml pruebas=base.java → exit=1 (control negativo: las reglas de la ronda 2 no ven los casos nuevos)
+	✖ ahorra-cors-comodin
+	missed lines: [384, 394, 387], incorrect lines: []
+	✖ ahorra-pii-en-log
+	missed lines: [321, 324, 327, 330, 315, 318], incorrect lines: []
+	✖ ahorra-r01-dinero-en-punto-flotante
+	missed lines: [96, 67, 99, 74, 84, 93, 87, 90, 61], incorrect lines: []
+	✖ ahorra-sql-concatenado
+	missed lines: [234, 237, 240, 245, 250], incorrect lines: []
+== reglas=r3-sin-B-C.yml pruebas=base.java → exit=1
+	✖ ahorra-r01-dinero-en-punto-flotante
+	missed lines: [96, 99, 74, 84, 93, 87, 90, 61], incorrect lines: []
+== reglas=r3.yml pruebas=m-a18-ok.java → exit=1
+	✖ ahorra-r01-dinero-en-punto-flotante
+	missed lines: [], incorrect lines: [90]
+#   r3-sin-B-C.yml = la regla R-01 sin las ramas nuevas (B) y (C) de E-16; m-a18-ok.java = A18 marcado otra vez como 'ok:'
+
+## 2. Sondas de Auditor-Claude con SU evaluador (evaluar_sondas.py.txt de ronda2-auditor-claude): Sondas1 (ronda 1) y Sondas2 (58 casos)
+#   ronda 2: positivos 25/50, negativos 8/8 (sondas-evaluacion.txt del auditor)
+errores semgrep: 0
+Sondas1 (ronda 1): lineas con hallazgo: [5, 8, 9, 11, 12, 13, 14, 22, 23, 26, 27, 30, 37, 38, 39, 40, 41, 42, 44, 45, 51, 52, 53, 55, 57]
+A01 r01  debe   DETECTA OK  componente de record anotado
+A02 r01  debe   DETECTA OK  record genérico
+A03 r01  debe   DETECTA OK  record con implements
+A04 r01  debe   DETECTA OK  campo de enum
+A05 r01  debe   DETECTA OK  método default
+A06 r01  debe   DETECTA OK  retorno genérico abstracto
+A07 r01  debe   DETECTA OK  constante en MAYÚSCULAS
+A08 r01  debe   DETECTA OK  varios declaradores
+A09 r01  debe   DETECTA OK  arreglo 2D
+A10 r01  debe   DETECTA OK  arreglo de envoltorio
+A11 r01  debe   no     XX  double sin sufijo pero con nombre monetario (convención: debería llevar Cts)
+A12 r01  nodebe no     OK  BigDecimal no es punto flotante binario
+A13 r01  debe   DETECTA OK  parámetro anotado
+A14 r01  debe   DETECTA OK  getter estilo bean
+A15 r01  debe   DETECTA OK  local final
+A16 r01  debe   DETECTA OK  var inferido de aritmética decimal
+A17 r01  debe   DETECTA OK  aritmética flotante sobre céntimos con resultado long
+A18 r01  debe   DETECTA OK  división flotante sobre céntimos
+A19 r01  debe   DETECTA OK  porcentaje Pb por aritmética flotante (patrón de CalculadoraKpis)
+A20 r01  debe   DETECTA OK  conversión de céntimos a double sin sufijo
+A21 r01  nodebe no     OK  parámetro long
+B01 sql  nodebe no     OK  constante final
+B02 sql  debe   DETECTA OK  campo no final
+B03 sql  debe   DETECTA OK  replace
+B04 sql  debe   DETECTA OK  MessageFormat
+B05 sql  debe   DETECTA OK  concat
+B06 sql  debe   DETECTA OK  append encadenado como sentencia
+B07 sql  debe   DETECTA OK  insert
+B08 sql  debe   DETECTA OK  ternario con rama concatenada
+B09 sql  debe   DETECTA OK  asignación en rama
+B10 sql  debe   DETECTA OK  JDBC crudo
+B11 sql  debe   DETECTA OK  queryForObject
+B12 sql  debe   no     XX  helper del mismo archivo (límite declarado: intra-procedimiento)
+B13 sql  nodebe no     OK  concatenación en el valor del parámetro
+B14 sql  nodebe no     OK  bloque de texto literal
+C01 pii  debe   DETECTA OK  this.log
+C02 pii  debe   no     XX  logger de otro objeto
+C03 pii  debe   DETECTA OK  correoElectronico
+C04 pii  debe   DETECTA OK  numeroTarjeta (R-02)
+C05 pii  debe   DETECTA OK  refreshToken
+C06 pii  debe   DETECTA OK  password
+C07 pii  debe   DETECTA OK  jwtSecreto
+C08 pii  debe   no     XX  java.util.logging
+C09 pii  debe   DETECTA OK  mapa con accesor
+C10 pii  debe   DETECTA OK  String.format
+C11 pii  debe   DETECTA OK  addKeyValue
+C12 pii  nodebe no     OK  nombreArchivo
+C13 pii  nodebe no     OK  id interno
+C14 pii  debe   no     XX  getMessage (límite declarado)
+C15 pii  debe   DETECTA OK  ComandoRegistro completo
+C16 pii  debe   DETECTA OK  var de tipo con PII
+C17 pii  debe   DETECTA OK  sub-expresión parcial
+C18 pii  debe   DETECTA OK  campo directo
+D01 cors debe   DETECTA OK  singletonList
+D02 cors debe   DETECTA OK  constante "*"
+D03 cors debe   DETECTA OK  applyPermitDefaultValues
+D04 cors nodebe no     OK  patrón acotado
+D05 cors debe   DETECTA OK  originPatterns (marca en la anotación, línea anterior)
+positivos detectados: [45, 50] negativos correctos: [8, 8]
+
+## 3. Corte (reglas propias) sobre backend/src/main y mocks/simuladores/src/main del árbol actual
+177 archivos; hallazgos 2 errores 0
+  ahorra-r01-dinero-en-punto-flotante backend/src/main/java/ve/impulsatech/ahorramas/pagos/dominio/CalculadoraKpis.java:77
+  ahorra-r01-dinero-en-punto-flotante backend/src/main/java/ve/impulsatech/ahorramas/puntos/adaptador/entrada/eventos/OyentesPuntos.java:36

@@ -7,11 +7,16 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import ve.impulsatech.ahorramas.soporte.ClienteApi;
+import ve.impulsatech.ahorramas.soporte.SistemasExternosFalsos.LlmFalso;
 import ve.impulsatech.ahorramas.soporte.PruebaIntegracion;
 
 /** M4 (IA explicable, F4), M7 (backoffice/AML) y garantías de inmutabilidad (R-10, R-21, auditoría WORM). */
 class CumplimientoEIaIntegracionTest extends PruebaIntegracion {
+
+    @Autowired
+    LlmFalso llm;
 
     private ClienteApi operador(String correo) {
         ClienteApi api = cliente();
@@ -31,7 +36,11 @@ class CumplimientoEIaIntegracionTest extends PruebaIntegracion {
         assertThat(ev.texto("perfilResultante")).isEqualTo("conservador");
         List<Map<String, Object>> dist = (List<Map<String, Object>>) ev.get("recomendacion.distribucion");
         assertThat(dist.stream().mapToInt(d -> ((Number) d.get("porcentajePb")).intValue()).sum()).isEqualTo(10_000);   // R-23
-        assertThat(ev.texto("recomendacion.explicacion")).contains("seudónimo");   // el LLM solo recibió el id seudónimo
+        long seudonimo = jdbc.sql("SELECT id_seudonimo FROM identidad.usuario WHERE id_usuario = :u").param("u", u.idUsuario())
+                .query(Long.class).single();
+        assertThat(llm.seudonimosRecibidos).last().isEqualTo(seudonimo);   // el LLM solo recibió el id seudónimo
+        // LLM fiel ⇒ el guardrail de salida deja pasar su redacción tal cual
+        assertThat(ev.texto("recomendacion.explicacion")).isEqualTo(LlmFalso.textoFiel("conservador", 6));
         assertThat(ev.texto("recomendacion.disclaimer")).contains("no constituye asesoría");
         long idRec = ev.largo("recomendacion.idRecomendacion");
 
@@ -46,6 +55,51 @@ class CumplimientoEIaIntegracionTest extends PruebaIntegracion {
         Long origen = jdbc.sql("SELECT id_recomendacion FROM cofre.regla_ahorro WHERE id_meta = :m").param("m", meta).query(Long.class).single();
         assertThat(origen).isEqualTo(idRec);   // R-13: trazable a una recomendación aceptada
         assertThat(u.api().get("/api/v1/recomendaciones").lista()).hasSize(1);
+    }
+
+    @Test
+    void siLaRedaccionDelLlmNoEsFielSeMuestraElRespaldoYSeAuditaSinElTexto() {
+        UsuarioPrueba u = usuarioConBancos();
+        llm.infiel = true;
+        try {
+            var ev = u.api().post("/api/v1/perfil/evaluaciones", Map.of("objetivoPrincipal", "proteger", "horizonteMeses", 6, "toleranciaRiesgo", "baja"));
+            assertThat(ev.status()).as("evaluación: %s", ev.cuerpo()).isEqualTo(200);
+            assertThat(ev.texto("perfilResultante")).isEqualTo("conservador");
+            String explicacion = ev.texto("recomendacion.explicacion");
+            assertThat(explicacion).isNotEqualTo(LlmFalso.TEXTO_INFIEL).startsWith("Tu perfil es conservador")
+                    .contains("no asesoría financiera").doesNotContain("cripto").doesNotContain("90 %");
+            long idRec = ev.largo("recomendacion.idRecomendacion");
+
+            List<String> descartes = jdbc.sql("SELECT detalle::text FROM auditoria.evento WHERE accion = 'IA_EXPLICACION_DESCARTADA' AND id_entidad = :id")
+                    .param("id", String.valueOf(idRec)).query(String.class).list();
+            assertThat(descartes).hasSize(1);
+            assertThat(descartes.getFirst()).contains("PERFIL_DISTINTO", "PORCENTAJE_NO_SOPORTADO", "CIFRA_NO_SOPORTADA", "SIN_AVISO")
+                    .doesNotContain("cripto").doesNotContain("agresivo");   // nunca el texto del LLM en auditoría
+            String recomendacion = jdbc.sql("SELECT detalle::text FROM auditoria.evento WHERE accion = 'IA_RECOMENDACION' AND id_entidad = :id")
+                    .param("id", String.valueOf(idRec)).query(String.class).single();
+            assertThat(recomendacion).contains("\"fuenteExplicacion\": \"respaldo\"");
+        } finally {
+            llm.infiel = false;
+        }
+    }
+
+    @Test
+    void siElLlmIntercambiaPorcentajesEntreInstrumentosSeDescartaYSeAudita() {   // ronda 2 · C-01
+        UsuarioPrueba u = usuarioConBancos();
+        llm.intercambio = true;
+        try {
+            var ev = u.api().post("/api/v1/perfil/evaluaciones", Map.of("objetivoPrincipal", "proteger", "horizonteMeses", 6, "toleranciaRiesgo", "baja"));
+            assertThat(ev.status()).as("evaluación: %s", ev.cuerpo()).isEqualTo(200);
+            String explicacion = ev.texto("recomendacion.explicacion");
+            assertThat(explicacion).startsWith("Tu perfil es conservador porque").contains("60 % en USD").contains("10 % en stablecoin");
+            long idRec = ev.largo("recomendacion.idRecomendacion");
+            String descarte = jdbc.sql("SELECT detalle::text FROM auditoria.evento WHERE accion = 'IA_EXPLICACION_DESCARTADA' AND id_entidad = :id")
+                    .param("id", String.valueOf(idRec)).query(String.class).single();
+            assertThat(descarte).contains("PORCENTAJE_NO_SOPORTADO").doesNotContain("PERFIL_DISTINTO").doesNotContain("SIN_AVISO")
+                    .doesNotContain("en stablecoin").doesNotContain("La distribución");   // nunca el texto del LLM
+        } finally {
+            llm.intercambio = false;
+        }
     }
 
     @Test

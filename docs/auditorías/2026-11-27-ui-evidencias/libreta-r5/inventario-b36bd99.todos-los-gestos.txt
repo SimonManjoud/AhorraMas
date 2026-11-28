@@ -1,0 +1,296 @@
+== ajustes
+GestureDetector[onTap]@tarjeta_visual.dart
+GestureDetector[onTap]@tarjeta_visual.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== cofre-asientos-error
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== cofre-demo
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== cofre-seis-aportes
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== comprobante-capturado
+== comprobante-en_verificacion
+== comprobante-rechazado
+== espejo
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== ingreso-cedula
+GestureDetector[onTap]@login_screen.dart
+GestureDetector[onTap]@login_screen.dart
+== ingreso-pin
+InkWell[onTap]@login_screen.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+== inicio-ruta-cumplida
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+== inicio-ruta-pendiente
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+== mas
+GestureDetector[onTap]@tarjeta_visual.dart
+GestureDetector[onTap]@tarjeta_visual.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== meta-detalle
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== pagar
+GestureDetector[onTap]@tarjeta_visual.dart
+GestureDetector[onTap]@tarjeta_visual.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== puntos-canjes
+GestureDetector[onTap]@tarjeta_visual.dart
+GestureDetector[onTap]@tarjeta_visual.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== puntos-movimientos
+GestureDetector[onTap]@tarjeta_visual.dart
+GestureDetector[onTap]@tarjeta_visual.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== puntos-recompensas
+GestureDetector[onTap]@tarjeta_visual.dart
+GestureDetector[onTap]@tarjeta_visual.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== racha
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== tdc-paso-beneficiario
+GestureDetector[onTap]@tarjeta_visual.dart
+GestureDetector[onTap]@tarjeta_visual.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== tdc-paso-confirmar
+GestureDetector[onTap]@tarjeta_visual.dart
+GestureDetector[onTap]@tarjeta_visual.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== tdc-paso-monto
+GestureDetector[onTap]@tarjeta_visual.dart
+GestureDetector[onTap]@tarjeta_visual.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== tdc-paso-monto-cotizado
+GestureDetector[onTap]@tarjeta_visual.dart
+GestureDetector[onTap]@tarjeta_visual.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== tdc-paso-tarjeta
+GestureDetector[onTap]@tarjeta_visual.dart
+GestureDetector[onTap]@tarjeta_visual.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart
+== teclado-pin-habilitado
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+InkWell[onTap]@teclado_pin.dart
+== teclado-pin-ocupado
+== vacio-pagar
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+== vacio-puntos-canjes
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+== vacio-puntos-movimientos
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+== vacio-vinculos
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+== vinculos
+GestureDetector[onTap]@tarjeta_visual.dart
+GestureDetector[onTap]@tarjeta_visual.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@cofre_widgets.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@grafico_posicion.dart
+InkWell[onTap]@libreta.dart
+InkWell[onTap]@libreta.dart

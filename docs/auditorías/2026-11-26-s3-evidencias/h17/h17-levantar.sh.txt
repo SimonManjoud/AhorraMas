@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# H-17: levanta simuladores (8090) y núcleo (8080, perfil local) con BD embebida NUEVA en el scratchpad.
+# Uso: bash levantar.sh <nombre-corrida> <puerto-pg>
+# Nunca usa backend/data: cwd = carpeta de la corrida en el scratchpad y directorio de BD explícito.
+set -u
+H="$(cd "$(dirname "$0")" && pwd)"
+R="$H/run/$1"; PG="$2"
+[ -e "$R" ] && { echo "ya existe $R (BD no nueva)"; exit 2; }
+mkdir -p "$R/kyc"
+cd "$R" || exit 2
+RW="$(pwd -W)"
+java -jar "$H/run/simuladores.jar" --server.port=8090 > "$R/simuladores.log" 2>&1 &
+echo $! > "$R/simuladores.pid"
+AHORRA_ALMACEN_DIR="$RW/kyc" java -jar "$H/run/nucleo.jar" --spring.profiles.active=local --server.port=8080 \
+  --ahorra.base-datos-embebida.directorio="$RW/pgdata" --ahorra.base-datos-embebida.puerto="$PG" > "$R/nucleo.log" 2>&1 &
+echo $! > "$R/nucleo.pid"
+for _ in $(seq 1 120); do
+  if curl -fsS http://localhost:8080/actuator/health 2>/dev/null | grep -q '"UP"' && curl -fsS -o /dev/null "http://localhost:8090/bcv/tasas/hoy?moneda=USD"; then
+    echo "ARRIBA $(date +%H:%M:%S)"; exit 0
+  fi
+  sleep 2
+done
+echo "NO ARRANCÓ"; tail -30 "$R/nucleo.log"; exit 1

@@ -1,0 +1,87 @@
+22a23
+> Reintentar|tap+focus|button
+71,80c72,82
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+---
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> Borrar|tap+focus|button
+84d85
+< |tap+focus|
+97d97
+< Posición global|tap+focus|
+100a101
+> ¡Cumpliste tu Ruta de hoy!|tap+focus|
+114d114
+< Posición global|tap+focus|
+115a116
+> Ruta de hoy - ## nov|tap+focus|
+231c232
+< Mínimo Bs ##.###,##|tap+focus|button
+---
+> Mínimo Bs ##.###,## (≈ $##,##)|tap+focus|button
+236c237
+< Total Bs ##.###,##|tap+focus|button
+---
+> Total Bs ##.###,## (≈ $###,##)|tap+focus|button
+248c249
+< Mínimo Bs ##.###,##|tap+focus|button
+---
+> Mínimo Bs ##.###,## (≈ $##,##)|tap+focus|button
+253c254
+< Total Bs ##.###,##|tap+focus|button
+---
+> Total Bs ##.###,## (≈ $###,##)|tap+focus|button
+268,278c269,279
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< #|tap+focus|
+< |tap+focus|
+---
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> #|tap+focus|button
+> Borrar|tap+focus|button
+279a281,291
+> #||button+inhabilitado
+> #||button+inhabilitado
+> #||button+inhabilitado
+> #||button+inhabilitado
+> #||button+inhabilitado
+> #||button+inhabilitado
+> #||button+inhabilitado
+> #||button+inhabilitado
+> #||button+inhabilitado
+> #||button+inhabilitado
+> Borrar||button+inhabilitado

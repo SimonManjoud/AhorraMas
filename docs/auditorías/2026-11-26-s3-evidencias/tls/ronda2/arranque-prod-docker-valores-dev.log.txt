@@ -1,0 +1,43 @@
+2026-11-27T10:48:59.800-04:00  INFO 1508 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : Starting AhorraMasApplication v0.1.0-SNAPSHOT using Java 21.0.8 with PID 1508 (C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\seg-e-nucleo.jar started by sebas in C:\dev\Fintech\backend)
+2026-11-27T10:48:59.804-04:00  INFO 1508 --- [ahorra-mas-nucleo] [           main] v.i.ahorramas.AhorraMasApplication       : The following 2 profiles are active: "prod", "docker"
+2026-11-27T10:49:00.928-04:00  WARN 1508 --- [ahorra-mas-nucleo] [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: java.lang.IllegalStateException: Arranque detenido por la configuración de secretos:
+  - combinación de perfiles no permitida: [prod, docker] (los perfiles local, docker y test solo se combinan entre sí o con tls)
+  - AHORRA_JWT_SECRETO es una llave de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+  - AHORRA_CLAVE_PII es una llave de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+  - AHORRA_CLAVE_INDICE es una llave de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+  - AHORRA_CLAVE_BOVEDA es una llave de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+  - AHORRA_DB_PASSWORD es la contraseña de BD de DESARROLLO (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+  - AHORRA_HUELLA_MTLS es una huella mTLS de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+En producción las llaves vienen de la bóveda de secretos (Vault/KMS) como variables de entorno; los valores de desarrollo solo existen en los perfiles local, docker y test.
+2026-11-27T10:49:00.945-04:00  INFO 1508 --- [ahorra-mas-nucleo] [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-11-27T10:49:00.954-04:00 ERROR 1508 --- [ahorra-mas-nucleo] [           main] o.s.boot.SpringApplication               : Application run failed
+
+java.lang.IllegalStateException: Arranque detenido por la configuración de secretos:
+  - combinación de perfiles no permitida: [prod, docker] (los perfiles local, docker y test solo se combinan entre sí o con tls)
+  - AHORRA_JWT_SECRETO es una llave de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+  - AHORRA_CLAVE_PII es una llave de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+  - AHORRA_CLAVE_INDICE es una llave de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+  - AHORRA_CLAVE_BOVEDA es una llave de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+  - AHORRA_DB_PASSWORD es la contraseña de BD de DESARROLLO (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+  - AHORRA_HUELLA_MTLS es una huella mTLS de DESARROLLO o de PRUEBAS (publicada en el repositorio) y no se acepta fuera de los perfiles local, docker y test
+En producción las llaves vienen de la bóveda de secretos (Vault/KMS) como variables de entorno; los valores de desarrollo solo existen en los perfiles local, docker y test.
+	at ve.impulsatech.ahorramas.compartido.seguridad.ValidadorSecretos.postProcessBeanFactory(ValidadorSecretos.java:98) ~[!/:0.1.0-SNAPSHOT]
+	at org.springframework.context.support.PostProcessorRegistrationDelegate.invokeBeanFactoryPostProcessors(PostProcessorRegistrationDelegate.java:363) ~[spring-context-7.0.10.jar!/:7.0.10]
+	at org.springframework.context.support.PostProcessorRegistrationDelegate.invokeBeanFactoryPostProcessors(PostProcessorRegistrationDelegate.java:204) ~[spring-context-7.0.10.jar!/:7.0.10]
+	at org.springframework.context.support.AbstractApplicationContext.invokeBeanFactoryPostProcessors(AbstractApplicationContext.java:795) ~[spring-context-7.0.10.jar!/:7.0.10]
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:603) ~[spring-context-7.0.10.jar!/:7.0.10]
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:131) ~[spring-boot-web-server-4.1.2.jar!/:4.1.2]
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:744) ~[spring-boot-4.1.2.jar!/:4.1.2]
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:433) ~[spring-boot-4.1.2.jar!/:4.1.2]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:309) ~[spring-boot-4.1.2.jar!/:4.1.2]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1353) ~[spring-boot-4.1.2.jar!/:4.1.2]
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1342) ~[spring-boot-4.1.2.jar!/:4.1.2]
+	at ve.impulsatech.ahorramas.AhorraMasApplication.main(AhorraMasApplication.java:26) ~[!/:0.1.0-SNAPSHOT]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:94) ~[seg-e-nucleo.jar:0.1.0-SNAPSHOT]
+	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:52) ~[seg-e-nucleo.jar:0.1.0-SNAPSHOT]
+	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:28) ~[seg-e-nucleo.jar:0.1.0-SNAPSHOT]
+

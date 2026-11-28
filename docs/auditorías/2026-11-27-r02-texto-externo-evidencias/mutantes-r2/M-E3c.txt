@@ -1,0 +1,45 @@
+# M-E3c · E-3: ManejadorErrores vuelve a registrar el mensaje completo de la causa (con el Detail de PostgreSQL)
+# inicio 2026-11-28T00:50:47-04:00 · copia C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E3c (sin backend/data)
+# archivo mutado: src/main/java/ve/impulsatech/ahorramas/compartido/web/ManejadorErrores.java
+# - 'log.warn("Violación de integridad: {}", descripcionParaLog(e));'
+# + 'log.warn("Violación de integridad: {} {}", descripcionParaLog(e), e.getMostSpecificCause().getMessage());'
+# comando: cmd /c C:\Users\sebas\AppData\Local\Temp\claude\65e6b03abaaf1487\5fb98da3-281d-4361-9afe-a9c17d62f9da\scratchpad\r02-e\m\M-E3c\mvnw.cmd -B -o test -Dtest=ManejadorErroresSinPanEnLogTest -Dsurefire.failIfNoSpecifiedTests=false (cwd = copia)
+# deben fallar: ['elDetailDePostgresqlNoLlegaAlLog']
+# fallaron: ['elDetailDePostgresqlNoLlegaAlLog']
+# código de salida de Maven: 1
+# VEREDICTO: MUERE
+# Nota: los valores que imprime AssertJ son PAN de prueba públicos, no datos reales.
+# ---------------- salida (líneas relevantes) ----------------
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.131 s <<< FAILURE! -- in ve.impulsatech.ahorramas.compartido.web.ManejadorErroresSinPanEnLogTest
+[ERROR] ve.impulsatech.ahorramas.compartido.web.ManejadorErroresSinPanEnLogTest.elDetailDePostgresqlNoLlegaAlLog(CapturedOutput) -- Time elapsed: 0.086 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual:
+  "00:50:58.890 [main] WARN ve.impulsatech.ahorramas.compartido.web.ManejadorErrores -- Violaci�n de integridad: SQLState 23505: ERROR: duplicate key value violates unique constraint "pago_tdc_referencia_suiche_key" ERROR: duplicate key value violates unique constraint "pago_tdc_referencia_suiche_key"
+  Detail: Key (referencia_suiche)=(5019 7170 1010 3742) already exists.
+"
+not to contain:
+  "Detail"
+
+	at ve.impulsatech.ahorramas.compartido.web.ManejadorErroresSinPanEnLogTest.elDetailDePostgresqlNoLlegaAlLog(ManejadorErroresSinPanEnLogTest.java:51)
+
+[ERROR] ve.impulsatech.ahorramas.compartido.web.ManejadorErroresSinPanEnLogTest.sinSqlExceptionEnLaCadenaSoloVaLaClase(CapturedOutput) -- Time elapsed: 0.010 s <<< FAILURE!
+java.lang.AssertionError: 
+    (…)
+[ERROR] ve.impulsatech.ahorramas.compartido.web.ManejadorErroresSinPanEnLogTest.sinSqlExceptionEnLaCadenaSoloVaLaClase(CapturedOutput) -- Time elapsed: 0.010 s <<< FAILURE!
+java.lang.AssertionError: 
+[salida capturada] 
+Expecting no elements of:
+  ["00:50:58.915 [main] WARN ve.impulsatech.ahorramas.compartido.web.ManejadorErrores -- Violaci�n de integridad: DataIntegrityViolationException Failing row contains (7, 5019 7170 1010 3742)"]
+to match given predicate but this element did:
+  "00:50:58.915 [main] WARN ve.impulsatech.ahorramas.compartido.web.ManejadorErrores -- Violaci�n de integridad: DataIntegrityViolationException Failing row contains (7, 5019 7170 1010 3742)"
+	at ve.impulsatech.ahorramas.compartido.web.ManejadorErroresSinPanEnLogTest.sinDigitosDelPan(ManejadorErroresSinPanEnLogTest.java:34)
+	at ve.impulsatech.ahorramas.compartido.web.ManejadorErroresSinPanEnLogTest.sinSqlExceptionEnLaCadenaSoloVaLaClase(ManejadorErroresSinPanEnLogTest.java:60)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+    (…)
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE

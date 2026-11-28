@@ -1,0 +1,20 @@
+Ahorra+ · DevSecOps local · 2026-11-27T12:36:11-0400
+commit: 6a2a7c9e5406aebd667d04c27686524029f4a86b  ·  cambios sin confirmar: 97
+docker: 29.9.2
+pedido: sbom=no · dast=no
+actionlint                     exit=0   (corte)      OK
+semgrep-test                   exit=0   (corte)      OK
+semgrep-scan                   exit=0   (reporte)    OK
+semgrep-corte                  exit=1   (corte)      HALLAZGO
+gitleaks                       exit=0   (corte)      OK
+arbol-publicable               exit=0   (requisito)  OK
+gitleaks-arbol                 exit=0   (corte)      OK
+trivy-fs-nucleo                exit=0   (reporte)    OK
+trivy-fs-simuladores           exit=0   (reporte)    OK
+trivy-fs-app                   exit=0   (reporte)    OK
+trivy-config                   exit=0   (reporte)    OK
+trivy-corte                    exit=0   (corte)      OK
+sbom                           OMITIDO (--sin-maven)
+dast                           OMITIDO (--sin-dast)
+archivado                      OK: 20 archivo(s) + resumen.txt en /c/Users/sebas/AppData/Local/Temp/claude/65e6b03abaaf1487/5fb98da3-281d-4361-9afe-a9c17d62f9da/scratchpad/aud-devsecops-r3-out/archivado
+hallazgos bloqueantes: 1 · fallos operativos o de precondición: 0
