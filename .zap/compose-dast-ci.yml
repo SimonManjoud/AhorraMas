@@ -1,0 +1,11 @@
+# ZAP llega por DNS de Compose. Las redirecciones OAuth de demo usan las mismas URL.
+services:
+  postgres:
+    ports: !reset []
+  simuladores:
+    ports: !reset []
+  nucleo:
+    ports: !reset []
+    environment:
+      AHORRA_URL_PUBLICA: ${URL_NUCLEO:?Falta URL_NUCLEO}
+      AHORRA_SIMULADORES_URL_PUBLICA: ${URL_SIMULADORES:?Falta URL_SIMULADORES}

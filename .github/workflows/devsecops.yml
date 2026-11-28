@@ -128,10 +128,10 @@ jobs:
           cache: maven
       - name: "SBOM CycloneDX (plugin invocado por coordenadas: no se modifica ningún pom.xml)"
         run: |
-          chmod +x backend/mvnw mocks/simuladores/mvnw
           mkdir -p "$SALIDA" && chmod a+rwx "$SALIDA"
-          (cd backend && ./mvnw -B -q "$CYCLONEDX:makeBom" -DoutputFormat=json -DoutputName=bom)
-          (cd mocks/simuladores && ./mvnw -B -q "$CYCLONEDX:makeBom" -DoutputFormat=json -DoutputName=bom)
+          # Ubuntu 24.04 ya incluye Maven. setup-java selecciona el JDK y restaura su caché.
+          mvn -B -ntp -f backend/pom.xml "$CYCLONEDX:makeBom" -DoutputFormat=json -DoutputName=bom
+          mvn -B -ntp -f mocks/simuladores/pom.xml "$CYCLONEDX:makeBom" -DoutputFormat=json -DoutputName=bom
           cp backend/target/bom.json "$SALIDA/sbom-nucleo.cdx.json"
           cp mocks/simuladores/target/bom.json "$SALIDA/sbom-simuladores.cdx.json"
       - name: Trivy — reportes completos (todas las severidades, sin cortar)
@@ -162,6 +162,9 @@ jobs:
     timeout-minutes: 45
     env:
       PROYECTO: ahorra-dast
+      COMPOSE_FILE: docker-compose.yml:.zap/compose-dast-ci.yml
+      URL_NUCLEO: http://nucleo:8080
+      URL_SIMULADORES: http://simuladores:8090
       ZAP_PUERTO: "8091"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -170,34 +173,41 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Levantar PostgreSQL + simuladores + núcleo (perfil docker)
+      - name: Descargar PostgreSQL y construir las imágenes de la aplicación
+        id: imagenes
         run: |
-          # 2026-11-27-ci: sin -R sobre "$SALIDA" (allí Trivy deja reportes de dueño root); ZAP (uid 1000) solo escribe en zap/
+          # Docker Hub y Maven Central pueden rechazar temporalmente las descargas de un runner.
+          reintentar() {
+            for demora in 10 30; do
+              if "$@"; then return 0; fi
+              sleep "$demora"
+            done
+            "$@"
+          }
+          reintentar docker compose -p "$PROYECTO" pull postgres
+          reintentar docker compose --progress plain -p "$PROYECTO" build
+      - name: Levantar PostgreSQL + simuladores + núcleo (perfil docker)
+        id: entorno
+        run: |
           mkdir -p "$SALIDA/zap" && chmod a+rwx "$SALIDA" "$SALIDA/zap"
-          docker compose -p "$PROYECTO" up --build -d
+          docker compose -p "$PROYECTO" up --no-build --pull never --wait --wait-timeout 120
           for _ in $(seq 1 90); do
-            if curl -fsS http://localhost:8080/actuator/health | grep -q '"UP"'; then echo "núcleo arriba"; exit 0; fi
+            if docker compose -p "$PROYECTO" exec -T nucleo curl -fsS --max-time 5 "$URL_NUCLEO/actuator/health" |
+                jq -e '.status == "UP"' > /dev/null &&
+              docker compose -p "$PROYECTO" exec -T nucleo curl -fsS --max-time 5 "$URL_SIMULADORES/bcv/tasas/hoy?moneda=USD" > /dev/null; then
+              echo "Núcleo y simuladores disponibles"
+              exit 0
+            fi
             sleep 5
           done
-          docker compose -p "$PROYECTO" logs --no-color nucleo | tail -200; exit 1
-      - name: Trivy — imágenes construidas (reporte completo, sin cortar)
-        run: |
-          for img in nucleo simuladores; do
-            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache \
-              -v "$PWD/$SALIDA:/salida" "$IMG_TRIVY" image --no-progress --format json \
-              --output "/salida/trivy-imagen-$img.json" "$PROYECTO-$img"
-          done
-      - name: Corte — CVE CRITICAL con versión corregida en las imágenes
-        run: |
-          for img in nucleo simuladores; do
-            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache "$IMG_TRIVY" \
-              image --no-progress --severity CRITICAL --ignore-unfixed --exit-code 1 "$PROYECTO-$img"
-          done
+          echo "::error::El núcleo o los simuladores no están disponibles en la red de Compose"
+          exit 1
       - name: ZAP en modo demonio (proxy local; clave de API efímera en un archivo del runner, nunca en la bitácora)
         run: |
           (umask 077 && openssl rand -hex 16 > "$RUNNER_TEMP/zap-api-key")
           ZAP_API_KEY="$(cat "$RUNNER_TEMP/zap-api-key")"
-          docker run -d --name ahorra-zap --network host "$IMG_ZAP" zap.sh -daemon -host 127.0.0.1 -port "$ZAP_PUERTO" \
+          docker run -d --name ahorra-zap --network "${PROYECTO}_default" -p "127.0.0.1:$ZAP_PUERTO:$ZAP_PUERTO" \
+            "$IMG_ZAP" zap.sh -daemon -host 0.0.0.0 -port "$ZAP_PUERTO" \
             -config api.key="$ZAP_API_KEY" -config 'api.addrs.addr.name=.*' -config api.addrs.addr.regex=true
           for _ in $(seq 1 60); do
             if curl -fsS -x "http://127.0.0.1:$ZAP_PUERTO" "http://zap/JSON/core/view/version/?apikey=$ZAP_API_KEY" > /dev/null; then
@@ -209,23 +219,23 @@ jobs:
       - name: Poblar con la prueba de punta a punta A TRAVÉS de ZAP (datos sintéticos; urllib respeta http_proxy)
         run: |
           env -u no_proxy -u NO_PROXY http_proxy="http://127.0.0.1:$ZAP_PUERTO" HTTP_PROXY="http://127.0.0.1:$ZAP_PUERTO" \
-            python scripts/prueba_e2e.py --nucleo http://localhost:8080 --simuladores http://localhost:8090
+            python scripts/prueba_e2e.py --nucleo "$URL_NUCLEO" --simuladores "$URL_SIMULADORES"
       - name: ZAP — API autenticada con sesión de demo (replacer) + umbrales de .zap/reglas.tsv + cobertura
         run: |
           ZAP_API_KEY="$(cat "$RUNNER_TEMP/zap-api-key")" python -I .zap/dast_api.py --zap "http://127.0.0.1:$ZAP_PUERTO" \
-            --nucleo http://localhost:8080 --reglas .zap/reglas.tsv --salida "$SALIDA/zap"
+            --nucleo "$URL_NUCLEO" --reglas .zap/reglas.tsv --salida "$SALIDA/zap"
       - name: ZAP baseline del backoffice (spider + reglas pasivas)
-        if: always()
+        if: ${{ !cancelled() && steps.entorno.outcome == 'success' }}
         run: |
-          # 2026-11-27-ci: el chmod se limita a zap/ (lo único que monta ZAP): "$SALIDA" ya tiene trivy-imagen-*.json de dueño root
-          # (contenedor de Trivy) y chmod -R sobre ellos fallaba con bash -e antes de correr ZAP (igual que scripts/devsecops_local.sh)
+          # El contenedor de ZAP solo monta el directorio zap/.
           mkdir -p "$SALIDA/zap" && cp .zap/reglas.tsv "$SALIDA/zap/" && chmod -R a+rwx "$SALIDA/zap"
-          docker run --rm --network host -v "$PWD/$SALIDA/zap:/zap/wrk:rw" "$IMG_ZAP" \
-            zap-baseline.py -t http://localhost:8080/backoffice/ -c reglas.tsv -I \
+          docker run --rm --network "${PROYECTO}_default" -v "$PWD/$SALIDA/zap:/zap/wrk:rw" "$IMG_ZAP" \
+            zap-baseline.py -t "$URL_NUCLEO/backoffice/" -c reglas.tsv -I \
               -r zap-baseline.html -J zap-baseline.json -w zap-baseline.md
       - name: Bitácoras de ZAP y de los contenedores
         if: always()
         run: |
+          mkdir -p "$SALIDA"
           # E-18: ZAP escribe su clave de API en su log ("Setting config api.key = …"): se redacta antes de guardarlo
           CLAVE="$(cat "$RUNNER_TEMP/zap-api-key" 2>/dev/null || true)"
           if [ -n "$CLAVE" ]; then
@@ -234,7 +244,29 @@ jobs:
             docker logs ahorra-zap > "$SALIDA/zap-demonio.log.txt" 2>&1 || true
           fi
           docker rm -f ahorra-zap > /dev/null 2>&1 || true
+          docker compose -p "$PROYECTO" ps --all > "$SALIDA/compose-ps.txt" 2>&1 || true
           docker compose -p "$PROYECTO" logs --no-color > "$SALIDA/compose.log.txt" 2>&1 || true
+      - name: Trivy — imágenes construidas (reporte completo, sin cortar)
+        id: trivy_imagenes
+        if: ${{ !cancelled() && steps.imagenes.outcome == 'success' }}
+        run: |
+          # Si se corta la descarga de la base Java, reintenta desde otro registro de Trivy.
+          db=(docker run --rm -v trivy-cache:/root/.cache "$IMG_TRIVY" image --no-progress --download-java-db-only)
+          "${db[@]}" --java-db-repository ghcr.io/aquasecurity/trivy-java-db:1 ||
+            "${db[@]}" --java-db-repository mirror.gcr.io/aquasec/trivy-java-db:1 ||
+            "${db[@]}" --java-db-repository public.ecr.aws/aquasecurity/trivy-java-db:1
+          for img in nucleo simuladores; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache \
+              -v "$PWD/$SALIDA:/salida" "$IMG_TRIVY" image --no-progress --format json \
+              --output "/salida/trivy-imagen-$img.json" "$PROYECTO-$img"
+          done
+      - name: Corte — CVE CRITICAL con versión corregida en las imágenes
+        if: ${{ !cancelled() && steps.trivy_imagenes.outcome == 'success' }}
+        run: |
+          for img in nucleo simuladores; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache "$IMG_TRIVY" \
+              image --no-progress --severity CRITICAL --ignore-unfixed --exit-code 1 "$PROYECTO-$img"
+          done
       - name: Ningún reporte contiene la clave de la API de ZAP (si la contiene, se borra y el job falla)
         if: always()
         run: |
