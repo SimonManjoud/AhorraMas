@@ -6,7 +6,7 @@ RUN mvn -q -B dependency:go-offline
 COPY src src
 RUN mvn -q -B package -DskipTests
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 WORKDIR /app
 # Usuario sin privilegios, igual que el núcleo (R5 ronda 2, E-11; Semgrep missing-user-entrypoint / Trivy DS-0002).
 # Los simuladores no escriben en disco (su estado vive en memoria): basta con el usuario de sistema.
