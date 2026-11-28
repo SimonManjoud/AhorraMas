@@ -172,7 +172,8 @@ jobs:
           python-version: "3.13"
       - name: Levantar PostgreSQL + simuladores + núcleo (perfil docker)
         run: |
-          mkdir -p "$SALIDA/zap" && chmod -R a+rwx "$SALIDA"
+          # 2026-11-27-ci: sin -R sobre "$SALIDA" (allí Trivy deja reportes de dueño root); ZAP (uid 1000) solo escribe en zap/
+          mkdir -p "$SALIDA/zap" && chmod a+rwx "$SALIDA" "$SALIDA/zap"
           docker compose -p "$PROYECTO" up --build -d
           for _ in $(seq 1 90); do
             if curl -fsS http://localhost:8080/actuator/health | grep -q '"UP"'; then echo "núcleo arriba"; exit 0; fi
@@ -216,7 +217,9 @@ jobs:
       - name: ZAP baseline del backoffice (spider + reglas pasivas)
         if: always()
         run: |
-          mkdir -p "$SALIDA/zap" && cp .zap/reglas.tsv "$SALIDA/zap/" && chmod -R a+rwx "$SALIDA"
+          # 2026-11-27-ci: el chmod se limita a zap/ (lo único que monta ZAP): "$SALIDA" ya tiene trivy-imagen-*.json de dueño root
+          # (contenedor de Trivy) y chmod -R sobre ellos fallaba con bash -e antes de correr ZAP (igual que scripts/devsecops_local.sh)
+          mkdir -p "$SALIDA/zap" && cp .zap/reglas.tsv "$SALIDA/zap/" && chmod -R a+rwx "$SALIDA/zap"
           docker run --rm --network host -v "$PWD/$SALIDA/zap:/zap/wrk:rw" "$IMG_ZAP" \
             zap-baseline.py -t http://localhost:8080/backoffice/ -c reglas.tsv -I \
               -r zap-baseline.html -J zap-baseline.json -w zap-baseline.md

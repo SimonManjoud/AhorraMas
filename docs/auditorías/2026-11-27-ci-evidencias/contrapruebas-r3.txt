@@ -1,0 +1,208 @@
+# 2026-11-27-ci · Ronda 3 · CONTRAPRUEBAS M-E3a…f (E-8) sobre el SinPanIntegracionTest ENTREGADO
+# Fecha: 2026-11-27 21:50-21:54 -0400. Cada mutante lo genera scratchpad/r3/mutar.py y SOLO existe en la copia efímera del
+# contenedor; el worktree no se tocó. Nota: los valores de los mensajes de AssertJ son los PAN de prueba públicos (4111…, 5105…).
+# Linux: contenedor eclipse-temurin:21-jdk, --user 1000:1000, TZ=America/Caracas. Se montan :ro backend/src, pom.xml, mvnw y .mvn
+# del worktree (NO backend/data) y se copian a un directorio efímero (/tmp/b). Caché de Maven: volumen propio ahorra-r3-carp-m2.
+# Script: scratchpad/r3/correr.sh (fuera del repo). Puertos: aleatorios (RANDOM_PORT, PostgreSQL embebido en puerto 0).
+# ---------------- salida ----------------
+======================== M-E3a: se restituye la máscara de fecha-hora de la ronda 2 (bordes de comilla, copiada del archivo de la ronda 2) en el detector general y eventoTieneFormaDePan pasa a ser el chequeo CRUDO (tieneFormaDePan(json)). Esperado: fallan al menos T1-T5
+--- diff entregado -> mutante (scratchpad/r3/mutantes/M-E3a/diff.txt):
+153c153,234
+<     /** Reemplaza por '#' los UUID y tokens hexadecimales de forma exacta (ver {@link #tieneFormaDePan}). */
+---
+>     static boolean esDigito(String s, int i) {
+>         return i < s.length() && s.charAt(i) >= '0' && s.charAt(i) <= '9';
+>     }
+> 
+>     /** Los dos dígitos en {@code s[i..i+1]} (ya verificados como dígitos) leídos como número, dentro de [min, max]. */
+>     static boolean enRango(String s, int i, int min, int max) {
+>         int v = (s.charAt(i) - '0') * 10 + (s.charAt(i + 1) - '0');
+>         return v >= min && v <= max;
+>     }
+> 
+>     /**
+>      * 2026-11-27-ci (causa raíz del fallo en Linux): largo de una fecha-hora ISO-8601 con zona de forma EXACTA que empieza en
+>      * {@code i}, o 0 si no la hay. Es la forma en que Jackson serializa un {@code OffsetDateTime}/{@code Instant} en el JSON del
+>      * outbox: {@code AAAA-MM-DDTHH:MM:SS[.f]} con 1 a 9 dígitos de fracción y zona {@code Z} o {@code ±HH:MM}, con mes, día, hora,
+>      * minuto, segundo y zona en rango. En Linux el reloj da nanosegundos (9 dígitos): {@code "…:24.844030144-04:00"} forma, con el
+>      * punto y el guion del desfase de Caracas como separadores, el tramo {@code 24|844030144|04} = 13 dígitos, que pasa Luhn una de
+>      * cada diez veces (en Windows la fracción llega a 7 dígitos y el tramo a 11: por eso pasaba en local). Ninguna fracción de más de
+>      * 9 dígitos ni campo fuera de rango se enmascara.
+>      *
+>      * <p>Ronda 2 (2026-11-27-ci, C-01): solo se enmascara una fecha-hora que es un VALOR DE CADENA JSON COMPLETO, es decir, con una
+>      * comilla doble justo antes y justo después ({@code "2026-11-27T20:11:24.844030144-04:00"}), que es como Jackson serializa el
+>      * campo temporal y como PostgreSQL muestra un {@code jsonb} como texto. La ronda 1 aceptaba cualquier borde no alfanumérico, y un
+>      * separador del barrido (guion, punto, espacio…) lo es: en {@code 4111 1111 1111 1111-11-27T20:11:24Z} el último grupo del PAN
+>      * hacía de año y el PAN quedaba oculto (y lo mismo por la derecha, con los minutos del desfase). Con la comilla en ambos bordes,
+>      * ningún dígito vecino puede entrar en la máscara, y una fecha-hora en texto libre (sin comillas) ya no se excluye: si su tramo
+>      * pasa Luhn se marca, que es el lado seguro. Residual: lo único que se oculta es el contenido de una cadena JSON que es ENTERA una
+>      * fecha-hora ISO con zona y campos en rango; su tramo de dígitos más largo es SS|fracción|HH (13 dígitos de estructura fija), así
+>      * que no puede contener 16 dígitos agrupados ni un PAN unido por separadores a otro texto.
+>      */
+>     static int largoFechaHoraIso(String s, int i) {
+>         String plantilla = "dddd-dd-ddTdd:dd:dd";
+>         if (i == 0 || s.charAt(i - 1) != '"' || i + plantilla.length() > s.length()) {
+>             return 0;
+>         }
+>         for (int k = 0; k < plantilla.length(); k++) {
+>             char p = plantilla.charAt(k);
+>             if (p == 'd' ? !esDigito(s, i + k) : s.charAt(i + k) != p) {
+>                 return 0;
+>             }
+>         }
+>         if (!enRango(s, i + 5, 1, 12) || !enRango(s, i + 8, 1, 31) || !enRango(s, i + 11, 0, 23) || !enRango(s, i + 14, 0, 59)
+>                 || !enRango(s, i + 17, 0, 60)) {
+>             return 0;
+>         }
+>         int j = i + plantilla.length();
+>         if (j < s.length() && s.charAt(j) == '.') {
+>             int f = j + 1;
+>             while (esDigito(s, f)) {
+>                 f++;
+>             }
+>             if (f - j - 1 < 1 || f - j - 1 > 9) {
+>                 return 0;
+>             }
+>             j = f;
+>         }
+>         if (j < s.length() && s.charAt(j) == 'Z') {
+>             j++;
+>         } else if (j + 6 <= s.length() && (s.charAt(j) == '+' || s.charAt(j) == '-') && esDigito(s, j + 1) && esDigito(s, j + 2)
+>                 && s.charAt(j + 3) == ':' && esDigito(s, j + 4) && esDigito(s, j + 5) && enRango(s, j + 1, 0, 18) && enRango(s, j + 4, 0, 59)) {
+>             j += 6;
+>         } else {
+>             return 0;
+>         }
+>         return j < s.length() && s.charAt(j) == '"' ? j - i : 0;
+>     }
+> 
+>     /** Reemplaza por '#' las fechas-hora ISO-8601 con zona de forma exacta y entre comillas (ver {@link #largoFechaHoraIso}). */
+>     static String sinFechasHoraIso(String texto) {
+>         char[] salida = null;
+>         for (int i = 0; i < texto.length(); i++) {
+>             int largo = largoFechaHoraIso(texto, i);
+>             if (largo > 0) {
+>                 if (salida == null) {
+>                     salida = texto.toCharArray();
+>                 }
+>                 java.util.Arrays.fill(salida, i, i + largo, '#');
+>                 i += largo - 1;
+>             }
+>         }
+>         return salida == null ? texto : new String(salida);
+>     }
+> 
+154a236
+>         texto = sinFechasHoraIso(texto);
+254,255c336,337
+<         if (json == null) {
+<             return false;
+---
+>         if (json != null) {
+>             return tieneFormaDePan(json);   // MUTANTE M-E3a: chequeo crudo
+--- comando: ./mvnw -B test -Dtest=SinPanIntegracionTest ; resultado:
+[ERROR]   SinPanIntegracionTest.elBarridoDelOutboxBarreTodoLoDemasSinExcepcionTemporal:977 
+[ERROR]   SinPanIntegracionTest.elBarridoDelOutboxExcluyeSoloLosCamposTemporalesTipados:916 [F1 crudo] 
+[ERROR]   SinPanIntegracionTest.elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox:1060 [T1 en el outbox (ve.impulsatech.ahorramas.identidad.api.EventosIdentidad$UsuarioRegistrado)] 
+[ERROR]   SinPanIntegracionTest.elDetectorDeLaPruebaNoConfundeUnaFechaHoraIsoEnNanosegundosConUnPan:850 [ronda 3: el detector general no tiene máscara de fechas] 
+[ERROR] Tests run: 19, Failures: 4, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+--- casos T que dejaron de detectarse (allSatisfy los lista todos): T1 T10b T10c T2 T3 T4 T5a T5b T7b T7c
+======================== M-E3b: CAMPOS_TEMPORALES = Map.of() (vacío). Esperado: F1 falla de forma determinista (y la paridad)
+--- diff entregado -> mutante (scratchpad/r3/mutantes/M-E3b/diff.txt):
+208,211c208
+<     static final Map<String, Set<String>> CAMPOS_TEMPORALES = Map.of(
+<             EventosIdentidad.UsuarioRegistrado.class.getName(), Set.of("fechaHora"),
+<             EventosConsolidacion.MovimientoRegistrado.class.getName(), Set.of("fechaHora"),
+<             EventosPagos.PagoSolicitado.class.getName(), Set.of("fechaHora"));
+---
+>     static final Map<String, Set<String>> CAMPOS_TEMPORALES = Map.of();
+--- comando: ./mvnw -B test -Dtest=SinPanIntegracionTest ; resultado:
+[ERROR]   SinPanIntegracionTest.cadaFormatoNuevoQueMandeElEmisorSeDescartaSinGuardarNiDevolverElValor:677 [valores con forma de PAN (dígitos enmascarados)] 
+[ERROR]   SinPanIntegracionTest.elBarridoDelOutboxExcluyeSoloLosCamposTemporalesTipados:832 [F1 outbox] 
+[ERROR]   SinPanIntegracionTest.elDetectorDeLaPruebaNoConfundeUnaFechaHoraIsoEnNanosegundosConUnPan:766 [evento legítimo del outbox: campo temporal tipado] 
+[ERROR]   SinPanIntegracionTest.laListaDeCamposTemporalesDelOutboxCoincideConLosRecordsDeEventos:928 
+[ERROR]   SinPanIntegracionTest.ningunValorGuardadoTieneFormaDePan:525 [valores con forma de PAN (dígitos enmascarados)] 
+[ERROR]   SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria:1032 [los ledgers inmutables y el outbox, sin el PAN] 
+[ERROR]   SinPanIntegracionTest.unaRespuestaDeBeneficiarioInvalidaEs502SinGuardarAuditarNiDevolverElValor:732 [valores con forma de PAN (dígitos enmascarados)] 
+[ERROR]   SinPanIntegracionTest.elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox:966->eventoConCampoTemporalDelOutbox:400 » BadSqlGrammar PreparedStatementCallback; bad SQL grammar [SELECT id::text, serialized_event, event_type FROM public.eve
+[ERROR] Tests run: 19, Failures: 7, Errors: 1, Skipped: 0
+[INFO] BUILD FAILURE
+======================== M-E3c: sin .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION). Esperado: falla T8 (T8b: con el árbol "gana la última" clave)
+--- diff entregado -> mutante (scratchpad/r3/mutantes/M-E3c/diff.txt):
+227d226
+<             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+--- comando: ./mvnw -B test -Dtest=SinPanIntegracionTest ; resultado:
+[ERROR]   SinPanIntegracionTest.elBarridoDelOutboxBarreTodoLoDemasSinExcepcionTemporal:894 
+[ERROR] Tests run: 19, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+--- casos T que dejaron de detectarse (allSatisfy los lista todos): T8b
+======================== M-E3d: se quita la entrada de PagoSolicitado del mapa. Esperado: falla la paridad por reflexión
+--- diff entregado -> mutante (scratchpad/r3/mutantes/M-E3d/diff.txt):
+210,211c210
+<             EventosConsolidacion.MovimientoRegistrado.class.getName(), Set.of("fechaHora"),
+<             EventosPagos.PagoSolicitado.class.getName(), Set.of("fechaHora"));
+---
+>             EventosConsolidacion.MovimientoRegistrado.class.getName(), Set.of("fechaHora"));
+--- comando: ./mvnw -B test -Dtest=SinPanIntegracionTest ; resultado:
+[ERROR]   SinPanIntegracionTest.elBarridoDelOutboxExcluyeSoloLosCamposTemporalesTipados:840 [F2 outbox · ve.impulsatech.ahorramas.pagos.api.EventosPagos$PagoSolicitado] 
+[ERROR]   SinPanIntegracionTest.laListaDeCamposTemporalesDelOutboxCoincideConLosRecordsDeEventos:930 
+[ERROR] Tests run: 19, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+======================== M-E3e: orden por nombre de método; assertThat(true).isFalse() justo después del POST (antes de asignar idPago); prueba extra zzzContrapruebaE3e que consulta pagos.pago_tdc y exige barrer() vacío. Esperado: solo falla E-17 y pago_tdc queda limpio (E-6)
+--- diff entregado -> mutante (scratchpad/r3/mutantes/M-E3e/diff.txt):
+59a60
+> @org.junit.jupiter.api.TestMethodOrder(org.junit.jupiter.api.MethodOrderer.MethodName.class)
+1017a1019
+>                 assertThat(true).as("MUTANTE M-E3e: fallo forzado antes de asignar idPago").isFalse();
+1051a1054,1062
+>     }
+> 
+>     @Test
+>     void zzzContrapruebaE3e() {
+>         long conPan = jdbc.sql("SELECT COUNT(*) FROM pagos.pago_tdc WHERE referencia_suiche = '4111 1111 1111 1111'").query(Long.class).single();
+>         long limpiadas = jdbc.sql("SELECT COUNT(*) FROM pagos.pago_tdc WHERE referencia_suiche = 'S7B-LIMPIADA'").query(Long.class).single();
+>         System.out.println("CONTRAPRUEBA-E3e pago_tdc con la referencia PAN = " + conPan + " ; limpiadas (S7B-LIMPIADA) = " + limpiadas);
+>         assertThat(conPan).isZero();
+>         assertThat(barrer()).as("barrido global").isEmpty();
+--- comando: ./mvnw -B test -Dtest=SinPanIntegracionTest ; resultado:
+CONTRAPRUEBA-E3e pago_tdc con la referencia PAN = 0 ; limpiadas (S7B-LIMPIADA) = 1
+[ERROR]   SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria:1019 [MUTANTE M-E3e: fallo forzado antes de asignar idPago] 
+[ERROR] Tests run: 20, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+======================== M-E3e2: control de la contraprueba: M-E3e SIN la limpieza por valor de E-6 (simula la ronda 2). Esperado: la contraprueba lo DETECTA
+--- diff entregado -> mutante (scratchpad/r3/mutantes/M-E3e2/diff.txt):
+59a60
+> @org.junit.jupiter.api.TestMethodOrder(org.junit.jupiter.api.MethodOrderer.MethodName.class)
+1017a1019
+>                 assertThat(true).as("MUTANTE M-E3e: fallo forzado antes de asignar idPago").isFalse();
+1047d1048
+<             jdbc.sql("UPDATE pagos.pago_tdc SET referencia_suiche = 'S7B-LIMPIADA' WHERE referencia_suiche = :r").param("r", refPan).update();
+1051a1053,1061
+>     }
+> 
+>     @Test
+>     void zzzContrapruebaE3e() {
+>         long conPan = jdbc.sql("SELECT COUNT(*) FROM pagos.pago_tdc WHERE referencia_suiche = '4111 1111 1111 1111'").query(Long.class).single();
+>         long limpiadas = jdbc.sql("SELECT COUNT(*) FROM pagos.pago_tdc WHERE referencia_suiche = 'S7B-LIMPIADA'").query(Long.class).single();
+>         System.out.println("CONTRAPRUEBA-E3e pago_tdc con la referencia PAN = " + conPan + " ; limpiadas (S7B-LIMPIADA) = " + limpiadas);
+>         assertThat(conPan).isZero();
+>         assertThat(barrer()).as("barrido global").isEmpty();
+--- comando: ./mvnw -B test -Dtest=SinPanIntegracionTest ; resultado:
+CONTRAPRUEBA-E3e pago_tdc con la referencia PAN = 1 ; limpiadas (S7B-LIMPIADA) = 0
+[ERROR]   SinPanIntegracionTest.unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria:1019 [MUTANTE M-E3e: fallo forzado antes de asignar idPago] 
+[ERROR]   SinPanIntegracionTest.unaRespuestaDeBeneficiarioInvalidaEs502SinGuardarAuditarNiDevolverElValor:736 [valores con forma de PAN (dígitos enmascarados)] 
+[ERROR]   SinPanIntegracionTest.zzzContrapruebaE3e:1060 
+[ERROR] Tests run: 20, Failures: 3, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+======================== M-E3f: extra: .disable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS) (en Jackson 3.1.7 viene activo por defecto, por eso no basta con quitar el enable). Esperado: falla T9
+--- diff entregado -> mutante (scratchpad/r3/mutantes/M-E3f/diff.txt):
+228c228
+<             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+---
+>             .disable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+--- comando: ./mvnw -B test -Dtest=SinPanIntegracionTest ; resultado:
+[ERROR]   SinPanIntegracionTest.elBarridoDelOutboxBarreTodoLoDemasSinExcepcionTemporal:895 
+[ERROR] Tests run: 19, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+--- casos T que dejaron de detectarse (allSatisfy los lista todos): T9

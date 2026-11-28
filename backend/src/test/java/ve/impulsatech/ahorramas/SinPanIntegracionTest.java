@@ -3,9 +3,17 @@ package ve.impulsatech.ahorramas;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.lang.reflect.RecordComponent;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
+import java.time.OffsetTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,12 +26,24 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.modulith.events.core.EventSerializer;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.cfg.JsonNodeFeature;
+import tools.jackson.databind.json.JsonMapper;
+import ve.impulsatech.ahorramas.cofre.api.EventosCofre;
+import ve.impulsatech.ahorramas.consolidacion.api.EventosConsolidacion;
+import ve.impulsatech.ahorramas.identidad.api.EventosIdentidad;
+import ve.impulsatech.ahorramas.pagos.api.EventosPagos;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.ArchivoLiquidacion;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.Beneficiario;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.EstadoCuentaExterno;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.RegistroArchivo;
 import ve.impulsatech.ahorramas.pagos.aplicacion.puerto.salida.PuertosPagos.TarjetaExterna;
+import ve.impulsatech.ahorramas.puntos.api.EventosPuntos;
 import ve.impulsatech.ahorramas.soporte.ClienteApi;
 import ve.impulsatech.ahorramas.soporte.PruebaIntegracion;
 import ve.impulsatech.ahorramas.soporte.SistemasExternosFalsos.EmisorFalso;
@@ -82,6 +102,9 @@ class SinPanIntegracionTest extends PruebaIntegracion {
      *       lo cortan; cualquier otro carácter, letras incluidas, sí (pero lo ya acumulado se evalúa: {@code TDC4111…} cuenta).</li>
      *   <li>Es PAN si alguna ventana de 13 a 19 dígitos del tramo (que no sea solo ceros) pasa el Luhn propio.</li>
      * </ol>
+     *
+     * <p>2026-11-27-ci, ronda 3 (C-10): este detector NO excluye ninguna fecha-hora (misma lógica que b36bd99). La única exclusión
+     * temporal del barrido vive en {@link #eventoTieneFormaDePan}, solo para el JSON del outbox y por TIPO de campo, nunca por forma.
      */
     static boolean tieneFormaDePan(String texto) {
         if (texto == null) {
@@ -169,8 +192,163 @@ class SinPanIntegracionTest extends PruebaIntegracion {
         return new String(salida);
     }
 
-    /** Recorre todas las columnas de texto/JSON del núcleo y de public.event_publication; devuelve "esquema.tabla.columna" con PAN. */
-    private List<String> barrerContenido() {
+    // ------------------------------------------------------------------------------------------ 2026-11-27-ci, ronda 3 (C-10)
+
+    /**
+     * Campos temporales TIPADOS de los eventos del outbox, por {@code event_type} (el nombre binario de la clase, que es lo que
+     * guarda Spring Modulith en {@code public.event_publication.event_type}). Es la ÚNICA exclusión temporal del barrido y solo la usa
+     * {@link #eventoTieneFormaDePan}. Lista explícita: la prueba de paridad
+     * ({@code laListaDeCamposTemporalesDelOutboxCoincideConLosRecordsDeEventos}) exige que sea IGUAL a los componentes de tipo
+     * fecha-hora de los records de {@link #CLASES_DE_EVENTOS}; si alguien agrega uno, la prueba falla y obliga a decidir a mano.
+     *
+     * <p>Los {@code LocalDate} ({@code ColchonUsado.fecha}, {@code ArchivoLiquidacionRechazado.fechaLiquidacion},
+     * {@code DiferenciaConciliacion.fechaConciliacion}) NO se excluyen: su forma {@code "AAAA-MM-DD"} da un tramo de 8 dígitos como
+     * máximo (el guion lo une; las comillas lo cortan), que no llega a una ventana de 13. Excluirlos solo abriría huecos.
+     */
+    static final Map<String, Set<String>> CAMPOS_TEMPORALES = Map.of(
+            EventosIdentidad.UsuarioRegistrado.class.getName(), Set.of("fechaHora"),
+            EventosConsolidacion.MovimientoRegistrado.class.getName(), Set.of("fechaHora"),
+            EventosPagos.PagoSolicitado.class.getName(), Set.of("fechaHora"));
+
+    /** Las cinco clases de eventos del núcleo ({@code *.api.Eventos*}); hoy los {@code publishEvent} de main solo usan sus records. */
+    static final List<Class<?>> CLASES_DE_EVENTOS = List.of(EventosIdentidad.class, EventosConsolidacion.class, EventosPagos.class,
+            EventosCofre.class, EventosPuntos.class);
+
+    /** Tipos de fecha-hora (con hora) cuyo componente de record se cuenta en la paridad de {@link #CAMPOS_TEMPORALES}. */
+    static final Set<Class<?>> TIPOS_FECHA_HORA = Set.of(OffsetDateTime.class, Instant.class, ZonedDateTime.class, LocalDateTime.class,
+            OffsetTime.class, LocalTime.class);
+
+    /**
+     * Lector JSON PROPIO del barrido (Jackson 3, el mismo stack que main), en modo estricto y sin fiarse de los valores por defecto:
+     * clave duplicada y tokens sobrantes son error (entonces se barre el texto crudo); los números se leen como
+     * {@code BigInteger}/{@code BigDecimal} sin quitar ceros, para conservar todos los dígitos del literal.
+     */
+    static final JsonMapper JSON_ESTRICTO = JsonMapper.builder()
+            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .enable(DeserializationFeature.USE_BIG_INTEGER_FOR_INTS)
+            .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+            .disable(JsonNodeFeature.STRIP_TRAILING_BIGDECIMAL_ZEROES)
+            .build();
+
+    /**
+     * Detector del barrido para {@code public.event_publication.serialized_event} (ronda 3, C-10): decide por el JSON DECODIFICADO y
+     * por el {@code event_type}, no por la forma del texto.
+     * <ol>
+     *   <li>Si el texto no parsea con {@link #JSON_ESTRICTO} (incluye clave duplicada o basura al final) o la raíz no es un objeto,
+     *       se barre el texto crudo con {@link #tieneFormaDePan}, sin ninguna exclusión (lado seguro).</li>
+     *   <li>Si parsea, se barre el árbol completo: cada nombre de propiedad (a cualquier profundidad), cada valor de texto y cada
+     *       número (con todos los dígitos de su literal) pasan por {@link #tieneFormaDePan}. En un arreglo, los números consecutivos
+     *       se barren además unidos por coma, como los vería el barrido sobre el texto crudo (entre dos tokens JSON solo la coma y el
+     *       espacio son separadores, y solo dos números seguidos de un arreglo quedan unidos así).</li>
+     *   <li>Única exclusión: una propiedad de PROFUNDIDAD 1 cuyo nombre está en {@code CAMPOS_TEMPORALES} para ese
+     *       {@code event_type} y cuyo valor es texto que parsea ENTERO con {@link DateTimeFormatter#ISO_OFFSET_DATE_TIME}. Un tipo de
+     *       evento desconocido no tiene campos en la lista y se barre entero; el mismo nombre en otro tipo, anidado o con un valor que
+     *       no es fecha-hora, se barre.</li>
+     * </ol>
+     * Residual (C-15): el valor de esos 3 campos tipados no se barre. Su capacidad máxima es la ventana
+     * {@code SS|fracción de 9|HH} = 13 dígitos con desfase negativo; {@code MovimientoRegistrado.fechaHora} la elige el banco
+     * ({@code MovimientoExterno.fechaHora}). Ningún PAN de 15 a 19 dígitos cabe ahí.
+     */
+    static boolean eventoTieneFormaDePan(String tipoEvento, String json) {
+        if (json == null) {
+            return false;
+        }
+        JsonNode raiz;
+        try {
+            raiz = JSON_ESTRICTO.readTree(json);
+        } catch (JacksonException e) {
+            return tieneFormaDePan(json);
+        }
+        if (raiz == null || !raiz.isObject()) {
+            return tieneFormaDePan(json);
+        }
+        Set<String> temporales = tipoEvento == null ? Set.of() : CAMPOS_TEMPORALES.getOrDefault(tipoEvento, Set.of());
+        for (Map.Entry<String, JsonNode> p : raiz.properties()) {
+            if (tieneFormaDePan(p.getKey())) {
+                return true;
+            }
+            JsonNode v = p.getValue();
+            if (temporales.contains(p.getKey()) && v.isString() && esFechaHoraIsoConZona(v.stringValue())) {
+                continue;
+            }
+            if (nodoTieneFormaDePan(v)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** El texto ENTERO es una fecha-hora ISO-8601 con zona ({@link DateTimeFormatter#ISO_OFFSET_DATE_TIME}, resolución estricta). */
+    static boolean esFechaHoraIsoConZona(String valor) {
+        try {
+            DateTimeFormatter.ISO_OFFSET_DATE_TIME.parse(valor);
+            return true;
+        } catch (DateTimeParseException e) {
+            return false;
+        }
+    }
+
+    /** Barre un nodo JSON decodificado sin ninguna exclusión (ver {@link #eventoTieneFormaDePan}). */
+    static boolean nodoTieneFormaDePan(JsonNode n) {
+        if (n.isObject()) {
+            for (Map.Entry<String, JsonNode> p : n.properties()) {
+                if (tieneFormaDePan(p.getKey()) || nodoTieneFormaDePan(p.getValue())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (n.isArray()) {
+            StringBuilder numerosSeguidos = new StringBuilder();
+            for (JsonNode e : n.values()) {
+                if (e.isNumber()) {
+                    numerosSeguidos.append(numerosSeguidos.isEmpty() ? "" : ",").append(e.numberValue());
+                    continue;
+                }
+                if (tieneFormaDePan(numerosSeguidos.toString()) || nodoTieneFormaDePan(e)) {
+                    return true;
+                }
+                numerosSeguidos.setLength(0);
+            }
+            return tieneFormaDePan(numerosSeguidos.toString());
+        }
+        if (n.isString()) {
+            return tieneFormaDePan(n.stringValue());
+        }
+        if (n.isNumber()) {
+            return tieneFormaDePan(n.numberValue().toString());
+        }
+        return false;   // true, false y null no llevan dígitos
+    }
+
+    /**
+     * Un valor guardado con forma de PAN: columna y valor. {@code equals} compara el valor real (para comparar contra el estado
+     * previo); {@code toString} (lo que AssertJ imprime al fallar) lo muestra con los dígitos enmascarados, así el reporte de CI dice
+     * QUÉ disparó el barrido (2026-11-27-ci: el fallo solo decía la columna) sin escribir un número de tarjeta en el log.
+     */
+    record Hallazgo(String columna, String valor) {
+        @Override
+        public String toString() {
+            String muestra = valor.length() > 240 ? valor.substring(0, 240) + "…" : valor;
+            return columna + " → " + muestra.replaceAll("[0-9]", "#");
+        }
+    }
+
+    /** Hallazgos del barrido que no estaban en {@code antes} (comparación por valor, no por columna: no se ciega si ya había otro). */
+    static Set<Hallazgo> nuevos(Set<Hallazgo> despues, Set<Hallazgo> antes) {
+        Set<Hallazgo> n = new java.util.LinkedHashSet<>(despues);
+        n.removeAll(antes);
+        return n;
+    }
+
+    /** Columnas (esquema.tabla.columna) de los hallazgos. */
+    static List<String> columnas(Set<Hallazgo> hallazgos) {
+        return hallazgos.stream().map(Hallazgo::columna).distinct().sorted().toList();
+    }
+
+    /** Recorre todas las columnas de texto/JSON del núcleo y de public.event_publication; devuelve cada valor con forma de PAN. */
+    private Set<Hallazgo> barrer() {
         List<String[]> columnas = jdbc.sql("""
                 SELECT table_schema, table_name, column_name FROM information_schema.columns
                  WHERE data_type IN ('text', 'character varying', 'character', 'json', 'jsonb')
@@ -183,19 +361,51 @@ class SinPanIntegracionTest extends PruebaIntegracion {
                 .anyMatch(c -> "mensaje_suiche".equals(c[1]))
                 .anyMatch(c -> "auditoria".equals(c[0]) && "evento".equals(c[1]))
                 .anyMatch(c -> "event_publication".equals(c[1]));
-        List<String> conPan = new ArrayList<>();
+        Set<Hallazgo> conPan = new java.util.LinkedHashSet<>();
         for (String[] c : columnas) {
             String nombre = c[0] + "." + c[1] + "." + c[2];
             if (EXCLUSIONES_BARRIDO.containsKey(nombre)) {
                 continue;
             }
+            if (COLUMNA_OUTBOX.equals(nombre)) {
+                // ronda 3 (C-10): el JSON del outbox se barre decodificado y por su event_type; el Hallazgo guarda el texto CRUDO
+                jdbc.sql("SELECT event_type, serialized_event FROM public.event_publication WHERE serialized_event IS NOT NULL")
+                        .query((rs, i) -> new String[] {rs.getString(1), rs.getString(2)}).list().stream()
+                        .filter(f -> eventoTieneFormaDePan(f[0], f[1])).forEach(f -> conPan.add(new Hallazgo(nombre, f[1])));
+                continue;
+            }
             // identificadores tomados del catálogo y citados (prueba, no código de producción)
             String sql = "SELECT \"" + c[2] + "\"::text FROM \"" + c[0] + "\".\"" + c[1] + "\" WHERE \"" + c[2] + "\" IS NOT NULL";
-            if (jdbc.sql(sql).query(String.class).list().stream().anyMatch(SinPanIntegracionTest::tieneFormaDePan)) {
-                conPan.add(nombre);
-            }
+            jdbc.sql(sql).query(String.class).list().stream().filter(SinPanIntegracionTest::tieneFormaDePan)
+                    .forEach(v -> conPan.add(new Hallazgo(nombre, v)));
         }
         return conPan;
+    }
+
+    static final String COLUMNA_OUTBOX = "public.event_publication.serialized_event";
+
+    /** El evento más reciente del outbox: [id, serialized_event, event_type]. */
+    private String[] ultimoEventoDelOutbox() {
+        return jdbc.sql("SELECT id::text, serialized_event, event_type FROM public.event_publication ORDER BY publication_date DESC, id LIMIT 1")
+                .query((rs, i) -> new String[] {rs.getString(1), rs.getString(2), rs.getString(3)}).single();
+    }
+
+    /**
+     * Ronda 3 (E-5.8): un evento real del outbox cuyo {@code event_type} está en {@link #CAMPOS_TEMPORALES}, prefiriendo
+     * {@code MovimientoRegistrado}: [id, serialized_event, event_type].
+     */
+    private String[] eventoConCampoTemporalDelOutbox() {
+        return jdbc.sql("""
+                SELECT id::text, serialized_event, event_type FROM public.event_publication WHERE event_type IN (:tipos)
+                 ORDER BY (event_type = :preferido) DESC, publication_date DESC, id LIMIT 1
+                """).param("tipos", List.copyOf(CAMPOS_TEMPORALES.keySet()))
+                .param("preferido", EventosConsolidacion.MovimientoRegistrado.class.getName())
+                .query((rs, i) -> new String[] {rs.getString(1), rs.getString(2), rs.getString(3)}).single();
+    }
+
+    private String eventoDelOutbox(String id) {
+        return jdbc.sql("SELECT serialized_event FROM public.event_publication WHERE id = CAST(:id AS uuid)").param("id", id)
+                .query(String.class).single();
     }
 
     private ClienteApi conciliador() {
@@ -315,7 +525,7 @@ class SinPanIntegracionTest extends PruebaIntegracion {
         } finally {
             emisor.conTrampaPan = false;
         }
-        assertThat(barrerContenido()).as("columnas con un valor con forma de PAN").isEmpty();
+        assertThat(barrer()).as("valores con forma de PAN (dígitos enmascarados)").isEmpty();
         // y el recorrido sí pasó por la guarda (el estímulo existió)
         assertThat(jdbc.sql("SELECT COUNT(*) FROM auditoria.evento WHERE accion = 'TARJETA_EMISOR_DESCARTADA'").query(Long.class).single())
                 .isPositive();
@@ -326,13 +536,17 @@ class SinPanIntegracionTest extends PruebaIntegracion {
     void elBarridoDetectaUnPanEnUnaColumnaInocua() {
         UsuarioPrueba u = usuarioConBancos();
         long idTarjeta = ((Number) u.api().get("/api/v1/tarjetas").lista().getFirst().get("idTarjeta")).longValue();
-        List<String> hallazgos = tx.execute(estado -> {
+        String inyectado = "Mi visa 4111-1111-1111-1111";
+        Set<Hallazgo> antes = barrer();
+        Set<Hallazgo> hallazgos = tx.execute(estado -> {
             estado.setRollbackOnly();
-            jdbc.sql("UPDATE pagos.tarjeta_credito SET alias_usuario = :a WHERE id_tarjeta = :t").param("a", "Mi visa 4111-1111-1111-1111")
+            jdbc.sql("UPDATE pagos.tarjeta_credito SET alias_usuario = :a WHERE id_tarjeta = :t").param("a", inyectado)
                     .param("t", idTarjeta).update();
-            return barrerContenido();
+            return barrer();
         });
-        assertThat(hallazgos).contains("pagos.tarjeta_credito.alias_usuario");
+        // ronda 2 (C-03): se exige el valor EXACTO inyectado, no solo la columna (otro valor nuevo de la misma columna no basta)
+        assertThat(nuevos(hallazgos, antes)).as("el valor inyectado es un hallazgo NUEVO")
+                .contains(new Hallazgo("pagos.tarjeta_credito.alias_usuario", inyectado));
         assertThat(jdbc.sql("SELECT COALESCE(alias_usuario, '') FROM pagos.tarjeta_credito WHERE id_tarjeta = :t").param("t", idTarjeta)
                 .query(String.class).single()).as("revertido").doesNotContain("4111");
     }
@@ -380,17 +594,27 @@ class SinPanIntegracionTest extends PruebaIntegracion {
     @Test
     void elBarridoDetectaUnPanAmexEnElJsonDelOutbox() {
         usuarioConBancos();   // asegura filas en el outbox
-        List<String> hallazgos = tx.execute(estado -> {
+        String[] fila = ultimoEventoDelOutbox();
+        // ronda 3 (C-10): un evento del outbox se juzga siempre decodificado y por su event_type, nunca por el texto crudo
+        assertThat(eventoTieneFormaDePan(fila[2], fila[1])).as("el evento legítimo elegido no tiene forma de PAN: %s", new Hallazgo("outbox", fila[1]))
+                .isFalse();
+        String inyectado = "{\"nota\":\"tarjeta 3782 822463 10005\"}";
+        Set<Hallazgo> antes = barrer();
+        Set<Hallazgo> hallazgos = tx.execute(estado -> {
             estado.setRollbackOnly();
-            int n = jdbc.sql("""
-                    UPDATE public.event_publication SET serialized_event = :s
-                     WHERE id = (SELECT id FROM public.event_publication ORDER BY publication_date DESC LIMIT 1)
-                    """).param("s", "{\"nota\":\"tarjeta 3782 822463 10005\"}").update();
+            int n = jdbc.sql("UPDATE public.event_publication SET serialized_event = :s WHERE id = CAST(:id AS uuid)")
+                    .param("s", inyectado).param("id", fila[0]).update();
             assertThat(n).isEqualTo(1);
-            return barrerContenido();
+            return barrer();
         });
-        assertThat(hallazgos).contains("public.event_publication.serialized_event");
-        assertThat(barrerContenido()).as("revertido").doesNotContain("public.event_publication.serialized_event");
+        // 2026-11-27-ci: comparación contra el estado PREVIO y por valor (no "la columna ya no aparece"), así el control no depende
+        // de lo que otras clases dejaron en el outbox compartido; la ausencia global de PAN la exigen las pruebas de barrido.
+        assertThat(columnas(nuevos(hallazgos, antes))).as("el valor inyectado es un hallazgo NUEVO en el outbox")
+                .containsExactly("public.event_publication.serialized_event");
+        assertThat(nuevos(hallazgos, antes)).as("ronda 2 (C-03): el hallazgo nuevo es el valor EXACTO inyectado")
+                .contains(new Hallazgo("public.event_publication.serialized_event", inyectado));
+        assertThat(eventoDelOutbox(fila[0])).as("revertido: la fila vuelve a su valor").isEqualTo(fila[1]);
+        assertThat(nuevos(barrer(), antes)).as("revertido: ningún hallazgo nuevo").isEmpty();
     }
 
     /** (C-13) control positivo revertido con los formatos nuevos en una columna de nombre inocuo. */
@@ -398,13 +622,14 @@ class SinPanIntegracionTest extends PruebaIntegracion {
     void elBarridoDetectaLosFormatosNuevosEnUnaColumnaInocua() {
         UsuarioPrueba u = usuarioConBancos();
         long idTarjeta = ((Number) u.api().get("/api/v1/tarjetas").lista().getFirst().get("idTarjeta")).longValue();
+        Set<Hallazgo> antes = barrer();
         for (String f : FORMATOS_NUEVOS) {
-            List<String> hallazgos = tx.execute(estado -> {
+            Set<Hallazgo> hallazgos = tx.execute(estado -> {
                 estado.setRollbackOnly();
                 jdbc.sql("UPDATE pagos.tarjeta_credito SET alias_usuario = :a WHERE id_tarjeta = :t").param("a", "Mi " + f).param("t", idTarjeta).update();
-                return barrerContenido();
+                return barrer();
             });
-            assertThat(hallazgos).as(f).contains("pagos.tarjeta_credito.alias_usuario");
+            assertThat(nuevos(hallazgos, antes)).as(f).contains(new Hallazgo("pagos.tarjeta_credito.alias_usuario", "Mi " + f));
         }
     }
 
@@ -452,7 +677,7 @@ class SinPanIntegracionTest extends PruebaIntegracion {
         } finally {
             emisor.trampasExtra = List.of();
         }
-        assertThat(barrerContenido()).as("columnas con un valor con forma de PAN").isEmpty();
+        assertThat(barrer()).as("valores con forma de PAN (dígitos enmascarados)").isEmpty();
     }
 
     /**
@@ -507,7 +732,7 @@ class SinPanIntegracionTest extends PruebaIntegracion {
             suiche.beneficiarioForzado = null;
         }
         assertThat(digitos(salida.getAll())).as("el log no lleva el valor").doesNotContain(EmisorFalso.PAN_TRAMPA).doesNotContain("378282246310005").doesNotContain(PAN_MC);
-        assertThat(barrerContenido()).as("columnas con un valor con forma de PAN").isEmpty();
+        assertThat(barrer()).as("valores con forma de PAN (dígitos enmascarados)").isEmpty();
         // control: la respuesta normal del suiche sigue confirmando
         var ok = u.api().post("/api/v1/tarjetas/" + idTarjeta + "/beneficiario", null);
         assertThat(ok.status()).as("control: %s", ok.cuerpo()).isEqualTo(200);
@@ -527,28 +752,246 @@ class SinPanIntegracionTest extends PruebaIntegracion {
         assertThat(tieneFormaDePan("TDC-0902-12345678")).isFalse();
     }
 
+    /**
+     * 2026-11-27-ci (regresión): el valor EXACTO que hizo fallar el barrido en Linux (GitHub Actions y contenedor
+     * {@code eclipse-temurin:21-jdk}): el JSON de {@code EventosIdentidad.UsuarioRegistrado} en el outbox con la fecha-hora en
+     * nanosegundos y el desfase de Caracas: el tramo {@code 24.844030144-04} da 13 dígitos que pasan Luhn. Ronda 3 (C-10): el
+     * detector general ya no excluye fechas (como en b36bd99) y SÍ lo marca; lo que no lo marca es el barrido del outbox, porque
+     * {@code fechaHora} es un campo {@code OffsetDateTime} tipado de ese evento ({@link #eventoTieneFormaDePan}).
+     */
+    @Test
+    void elDetectorDeLaPruebaNoConfundeUnaFechaHoraIsoEnNanosegundosConUnPan() {
+        String evento = "{\"idUsuario\":7,\"fechaHora\":\"2026-11-27T20:11:24.844030144-04:00\"}";
+        String usuario = EventosIdentidad.UsuarioRegistrado.class.getName();
+        assertThat(pasaLuhn("2484403014404")).as("el tramo segundos|fracción|desfase SÍ pasa Luhn: por eso marcaba").isTrue();
+        assertThat(tieneFormaDePan("24.844030144-04")).as("el mismo tramo fuera de una fecha-hora se sigue marcando").isTrue();
+        assertThat(tieneFormaDePan(evento)).as("ronda 3: el detector general no tiene máscara de fechas").isTrue();
+        assertThat(eventoTieneFormaDePan(usuario, evento)).as("evento legítimo del outbox: campo temporal tipado").isFalse();
+        assertThat(eventoTieneFormaDePan(usuario, "{\"fechaHora\":\"2026-11-27T20:11:24.844030144Z\"}")).isFalse();
+        assertThat(eventoTieneFormaDePan(usuario, "{\"fechaHora\":\"2026-11-27T20:11:24-04:00\"}")).isFalse();
+        // T13 · ronda 2 (C-01): un PAN unido por un separador a la fecha-hora (por la izquierda o por la derecha) y la fecha-hora en
+        // texto libre se marcan, en texto plano y como valor JSON, con el detector general y con el del outbox para cada tipo de la lista
+        List<String> panJuntoAFechaHora = List.of("4111 1111 1111 1111-11-27T20:11:24Z", "4111-1111-1111-1111-11-27T20:11:24.844030144-04:00",
+                "5500.0000.0000.0004-01-01T00:00:00Z", "2026-11-27T20:11:24-04:41 11 1111 1111 1111", "registro 2026-11-27T20:11:24.844030144-04:00");
+        List<String> casos = new ArrayList<>(panJuntoAFechaHora);
+        panJuntoAFechaHora.forEach(x -> casos.add("{\"nota\":\"" + x + "\"}"));
+        assertThat(casos).hasSize(10).allSatisfy(x -> assertThat(tieneFormaDePan(x)).as(x).isTrue());
+        for (String tipo : CAMPOS_TEMPORALES.keySet()) {
+            assertThat(casos).allSatisfy(x -> assertThat(eventoTieneFormaDePan(tipo, x)).as("%s · %s", tipo, x).isTrue());
+        }
+        // controles: la exclusión no esconde un PAN
+        assertThat(eventoTieneFormaDePan(usuario, "{\"fechaHora\":\"2026-11-27T20:11:24.844030144-04:00\",\"nota\":\"4111 1111 1111 1111\"}"))
+                .isTrue();
+        assertThat(tieneFormaDePan("4111111111111111-2026-11-27T20:11:24.844030144-04:00")).as("PAN pegado por guion").isTrue();
+        assertThat(tieneFormaDePan("2026-11-27T20:11:24.4111111111111111-04:00")).as("fracción de 16 dígitos: no es ISO").isTrue();
+        assertThat(tieneFormaDePan("2026-13-27T20:11:24.844030144-04:00")).as("mes 13: no es fecha, se mira el tramo").isTrue();
+        assertThat(eventoTieneFormaDePan(usuario, "{\"fechaHora\":\"2026-13-27T20:11:24.844030144-04:00\"}")).as("mes 13 en el campo tipado")
+                .isTrue();
+    }
+
+    /** Fecha-hora con nanosegundos cuyo tramo {@code 24|844030144|04} pasa Luhn (la del fallo de CI). */
+    static final String FECHA_LUHN = "2026-11-27T20:11:24.844030144-04:00";
+    /** Fecha-hora legítima cuyo tramo {@code 24|844030145|04} NO pasa Luhn: así el resultado de cada caso depende solo del resto. */
+    static final String FECHA_SIN_LUHN = "2026-11-27T20:11:24.844030145-04:00";
+    static final String MOVIMIENTO = EventosConsolidacion.MovimientoRegistrado.class.getName();
+
+    @Autowired
+    EventSerializer serializadorOutbox;
+
+    /** JSON del evento con el serializador REAL del outbox (Spring Modulith 2.1.2 + el JsonMapper de la aplicación). */
+    private String serializar(Object evento) {
+        return serializadorOutbox.serialize(evento).toString();
+    }
+
+    private String movimiento(String fechaHora, String descripcion) {
+        return serializar(new EventosConsolidacion.MovimientoRegistrado(7, 11, 3, "credito", "ingreso", 1_500_000, "VES",
+                OffsetDateTime.parse(fechaHora), descripcion));
+    }
+
+    /** JSON real de un evento legítimo del tipo dado (uno de {@link #CAMPOS_TEMPORALES}) con esa fecha-hora. */
+    private String eventoLegitimo(String tipo, String fechaHora) {
+        OffsetDateTime f = OffsetDateTime.parse(fechaHora);
+        if (tipo.equals(EventosIdentidad.UsuarioRegistrado.class.getName())) {
+            return serializar(new EventosIdentidad.UsuarioRegistrado(7, f));
+        }
+        if (tipo.equals(EventosPagos.PagoSolicitado.class.getName())) {
+            return serializar(new EventosPagos.PagoSolicitado(7, 9, 1_500_000, f));
+        }
+        assertThat(tipo).isEqualTo(MOVIMIENTO);
+        return movimiento(fechaHora, "Pago de nomina");
+    }
+
+    /**
+     * Ronda 3 (C-10, E-5.7): el barrido del outbox excluye SOLO los campos temporales tipados, a profundidad 1, con un valor ISO
+     * válido y según el event_type (F1-F2). Los JSON legítimos salen del serializador real del outbox.
+     */
+    @Test
+    void elBarridoDelOutboxExcluyeSoloLosCamposTemporalesTipados() {
+        assertThat(pasaLuhn("2484403014404")).as("FECHA_LUHN").isTrue();
+        // F1: MovimientoRegistrado real; la exclusión es necesaria (crudo = true) y está acotada (outbox = false)
+        String f1 = movimiento(FECHA_LUHN, "Pago de nomina");
+        assertThat(f1).contains("\"fechaHora\":\"" + FECHA_LUHN + "\"");
+        assertThat(tieneFormaDePan(f1)).as("F1 crudo").isTrue();
+        assertThat(eventoTieneFormaDePan(MOVIMIENTO, f1)).as("F1 outbox").isFalse();
+        // F2: lo mismo con UsuarioRegistrado y PagoSolicitado
+        for (String tipo : List.of(EventosIdentidad.UsuarioRegistrado.class.getName(), EventosPagos.PagoSolicitado.class.getName())) {
+            String f2 = eventoLegitimo(tipo, FECHA_LUHN);
+            assertThat(f2).as(tipo).contains("\"fechaHora\":\"" + FECHA_LUHN + "\"");
+            assertThat(tieneFormaDePan(f2)).as("F2 crudo · %s", tipo).isTrue();
+            assertThat(eventoTieneFormaDePan(tipo, f2)).as("F2 outbox · %s", tipo).isFalse();
+        }
+        assertThat(eventoTieneFormaDePan("ve.impulsatech.ahorramas.x.api.EventoDesconocido", f1)).as("tipo desconocido: se barre entero").isTrue();
+        assertThat(eventoTieneFormaDePan(null, f1)).as("sin tipo: se barre entero").isTrue();
+    }
+
+    /**
+     * Ronda 3 (C-10, E-5.7): fuera de la exclusión tipada, el barrido del outbox lo barre TODO (T1-T12; T13 está en
+     * {@code elDetectorDeLaPruebaNoConfundeUnaFechaHoraIsoEnNanosegundosConUnPan}). Va aparte de F1-F2 para que una contraprueba que
+     * rompa la exclusión muestre, caso por caso, cuáles de T1-T12 dejan de detectarse.
+     */
+    @Test
+    void elBarridoDelOutboxBarreTodoLoDemasSinExcepcionTemporal() {
+        assertThat(pasaLuhn("2484403014504")).as("FECHA_SIN_LUHN").isFalse();
+        assertThat(pasaLuhn("4212345678004")).as("…:42.123456780-04").isTrue();
+        assertThat(pasaLuhn("4111111111101")).as("…:41.111111111-01").isTrue();
+        // el JSON legítimo de base de los casos T no se marca por sí mismo
+        String legitimo = "{\"fechaHora\":\"" + FECHA_SIN_LUHN + "\"}";
+        assertThat(tieneFormaDePan(legitimo)).isFalse();
+        assertThat(eventoTieneFormaDePan(MOVIMIENTO, legitimo)).isFalse();
+
+        Map<String, String> casos = new LinkedHashMap<>();
+        // T1 (Codex M2): comilla escapada en la descripción (serializador real)
+        String t1 = movimiento(FECHA_SIN_LUHN, "registro \"2026-11-27T20:11:42.123456780-04:00");
+        assertThat(t1).contains("registro \\\"2026-11-27T20:11:42.123456780-04:00\"");
+        casos.put("T1", t1);
+        // T2 (Codex) y T3 (Claude M1/F25): la descripción ENTERA es una fecha-hora (campo de texto, no tipado)
+        casos.put("T2", movimiento(FECHA_SIN_LUHN, "2026-11-27T20:11:42.123456780-04:00"));
+        casos.put("T3", movimiento(FECHA_SIN_LUHN, "2026-11-27T20:11:41.111111111-01:00"));
+        // T4 (Codex M3): la fecha-hora como CLAVE
+        casos.put("T4", "{\"2026-11-27T20:11:42.123456780-04:00\":1,\"fechaHora\":\"" + FECHA_SIN_LUHN + "\"}");
+        // T5 (Codex M4): comillas literales en texto plano (y como raíz JSON de tipo texto)
+        casos.put("T5a", "\"2026-11-27T20:11:42.123456780-04:00\"");
+        casos.put("T5b", "registro \"2026-11-27T20:11:42.123456780-04:00\" fin");
+        // T6: campo de la lista con un valor que no es fecha-hora
+        casos.put("T6", "{\"fechaHora\":\"4111 1111 1111 1111-11-27T20:11:24Z\"}");
+        // T7: el nombre de la lista anidado (objeto y arreglo); el tipo fuera de la lista va aparte (abajo)
+        casos.put("T7b", "{\"x\":{\"fechaHora\":\"2026-11-27T20:11:42.123456780-04:00\"},\"fechaHora\":\"" + FECHA_SIN_LUHN + "\"}");
+        casos.put("T7c", "{\"x\":[{\"fechaHora\":\"2026-11-27T20:11:42.123456780-04:00\"}],\"fechaHora\":\"" + FECHA_SIN_LUHN + "\"}");
+        // T8: clave duplicada, en los dos órdenes (con el árbol "gana la última": sin detección estricta, T8b ocultaría el PAN)
+        casos.put("T8a", "{\"fechaHora\":\"" + FECHA_SIN_LUHN + "\",\"fechaHora\":\"4111 1111 1111 1111\"}");
+        casos.put("T8b", "{\"fechaHora\":\"4111 1111 1111 1111\",\"fechaHora\":\"" + FECHA_SIN_LUHN + "\"}");
+        // T9: basura al final
+        casos.put("T9", legitimo + " 4111 1111 1111 1111");
+        // T10 (C-14): dígitos o separadores escritos como escapes de Unicode en el JSON crudo
+        casos.put("T10a", "{\"fechaHora\":\"" + FECHA_SIN_LUHN + "\",\"descripcion\":\"\\u0034111 1111 1111 1111\"}");
+        casos.put("T10b", "{\"fechaHora\":\"" + FECHA_SIN_LUHN + "\",\"descripcion\":\"4111\\u00201111\\u00201111\\u00201111\"}");
+        casos.put("T10c", "{\"fechaHora\":\"" + FECHA_SIN_LUHN + "\",\"descripcion\":\"4111 11\\u00311 1111 1111\"}");
+        // T11: texto que no es JSON
+        casos.put("T11", "nota 4111 1111 1111 1111");
+        // T12: números (entero, decimal con su literal completo y números seguidos de un arreglo, como los ve el barrido crudo)
+        casos.put("T12a", "{\"idPago\":4111111111111111}");
+        casos.put("T12b", "{\"montoCts\":5105105105105100.0}");
+        casos.put("T12c", "{\"montos\":[4111,1111,1111,1111]}");
+        assertThat(casos).allSatisfy((id, x) -> assertThat(eventoTieneFormaDePan(MOVIMIENTO, x)).as("%s: %s", id, x).isTrue());
+        // T7a: el nombre de la lista en un tipo que NO está en la lista
+        assertThat(eventoTieneFormaDePan(EventosIdentidad.KycResuelto.class.getName(),
+                "{\"idUsuario\":7,\"aprobado\":true,\"fechaHora\":\"2026-11-27T20:11:42.123456780-04:00\"}")).as("T7a").isTrue();
+        // T5 también con el detector general; T10b/T10c y T12c fijan qué veía el barrido crudo (b36bd99)
+        assertThat(tieneFormaDePan(casos.get("T5a"))).as("T5a crudo").isTrue();
+        assertThat(tieneFormaDePan(casos.get("T5b"))).as("T5b crudo").isTrue();
+        assertThat(tieneFormaDePan(casos.get("T10b"))).as("T10b: el crudo no lo ve (C-14)").isFalse();
+        assertThat(tieneFormaDePan(casos.get("T10c"))).as("T10c: el crudo no lo ve (C-14)").isFalse();
+        assertThat(tieneFormaDePan(casos.get("T12c"))).as("T12c: el crudo sí lo ve").isTrue();
+    }
+
+    /**
+     * Ronda 3 (C-10, E-5.6): {@link #CAMPOS_TEMPORALES} es IGUAL a los componentes de fecha-hora de los records de eventos, por
+     * reflexión. No consulta la BD. Si alguien agrega un campo temporal a un evento, esta prueba falla y obliga a decidir a mano.
+     */
+    @Test
+    void laListaDeCamposTemporalesDelOutboxCoincideConLosRecordsDeEventos() {
+        Map<String, Set<String>> porReflexion = new java.util.HashMap<>();
+        int records = 0;
+        for (Class<?> contenedor : CLASES_DE_EVENTOS) {
+            assertThat(contenedor.getPackageName()).as(contenedor.getName()).startsWith("ve.impulsatech.ahorramas.").endsWith(".api");
+            assertThat(contenedor.getDeclaredClasses()).as("eventos de %s", contenedor.getName()).isNotEmpty()
+                    .allSatisfy(e -> assertThat(e.isRecord()).as(e.getName()).isTrue());
+            for (Class<?> evento : contenedor.getDeclaredClasses()) {
+                records++;
+                for (RecordComponent c : evento.getRecordComponents()) {
+                    assertThat(!c.getType().getPackageName().equals("java.time") || TIPOS_FECHA_HORA.contains(c.getType())
+                            || c.getType() == LocalDate.class).as("tipo de java.time sin decidir: %s.%s", evento.getName(), c.getName()).isTrue();
+                    if (TIPOS_FECHA_HORA.contains(c.getType())) {
+                        porReflexion.computeIfAbsent(evento.getName(), k -> new java.util.TreeSet<>()).add(c.getName());
+                    }
+                }
+            }
+        }
+        assertThat(records).as("records de eventos revisados").isGreaterThanOrEqualTo(20);
+        assertThat(porReflexion).isEqualTo(CAMPOS_TEMPORALES);
+    }
+
     /** Control positivo revertido con texto MIXTO (PAN + otro grupo de dígitos) en una columna inocua y en el JSON del outbox. */
     @Test
     void elBarridoDetectaUnPanJuntoAOtroGrupoEnUnaColumnaInocuaYEnElOutbox() {
         UsuarioPrueba u = usuarioConBancos();
         long idTarjeta = ((Number) u.api().get("/api/v1/tarjetas").lista().getFirst().get("idTarjeta")).longValue();
         String mixto = "Mi visa 4111 1111 1111 1111 12/29";
-        List<String> enAlias = tx.execute(estado -> {
+        String[] fila = ultimoEventoDelOutbox();
+        Set<Hallazgo> antes = barrer();
+        Set<Hallazgo> enAlias = tx.execute(estado -> {
             estado.setRollbackOnly();
             jdbc.sql("UPDATE pagos.tarjeta_credito SET alias_usuario = :a WHERE id_tarjeta = :t").param("a", mixto).param("t", idTarjeta).update();
-            return barrerContenido();
+            return barrer();
         });
-        assertThat(enAlias).contains("pagos.tarjeta_credito.alias_usuario");
-        List<String> enOutbox = tx.execute(estado -> {
+        // ronda 2 (C-03): se exige el valor EXACTO inyectado en cada control, no solo la columna
+        assertThat(nuevos(enAlias, antes)).contains(new Hallazgo("pagos.tarjeta_credito.alias_usuario", mixto));
+        String enJson = "{\"nota\":\"" + mixto + "\"}";
+        Set<Hallazgo> enOutbox = tx.execute(estado -> {
             estado.setRollbackOnly();
-            jdbc.sql("""
-                    UPDATE public.event_publication SET serialized_event = :s
-                     WHERE id = (SELECT id FROM public.event_publication ORDER BY publication_date DESC LIMIT 1)
-                    """).param("s", "{\"nota\":\"" + mixto + "\"}").update();
-            return barrerContenido();
+            jdbc.sql("UPDATE public.event_publication SET serialized_event = :s WHERE id = CAST(:id AS uuid)")
+                    .param("s", enJson).param("id", fila[0]).update();
+            return barrer();
         });
-        assertThat(enOutbox).contains("public.event_publication.serialized_event");
-        assertThat(barrerContenido()).as("revertido").isEmpty();
+        assertThat(nuevos(enOutbox, antes)).contains(new Hallazgo("public.event_publication.serialized_event", enJson));
+        // ronda 2 (C-01): un PAN unido por un separador a una fecha-hora, como valor de un campo temporal del outbox, se detecta
+        // (la máscara de la ronda 1 lo ocultaba: el último grupo del PAN hacía de año)
+        String panJuntoAFechaHora = "{\"fechaHora\":\"4111 1111 1111 1111-11-27T20:11:24Z\"}";
+        Set<Hallazgo> enCampoTemporal = tx.execute(estado -> {
+            estado.setRollbackOnly();
+            jdbc.sql("UPDATE public.event_publication SET serialized_event = :s WHERE id = CAST(:id AS uuid)")
+                    .param("s", panJuntoAFechaHora).param("id", fila[0]).update();
+            return barrer();
+        });
+        assertThat(nuevos(enCampoTemporal, antes)).contains(new Hallazgo("public.event_publication.serialized_event", panJuntoAFechaHora));
+        // ronda 3 (C-10, E-5.8): por el camino real de barrer() y con el event_type de la fila, en una fila de un tipo de la lista:
+        // la descripción con comilla escapada (T1) se detecta; el evento legítimo con la fecha-hora que pasa Luhn (F1) NO
+        String[] filaTemporal = eventoConCampoTemporalDelOutbox();
+        assertThat(CAMPOS_TEMPORALES).containsKey(filaTemporal[2]);
+        String t1 = movimiento(FECHA_SIN_LUHN, "registro \"2026-11-27T20:11:42.123456780-04:00");
+        Set<Hallazgo> conT1 = tx.execute(estado -> {
+            estado.setRollbackOnly();
+            assertThat(jdbc.sql("UPDATE public.event_publication SET serialized_event = :s WHERE id = CAST(:id AS uuid)")
+                    .param("s", t1).param("id", filaTemporal[0]).update()).isEqualTo(1);
+            return barrer();
+        });
+        assertThat(nuevos(conT1, antes)).as("T1 en el outbox (%s)", filaTemporal[2]).contains(new Hallazgo(COLUMNA_OUTBOX, t1));
+        String f1 = eventoLegitimo(filaTemporal[2], FECHA_LUHN);
+        assertThat(tieneFormaDePan(f1)).as("F1 crudo: sin la exclusión tipada sería un hallazgo").isTrue();
+        Set<Hallazgo> conF1 = tx.execute(estado -> {
+            estado.setRollbackOnly();
+            assertThat(jdbc.sql("UPDATE public.event_publication SET serialized_event = :s WHERE id = CAST(:id AS uuid)")
+                    .param("s", f1).param("id", filaTemporal[0]).update()).isEqualTo(1);
+            return barrer();
+        });
+        assertThat(nuevos(conF1, antes)).as("F1 en el outbox (%s): campo temporal tipado", filaTemporal[2]).isEmpty();
+        assertThat(eventoDelOutbox(filaTemporal[0])).as("revertido: la fila del tipo temporal").isEqualTo(filaTemporal[1]);
+        // 2026-11-27-ci: "revertido" se mide contra el estado previo (por valor) y en las filas tocadas, no como "el barrido global
+        // vacío": así no depende de lo que otras clases dejaron antes en la BD compartida
+        assertThat(eventoDelOutbox(fila[0])).as("revertido: el outbox").isEqualTo(fila[1]);
+        assertThat(jdbc.sql("SELECT COALESCE(alias_usuario, '') FROM pagos.tarjeta_credito WHERE id_tarjeta = :t").param("t", idTarjeta)
+                .query(String.class).single()).as("revertido: el alias").doesNotContain("4111");
+        assertThat(nuevos(barrer(), antes)).as("revertido: ningún hallazgo nuevo").isEmpty();
     }
 
     /**
@@ -559,42 +1002,53 @@ class SinPanIntegracionTest extends PruebaIntegracion {
     @Test
     void unaReferenciaDelSuicheConFormaDePanNoLlegaAlHistorialNiALaAuditoria() {
         String refPan = "4111 1111 1111 1111";
+        Set<Hallazgo> antes = barrer();   // 2026-11-27-ci: lo que ESTA prueba agrega se mide contra el estado previo, por valor
         UsuarioPrueba u = usuarioConBancos();
         long idTarjeta = ((Number) u.api().get("/api/v1/tarjetas").lista().getFirst().get("idTarjeta")).longValue();
         u.api().post("/api/v1/tarjetas/" + idTarjeta + "/beneficiario", null);
         long idCuenta = ((Number) u.api().get("/api/v1/pagos-tdc/cuentas-origen").lista().getFirst().get("idCuenta")).longValue();
         u.api().conStepUp(stepUp(u, true));
-        long idPago;
+        Long idPago = null;
         String clave = UUID.randomUUID().toString();
-        suiche.refSuicheForzada = refPan;
         try {
-            var pago = u.api().conCabecera("Idempotency-Key", clave).post("/api/v1/pagos-tdc", Map.of("idTarjeta", idTarjeta,
-                    "idCuentaOrigen", idCuenta, "montoCts", 1_234_000, "beneficiarioConfirmado", true));
-            assertThat(pago.status()).as("pago: %s", pago.cuerpo()).isEqualTo(201);
-            assertThat(pago.texto("estado")).as("el flujo no cambia").isEqualTo("CAPTURADO");
-            idPago = pago.largo("idPago");
+            suiche.refSuicheForzada = refPan;
+            try {
+                var pago = u.api().conCabecera("Idempotency-Key", clave).post("/api/v1/pagos-tdc", Map.of("idTarjeta", idTarjeta,
+                        "idCuentaOrigen", idCuenta, "montoCts", 1_234_000, "beneficiarioConfirmado", true));
+                assertThat(pago.status()).as("pago: %s", pago.cuerpo()).isEqualTo(201);
+                idPago = pago.largo("idPago");   // ronda 2: asignado antes de cualquier otra aserción, para que el finally limpie
+                assertThat(pago.texto("estado")).as("el flujo no cambia").isEqualTo("CAPTURADO");
+            } finally {
+                suiche.refSuicheForzada = null;
+            }
+            List<String> historial = jdbc.sql("SELECT COALESCE(referencia_suiche, '') FROM pagos.historial_estado_pago WHERE id_pago = :p")
+                    .param("p", idPago).query(String.class).list();
+            assertThat(historial).isNotEmpty().allSatisfy(r -> assertThat(digitos(r)).doesNotContain(EmisorFalso.PAN_TRAMPA))
+                    .contains(ve.impulsatech.ahorramas.pagos.dominio.TextoNoConfiable.MARCADOR_PAN);
+            List<String> auditoria = jdbc.sql("SELECT detalle::text FROM auditoria.evento WHERE entidad = 'PAGO_TDC' AND id_entidad = :p")
+                    .param("p", String.valueOf(idPago)).query(String.class).list();
+            assertThat(auditoria).isNotEmpty().allSatisfy(d -> assertThat(digitos(d)).doesNotContain(EmisorFalso.PAN_TRAMPA))
+                    .anySatisfy(d -> assertThat(d).contains(ve.impulsatech.ahorramas.pagos.dominio.TextoNoConfiable.MARCADOR_PAN));
+            Set<Hallazgo> agregados = nuevos(barrer(), antes);
+            List<String> conPan = columnas(agregados);
+            assertThat(conPan).as("los ledgers inmutables y el outbox, sin el PAN")
+                    .doesNotContain("pagos.historial_estado_pago.referencia_suiche", "auditoria.evento.detalle", "public.event_publication.serialized_event");
+            // residual documentado: la fila mutable del pago conserva la referencia real; se limpia (finally) para no contaminar otros barridos
+            assertThat(jdbc.sql("SELECT referencia_suiche FROM pagos.pago_tdc WHERE id_pago = :p").param("p", idPago).query(String.class).single())
+                    .isEqualTo(refPan);
+            assertThat(agregados).as("solo la fila mutable del pago lleva la referencia").containsOnly(new Hallazgo("pagos.pago_tdc.referencia_suiche", refPan));
         } finally {
-            suiche.refSuicheForzada = null;
+            // ronda 2 (C-03): la limpieza corre aunque falle una aserción anterior (en b36bd99 una falla dejó el PAN en pago_tdc y
+            // contaminó los barridos globales siguientes)
+            if (idPago != null) {
+                jdbc.sql("UPDATE pagos.pago_tdc SET referencia_suiche = 'S7B-LIMPIADA' WHERE id_pago = :p").param("p", idPago).update();
+            }
+            // ronda 3 (C-11): también por valor, aunque el POST no haya devuelto 201 (ese valor solo lo escribe esta prueba)
+            jdbc.sql("UPDATE pagos.pago_tdc SET referencia_suiche = 'S7B-LIMPIADA' WHERE referencia_suiche = :r").param("r", refPan).update();
+            suiche.ops.computeIfPresent(clave, (k, op) -> new ve.impulsatech.ahorramas.soporte.SistemasExternosFalsos.SuicheFalso.Op(op.referencia(),
+                    op.monto(), op.estado(), "S7B-LIMPIADA", op.codAut(), op.fecha()));   // y el archivo de liquidación del día (OE4) tampoco lo lleva
         }
-        List<String> historial = jdbc.sql("SELECT COALESCE(referencia_suiche, '') FROM pagos.historial_estado_pago WHERE id_pago = :p")
-                .param("p", idPago).query(String.class).list();
-        assertThat(historial).isNotEmpty().allSatisfy(r -> assertThat(digitos(r)).doesNotContain(EmisorFalso.PAN_TRAMPA))
-                .contains(ve.impulsatech.ahorramas.pagos.dominio.TextoNoConfiable.MARCADOR_PAN);
-        List<String> auditoria = jdbc.sql("SELECT detalle::text FROM auditoria.evento WHERE entidad = 'PAGO_TDC' AND id_entidad = :p")
-                .param("p", String.valueOf(idPago)).query(String.class).list();
-        assertThat(auditoria).isNotEmpty().allSatisfy(d -> assertThat(digitos(d)).doesNotContain(EmisorFalso.PAN_TRAMPA))
-                .anySatisfy(d -> assertThat(d).contains(ve.impulsatech.ahorramas.pagos.dominio.TextoNoConfiable.MARCADOR_PAN));
-        List<String> conPan = barrerContenido();
-        assertThat(conPan).as("los ledgers inmutables y el outbox, sin el PAN")
-                .doesNotContain("pagos.historial_estado_pago.referencia_suiche", "auditoria.evento.detalle", "public.event_publication.serialized_event");
-        // residual documentado: la fila mutable del pago conserva la referencia real; se limpia para no contaminar otros barridos
-        assertThat(jdbc.sql("SELECT referencia_suiche FROM pagos.pago_tdc WHERE id_pago = :p").param("p", idPago).query(String.class).single())
-                .isEqualTo(refPan);
-        assertThat(conPan).containsOnly("pagos.pago_tdc.referencia_suiche");
-        jdbc.sql("UPDATE pagos.pago_tdc SET referencia_suiche = 'S7B-LIMPIADA' WHERE id_pago = :p").param("p", idPago).update();
-        suiche.ops.computeIfPresent(clave, (k, op) -> new ve.impulsatech.ahorramas.soporte.SistemasExternosFalsos.SuicheFalso.Op(op.referencia(),
-                op.monto(), op.estado(), "S7B-LIMPIADA", op.codAut(), op.fecha()));   // y el archivo de liquidación del día (OE4) tampoco lo lleva
-        assertThat(barrerContenido()).isEmpty();
+        assertThat(nuevos(barrer(), antes)).as("limpio: esta prueba no deja nada con forma de PAN").isEmpty();
     }
 
     private String titular(long idTarjeta) {

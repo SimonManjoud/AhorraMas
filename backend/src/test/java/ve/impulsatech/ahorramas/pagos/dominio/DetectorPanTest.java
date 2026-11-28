@@ -271,6 +271,20 @@ class DetectorPanTest {
         assertThat(DetectorPan.contienePan("TDC-0902-12345678")).isFalse();
     }
 
+    /**
+     * 2026-11-27-ci: el valor exacto que el barrido de {@code SinPanIntegracionTest} marcaba en Linux (fecha-hora en nanosegundos
+     * con el desfase de Caracas: el tramo {@code 24.844030144-04} suma 13 dígitos que pasan Luhn). El detector de producción no lo
+     * marca porque una ventana que cruza separadores debe empezar en un grupo de 4 dígitos (aquí los grupos son 2, 9 y 2); y sigue
+     * marcando un PAN puesto junto a esa fecha-hora.
+     */
+    @Test
+    void noConfundeUnaFechaHoraIsoEnNanosegundosDelOutboxConUnPan() {
+        String evento = "{\"idUsuario\":7,\"fechaHora\":\"2026-11-27T20:11:24.844030144-04:00\"}";
+        assertThat(luhnPropio("2484403014404")).isTrue();
+        assertThat(DetectorPan.contienePan(evento)).isFalse();
+        assertThat(DetectorPan.contienePan("{\"fechaHora\":\"2026-11-27T20:11:24.844030144-04:00\",\"nota\":\"4111 1111 1111 1111\"}")).isTrue();
+    }
+
     @Test
     void luhnDeReferencia() {
         assertThat(DetectorPan.luhn("79927398713")).isTrue();

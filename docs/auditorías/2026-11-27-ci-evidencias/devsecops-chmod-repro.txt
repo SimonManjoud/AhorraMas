@@ -1,0 +1,16 @@
+total 20
+drwxrwxrwx 3 1001 1001 4096 Nov 28 00:17 .
+drwxr-xr-x 3 1001 1001 4096 Nov 28 00:17 ..
+-rw-r--r-- 1 root root    3 Nov 28 00:17 trivy-imagen-nucleo.json
+-rw-r--r-- 1 root root    3 Nov 28 00:17 trivy-imagen-simuladores.json
+drwxrwxrwx 2 1001 1001 4096 Nov 28 00:17 zap
+== paso ORIGINAL (uid 1001, bash -e)
+chmod: cannot access 'target/devsecops/trivy-imagen-nucleo.json': Permission denied
+rc=1
+== paso CORREGIDO (uid 1001, bash -e)
+LLEGA_A_ZAP
+total 12
+drwxrwxrwx 2 1001 1001 4096 Nov 28 00:17 .
+drwxrwxrwx 3 1001 1001 4096 Nov 28 00:17 ..
+-rwxrwxrwx 1 1001 1001    2 Nov 28 00:17 reglas.tsv
+rc=0
