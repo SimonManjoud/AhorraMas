@@ -6,7 +6,7 @@ RUN mvn -q -B dependency:go-offline
 COPY src src
 RUN mvn -q -B package -DskipTests
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 WORKDIR /app
 RUN useradd --system ahorra && mkdir -p /app/data && chown ahorra /app/data
 COPY --from=build /app/target/nucleo-*.jar /app/nucleo.jar
