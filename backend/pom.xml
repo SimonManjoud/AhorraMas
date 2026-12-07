@@ -21,7 +21,7 @@
         <java.version>21</java.version>
         <spring-modulith.version>2.1.2</spring-modulith.version>
         <embedded-postgres.version>2.2.2</embedded-postgres.version>
-        <embedded-postgres-binaries.version>17.6.0</embedded-postgres-binaries.version>
+        <embedded-postgres-binaries.version>19.0.0</embedded-postgres-binaries.version>
         <archunit.version>1.4.2</archunit.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
