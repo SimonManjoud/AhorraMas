@@ -1,5 +1,5 @@
 # Simuladores de sistemas externos (bancos, suiche, BCV, cripto, KYC, LLM, notificaciones)
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /app
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline
